@@ -9157,13 +9157,13 @@ var HEROES = {
     con: "De longe o golpe \xE9 mais fraco.",
     superCost: 7500,
     ideal: 1.9,
-    desc: "Saiu de um espelho velho, costurado pela metade. Corta com uma faca de espelho e chama o outro lado dele para bater junto.",
+    desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e chama o outro lado dele para bater junto.",
     atk: { name: "Faca de Espelho", kind: "shot", speed: 15, range: 7, dmg: 720, r: 0.28, art: "esp", perto: { range: 2.5, arc: 1.9, dmg: 900, kb: 0.8 }, txt: "De perto, corta com a faca. De longe, atira um caco de espelho, mais fraco. Os dois fazem sangrar." },
     sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para outra dimens\xE3o. Ningu\xE9m entra e ningu\xE9m sai. L\xE1 dentro eles ficam lentos, batem mais fraco e perdem vida sem parar, e voc\xEA fica mais forte e mais r\xE1pido." },
     h2: { name: "Outro Lado", txt: "Chama o clone, que bate logo depois de voc\xEA e s\xF3 some se morrer. Com ele vivo, o mesmo bot\xE3o troca voc\xEAs de lugar e de vida." },
     h3: { name: "Sumi\xE7o", txt: "Fica invis\xEDvel por 3 segundos e meio. O pr\xF3ximo golpe sai mais forte e mostra voc\xEA." },
-    pal: { body: "#7a4fd0", dark: "#1fa99b", light: "#ffe9c4", accent: "#ffc21f", eye: "#ffc21f" },
-    alt: { body: "#1fa99b", dark: "#7a4fd0", light: "#ffe9c4", accent: "#ff5a8a", eye: "#ff5a8a" }
+    pal: { body: "#3b3848", dark: "#2a2733", light: "#f6ecd2", accent: "#e0302c", eye: "#bff0ff" },
+    alt: { body: "#b3292c", dark: "#5a1a20", light: "#dfeaf2", accent: "#2f2c3a", eye: "#ff6a5c" }
   },
   saci: {
     name: "Saci",
