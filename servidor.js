@@ -12211,6 +12211,11 @@ function setSlot(G, V2, i, p, full) {
   }
   V2.refit(f);
 }
+function semEcl(G, V2, f) {
+  if (f.key !== "eclipse" && f.h.form !== "eclipse") return;
+  Object.assign(f, { form: 0, ml: 0, dz: null, dq: false, jet: null, charm: null, spin: null, sc: 0 });
+  setSlot(G, V2, f.i, { hero: ORDER[Math.random() * ORDER.length | 0], skin: 0, arm: null, name: f.name }, true);
+}
 function pack(G, meta, log, LIM2 = 3900) {
   const ix = new Map(G.fs.map((f, i) => [f, i]));
   const s = {
@@ -12521,12 +12526,29 @@ var CT = (async () => {
 })();
 var tries = /* @__PURE__ */ new Map();
 setInterval(() => tries.clear(), 6e4);
-var S = { bal: {}, balT: 0, rev: {}, evt: null };
+var S = { bal: {}, balT: 0, rev: {}, evt: null, est: null };
 try {
   S = { ...S, ...JSON.parse(import_fs2.default.readFileSync(DATA, "utf8")) };
   S.bal = cleanBal(S.bal);
 } catch {
 }
+var estN = () => ({ desde: Date.now(), n: 0, seg: 0, pico: 0, bar: 0, mod: {}, her: {}, ult: [], ten: [], ap: {} });
+var E = S.est = { ...estN(), ...S.est || {} };
+var soma = (a, b) => {
+  const o = { ...estN(), ...a };
+  o.desde = Math.min(a.desde || b.desde, b.desde);
+  for (const k of ["n", "seg", "bar"]) o[k] = (a[k] || 0) + b[k];
+  o.pico = Math.max(a.pico || 0, b.pico);
+  for (const k of ["mod", "her"]) {
+    o[k] = { ...a[k] || {} };
+    for (const q in b[k]) o[k][q] = b[k][q].map((v, i) => v + (a[k]?.[q]?.[i] || 0));
+  }
+  o.ult = [...a.ult || [], ...b.ult].slice(-40);
+  o.ten = [...a.ten || [], ...b.ten].slice(-30);
+  o.ap = { ...a.ap || {}, ...b.ap };
+  return o;
+};
+var disp = (c) => (0, import_crypto2.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
 var sv = null;
 var persist = () => {
   clearTimeout(sv);
@@ -12556,6 +12578,10 @@ CT.then(async (c) => {
   }
   let m = !x;
   if (x) {
+    if (x.est) {
+      E = S.est = soma(x.est, E);
+      m = true;
+    }
     for (const k in x.rev || {}) S.rev[k] = Math.max(S.rev[k] || 0, x.rev[k]);
     if ((x.balT || 0) > S.balT) {
       S.bal = cleanBal(x.bal);
@@ -12590,10 +12616,52 @@ var send = (u, m) => {
   if (w && w.readyState === 1 && w.bufferedAmount < 2e5) w.send(typeof m === "string" ? m : JSON.stringify(m));
 };
 var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => [u.id, okName(u.rp.n), rh(r, u), okSkin(u.rp.k), clean(u.rp.fc, 6)]), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.t0 - now())) } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.t0 - now())) } : {} });
+var ehAdm = (u) => !!u.eg && u.ec === u.fc && !(S.rev[u.fc] >= u.eg);
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
-  return h;
+  if (h !== "eclipse" || ehAdm(u)) return h;
+  if (!u.bar) {
+    u.bar = 1;
+    E.bar++;
+    E.ten.push([Date.now(), okName(u.rp.n)]);
+    E.ten = E.ten.slice(-30);
+    persist();
+    console.log("ECLIPSE BARRADA", okName(u.rp.n));
+    send(u, { t: "sp" });
+  }
+  return "saci";
 };
+async function setAdm(u, g) {
+  if (!Array.isArray(g)) return;
+  const [t, s] = g, fc = u.fc;
+  if (!fc || !Number.isFinite(t) || u.eg === t && u.ec === fc || typeof s !== "string" || S.rev[fc] >= t || (u.ga = (u.ga || 0) + 1) > 40) return;
+  if (await check("mata-brava-admin|" + fc + "|1|" + t, s)) {
+    u.eg = t;
+    u.ec = fc;
+    u.bar = 0;
+  }
+}
+function anota(r) {
+  const G = r.G, g = G.fs.filter((f) => f.ctl);
+  if (!g.length) return;
+  const w = G.over.w, ps = g.map((f) => [f.name, f.h.form || f.key, G.M.sob ? f.place === 1 ? 1 : 0 : w === f.team ? 1 : 0, f.st.k, f.st.d]);
+  E.n++;
+  E.seg += Math.round(G.time);
+  const m = E.mod[r.mode] ??= [0, 0];
+  m[0]++;
+  m[1] += g.length;
+  for (const p of ps) {
+    const h = E.her[p[1]] ??= [0, 0, 0, 0];
+    h[0]++;
+    h[1] += p[2];
+    h[2] += p[3];
+    h[3] += p[4];
+  }
+  E.ult.push([Date.now(), r.mode, Math.round(G.time), ps]);
+  E.ult = E.ult.slice(-40);
+  persist();
+  console.log("PARTIDA", JSON.stringify({ modo: r.mode, tipo: r.rk ? "ranqueada" : r.rap ? "procurar" : "sala", segundos: Math.round(G.time), jogadores: ps.map((p) => ({ nome: p[0], personagem: p[1], venceu: !!p[2], ko: p[3], quedas: p[4] })) }));
+}
 function ponto(r, u, win, draw, k) {
   const x = r.rkp?.get(u.id);
   if (!x) return;
@@ -12657,6 +12725,7 @@ function seats(r) {
     f.ctl = null;
     f.rin = f.sq = null;
     f.name = okName("Bot " + f.name);
+    semEcl(G, V, f);
   }
   for (const u of r.mem) {
     if (G.over || G.fs.some((f2) => f2.ctl === u.id)) continue;
@@ -12769,6 +12838,10 @@ setInterval(() => {
       const f = G.fs.find((f2) => f2.ctl === u.id), x = r.rkp.get(u.id);
       if (x) ponto(r, u, G.over.w === x.team, G.over.w < 0, f?.st.k || 0);
     }
+    if (G.over && r.an !== G) {
+      r.an = G;
+      anota(r);
+    }
     if (G.over && (r.next += dt) > 9) over(r);
   } catch (e) {
     console.error("Sala", r.name, e);
@@ -12779,7 +12852,7 @@ setInterval(() => {
 setInterval(() => {
   const on = [...users.values()].filter((u) => u.ws), pub = [...rooms.values()].filter((r) => !r.pv && !r.rk).slice(0, 30).map((r) => ["r-" + r.name, { n: okName(r.mem.find((u) => u.id === r.own)?.rp.n), srv: { rm: r.name, mode: r.mode, h: r.mem.length, st: r.st } }]);
   for (const u of on) {
-    const l = on.filter((x) => x !== u && (u.fr.has(clean(x.p.fc, 6)) || clean(x.p.inv?.to, 6) === u.fc || Array.isArray(x.p.adm) && x.p.adm.some((g) => g?.[0] === u.fc))).slice(0, 40).map((x) => [x.id, x.p]);
+    const l = on.filter((x) => x !== u && (u.fr.has(clean(x.p.fc, 6)) || clean(x.p.inv?.to, 6) === u.fc || Array.isArray(x.p.adm) && x.p.adm.some((g) => g?.[0] === u.fc))).slice(0, 40).map((x) => [x.id, Array.isArray(x.p.adm) ? { ...x.p, adm: x.p.adm.filter((g) => g?.[0] === u.fc) } : x.p]);
     const m = JSON.stringify({ t: "lob", n: on.length, l: [...pub, ...l] });
     if (m !== u.lm) {
       u.lm = m;
@@ -12917,6 +12990,19 @@ wss.on("connection", (ws, q) => {
     if (m.t === "hi") {
       u.p = ob(m.p);
       u.fc = clean(u.p.fc, 6);
+      if (u.fc.length === 6 && !u.vi) {
+        u.vi = 1;
+        const d2 = disp(u.fc);
+        if (!E.ap[d2] && Object.keys(E.ap).length < 5e3) {
+          E.ap[d2] = 1;
+          persist();
+        }
+        const on = [...users.values()].filter((u2) => u2.ws).length;
+        if (on > E.pico) {
+          E.pico = on;
+          persist();
+        }
+      }
       u.fr = new Set((Array.isArray(m.fr) ? m.fr : []).slice(0, 40).map((x) => clean(x, 6)));
       revoke(u.p.adm);
     } else if (m.t === "p" && u.room) {
@@ -13015,6 +13101,11 @@ wss.on("connection", (ws, q) => {
         console.error("Conta:", e.message);
         send(u, { t: "conta", r, erro: "fora" });
       });
+    } else if (m.t === "adm") setAdm(u, m.g);
+    else if (m.t === "est") {
+      if (!ehAdm(u)) return send(u, { t: "conta", r: +m.r || 0, erro: "adm" });
+      const { ap, ...e } = E;
+      send(u, { t: "conta", r: +m.r || 0, ok: 1, on: [...users.values()].filter((u2) => u2.ws).length, ap: Object.keys(ap).length, e });
     } else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
     else if (m.t === "evt") setEvt(u, m);
