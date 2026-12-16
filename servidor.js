@@ -9159,9 +9159,9 @@ var HEROES = {
     ideal: 1.9,
     desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e chama o outro lado dele para bater junto.",
     atk: { name: "Faca de Espelho", kind: "shot", speed: 15, range: 7, dmg: 720, r: 0.28, art: "esp", perto: { range: 2.5, arc: 1.9, dmg: 900, kb: 0.8 }, txt: "De perto, corta com a faca. De longe, atira um caco de espelho, mais fraco. Os dois fazem sangrar." },
-    sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para outra dimens\xE3o. Ningu\xE9m entra e ningu\xE9m sai. L\xE1 dentro eles ficam lentos, batem mais fraco e perdem vida sem parar, e voc\xEA fica mais forte e mais r\xE1pido." },
+    sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para outra dimens\xE3o. Ningu\xE9m entra, ningu\xE9m sai, e quem ficou de fora n\xE3o v\xEA nada. L\xE1 dentro eles ficam lentos, batem mais fraco e perdem vida sem parar, e voc\xEA fica mais forte e mais r\xE1pido." },
     h2: { name: "Outro Lado", txt: "Chama o clone, que bate logo depois de voc\xEA e s\xF3 some se morrer. Com ele vivo, o mesmo bot\xE3o troca voc\xEAs de lugar e de vida." },
-    h3: { name: "Sumi\xE7o", txt: "Fica invis\xEDvel por 3 segundos e meio. O pr\xF3ximo golpe sai mais forte e mostra voc\xEA." },
+    h3: { name: "Dimens\xE3o Espelhada", txt: "A outra ultimate: gasta a mesma carga do especial. S\xF3 voc\xEA entra no espelho por 5 segundos e some para todo mundo. L\xE1 dentro voc\xEA corre mais, ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada. Aperte de novo para voltar antes. O primeiro golpe na volta sai mais forte." },
     pal: { body: "#3b3848", dark: "#2a2733", light: "#f6ecd2", accent: "#e0302c", eye: "#bff0ff" },
     alt: { body: "#b3292c", dark: "#5a1a20", light: "#dfeaf2", accent: "#2f2c3a", eye: "#ff6a5c" }
   },
@@ -9543,7 +9543,7 @@ var HEROES = {
 var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 20%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 25% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 15% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 15% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 30% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 14% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 15% mais r\xE1pido."] };
 var TQU = 3;
 var TQC = 11;
-var S3C = 15;
+var SOT = 5;
 var TQD = { avesso: [3, 0], saci: [8, 0], iara: [5, 1], mula: [3.2, 0], curupira: [14, 0], boitata: [6, 0], mapinguari: [3, 0], caipora: [5, 0], boto: [5, 1], lobis: [5, 0], eclipse: [7, 0] };
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
@@ -10515,7 +10515,7 @@ var Game = class {
     this.livra(b);
   }
   attack(f, ang, dist) {
-    if (f.ammo < 1 || f.shootT > 0 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.wind || f.jet || f.charm || f.air || f.spin || f.eng || f.boca) return false;
+    if (f.mundo?.so || f.ammo < 1 || f.shootT > 0 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.wind || f.jet || f.charm || f.air || f.spin || f.eng || f.boca) return false;
     if (this.ball?.dono === f) {
       f.ammo -= 1;
       return this.chuta(f, ang, CHUTE);
@@ -10528,8 +10528,8 @@ var Game = class {
     f.reveal = Math.max(f.reveal, 0.7);
     f.combat = 0;
     f.inv = 0;
-    const bote = f.sumi > 0 ? 2 : 1;
-    f.sumi = 0;
+    const bote = f.sumi > 0 || f.forte > 0 ? 2 : 1;
+    f.sumi = f.forte = 0;
     this.ev.push({ e: "atk", id: f.id, key: f.key, x: f.x, y: f.y, ang });
     const am = f.amb >= 0.7 ? 1.4 : 1;
     f.amb = 0;
@@ -10549,7 +10549,7 @@ var Game = class {
     this.lobs.push({ id: UID++, x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: o.T * (0.65 + 0.35 * d / 8), team: f.team, src: f, ...o, T0: o.T });
   }
   super(f, ang, dist) {
-    if (f.sc < 1 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.jet || f.charm || f.air || f.spin || f.wind || f.eng || f.boca) return false;
+    if (f.sc < 1 || f.mundo || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.jet || f.charm || f.air || f.spin || f.wind || f.eng || f.boca) return false;
     if (this.ball?.dono === f) {
       f.sc = 0;
       this.ev.push({ e: "bomba", x: f.x, y: f.y, id: f.id });
@@ -10753,7 +10753,7 @@ var Game = class {
       }
       f.mundo = z;
       f.ammo = 3;
-      this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id });
+      this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id, q: [f.i, ...l.map((g) => g.i)] });
     } else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
       const k = formPick(f, ang, dist), T = s.T;
@@ -10830,7 +10830,7 @@ var Game = class {
   }
   // truque: botão novo, três vezes por partida, com um descanso no meio
   truque(f, ang, dist) {
-    if (!(f.ex & 2) || f.tu <= 0 || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
+    if (f.mundo?.so || !(f.ex & 2) || f.tu <= 0 || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
     const k = f.h.form || f.key, m = this.mul(f), per = (r) => [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !(t.inv > 0) && hyp(t.x - f.x, t.y - f.y) < r + t.r);
     const D = clamp(dist ?? 3, 1, TQD[k][0]);
     let trocou = 0;
@@ -10908,13 +10908,23 @@ var Game = class {
     return true;
   }
   // Avesso: some, duplica, troca de corpo e puxa para a outra dimensão
+  // Dimensão Espelhada: só ele entra e some para todo mundo. Usa a mesma carga do especial; apertar de novo volta antes
   some(f) {
-    if (!f.h.h3 || f.s3 > 0 || !f.alive || f.stun > 0 || f.eng || f.cas || f.air) return false;
-    f.s3 = S3C;
-    f.sumi = 3.5;
+    if (!f.h.h3 || !f.alive || f.stun > 0 || f.eng || f.cas || f.air) return false;
+    const z = f.mundo;
+    if (z?.so) {
+      if (z.T - z.t < 0.6) return false;
+      z.t = 0;
+      return true;
+    }
+    if (f.dim || f.sc < 1 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
+    f.sc = 0;
+    f.dim = f.mundo = { id: UID++, so: 1, t: SOT, T: SOT, l: [], x: f.x, y: f.y, r: 99 };
+    f.burn = f.ven = f.corte = null;
+    f.slowT = 0;
     f.reveal = 0;
-    f.haste = Math.max(f.haste, 1.5);
-    this.ev.push({ e: "tru", id: f.id, x: f.x, y: f.y, k: "sumico" });
+    f.ai.tg = null;
+    this.ev.push({ e: "mundo", so: 1, x: f.x, y: f.y, id: f.id, q: [f.i] });
     return true;
   }
   // rival ao alcance da faca, na direção do golpe
@@ -10970,12 +10980,18 @@ var Game = class {
       if (!z) continue;
       z.t -= dt;
       z.l = z.l.filter((t) => t.alive && t.dim === z);
-      if (z.t <= 0 || !f.alive || !z.l.length) {
+      if (z.t <= 0 || !f.alive || !z.so && !z.l.length) {
+        const q = [f, ...z.l].map((g) => g.i);
         for (const g of [f, ...z.l]) if (g.dim === z) g.dim = null;
         f.dim = f.mundo = null;
-        this.ev.push({ e: "volta", x: f.x, y: f.y, id: f.id });
+        if (z.so && f.alive) {
+          f.forte = 4;
+          f.ammo = 3;
+        }
+        this.ev.push({ e: "volta", x: f.x, y: f.y, id: f.id, q });
         continue;
       }
+      if (z.so) continue;
       for (const t of z.l) {
         t.slow = 0.38;
         t.slowT = 0.3;
@@ -11097,7 +11113,7 @@ var Game = class {
     this.mundos(dt);
     for (let i = 0; i < this.fs.length; i++) for (let j = i + 1; j < this.fs.length; j++) {
       const a = this.fs[i], b = this.fs[j];
-      if (!a.alive || !b.alive || a.leap || b.leap) continue;
+      if (!a.alive || !b.alive || a.leap || b.leap || dm(a) !== dm(b)) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy);
       if (d < 0.8 && d > 1e-3) {
         const p = (0.8 - d) * 0.25;
@@ -11272,7 +11288,7 @@ var Game = class {
       return;
     }
     f.sc = Math.min(1, f.sc + dt * (f.dummy ? 0 : this.mode === "treino" ? 0.2 : f.boss ? 0.07 : 0) * (this.moon ? 2 : 1));
-    for (const k of ["faca", "s3", "trc", "tc", "fur", "cego", "gelo", "preso", "gig", "sumi", "raiva", "dance", "lig", "rez", "armor", "conf", "stun", "slowT", "haste", "reveal", "inv", "dodge", "dodgeT", "shootT", "face"]) if (f[k] > 0) f[k] -= dt;
+    for (const k of ["faca", "s3", "trc", "tc", "fur", "cego", "gelo", "preso", "gig", "sumi", "forte", "raiva", "dance", "lig", "rez", "armor", "conf", "stun", "slowT", "haste", "reveal", "inv", "dodge", "dodgeT", "shootT", "face"]) if (f[k] > 0) f[k] -= dt;
     if (f.inf) {
       f.ammo = 3;
       f.sc = 1;
@@ -11530,28 +11546,30 @@ var Game = class {
       f.ga = null;
     }
     f.bush = this.tile(f.x, f.y) === 4 && !f.leap && !f.h.fly;
-    for (const it of this.items) if (it.age > 0.45 && !it.got && !f.leap && hyp(it.x - f.x, it.y - f.y) < 0.95) {
-      if (it.k === "faca") {
-        if (it.own === f && dm(it.own) === dm(f)) {
-          it.got = f;
-          f.faca = 8;
-          this.ev.push({ e: "pick", k: "faca", x: it.x, y: it.y, id: f.id });
+    if (!f.mundo?.so) {
+      for (const it of this.items) if (it.age > 0.45 && !it.got && !f.leap && hyp(it.x - f.x, it.y - f.y) < 0.95) {
+        if (it.k === "faca") {
+          if (it.own === f && dm(it.own) === dm(f)) {
+            it.got = f;
+            f.faca = 8;
+            this.ev.push({ e: "pick", k: "faca", x: it.x, y: it.y, id: f.id });
+          }
+          continue;
         }
-        continue;
+        if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && f.hp >= f.maxHp) continue;
+        it.got = f;
+        if (it.k === "luz") f.carry++;
+        else if (it.k === "caju") this.heal(f, f.maxHp * 0.4, f);
+        else {
+          f.power++;
+          const m = f.hpBase * 0.1;
+          f.maxHp += m;
+          f.hp += m;
+        }
+        this.ev.push({ e: "pick", k: it.k, x: it.x, y: it.y, id: f.id });
       }
-      if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && f.hp >= f.maxHp) continue;
-      it.got = f;
-      if (it.k === "luz") f.carry++;
-      else if (it.k === "caju") this.heal(f, f.maxHp * 0.4, f);
-      else {
-        f.power++;
-        const m = f.hpBase * 0.1;
-        f.maxHp += m;
-        f.hp += m;
-      }
-      this.ev.push({ e: "pick", k: it.k, x: it.x, y: it.y, id: f.id });
     }
-    if (this.lamp && f.carry) {
+    if (this.lamp && f.carry && !f.mundo?.so) {
       const l = this.lamp[f.team];
       if (hyp(l.x - f.x, l.y - f.y) < 2.1) {
         f.depT -= dt;
@@ -12122,7 +12140,7 @@ var Game = class {
     }
     if (!o) {
       let bd = 99;
-      for (const f of this.fs) if (f.alive && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
+      for (const f of this.fs) if (f.alive && !f.mundo?.so && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
         const d = hyp(b.x - f.x, b.y - f.y);
         if (d < f.r + b.r + 0.18 && d < bd) {
           bd = d;
@@ -12249,7 +12267,7 @@ var Game = class {
         this.ev.push({ e: "zmove", x: this.zone.x, y: this.zone.y });
       }
       const n = [0, 0];
-      for (const f of this.fs) if (f.alive && hyp(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n[f.team]++;
+      for (const f of this.fs) if (f.alive && !f.mundo?.so && hyp(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n[f.team]++;
       this.zone.n = n;
       this.zone.own = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1;
       if (this.zone.own >= 0) {
@@ -12527,7 +12545,7 @@ var Game = class {
     }
     b.desv = Math.max(0, (b.desv || 0) - dt);
     let tg = b.tg;
-    if (tg && (!tg.alive || tg.type === "f" && !this.visible(tg, f.team))) tg = b.tg = null;
+    if (tg && (!tg.alive || dm(tg) !== dm(f) || tg.type === "f" && !this.visible(tg, f.team))) tg = b.tg = null;
     let gx = 0, gy = 0;
     if (b.path && b.path.length) {
       while (b.path.length > 1 && hyp(b.path[0][0] - f.x, b.path[0][1] - f.y) < 0.45) b.path.shift();
@@ -12627,9 +12645,7 @@ var Game = class {
         else use = d < s.range * 0.85 && (ok || s.kind === "lobzone");
         if (use) out.sup = { ang: s.kind === "form" ? f.hp < f.maxHp * 0.4 ? 0 : d > 4 ? -1.57 : this.r() < 0.5 ? 3.14 : 1.57 : a, dist: s.kind === "totem" ? 1.6 : d };
       }
-      if (f.h.h3 && tg.type === "f") {
-        if (!(f.s3 > 0) && (b.low || d > 5) && this.r() < dt * (0.2 + df * 0.6)) out.su3 = 1;
-      }
+      if (f.h.h3 && tg.type === "f" && !f.dim && f.sc >= 1 && b.low && this.r() < dt * (0.6 + df)) out.su3 = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
         const K = f.h.form || f.key, u = { avesso: f.clone ? f.hp < f.maxHp * 0.4 && f.clone.hp > f.clone.maxHp * 0.5 : d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, eclipse: b.low || d > 4 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
@@ -12722,7 +12738,7 @@ function poder(G, a, f) {
   else if (a === "cura") {
     if (f.alive) G.heal(f, f.maxHp, f);
   } else if (a === "sc") {
-    f.s3 = f.trc = 0;
+    f.trc = 0;
     f.sc = 1;
     f.fu = 1;
     f.tu = TQU;
@@ -12824,7 +12840,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     i: G.items.map((i) => [i.id, i.k === "luz" ? 0 : i.k === "caju" ? 2 : i.k === "faca" ? 3 : 1, X(i.x), X(i.y)]),
     bk: G.broken || ""
   };
-  const dz = G.fs.flatMap((f, i) => f.mundo ? [[i, X(f.mundo.x), X(f.mundo.y)]] : []);
+  const dz = G.fs.flatMap((f, i) => f.mundo ? [[i, X(f.mundo.x), X(f.mundo.y), f.mundo.so || 0]] : []);
   if (dz.length) s.dm = dz;
   if (G.crates.length || G.M.sob) s.k = G.crates.map((c) => [c.n, R(c.hp / c.maxHp * 100)]);
   if (G.zone) s.zn = [X(G.zone.x), X(G.zone.y), G.zone.own ?? -1];
