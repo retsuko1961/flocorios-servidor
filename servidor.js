@@ -9148,20 +9148,20 @@ var HEROES = {
     name: "Avesso",
     title: "O do outro lado",
     role: "Trapaceiro",
-    hp: 3e3,
-    speed: 4,
-    reload: 1.7,
+    hp: 3400,
+    speed: 4.1,
+    reload: 1.65,
     w: 1,
-    mec: ["Corpo trocado", "Com o clone por perto, um toque r\xE1pido no ataque troca voc\xEA de corpo com ele."],
-    pro: "Aparece nas costas, some e bate em dobro com o clone.",
-    con: "Os amuletos ficam com o clone: se ele cair, voc\xEA perde todos.",
-    superCost: 7800,
-    ideal: 4.2,
-    desc: "Saiu de um espelho velho, costurado pela metade. Acertou a bola, ele aparece nas suas costas e deixa um clone na sua frente.",
-    atk: { name: "Bola de Espelho", kind: "shot", speed: 15, range: 7.2, dmg: 700, r: 0.27, art: "esp", txt: "Acertou um rival, voc\xEA vai para as costas dele e um clone nasce na frente. O clone s\xF3 some se morrer." },
-    sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.2, T: 5.5, txt: "Leva at\xE9 dois rivais de perto para outra dimens\xE3o. L\xE1 ningu\xE9m de fora bate nem apanha: voc\xEA fica mais forte e mais r\xE1pido, e eles ficam lentos." },
-    h2: { name: "Espelho", txt: "O espelho solta uma faca no ch\xE3o. Pegou, voc\xEA bate mais forte por 8 segundos. Quem voc\xEA acerta fica lento e sangra: perde metade do golpe, depois metade da metade, at\xE9 acabar." },
-    h3: { name: "Sumi\xE7o", txt: "Fica invis\xEDvel por 3 segundos e meio. Atacar mostra voc\xEA." },
+    mec: ["Sangramento", "Todo golpe dele deixa o rival lento e sangrando: perde metade do golpe, depois metade da metade, at\xE9 acabar."],
+    pro: "Bate em dupla com o clone e faz sangrar.",
+    con: "De longe o golpe \xE9 mais fraco.",
+    superCost: 7500,
+    ideal: 1.9,
+    desc: "Saiu de um espelho velho, costurado pela metade. Corta com uma faca de espelho e chama o outro lado dele para bater junto.",
+    atk: { name: "Faca de Espelho", kind: "shot", speed: 15, range: 7, dmg: 720, r: 0.28, art: "esp", perto: { range: 2.5, arc: 1.9, dmg: 900, kb: 0.8 }, txt: "De perto, corta com a faca. De longe, atira um caco de espelho, mais fraco. Os dois fazem sangrar." },
+    sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para outra dimens\xE3o. Ningu\xE9m entra e ningu\xE9m sai. L\xE1 dentro eles ficam lentos, batem mais fraco e perdem vida sem parar, e voc\xEA fica mais forte e mais r\xE1pido." },
+    h2: { name: "Outro Lado", txt: "Chama o clone, que bate logo depois de voc\xEA e s\xF3 some se morrer. Com ele vivo, o mesmo bot\xE3o troca voc\xEAs de lugar e de vida." },
+    h3: { name: "Sumi\xE7o", txt: "Fica invis\xEDvel por 3 segundos e meio. O pr\xF3ximo golpe sai mais forte e mostra voc\xEA." },
     pal: { body: "#7a4fd0", dark: "#1fa99b", light: "#ffe9c4", accent: "#ffc21f", eye: "#ffc21f" },
     alt: { body: "#1fa99b", dark: "#7a4fd0", light: "#ffe9c4", accent: "#ff5a8a", eye: "#ff5a8a" }
   },
@@ -9390,9 +9390,9 @@ var HEROES = {
     name: "Eclipse",
     title: "A noite inteira em um s\xF3 corpo",
     role: "Secreto",
-    hp: 4400,
+    hp: 3400,
     speed: 4.1,
-    reload: 1.4,
+    reload: 1.65,
     w: 2,
     swim: true,
     mec: ["Ca\xE7ada do c\xE9u", "Derrubar algu\xE9m transformado aumenta o tempo da forma. Quem usa tr\xEAs bichos diferentes na partida libera o Eclipse Pleno."],
@@ -9486,7 +9486,7 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 4200,
+    superCost: 7500,
     ideal: 1.9,
     desc: "",
     atk: { name: "Borduna", kind: "melee", range: 2.9, arc: 1.5, dmg: 930, wind: 0.13, art: "claw", txt: "" },
@@ -9564,7 +9564,7 @@ var lado = (ang) => {
   });
   return b;
 };
-var EVP = { avesso: ["Espelho quebrado", "O Avesso ganha a faca na hora, e o especial dele enche pela metade."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "Os queixadas atropelam o mapa inteiro."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
+var EVP = { avesso: ["Espelho quebrado", "O clone aparece na hora, e o especial do Avesso enche pela metade."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "Os queixadas atropelam o mapa inteiro."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
 var LUA = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 0.86 }, saci: { s: 0.92 } };
 var formPick = (f, ang, d) => {
   const m = f.ml || 0;
@@ -10230,10 +10230,8 @@ var Game = class {
     {
       const a = src?.owner || src;
       if (a?.fur > 0) d *= 1.12;
-      if (a?.faca > 0 && !o.dot) {
-        d *= 1.22;
-      }
-      if (a?.mundo) d *= 1.15;
+      if (a?.mundo) d *= 1.2;
+      else if (a?.dim) d *= 0.7;
       if (t.fur > 0) d *= 0.9;
       if (tem(a, "sangue") && a.hp < a.maxHp * 0.5) d *= 1.2;
       if (a?.key === "boitata" && t.burn && !o.dot) d *= 1.25;
@@ -10251,7 +10249,7 @@ var Game = class {
     t.hp -= d;
     {
       const a = src?.owner || src;
-      if (a?.faca > 0 && a !== t && !o.dot && t.type === "f" && d < 99999) {
+      if (a?.key === "avesso" && a !== t && !o.dot && !o.sup && t.type === "f" && d < 99999) {
         const m = d * 0.5;
         if (!t.corte || m >= t.corte.d) t.corte = { n: 1, d: m, src: a };
         t.slow = Math.max(t.slowT > 0 ? t.slow : 0, 0.3);
@@ -10335,8 +10333,10 @@ var Game = class {
       return;
     }
     if (t.av) {
-      this.drop("amuleto", t.x, t.y, t.power || 0);
-      if (t.owner.clone === t) t.owner.clone = null;
+      if (t.owner.clone === t) {
+        t.owner.clone = null;
+        t.owner.tc = Math.max(t.owner.tc || 0, 9);
+      }
       return;
     }
     if (t.type !== "f") return;
@@ -10515,7 +10515,6 @@ var Game = class {
     this.livra(b);
   }
   attack(f, ang, dist) {
-    if (dist === 0 && f.clone && this.corpo(f)) return true;
     if (f.ammo < 1 || f.shootT > 0 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.wind || f.jet || f.charm || f.air || f.spin || f.eng || f.boca) return false;
     if (this.ball?.dono === f) {
       f.ammo -= 1;
@@ -10534,10 +10533,12 @@ var Game = class {
     this.ev.push({ e: "atk", id: f.id, key: f.key, x: f.x, y: f.y, ang });
     const am = f.amb >= 0.7 ? 1.4 : 1;
     f.amb = 0;
-    if (a.kind === "shot") {
-      this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
-      if (f.key === "avesso") this.ps.at(-1).troca = 1;
-    } else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
+    if (a.perto) {
+      if (this.perto(f, ang)) f.wind = { t: 0.09, ang, m: bote, a: a.perto };
+      else this.shot(f, ang, bote > 1 ? { ...a, dmg: a.dmg * 1.5 } : a);
+      if (f.clone) f.clone.fila = 0.28;
+    } else if (a.kind === "shot") this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
+    else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
     else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote };
     else if (a.kind === "lob") this.lob(f, ang, clamp(dist ?? a.range, 1, a.range), { T: a.T, r: a.r, dmg: a.dmg * this.mul(f), art: a.art });
@@ -10739,12 +10740,12 @@ var Game = class {
         this.ev.push({ e: "nhac", x: b.x, y: b.y, id: f.id });
       }
     } else if (s.kind === "mundo") {
-      const l = [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !t.boss && !t.dim && !(t.inv > 0) && !t.cas && !t.air && hyp(t.x - f.x, t.y - f.y) < s.r + t.r).sort((a, b) => hyp(a.x - f.x, a.y - f.y) - hyp(b.x - f.x, b.y - f.y)).slice(0, 2);
+      const l = [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !t.boss && !t.dim && !(t.inv > 0) && !t.cas && !t.air && hyp(t.x - f.x, t.y - f.y) < s.r + t.r);
       if (!l.length) {
         f.sc = 0.6;
         return true;
       }
-      const z = { id: UID++, t: s.T * (fz ? 1.4 : 1), l, x: f.x, y: f.y, r: s.r + 0.6 };
+      const z = { id: UID++, n: 0.5, m, t: s.T * (fz ? 1.4 : 1), l, x: f.x, y: f.y, r: s.r + 0.6 };
       if (fz && f.clone) f.clone.hp = f.clone.maxHp;
       for (const g of [f, ...l]) {
         g.dim = z;
@@ -10832,10 +10833,12 @@ var Game = class {
     if (!(f.ex & 2) || f.tu <= 0 || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
     const k = f.h.form || f.key, m = this.mul(f), per = (r) => [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !(t.inv > 0) && hyp(t.x - f.x, t.y - f.y) < r + t.r);
     const D = clamp(dist ?? 3, 1, TQD[k][0]);
+    let trocou = 0;
     if (k === "avesso") {
-      const a = f.mv > 0.6 ? Math.atan2(f.vy, f.vx) : ang, [x, y] = this.free(clamp(f.x + Math.cos(a) * 1.7, 0.6, this.W - 0.6), clamp(f.y + Math.sin(a) * 1.7, 0.6, this.H - 0.6));
-      for (const i of this.items) if (i.own === f) i.got = 1;
-      this.items.push({ id: UID++, k: "faca", own: f, x, y, fx: f.x, fy: f.y, age: 0 });
+      if (f.clone) {
+        if (!this.corpo(f)) return false;
+        trocou = 1;
+      } else this.chama(f, ang, dist);
     } else if (k === "saci") {
       let b = null, bd = 8.5;
       for (const t of per(8)) if (!t.boss && this.visible(t, f.team) && !t.leap && !t.air && !t.cas) {
@@ -10899,7 +10902,7 @@ var Game = class {
       f.haste = Math.max(f.haste, 3);
     }
     if (k !== "avesso") f.tu--;
-    f.tc = TQC;
+    f.tc = trocou ? 4 : k === "avesso" ? 1.5 : TQC;
     f.combat = Math.min(f.combat, 2);
     this.ev.push({ e: "tru", id: f.id, x: f.x, y: f.y, k });
     return true;
@@ -10914,43 +10917,35 @@ var Game = class {
     this.ev.push({ e: "tru", id: f.id, x: f.x, y: f.y, k: "sumico" });
     return true;
   }
-  duplica(f, t, p) {
-    if (!f.alive || f.leap || f.dash || f.eng || f.cas || f.air || f.stun > 0) return;
-    const a = Math.atan2(t.y - f.y, t.x - f.x), bom = (x, y) => x > 0.6 && y > 0.6 && x < this.W - 0.6 && y < this.H - 0.6 && !this.solid(x, y) && this.los(t.x, t.y, x, y, true), pt = (k2) => {
-      for (const o of [0, 0.5, -0.5, 1, -1]) for (const r of [1.35, 1]) {
-        const x = t.x + Math.cos(a + o) * r * k2, y = t.y + Math.sin(a + o) * r * k2;
-        if (bom(x, y)) return [x, y];
-      }
-      return null;
-    }, c = pt(1);
-    if (!c) return;
-    const fr = pt(-1) || [f.x, f.y], x0 = f.x, y0 = f.y;
-    f.x = f.px = c[0];
-    f.y = f.py = c[1];
-    f.kx = f.ky = 0;
-    f.ang = a + Math.PI;
-    f.face = 0.4;
-    f.inv = Math.max(f.inv, 0.25);
-    f.ai.path = null;
-    if (this.ball?.dono === f) this.solta(f);
-    this.ev.push({ e: "troca", x: x0, y: y0, lx: f.x, ly: f.y, id: f.id });
-    if (f.clone) return;
-    const pw = f.power;
-    f.power = 0;
-    const mx = f.hpBase * 0.5 * (1 + 0.1 * pw);
-    if (pw) {
-      const q = f.hp / f.maxHp;
-      f.maxHp = f.hpBase;
-      f.hp = Math.max(1, f.maxHp * q);
+  // rival ao alcance da faca, na direção do golpe
+  perto(f, ang) {
+    const q = f.h.atk.perto;
+    for (const t of this.foes(f.team)) {
+      const d = hyp(t.x - f.x, t.y - f.y);
+      if (d < q.range + t.r - 0.1 && (d < 0.8 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), ang)) < q.arc / 2 + 0.1) && this.los(f.x, f.y, t.x, t.y)) return t;
     }
-    const k = { id: UID++, type: "t", mk: 1, av: 1, team: f.team, owner: f, x: fr[0], y: fr[1], r: 0.42, hp: mx, maxHp: mx, alive: true, cd: 0.5, dmg: 0, ang: a, life: 1e9, power: pw, vx: 0, vy: 0 };
+    return null;
+  }
+  // chama o clone: ele fica até morrer, com a mesma força, e bate logo depois de você
+  chama(f, ang, dist) {
+    const a = dist === 0 && f.mv > 0.6 ? Math.atan2(f.vy, f.vx) : ang;
+    let c = null;
+    for (const o of [0, 0.7, -0.7, 1.5, -1.5, 3.1]) {
+      const x = f.x + Math.cos(a + o) * 1.3, y = f.y + Math.sin(a + o) * 1.3;
+      if (x > 0.6 && y > 0.6 && x < this.W - 0.6 && y < this.H - 0.6 && !this.solid(x, y)) {
+        c = [x, y];
+        break;
+      }
+    }
+    c ||= [f.x, f.y];
+    const mx = f.hpBase * 0.42 * (1 + 0.1 * f.power), k = { id: UID++, type: "t", mk: 1, av: 1, team: f.team, owner: f, x: c[0], y: c[1], r: 0.42, hp: mx, maxHp: mx, alive: true, cd: 0.6, dmg: 0, ang: a, life: 1e9, power: f.power, vx: 0, vy: 0 };
     this.totems.push(k);
     f.clone = k;
+    this.ev.push({ e: "troca", x: f.x, y: f.y, lx: k.x, ly: k.y, id: f.id });
   }
   corpo(f) {
     const c = f.clone;
-    if (!c?.alive || f.trc > 0 || f.stun > 0 || f.leap || f.dash || f.eng || f.cas || f.air || f.charm || hyp(c.x - f.x, c.y - f.y) > 7) return false;
-    f.trc = 2.5;
+    if (!c?.alive || f.stun > 0 || f.leap || f.dash || f.eng || f.cas || f.air || f.charm || hyp(c.x - f.x, c.y - f.y) > 9) return false;
     const x = f.x, y = f.y, q = f.hp / f.maxHp, u = c.hp / c.maxHp, p = f.power;
     this.ev.push({ e: "troca", x, y, lx: c.x, ly: c.y, id: f.id });
     f.x = f.px = c.x;
@@ -10959,11 +10954,9 @@ var Game = class {
     c.y = y;
     f.kx = f.ky = 0;
     f.ai.path = null;
-    f.power = c.power;
     c.power = p;
-    f.maxHp = f.hpBase * (1 + 0.1 * f.power);
     f.hp = Math.max(1, f.maxHp * u);
-    c.maxHp = f.hpBase * 0.5 * (1 + 0.1 * p);
+    c.maxHp = f.hpBase * 0.42 * (1 + 0.1 * p);
     c.hp = Math.max(1, c.maxHp * q);
     f.burn = f.ven = f.corte = f.kazo = null;
     if (this.ball?.dono === f) this.solta(f);
@@ -10987,6 +10980,11 @@ var Game = class {
         t.slow = 0.38;
         t.slowT = 0.3;
         t.reveal = 0.3;
+      }
+      z.n -= dt;
+      if (z.n <= 0) {
+        z.n += 0.5;
+        for (const t of [...z.l]) this.hurt(t, f.h.sup.dmg * z.m, f, { dot: true, sup: true });
       }
       for (const g of [f, ...z.l]) {
         const dx = g.x - z.x, dy = g.y - z.y, d = hyp(dx, dy);
@@ -11153,7 +11151,7 @@ var Game = class {
         f.haste = Math.max(f.haste, 6);
         f.armor = Math.max(f.armor, 4);
       } else if (k === "avesso") {
-        f.faca = 8;
+        if (!f.clone) this.chama(f, f.ang);
         f.sc = Math.min(1, f.sc + 0.5);
       } else if (k === "curupira") {
         f.haste = Math.max(f.haste, 6);
@@ -11380,7 +11378,7 @@ var Game = class {
     if (f.wind) {
       f.wind.t -= dt;
       if (f.wind.t <= 0) {
-        const a = f.h.atk, g = f.wind.ang, bt = f.wind.m || 1, al = f.gig > 0 ? 1.35 : 1;
+        const a = f.wind.a || f.h.atk, g = f.wind.ang, bt = f.wind.m || 1, al = f.gig > 0 ? 1.35 : 1;
         f.wind = null;
         this.ev.push({ e: "claw", x: f.x, y: f.y, ang: g, r: a.range * al, arc: a.arc, id: f.id });
         if (this.ball) {
@@ -11585,8 +11583,10 @@ var Game = class {
     const d = hyp(q.x - t.x, q.y - t.y) || 1;
     t.ang = Math.atan2(q.y - t.y, q.x - t.x);
     const lv = this.los(t.x, t.y, q.x, q.y);
-    if (d > (b ? lv ? 3.2 : 0.9 : 2.4)) {
-      const v = 3.7 * SPD * dt;
+    t.power = o.power;
+    if (t.fila > 0 && (t.fila -= dt) <= 0) t.cd = 0;
+    if (d > (b ? lv ? 1.7 : 0.9 : 2)) {
+      const v = 4.2 * SPD * dt;
       let ux = (q.x - t.x) / d, uy = (q.y - t.y) / d;
       const ok = (x, y) => !this.solid(x + Math.sign(ux) * 0.3, y) && !this.solid(x, y + Math.sign(uy) * 0.3);
       t.pt = (t.pt || 0) - dt;
@@ -11607,12 +11607,16 @@ var Game = class {
       if (ok(nx, t.y)) t.x = nx;
       if (ok(t.x, ny)) t.y = ny;
     }
-    if (b && lv && d < 7 && t.cd <= 0) {
-      t.cd = 2.9;
-      const a = o.h.form || o.key !== "avesso" ? HEROES.avesso.atk : o.h.atk;
-      this.ev.push({ e: "atk", id: o.id, key: "avesso", x: t.x, y: t.y, ang: t.ang });
-      this.shot({ ...o, x: t.x, y: t.y, power: t.power }, t.ang, { ...a, dmg: a.dmg * 0.45 });
-      this.ps.at(-1).src = o;
+    if (b && lv && d < 7 && t.cd <= 0 && !(t.fila > 0)) {
+      t.cd = 2.4;
+      const a = HEROES.avesso.atk, q2 = a.perto;
+      if (d < q2.range + 0.3) {
+        this.ev.push({ e: "claw", x: t.x, y: t.y, ang: t.ang, r: q2.range, arc: q2.arc });
+        this.hurt(b, q2.dmg * 0.38 * this.mul(o), o, { knock: 0.5, ka: t.ang });
+      } else {
+        this.shot({ ...o, x: t.x, y: t.y }, t.ang, { ...a, dmg: a.dmg * 0.38 });
+        this.ps.at(-1).src = o;
+      }
     }
   }
   // a boca da barriga: mastiga, depois cospe para onde ele está virado
@@ -11882,7 +11886,6 @@ var Game = class {
           t.reveal = p.charm;
           this.ev.push({ e: "song", x: t.x, y: t.y, r: 1.8 });
         }
-        if (p.troca && t.type === "f") this.duplica(p.src, t, p);
         if (!p.pierce) {
           p.dead = true;
           break;
@@ -12626,16 +12629,9 @@ var Game = class {
       }
       if (f.h.h3 && tg.type === "f") {
         if (!(f.s3 > 0) && (b.low || d > 5) && this.r() < dt * (0.2 + df * 0.6)) out.su3 = 1;
-        if (f.clone && !(f.trc > 0) && f.hp < f.maxHp * 0.4 && f.clone.hp > f.clone.maxHp * 0.5 && this.r() < dt * (1 + df * 2)) out.fire = { ang: 0, dist: 0 };
-        const it = f.faca > 0 ? null : this.items.find((i) => i.own === f);
-        if (it && hyp(it.x - f.x, it.y - f.y) < 5) {
-          const e = hyp(it.x - f.x, it.y - f.y) || 1;
-          out.mx = (it.x - f.x) / e;
-          out.my = (it.y - f.y) / e;
-        }
       }
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
-        const K = f.h.form || f.key, u = { avesso: d < 7 && !(f.faca > 0), saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, eclipse: b.low || d > 4 }[K];
+        const K = f.h.form || f.key, u = { avesso: f.clone ? f.hp < f.maxHp * 0.4 && f.clone.hp > f.clone.maxHp * 0.5 : d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, eclipse: b.low || d > 4 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
       }
       if (f.dz === 1 && d < 7) out.deus = true;
@@ -13438,6 +13434,119 @@ var podeVer = (u, r) => r.st === "play" && !!r.G && (ehAdm(u) || !r.pv || r.mem.
 var lob = (r) => {
   r.lk = "";
 };
+var eqs = /* @__PURE__ */ new Map();
+var eqCabe = (k) => {
+  const M2 = MODES[k];
+  return M2.per ? 1 : M2.sob ? M2.sob : 3;
+};
+var eqH = (u) => {
+  const h = okHero(u.p.h);
+  return h === "eclipse" && !ehAdm(u) ? "saci" : h;
+};
+var eqM = (u) => [u.id, okName(u.p.n), eqH(u), okSkin(u.p.k), clean(u.p.fc, 6), Math.max(0, Math.min(99999, +u.p.tt || 0)), u.room?.st === "play" ? 1 : 0];
+function eqT(e) {
+  const k = { cod: e.cod, own: e.own, mode: e.mode, m: e.m.map(eqM) }, s = JSON.stringify({ t: "eq", e: k });
+  if (s === e.l) return;
+  e.l = s;
+  for (const u of e.m) send(u, s);
+}
+function eqSai(u) {
+  const e = u.tm;
+  if (!e) return;
+  u.tm = null;
+  e.m = e.m.filter((x) => x !== u);
+  send(u, { t: "eq", e: null });
+  if (!e.m.length) return eqs.delete(e.cod);
+  if (e.own === u.id) e.own = e.m[0].id;
+  eqT(e);
+}
+var salaRap = (mode, own) => {
+  if (rooms.size >= 100) return null;
+  let c;
+  do
+    c = "s" + code(5).toLowerCase();
+  while (rooms.has(c));
+  const r = { name: c, rap: 1, rn: 0, t0: now() + (+process.env.ESPERA || 12), mode, own, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0 };
+  rooms.set(c, r);
+  return r;
+};
+var grupos = (r) => {
+  const g = /* @__PURE__ */ new Map();
+  for (const u of r.mem) {
+    const k = u.tm || u;
+    g.set(k, [...g.get(k) || [], u]);
+  }
+  return [...g.values()].sort((a, b) => b.length - a.length);
+};
+var lados = (r, s) => {
+  const L2 = [[], []];
+  for (const g of grupos(r)) {
+    const i = L2[0].length <= L2[1].length ? 0 : 1, k = L2[i].length + g.length <= s ? i : L2[1 - i].length + g.length <= s ? 1 - i : -1;
+    if (k < 0) return null;
+    L2[k].push(...g);
+  }
+  return L2;
+};
+function eqVai(u) {
+  const e = u.tm, no = (c) => send(u, { t: "eqno", c });
+  if (!e || e.own !== u.id) return;
+  e.m = e.m.filter((x) => x.ws || now() - x.off < 20);
+  const n = e.m.length;
+  if (n > eqCabe(e.mode)) return no("grande");
+  if (e.m.some((x) => x.room)) return no("ocupado");
+  let r = [...rooms.values()].find((r2) => {
+    if (!r2.rap || r2.st !== "lobby" || r2.mode !== e.mode || r2.mem.length + n > cap(r2.mode) || e.m.some((x) => r2.ban.has(x.id))) return false;
+    if (MODES[r2.mode].sob || r2.mode === "chefe") return true;
+    return !!lados({ mem: [...r2.mem, ...e.m] }, cap(r2.mode) / 2);
+  });
+  r ||= salaRap(e.mode, u.id);
+  if (!r) return no("full");
+  for (const x of e.m) {
+    if (x.ve) larga(x);
+    x.rp = { n: x.p.n, h: x.p.h, k: x.p.k, fc: x.p.fc };
+    r.mem.push(x);
+    x.room = r;
+    send(x, { t: "eqgo", rm: r.name });
+  }
+  r.t0 = Math.max(r.t0, now() + 9);
+  lob(r);
+  e.l = "";
+  eqT(e);
+}
+function eqMsg(u, m) {
+  const a = m.a;
+  if (a === "cria") {
+    if (!u.tm) {
+      let c;
+      do
+        c = code(5);
+      while (eqs.has(c));
+      const e = { cod: c, own: u.id, mode: Object.hasOwn(MODES, m.mode) && eqCabe(m.mode) > 1 && m.mode !== "treino" ? m.mode : "rabo", m: [u] };
+      eqs.set(c, e);
+      u.tm = e;
+    }
+    u.tm.l = "";
+    eqT(u.tm);
+  } else if (a === "entra") {
+    const e = eqs.get(clean(m.c, 5));
+    if (!e) return send(u, { t: "eqno", c: "missing" });
+    if (e === u.tm) return;
+    if (e.m.length >= 3) return send(u, { t: "eqno", c: "cheia" });
+    eqSai(u);
+    e.m.push(u);
+    u.tm = e;
+    eqT(e);
+  } else if (a === "sai") eqSai(u);
+  else if (u.tm && u.tm.own === u.id) {
+    if (a === "modo" && Object.hasOwn(MODES, m.mode) && m.mode !== "treino") {
+      u.tm.mode = m.mode;
+      eqT(u.tm);
+    } else if (a === "tira") {
+      const x = u.tm.m.find((x2) => x2.id === m.id);
+      if (x && x !== u) eqSai(x);
+    } else if (a === "vai") eqVai(u);
+  }
+}
 function bal(r) {
   const b = r ? r.bl : S.bal;
   if (bal.last !== b) {
@@ -13460,11 +13569,15 @@ function begin(r) {
     const n = r.mem.length;
     if (r.mode === "chefe") pl = [...pl.slice(0, n), pl.at(-1)];
     else if (M2.team && !M2.per) {
-      pl.length = n + n % 2;
+      let s = Math.min(3, Math.max(Math.ceil(n / 2), grupos(r)[0].length));
+      while (s < 3 && !lados(r, s)) s++;
+      pl.length = s * 2;
       pl.forEach((p, i) => p.team = i % 2);
     } else if (!M2.team && !r.rap) pl.length = n;
   }
   const seed = 1 + Math.random() * 1e8 | 0, map = Math.random() * 6 | 0;
+  r.lado = /* @__PURE__ */ new Map();
+  if (M2.team && !M2.per && r.mode !== "chefe") lados(r, pl.filter((p) => !p.team).length)?.forEach((l, i) => l.forEach((u) => r.lado.set(u.id, i)));
   r.G = new Game({ mode: r.mode, players: pl, dif: 1, net: true, seed, map, count: 4, rank: !!r.rk });
   r.log = [];
   r.seq = { n: 1 };
@@ -13485,9 +13598,9 @@ function seats(r) {
     f.name = okName("Bot " + f.name);
     semEcl(G, V, f);
   }
-  for (const u of r.mem) {
+  for (const u of grupos(r).flat()) {
     if (G.over || G.fs.some((f2) => f2.ctl === u.id)) continue;
-    const c = (t) => G.fs.filter((f2) => f2.human && f2.team === t).length, fr = G.fs.filter((f2) => !f2.human && !f2.boss && (f2.alive || !G.M.sob)).sort((a, b) => G.M.team ? c(a.team) - c(b.team) : G.M.sob > 1 ? c(b.team) - c(a.team) : 0);
+    const par = u.tm && G.fs.find((f2) => f2.ctl && u.tm.m.some((x) => x.id === f2.ctl)), lad = par ? par.team : r.lado?.get(u.id), gr = G.M.sob > 1 && !par && u.tm && u.tm.m.filter((x) => x.room === r).length > 1, c = (t) => G.fs.filter((f2) => f2.human && f2.team === t).length, fr = G.fs.filter((f2) => !f2.human && !f2.boss && (f2.alive || !G.M.sob)).sort((a, b) => (lad != null ? (b.team === lad) - (a.team === lad) : 0) || (G.M.team ? c(a.team) - c(b.team) : gr ? c(a.team) - c(b.team) : G.M.sob > 1 ? c(b.team) - c(a.team) : 0));
     let f = fr[0];
     if (!f && r.rap && G.M.team && !G.M.per && r.mode !== "chefe" && G.fs.length < 6) {
       for (let z = 0; z < 2; z++) {
@@ -13626,8 +13739,10 @@ setInterval(() => {
       send(u, m);
     }
   }
+  for (const e of eqs.values()) eqT(e);
   for (const [k, u] of users) if (!u.ws && now() - u.off > 30) {
     leave(u);
+    eqSai(u);
     users.delete(k);
   }
 }, 700);
@@ -13753,6 +13868,10 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "id", id: u.id, rm: u.room?.name || null });
       send(u, { t: "bal", b: S.bal, ts: S.balT });
       if (S.evt) send(u, { t: "evt", e: S.evt });
+      if (u.tm) {
+        u.tm.l = "";
+        eqT(u.tm);
+      }
     }
     if (m.t === "hi") {
       u.p = ob2(m.p);
@@ -13830,7 +13949,14 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "join") {
       const k = String(m.rm || "");
-      if (u.room?.name === k) return send(u, { t: "ok", rm: k });
+      if (u.room?.name === k) {
+        if (m.p && Object.keys(ob2(m.p)).length) {
+          u.rp = ob2(m.p);
+          u.cn = u.rp.cmd?.[0];
+          lob(u.room);
+        }
+        return send(u, { t: "ok", rm: k });
+      }
       leave(u);
       let r = rooms.get(k);
       if (m.new && !r) {
@@ -13961,7 +14087,8 @@ wss.on("connection", (ws, q) => {
       u.ve = r;
       (r.vs ||= /* @__PURE__ */ new Set()).add(u);
       send(u, { t: "ok", rm: r.name });
-    } else if (m.t === "leave") leave(u);
+    } else if (m.t === "eq") eqMsg(u, m);
+    else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
     else if (m.t === "evt") setEvt(u, m);
   });
