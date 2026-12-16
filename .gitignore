@@ -1,0 +1,5 @@
+dados.json
+contas.json
+*.tmp
+node_modules
+.env

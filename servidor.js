@@ -1,0 +1,12825 @@
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJS = (cb, mod) => function __require() {
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key2 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except)
+        __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// node_modules/ws/lib/constants.js
+var require_constants = __commonJS({
+  "node_modules/ws/lib/constants.js"(exports2, module2) {
+    "use strict";
+    var BINARY_TYPES = ["nodebuffer", "arraybuffer", "fragments"];
+    var hasBlob = typeof Blob !== "undefined";
+    if (hasBlob) BINARY_TYPES.push("blob");
+    module2.exports = {
+      BINARY_TYPES,
+      CLOSE_TIMEOUT: 3e4,
+      EMPTY_BUFFER: Buffer.alloc(0),
+      GUID: "258EAFA5-E914-47DA-95CA-C5AB0DC85B11",
+      hasBlob,
+      kForOnEventAttribute: /* @__PURE__ */ Symbol("kIsForOnEventAttribute"),
+      kListener: /* @__PURE__ */ Symbol("kListener"),
+      kStatusCode: /* @__PURE__ */ Symbol("status-code"),
+      kWebSocket: /* @__PURE__ */ Symbol("websocket"),
+      NOOP: () => {
+      }
+    };
+  }
+});
+
+// node_modules/ws/lib/buffer-util.js
+var require_buffer_util = __commonJS({
+  "node_modules/ws/lib/buffer-util.js"(exports2, module2) {
+    "use strict";
+    var { websocketMask, websocketUnmask } = require("http");
+    var {
+      types: { isAnyArrayBuffer }
+    } = require("util");
+    var { EMPTY_BUFFER } = require_constants();
+    var FastBuffer = Buffer[Symbol.species];
+    function concat(list, totalLength) {
+      if (list.length === 0) return EMPTY_BUFFER;
+      if (list.length === 1) return list[0];
+      const target = Buffer.allocUnsafe(totalLength);
+      let offset = 0;
+      for (let i = 0; i < list.length; i++) {
+        const buf = list[i];
+        target.set(buf, offset);
+        offset += buf.length;
+      }
+      if (offset < totalLength) {
+        return new FastBuffer(target.buffer, target.byteOffset, offset);
+      }
+      return target;
+    }
+    function concatSlow(list, totalLength) {
+      if (list.length === 0) return EMPTY_BUFFER;
+      if (list.length === 1) {
+        const buf = list[0];
+        if (buf.length === buf.buffer.byteLength) return buf;
+        const target2 = Buffer.allocUnsafeSlow(buf.length);
+        target2.set(buf);
+        return target2;
+      }
+      const target = Buffer.allocUnsafeSlow(totalLength);
+      let offset = 0;
+      for (let i = 0; i < list.length; i++) {
+        const buf = list[i];
+        target.set(buf, offset);
+        offset += buf.length;
+      }
+      if (offset < totalLength) {
+        return new FastBuffer(target.buffer, target.byteOffset, offset);
+      }
+      return target;
+    }
+    function _mask(source, mask, output, offset, length) {
+      for (let i = 0; i < length; i++) {
+        output[offset + i] = source[i] ^ mask[i & 3];
+      }
+    }
+    function _unmask(buffer, mask) {
+      for (let i = 0; i < buffer.length; i++) {
+        buffer[i] ^= mask[i & 3];
+      }
+    }
+    function toArrayBuffer(buf) {
+      if (buf.length === buf.buffer.byteLength) {
+        return buf.buffer;
+      }
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length);
+    }
+    function toBuffer(data) {
+      toBuffer.readOnly = true;
+      if (Buffer.isBuffer(data)) return data;
+      let buf;
+      if (isAnyArrayBuffer(data)) {
+        buf = new FastBuffer(data);
+      } else if (ArrayBuffer.isView(data)) {
+        buf = new FastBuffer(data.buffer, data.byteOffset, data.byteLength);
+      } else {
+        buf = Buffer.from(data);
+        toBuffer.readOnly = false;
+      }
+      return buf;
+    }
+    module2.exports = {
+      concat,
+      concatSlow,
+      mask: _mask,
+      toArrayBuffer,
+      toBuffer,
+      unmask: _unmask
+    };
+    if (websocketMask) {
+      module2.exports.mask = function(source, mask, output, offset, length) {
+        if (length < 24) _mask(source, mask, output, offset, length);
+        else websocketMask(source, mask, output, offset, length);
+      };
+      module2.exports.unmask = function(buffer, mask) {
+        if (buffer.length < 24) _unmask(buffer, mask);
+        else websocketUnmask(buffer, mask);
+      };
+    } else if (!process.env.WS_NO_BUFFER_UTIL) {
+      try {
+        const bufferUtil = require("bufferutil");
+        module2.exports.mask = function(source, mask, output, offset, length) {
+          if (length < 48) _mask(source, mask, output, offset, length);
+          else bufferUtil.mask(source, mask, output, offset, length);
+        };
+        module2.exports.unmask = function(buffer, mask) {
+          if (buffer.length < 32) _unmask(buffer, mask);
+          else bufferUtil.unmask(buffer, mask);
+        };
+      } catch (e) {
+      }
+    }
+  }
+});
+
+// node_modules/ws/lib/limiter.js
+var require_limiter = __commonJS({
+  "node_modules/ws/lib/limiter.js"(exports2, module2) {
+    "use strict";
+    var kDone = /* @__PURE__ */ Symbol("kDone");
+    var kRun = /* @__PURE__ */ Symbol("kRun");
+    var Limiter = class {
+      /**
+       * Creates a new `Limiter`.
+       *
+       * @param {Number} [concurrency=Infinity] The maximum number of jobs allowed
+       *     to run concurrently
+       */
+      constructor(concurrency) {
+        this[kDone] = () => {
+          this.pending--;
+          this[kRun]();
+        };
+        this.concurrency = concurrency || Infinity;
+        this.jobs = [];
+        this.pending = 0;
+      }
+      /**
+       * Adds a job to the queue.
+       *
+       * @param {Function} job The job to run
+       * @public
+       */
+      add(job) {
+        this.jobs.push(job);
+        this[kRun]();
+      }
+      /**
+       * Removes a job from the queue and runs it if possible.
+       *
+       * @private
+       */
+      [kRun]() {
+        if (this.pending === this.concurrency) return;
+        if (this.jobs.length) {
+          const job = this.jobs.shift();
+          this.pending++;
+          job(this[kDone]);
+        }
+      }
+    };
+    module2.exports = Limiter;
+  }
+});
+
+// node_modules/ws/lib/permessage-deflate.js
+var require_permessage_deflate = __commonJS({
+  "node_modules/ws/lib/permessage-deflate.js"(exports2, module2) {
+    "use strict";
+    var zlib = require("zlib");
+    var bufferUtil = require_buffer_util();
+    var Limiter = require_limiter();
+    var { kStatusCode } = require_constants();
+    var FastBuffer = Buffer[Symbol.species];
+    var TRAILER = Buffer.from([0, 0, 255, 255]);
+    var kPerMessageDeflate = /* @__PURE__ */ Symbol("permessage-deflate");
+    var kTotalLength = /* @__PURE__ */ Symbol("total-length");
+    var kCallback = /* @__PURE__ */ Symbol("callback");
+    var kBuffers = /* @__PURE__ */ Symbol("buffers");
+    var kError = /* @__PURE__ */ Symbol("error");
+    var windowBitsRegex = /^(?:[89]|1[0-5])$/;
+    var zlibLimiter;
+    var PerMessageDeflate2 = class {
+      /**
+       * Creates a PerMessageDeflate instance.
+       *
+       * @param {Object} [options] Configuration options
+       * @param {(Boolean|Number)} [options.clientMaxWindowBits] Advertise support
+       *     for, or request, a custom client window size
+       * @param {Boolean} [options.clientNoContextTakeover=false] Advertise/
+       *     acknowledge disabling of client context takeover
+       * @param {Number} [options.concurrencyLimit=10] The number of concurrent
+       *     calls to zlib
+       * @param {Boolean} [options.isServer=false] Create the instance in either
+       *     server or client mode
+       * @param {Number} [options.maxPayload=0] The maximum allowed message length
+       * @param {(Boolean|Number)} [options.serverMaxWindowBits] Request/confirm the
+       *     use of a custom server window size
+       * @param {Boolean} [options.serverNoContextTakeover=false] Request/accept
+       *     disabling of server context takeover
+       * @param {Number} [options.threshold=1024] Size (in bytes) below which
+       *     messages should not be compressed if context takeover is disabled
+       * @param {Object} [options.zlibDeflateOptions] Options to pass to zlib on
+       *     deflate
+       * @param {Object} [options.zlibInflateOptions] Options to pass to zlib on
+       *     inflate
+       */
+      constructor(options) {
+        this._options = options || {};
+        this._threshold = this._options.threshold !== void 0 ? this._options.threshold : 1024;
+        this._maxPayload = this._options.maxPayload | 0;
+        this._isServer = !!this._options.isServer;
+        this._deflate = null;
+        this._inflate = null;
+        this.params = null;
+        if (!zlibLimiter) {
+          const concurrency = this._options.concurrencyLimit !== void 0 ? this._options.concurrencyLimit : 10;
+          zlibLimiter = new Limiter(concurrency);
+        }
+      }
+      /**
+       * @type {String}
+       */
+      static get extensionName() {
+        return "permessage-deflate";
+      }
+      /**
+       * Create an extension negotiation offer.
+       *
+       * @return {Object} Extension parameters
+       * @public
+       */
+      offer() {
+        const params = {};
+        if (this._options.serverNoContextTakeover) {
+          params.server_no_context_takeover = true;
+        }
+        if (this._options.clientNoContextTakeover) {
+          params.client_no_context_takeover = true;
+        }
+        if (this._options.serverMaxWindowBits) {
+          params.server_max_window_bits = this._options.serverMaxWindowBits;
+        }
+        if (this._options.clientMaxWindowBits) {
+          params.client_max_window_bits = this._options.clientMaxWindowBits;
+        } else if (this._options.clientMaxWindowBits == null) {
+          params.client_max_window_bits = true;
+        }
+        return params;
+      }
+      /**
+       * Accept an extension negotiation offer/response.
+       *
+       * @param {Array} configurations The extension negotiation offers/response
+       * @return {Object} Accepted configuration
+       * @public
+       */
+      accept(configurations) {
+        configurations = this.normalizeParams(configurations);
+        this.params = this._isServer ? this.acceptAsServer(configurations) : this.acceptAsClient(configurations);
+        return this.params;
+      }
+      /**
+       * Releases all resources used by the extension.
+       *
+       * @public
+       */
+      cleanup() {
+        if (this._inflate) {
+          this._inflate.close();
+          this._inflate = null;
+        }
+        if (this._deflate) {
+          const callback = this._deflate[kCallback];
+          this._deflate.close();
+          this._deflate = null;
+          if (callback) {
+            callback(
+              new Error(
+                "The deflate stream was closed while data was being processed"
+              )
+            );
+          }
+        }
+      }
+      /**
+       *  Accept an extension negotiation offer.
+       *
+       * @param {Array} offers The extension negotiation offers
+       * @return {Object} Accepted configuration
+       * @private
+       */
+      acceptAsServer(offers) {
+        const opts = this._options;
+        const accepted = offers.find((params) => {
+          if (opts.serverNoContextTakeover === false && params.server_no_context_takeover || params.server_max_window_bits && (opts.serverMaxWindowBits === false || typeof opts.serverMaxWindowBits === "number" && opts.serverMaxWindowBits > params.server_max_window_bits) || typeof opts.clientMaxWindowBits === "number" && (typeof params.client_max_window_bits === "number" ? opts.clientMaxWindowBits > params.client_max_window_bits : !params.client_max_window_bits)) {
+            return false;
+          }
+          return true;
+        });
+        if (!accepted) {
+          throw new Error("None of the extension offers can be accepted");
+        }
+        if (opts.serverNoContextTakeover) {
+          accepted.server_no_context_takeover = true;
+        }
+        if (opts.clientNoContextTakeover) {
+          accepted.client_no_context_takeover = true;
+        }
+        if (typeof opts.serverMaxWindowBits === "number") {
+          accepted.server_max_window_bits = opts.serverMaxWindowBits;
+        }
+        if (typeof opts.clientMaxWindowBits === "number") {
+          accepted.client_max_window_bits = opts.clientMaxWindowBits;
+        } else if (accepted.client_max_window_bits === true || opts.clientMaxWindowBits === false) {
+          delete accepted.client_max_window_bits;
+        }
+        return accepted;
+      }
+      /**
+       * Accept the extension negotiation response.
+       *
+       * @param {Array} response The extension negotiation response
+       * @return {Object} Accepted configuration
+       * @private
+       */
+      acceptAsClient(response) {
+        const params = response[0];
+        if (this._options.clientNoContextTakeover === false && params.client_no_context_takeover) {
+          throw new Error('Unexpected parameter "client_no_context_takeover"');
+        }
+        if (!params.client_max_window_bits) {
+          if (typeof this._options.clientMaxWindowBits === "number") {
+            params.client_max_window_bits = this._options.clientMaxWindowBits;
+          }
+        } else if (this._options.clientMaxWindowBits === false || typeof this._options.clientMaxWindowBits === "number" && params.client_max_window_bits > this._options.clientMaxWindowBits) {
+          throw new Error(
+            'Unexpected or invalid parameter "client_max_window_bits"'
+          );
+        }
+        return params;
+      }
+      /**
+       * Normalize parameters.
+       *
+       * @param {Array} configurations The extension negotiation offers/response
+       * @return {Array} The offers/response with normalized parameters
+       * @private
+       */
+      normalizeParams(configurations) {
+        configurations.forEach((params) => {
+          Object.keys(params).forEach((key2) => {
+            let value = params[key2];
+            if (value.length > 1) {
+              throw new Error(`Parameter "${key2}" must have only a single value`);
+            }
+            value = value[0];
+            if (key2 === "client_max_window_bits") {
+              if (value !== true) {
+                if (!windowBitsRegex.test(value)) {
+                  throw new TypeError(
+                    `Invalid value for parameter "${key2}": ${value}`
+                  );
+                }
+                value = +value;
+              } else if (!this._isServer) {
+                throw new TypeError(
+                  `Invalid value for parameter "${key2}": ${value}`
+                );
+              }
+            } else if (key2 === "server_max_window_bits") {
+              if (!windowBitsRegex.test(value)) {
+                throw new TypeError(
+                  `Invalid value for parameter "${key2}": ${value}`
+                );
+              }
+              value = +value;
+            } else if (key2 === "client_no_context_takeover" || key2 === "server_no_context_takeover") {
+              if (value !== true) {
+                throw new TypeError(
+                  `Invalid value for parameter "${key2}": ${value}`
+                );
+              }
+            } else {
+              throw new Error(`Unknown parameter "${key2}"`);
+            }
+            params[key2] = value;
+          });
+        });
+        return configurations;
+      }
+      /**
+       * Decompress data. Concurrency limited.
+       *
+       * @param {Buffer} data Compressed data
+       * @param {Boolean} fin Specifies whether or not this is the last fragment
+       * @param {Function} callback Callback
+       * @public
+       */
+      decompress(data, fin, callback) {
+        zlibLimiter.add((done) => {
+          this._decompress(data, fin, (err, result) => {
+            done();
+            callback(err, result);
+          });
+        });
+      }
+      /**
+       * Compress data. Concurrency limited.
+       *
+       * @param {(Buffer|String)} data Data to compress
+       * @param {Boolean} fin Specifies whether or not this is the last fragment
+       * @param {Function} callback Callback
+       * @public
+       */
+      compress(data, fin, callback) {
+        zlibLimiter.add((done) => {
+          this._compress(data, fin, (err, result) => {
+            done();
+            callback(err, result);
+          });
+        });
+      }
+      /**
+       * Decompress data.
+       *
+       * @param {Buffer} data Compressed data
+       * @param {Boolean} fin Specifies whether or not this is the last fragment
+       * @param {Function} callback Callback
+       * @private
+       */
+      _decompress(data, fin, callback) {
+        const endpoint = this._isServer ? "client" : "server";
+        if (!this._inflate) {
+          const key2 = `${endpoint}_max_window_bits`;
+          const windowBits = typeof this.params[key2] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key2];
+          this._inflate = zlib.createInflateRaw({
+            ...this._options.zlibInflateOptions,
+            windowBits
+          });
+          this._inflate[kPerMessageDeflate] = this;
+          this._inflate[kTotalLength] = 0;
+          this._inflate[kBuffers] = [];
+          this._inflate.on("error", inflateOnError);
+          this._inflate.on("data", inflateOnData);
+        }
+        this._inflate[kCallback] = callback;
+        this._inflate.write(data);
+        if (fin) this._inflate.write(TRAILER);
+        this._inflate.flush(() => {
+          const err = this._inflate[kError];
+          if (err) {
+            this._inflate.close();
+            this._inflate = null;
+            callback(err);
+            return;
+          }
+          const concat = fin ? bufferUtil.concat : bufferUtil.concatSlow;
+          const data2 = concat(this._inflate[kBuffers], this._inflate[kTotalLength]);
+          if (this._inflate._readableState.endEmitted) {
+            this._inflate.close();
+            this._inflate = null;
+          } else {
+            this._inflate[kTotalLength] = 0;
+            this._inflate[kBuffers] = [];
+            if (fin && this.params[`${endpoint}_no_context_takeover`]) {
+              this._inflate.reset();
+            }
+          }
+          callback(null, data2);
+        });
+      }
+      /**
+       * Compress data.
+       *
+       * @param {(Buffer|String)} data Data to compress
+       * @param {Boolean} fin Specifies whether or not this is the last fragment
+       * @param {Function} callback Callback
+       * @private
+       */
+      _compress(data, fin, callback) {
+        const endpoint = this._isServer ? "server" : "client";
+        if (!this._deflate) {
+          const key2 = `${endpoint}_max_window_bits`;
+          const windowBits = typeof this.params[key2] !== "number" ? zlib.Z_DEFAULT_WINDOWBITS : this.params[key2];
+          this._deflate = zlib.createDeflateRaw({
+            ...this._options.zlibDeflateOptions,
+            windowBits
+          });
+          this._deflate[kTotalLength] = 0;
+          this._deflate[kBuffers] = [];
+          this._deflate.on("data", deflateOnData);
+        }
+        this._deflate[kCallback] = callback;
+        this._deflate.write(data);
+        this._deflate.flush(zlib.Z_SYNC_FLUSH, () => {
+          if (!this._deflate) {
+            return;
+          }
+          let data2 = bufferUtil.concat(
+            this._deflate[kBuffers],
+            this._deflate[kTotalLength]
+          );
+          if (fin) {
+            data2 = new FastBuffer(data2.buffer, data2.byteOffset, data2.length - 4);
+          }
+          this._deflate[kCallback] = null;
+          this._deflate[kTotalLength] = 0;
+          this._deflate[kBuffers] = [];
+          if (fin && this.params[`${endpoint}_no_context_takeover`]) {
+            this._deflate.reset();
+          }
+          callback(null, data2);
+        });
+      }
+    };
+    module2.exports = PerMessageDeflate2;
+    function deflateOnData(chunk) {
+      this[kBuffers].push(chunk);
+      this[kTotalLength] += chunk.length;
+    }
+    function inflateOnData(chunk) {
+      this[kTotalLength] += chunk.length;
+      if (this[kPerMessageDeflate]._maxPayload < 1 || this[kTotalLength] <= this[kPerMessageDeflate]._maxPayload) {
+        this[kBuffers].push(chunk);
+        return;
+      }
+      this[kError] = new RangeError("Max payload size exceeded");
+      this[kError].code = "WS_ERR_UNSUPPORTED_MESSAGE_LENGTH";
+      this[kError][kStatusCode] = 1009;
+      this.removeListener("data", inflateOnData);
+      this.reset();
+    }
+    function inflateOnError(err) {
+      this[kPerMessageDeflate]._inflate = null;
+      if (this[kError]) {
+        this[kCallback](this[kError]);
+        return;
+      }
+      err[kStatusCode] = 1007;
+      this[kCallback](err);
+    }
+  }
+});
+
+// node_modules/ws/lib/validation.js
+var require_validation = __commonJS({
+  "node_modules/ws/lib/validation.js"(exports2, module2) {
+    "use strict";
+    var { isUtf8 } = require("buffer");
+    var { hasBlob } = require_constants();
+    var tokenChars = [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      // 0 - 15
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      // 16 - 31
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      // 32 - 47
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      // 48 - 63
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      // 64 - 79
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      // 80 - 95
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      // 96 - 111
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+      // 112 - 127
+    ];
+    function isValidStatusCode(code2) {
+      return code2 >= 1e3 && code2 <= 1014 && code2 !== 1004 && code2 !== 1005 && code2 !== 1006 || code2 >= 3e3 && code2 <= 4999;
+    }
+    function _isValidUTF8(buf) {
+      const len = buf.length;
+      let i = 0;
+      while (i < len) {
+        if ((buf[i] & 128) === 0) {
+          i++;
+        } else if ((buf[i] & 224) === 192) {
+          if (i + 1 === len || (buf[i + 1] & 192) !== 128 || (buf[i] & 254) === 192) {
+            return false;
+          }
+          i += 2;
+        } else if ((buf[i] & 240) === 224) {
+          if (i + 2 >= len || (buf[i + 1] & 192) !== 128 || (buf[i + 2] & 192) !== 128 || buf[i] === 224 && (buf[i + 1] & 224) === 128 || // Overlong
+          buf[i] === 237 && (buf[i + 1] & 224) === 160) {
+            return false;
+          }
+          i += 3;
+        } else if ((buf[i] & 248) === 240) {
+          if (i + 3 >= len || (buf[i + 1] & 192) !== 128 || (buf[i + 2] & 192) !== 128 || (buf[i + 3] & 192) !== 128 || buf[i] === 240 && (buf[i + 1] & 240) === 128 || // Overlong
+          buf[i] === 244 && buf[i + 1] > 143 || buf[i] > 244) {
+            return false;
+          }
+          i += 4;
+        } else {
+          return false;
+        }
+      }
+      return true;
+    }
+    function isBlob(value) {
+      return hasBlob && typeof value === "object" && typeof value.arrayBuffer === "function" && typeof value.type === "string" && typeof value.stream === "function" && (value[Symbol.toStringTag] === "Blob" || value[Symbol.toStringTag] === "File");
+    }
+    module2.exports = {
+      isBlob,
+      isValidStatusCode,
+      isValidUTF8: _isValidUTF8,
+      tokenChars
+    };
+    if (isUtf8) {
+      module2.exports.isValidUTF8 = function(buf) {
+        return buf.length < 24 ? _isValidUTF8(buf) : isUtf8(buf);
+      };
+    } else if (!process.env.WS_NO_UTF_8_VALIDATE) {
+      try {
+        const isValidUTF8 = require("utf-8-validate");
+        module2.exports.isValidUTF8 = function(buf) {
+          return buf.length < 32 ? _isValidUTF8(buf) : isValidUTF8(buf);
+        };
+      } catch (e) {
+      }
+    }
+  }
+});
+
+// node_modules/ws/lib/receiver.js
+var require_receiver = __commonJS({
+  "node_modules/ws/lib/receiver.js"(exports2, module2) {
+    "use strict";
+    var { Writable } = require("stream");
+    var PerMessageDeflate2 = require_permessage_deflate();
+    var {
+      BINARY_TYPES,
+      EMPTY_BUFFER,
+      kStatusCode,
+      kWebSocket
+    } = require_constants();
+    var { concat, toArrayBuffer, unmask } = require_buffer_util();
+    var { isValidStatusCode, isValidUTF8 } = require_validation();
+    var FastBuffer = Buffer[Symbol.species];
+    var GET_INFO = 0;
+    var GET_PAYLOAD_LENGTH_16 = 1;
+    var GET_PAYLOAD_LENGTH_64 = 2;
+    var GET_MASK = 3;
+    var GET_DATA = 4;
+    var INFLATING = 5;
+    var DEFER_EVENT = 6;
+    var Receiver2 = class extends Writable {
+      /**
+       * Creates a Receiver instance.
+       *
+       * @param {Object} [options] Options object
+       * @param {Boolean} [options.allowSynchronousEvents=true] Specifies whether
+       *     any of the `'message'`, `'ping'`, and `'pong'` events can be emitted
+       *     multiple times in the same tick
+       * @param {String} [options.binaryType=nodebuffer] The type for binary data
+       * @param {Object} [options.extensions] An object containing the negotiated
+       *     extensions
+       * @param {Boolean} [options.isServer=false] Specifies whether to operate in
+       *     client or server mode
+       * @param {Number} [options.maxBufferedChunks=0] The maximum number of
+       *     buffered data chunks
+       * @param {Number} [options.maxFragments=0] The maximum number of message
+       *     fragments
+       * @param {Number} [options.maxPayload=0] The maximum allowed message length
+       * @param {Boolean} [options.skipUTF8Validation=false] Specifies whether or
+       *     not to skip UTF-8 validation for text and close messages
+       */
+      constructor(options = {}) {
+        super();
+        this._allowSynchronousEvents = options.allowSynchronousEvents !== void 0 ? options.allowSynchronousEvents : true;
+        this._binaryType = options.binaryType || BINARY_TYPES[0];
+        this._extensions = options.extensions || {};
+        this._isServer = !!options.isServer;
+        this._maxBufferedChunks = options.maxBufferedChunks | 0;
+        this._maxFragments = options.maxFragments | 0;
+        this._maxPayload = options.maxPayload | 0;
+        this._skipUTF8Validation = !!options.skipUTF8Validation;
+        this[kWebSocket] = void 0;
+        this._bufferedBytes = 0;
+        this._buffers = [];
+        this._compressed = false;
+        this._payloadLength = 0;
+        this._mask = void 0;
+        this._fragmented = 0;
+        this._masked = false;
+        this._fin = false;
+        this._opcode = 0;
+        this._totalPayloadLength = 0;
+        this._messageLength = 0;
+        this._numFragments = 0;
+        this._fragments = [];
+        this._errored = false;
+        this._loop = false;
+        this._state = GET_INFO;
+      }
+      /**
+       * Implements `Writable.prototype._write()`.
+       *
+       * @param {Buffer} chunk The chunk of data to write
+       * @param {String} encoding The character encoding of `chunk`
+       * @param {Function} cb Callback
+       * @private
+       */
+      _write(chunk, encoding, cb) {
+        if (this._errored || this._opcode === 8 && this._state === GET_INFO) {
+          cb();
+          return;
+        }
+        if (this._maxBufferedChunks > 0 && this._buffers.length >= this._maxBufferedChunks) {
+          cb(
+            this.createError(
+              RangeError,
+              "Too many buffered chunks",
+              false,
+              1008,
+              "WS_ERR_TOO_MANY_BUFFERED_PARTS"
+            )
+          );
+          return;
+        }
+        this._bufferedBytes += chunk.length;
+        this._buffers.push(chunk);
+        this.startLoop(cb);
+      }
+      /**
+       * Consumes `n` bytes from the buffered data.
+       *
+       * @param {Number} n The number of bytes to consume
+       * @return {Buffer} The consumed bytes
+       * @private
+       */
+      consume(n) {
+        this._bufferedBytes -= n;
+        if (n === this._buffers[0].length) {
+          const buf = this._buffers.shift();
+          if (!this._fin && !this._compressed && this._state === GET_DATA && buf.length !== buf.buffer.byteLength) {
+            const dst2 = Buffer.allocUnsafeSlow(n);
+            dst2.set(buf);
+            return dst2;
+          }
+          return buf;
+        }
+        if (n < this._buffers[0].length) {
+          const buf = this._buffers[0];
+          this._buffers[0] = new FastBuffer(
+            buf.buffer,
+            buf.byteOffset + n,
+            buf.length - n
+          );
+          if (!this._fin && !this._compressed && this._state === GET_DATA) {
+            const dst2 = Buffer.allocUnsafeSlow(n);
+            dst2.set(new Uint8Array(buf.buffer, buf.byteOffset, n));
+            return dst2;
+          }
+          return new FastBuffer(buf.buffer, buf.byteOffset, n);
+        }
+        let dst;
+        if (!this._fin && !this._compressed && this._state === GET_DATA) {
+          dst = Buffer.allocUnsafeSlow(n);
+        } else {
+          dst = Buffer.allocUnsafe(n);
+        }
+        do {
+          const buf = this._buffers[0];
+          const offset = dst.length - n;
+          if (n >= buf.length) {
+            dst.set(this._buffers.shift(), offset);
+          } else {
+            dst.set(new Uint8Array(buf.buffer, buf.byteOffset, n), offset);
+            this._buffers[0] = new FastBuffer(
+              buf.buffer,
+              buf.byteOffset + n,
+              buf.length - n
+            );
+          }
+          n -= buf.length;
+        } while (n > 0);
+        return dst;
+      }
+      /**
+       * Starts the parsing loop.
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      startLoop(cb) {
+        this._loop = true;
+        do {
+          switch (this._state) {
+            case GET_INFO:
+              this.getInfo(cb);
+              break;
+            case GET_PAYLOAD_LENGTH_16:
+              this.getPayloadLength16(cb);
+              break;
+            case GET_PAYLOAD_LENGTH_64:
+              this.getPayloadLength64(cb);
+              break;
+            case GET_MASK:
+              this.getMask();
+              break;
+            case GET_DATA:
+              this.getData(cb);
+              break;
+            case INFLATING:
+            case DEFER_EVENT:
+              this._loop = false;
+              return;
+          }
+        } while (this._loop);
+        if (!this._errored) cb();
+      }
+      /**
+       * Reads the first two bytes of a frame.
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      getInfo(cb) {
+        if (this._bufferedBytes < 2) {
+          this._loop = false;
+          return;
+        }
+        let buf = this._buffers[0];
+        if (buf.length > 2) {
+          this._bufferedBytes -= 2;
+          this._buffers[0] = new FastBuffer(
+            buf.buffer,
+            buf.byteOffset + 2,
+            buf.length - 2
+          );
+        } else {
+          buf = this.consume(2);
+        }
+        if ((buf[0] & 48) !== 0) {
+          const error = this.createError(
+            RangeError,
+            "RSV2 and RSV3 must be clear",
+            true,
+            1002,
+            "WS_ERR_UNEXPECTED_RSV_2_3"
+          );
+          cb(error);
+          return;
+        }
+        const compressed = (buf[0] & 64) === 64;
+        if (compressed && !this._extensions[PerMessageDeflate2.extensionName]) {
+          const error = this.createError(
+            RangeError,
+            "RSV1 must be clear",
+            true,
+            1002,
+            "WS_ERR_UNEXPECTED_RSV_1"
+          );
+          cb(error);
+          return;
+        }
+        this._fin = (buf[0] & 128) === 128;
+        this._opcode = buf[0] & 15;
+        this._payloadLength = buf[1] & 127;
+        if (this._opcode === 0) {
+          if (compressed) {
+            const error = this.createError(
+              RangeError,
+              "RSV1 must be clear",
+              true,
+              1002,
+              "WS_ERR_UNEXPECTED_RSV_1"
+            );
+            cb(error);
+            return;
+          }
+          if (!this._fragmented) {
+            const error = this.createError(
+              RangeError,
+              "invalid opcode 0",
+              true,
+              1002,
+              "WS_ERR_INVALID_OPCODE"
+            );
+            cb(error);
+            return;
+          }
+          this._opcode = this._fragmented;
+        } else if (this._opcode === 1 || this._opcode === 2) {
+          if (this._fragmented) {
+            const error = this.createError(
+              RangeError,
+              `invalid opcode ${this._opcode}`,
+              true,
+              1002,
+              "WS_ERR_INVALID_OPCODE"
+            );
+            cb(error);
+            return;
+          }
+          this._compressed = compressed;
+        } else if (this._opcode > 7 && this._opcode < 11) {
+          if (!this._fin) {
+            const error = this.createError(
+              RangeError,
+              "FIN must be set",
+              true,
+              1002,
+              "WS_ERR_EXPECTED_FIN"
+            );
+            cb(error);
+            return;
+          }
+          if (compressed) {
+            const error = this.createError(
+              RangeError,
+              "RSV1 must be clear",
+              true,
+              1002,
+              "WS_ERR_UNEXPECTED_RSV_1"
+            );
+            cb(error);
+            return;
+          }
+          if (this._payloadLength > 125 || this._opcode === 8 && this._payloadLength === 1) {
+            const error = this.createError(
+              RangeError,
+              `invalid payload length ${this._payloadLength}`,
+              true,
+              1002,
+              "WS_ERR_INVALID_CONTROL_PAYLOAD_LENGTH"
+            );
+            cb(error);
+            return;
+          }
+        } else {
+          const error = this.createError(
+            RangeError,
+            `invalid opcode ${this._opcode}`,
+            true,
+            1002,
+            "WS_ERR_INVALID_OPCODE"
+          );
+          cb(error);
+          return;
+        }
+        if (!this._fin && !this._fragmented) this._fragmented = this._opcode;
+        this._masked = (buf[1] & 128) === 128;
+        if (this._isServer) {
+          if (!this._masked) {
+            const error = this.createError(
+              RangeError,
+              "MASK must be set",
+              true,
+              1002,
+              "WS_ERR_EXPECTED_MASK"
+            );
+            cb(error);
+            return;
+          }
+        } else if (this._masked) {
+          const error = this.createError(
+            RangeError,
+            "MASK must be clear",
+            true,
+            1002,
+            "WS_ERR_UNEXPECTED_MASK"
+          );
+          cb(error);
+          return;
+        }
+        if (this._payloadLength === 126) this._state = GET_PAYLOAD_LENGTH_16;
+        else if (this._payloadLength === 127) this._state = GET_PAYLOAD_LENGTH_64;
+        else this.haveLength(cb);
+      }
+      /**
+       * Gets extended payload length (7+16).
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      getPayloadLength16(cb) {
+        if (this._bufferedBytes < 2) {
+          this._loop = false;
+          return;
+        }
+        this._payloadLength = this.consume(2).readUInt16BE(0);
+        this.haveLength(cb);
+      }
+      /**
+       * Gets extended payload length (7+64).
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      getPayloadLength64(cb) {
+        if (this._bufferedBytes < 8) {
+          this._loop = false;
+          return;
+        }
+        const buf = this.consume(8);
+        const num2 = buf.readUInt32BE(0);
+        if (num2 > Math.pow(2, 53 - 32) - 1) {
+          const error = this.createError(
+            RangeError,
+            "Unsupported WebSocket frame: payload length > 2^53 - 1",
+            false,
+            1009,
+            "WS_ERR_UNSUPPORTED_DATA_PAYLOAD_LENGTH"
+          );
+          cb(error);
+          return;
+        }
+        this._payloadLength = num2 * Math.pow(2, 32) + buf.readUInt32BE(4);
+        this.haveLength(cb);
+      }
+      /**
+       * Payload length has been read.
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      haveLength(cb) {
+        if (this._payloadLength && this._opcode < 8) {
+          this._totalPayloadLength += this._payloadLength;
+          if (this._totalPayloadLength > this._maxPayload && this._maxPayload > 0) {
+            const error = this.createError(
+              RangeError,
+              "Max payload size exceeded",
+              false,
+              1009,
+              "WS_ERR_UNSUPPORTED_MESSAGE_LENGTH"
+            );
+            cb(error);
+            return;
+          }
+        }
+        if (this._masked) this._state = GET_MASK;
+        else this._state = GET_DATA;
+      }
+      /**
+       * Reads mask bytes.
+       *
+       * @private
+       */
+      getMask() {
+        if (this._bufferedBytes < 4) {
+          this._loop = false;
+          return;
+        }
+        this._mask = this.consume(4);
+        this._state = GET_DATA;
+      }
+      /**
+       * Reads data bytes.
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      getData(cb) {
+        let data = EMPTY_BUFFER;
+        if (this._payloadLength) {
+          if (this._bufferedBytes < this._payloadLength) {
+            this._loop = false;
+            return;
+          }
+          data = this.consume(this._payloadLength);
+          if (this._masked && (this._mask[0] | this._mask[1] | this._mask[2] | this._mask[3]) !== 0) {
+            unmask(data, this._mask);
+          }
+        }
+        this._mask = void 0;
+        if (this._opcode > 7) {
+          this.controlMessage(data, cb);
+          return;
+        }
+        if (this._maxFragments > 0 && ++this._numFragments > this._maxFragments) {
+          const error = this.createError(
+            RangeError,
+            "Too many message fragments",
+            false,
+            1008,
+            "WS_ERR_TOO_MANY_BUFFERED_PARTS"
+          );
+          cb(error);
+          return;
+        }
+        if (this._compressed) {
+          this._state = INFLATING;
+          this.decompress(data, cb);
+          return;
+        }
+        if (data.length) {
+          this._messageLength = this._totalPayloadLength;
+          this._fragments.push(data);
+        }
+        this.dataMessage(cb);
+      }
+      /**
+       * Decompresses data.
+       *
+       * @param {Buffer} data Compressed data
+       * @param {Function} cb Callback
+       * @private
+       */
+      decompress(data, cb) {
+        const perMessageDeflate = this._extensions[PerMessageDeflate2.extensionName];
+        perMessageDeflate.decompress(data, this._fin, (err, buf) => {
+          if (err) return cb(err);
+          if (buf.length) {
+            this._messageLength += buf.length;
+            if (this._messageLength > this._maxPayload && this._maxPayload > 0) {
+              const error = this.createError(
+                RangeError,
+                "Max payload size exceeded",
+                false,
+                1009,
+                "WS_ERR_UNSUPPORTED_MESSAGE_LENGTH"
+              );
+              cb(error);
+              return;
+            }
+            this._fragments.push(buf);
+          }
+          this.dataMessage(cb);
+          if (this._state === GET_INFO) this.startLoop(cb);
+        });
+      }
+      /**
+       * Handles a data message.
+       *
+       * @param {Function} cb Callback
+       * @private
+       */
+      dataMessage(cb) {
+        if (!this._fin) {
+          this._state = GET_INFO;
+          return;
+        }
+        const messageLength = this._messageLength;
+        const fragments = this._fragments;
+        this._totalPayloadLength = 0;
+        this._messageLength = 0;
+        this._fragmented = 0;
+        this._numFragments = 0;
+        this._fragments = [];
+        if (this._opcode === 2) {
+          let data;
+          if (this._binaryType === "nodebuffer") {
+            data = concat(fragments, messageLength);
+          } else if (this._binaryType === "arraybuffer") {
+            data = toArrayBuffer(concat(fragments, messageLength));
+          } else if (this._binaryType === "blob") {
+            data = new Blob(fragments);
+          } else {
+            data = fragments;
+          }
+          if (this._allowSynchronousEvents) {
+            this.emit("message", data, true);
+            this._state = GET_INFO;
+          } else {
+            this._state = DEFER_EVENT;
+            setImmediate(() => {
+              this.emit("message", data, true);
+              this._state = GET_INFO;
+              this.startLoop(cb);
+            });
+          }
+        } else {
+          const buf = concat(fragments, messageLength);
+          if (!this._skipUTF8Validation && !isValidUTF8(buf)) {
+            const error = this.createError(
+              Error,
+              "invalid UTF-8 sequence",
+              true,
+              1007,
+              "WS_ERR_INVALID_UTF8"
+            );
+            cb(error);
+            return;
+          }
+          if (this._state === INFLATING || this._allowSynchronousEvents) {
+            this.emit("message", buf, false);
+            this._state = GET_INFO;
+          } else {
+            this._state = DEFER_EVENT;
+            setImmediate(() => {
+              this.emit("message", buf, false);
+              this._state = GET_INFO;
+              this.startLoop(cb);
+            });
+          }
+        }
+      }
+      /**
+       * Handles a control message.
+       *
+       * @param {Buffer} data Data to handle
+       * @return {(Error|RangeError|undefined)} A possible error
+       * @private
+       */
+      controlMessage(data, cb) {
+        if (this._opcode === 8) {
+          if (data.length === 0) {
+            this._loop = false;
+            this.emit("conclude", 1005, EMPTY_BUFFER);
+            this.end();
+          } else {
+            const code2 = data.readUInt16BE(0);
+            if (!isValidStatusCode(code2)) {
+              const error = this.createError(
+                RangeError,
+                `invalid status code ${code2}`,
+                true,
+                1002,
+                "WS_ERR_INVALID_CLOSE_CODE"
+              );
+              cb(error);
+              return;
+            }
+            const buf = new FastBuffer(
+              data.buffer,
+              data.byteOffset + 2,
+              data.length - 2
+            );
+            if (!this._skipUTF8Validation && !isValidUTF8(buf)) {
+              const error = this.createError(
+                Error,
+                "invalid UTF-8 sequence",
+                true,
+                1007,
+                "WS_ERR_INVALID_UTF8"
+              );
+              cb(error);
+              return;
+            }
+            this._loop = false;
+            this.emit("conclude", code2, buf);
+            this.end();
+          }
+          this._state = GET_INFO;
+          return;
+        }
+        if (this._allowSynchronousEvents) {
+          this.emit(this._opcode === 9 ? "ping" : "pong", data);
+          this._state = GET_INFO;
+        } else {
+          this._state = DEFER_EVENT;
+          setImmediate(() => {
+            this.emit(this._opcode === 9 ? "ping" : "pong", data);
+            this._state = GET_INFO;
+            this.startLoop(cb);
+          });
+        }
+      }
+      /**
+       * Builds an error object.
+       *
+       * @param {function(new:Error|RangeError)} ErrorCtor The error constructor
+       * @param {String} message The error message
+       * @param {Boolean} prefix Specifies whether or not to add a default prefix to
+       *     `message`
+       * @param {Number} statusCode The status code
+       * @param {String} errorCode The exposed error code
+       * @return {(Error|RangeError)} The error
+       * @private
+       */
+      createError(ErrorCtor, message, prefix, statusCode, errorCode) {
+        this._loop = false;
+        this._errored = true;
+        const err = new ErrorCtor(
+          prefix ? `Invalid WebSocket frame: ${message}` : message
+        );
+        Error.captureStackTrace(err, this.createError);
+        err.code = errorCode;
+        err[kStatusCode] = statusCode;
+        return err;
+      }
+    };
+    module2.exports = Receiver2;
+  }
+});
+
+// node_modules/ws/lib/sender.js
+var require_sender = __commonJS({
+  "node_modules/ws/lib/sender.js"(exports2, module2) {
+    "use strict";
+    var { Duplex } = require("stream");
+    var { randomFillSync } = require("crypto");
+    var {
+      types: { isUint8Array }
+    } = require("util");
+    var PerMessageDeflate2 = require_permessage_deflate();
+    var { EMPTY_BUFFER, kWebSocket, NOOP } = require_constants();
+    var { isBlob, isValidStatusCode } = require_validation();
+    var { mask: applyMask, toBuffer } = require_buffer_util();
+    var kByteLength = /* @__PURE__ */ Symbol("kByteLength");
+    var maskBuffer = Buffer.alloc(4);
+    var RANDOM_POOL_SIZE = 8 * 1024;
+    var randomPool;
+    var randomPoolPointer = RANDOM_POOL_SIZE;
+    var DEFAULT = 0;
+    var DEFLATING = 1;
+    var GET_BLOB_DATA = 2;
+    var Sender2 = class _Sender {
+      /**
+       * Creates a Sender instance.
+       *
+       * @param {Duplex} socket The connection socket
+       * @param {Object} [extensions] An object containing the negotiated extensions
+       * @param {Function} [generateMask] The function used to generate the masking
+       *     key
+       */
+      constructor(socket, extensions, generateMask) {
+        this._extensions = extensions || {};
+        if (generateMask) {
+          this._generateMask = generateMask;
+          this._maskBuffer = Buffer.alloc(4);
+        }
+        this._socket = socket;
+        this._firstFragment = true;
+        this._compress = false;
+        this._bufferedBytes = 0;
+        this._queue = [];
+        this._state = DEFAULT;
+        this.onerror = NOOP;
+        this[kWebSocket] = void 0;
+      }
+      /**
+       * Frames a piece of data according to the HyBi WebSocket protocol.
+       *
+       * @param {(Buffer|String)} data The data to frame
+       * @param {Object} options Options object
+       * @param {Boolean} [options.fin=false] Specifies whether or not to set the
+       *     FIN bit
+       * @param {Function} [options.generateMask] The function used to generate the
+       *     masking key
+       * @param {Boolean} [options.mask=false] Specifies whether or not to mask
+       *     `data`
+       * @param {Buffer} [options.maskBuffer] The buffer used to store the masking
+       *     key
+       * @param {Number} options.opcode The opcode
+       * @param {Boolean} [options.readOnly=false] Specifies whether `data` can be
+       *     modified
+       * @param {Boolean} [options.rsv1=false] Specifies whether or not to set the
+       *     RSV1 bit
+       * @return {(Buffer|String)[]} The framed data
+       * @public
+       */
+      static frame(data, options) {
+        let mask;
+        let merge = false;
+        let offset = 2;
+        let skipMasking = false;
+        if (options.mask) {
+          mask = options.maskBuffer || maskBuffer;
+          if (options.generateMask) {
+            options.generateMask(mask);
+          } else {
+            if (randomPoolPointer === RANDOM_POOL_SIZE) {
+              if (randomPool === void 0) {
+                randomPool = Buffer.alloc(RANDOM_POOL_SIZE);
+              }
+              randomFillSync(randomPool, 0, RANDOM_POOL_SIZE);
+              randomPoolPointer = 0;
+            }
+            mask[0] = randomPool[randomPoolPointer++];
+            mask[1] = randomPool[randomPoolPointer++];
+            mask[2] = randomPool[randomPoolPointer++];
+            mask[3] = randomPool[randomPoolPointer++];
+          }
+          skipMasking = (mask[0] | mask[1] | mask[2] | mask[3]) === 0;
+          offset = 6;
+        }
+        let dataLength;
+        if (typeof data === "string") {
+          if ((!options.mask || skipMasking) && options[kByteLength] !== void 0) {
+            dataLength = options[kByteLength];
+          } else {
+            data = Buffer.from(data);
+            dataLength = data.length;
+          }
+        } else {
+          dataLength = data.length;
+          merge = options.mask && options.readOnly && !skipMasking;
+        }
+        let payloadLength = dataLength;
+        if (dataLength >= 65536) {
+          offset += 8;
+          payloadLength = 127;
+        } else if (dataLength > 125) {
+          offset += 2;
+          payloadLength = 126;
+        }
+        const target = Buffer.allocUnsafe(merge ? dataLength + offset : offset);
+        target[0] = options.fin ? options.opcode | 128 : options.opcode;
+        if (options.rsv1) target[0] |= 64;
+        target[1] = payloadLength;
+        if (payloadLength === 126) {
+          target.writeUInt16BE(dataLength, 2);
+        } else if (payloadLength === 127) {
+          target[2] = target[3] = 0;
+          target.writeUIntBE(dataLength, 4, 6);
+        }
+        if (!options.mask) {
+          return dataLength ? [target, data] : [target];
+        }
+        target[1] |= 128;
+        target[offset - 4] = mask[0];
+        target[offset - 3] = mask[1];
+        target[offset - 2] = mask[2];
+        target[offset - 1] = mask[3];
+        if (!dataLength) return [target];
+        if (skipMasking) return [target, data];
+        if (merge) {
+          applyMask(data, mask, target, offset, dataLength);
+          return [target];
+        }
+        applyMask(data, mask, data, 0, dataLength);
+        return [target, data];
+      }
+      /**
+       * Sends a close message to the other peer.
+       *
+       * @param {Number} [code] The status code component of the body
+       * @param {(String|Buffer)} [data] The message component of the body
+       * @param {Boolean} [mask=false] Specifies whether or not to mask the message
+       * @param {Function} [cb] Callback
+       * @public
+       */
+      close(code2, data, mask, cb) {
+        let buf;
+        if (code2 === void 0) {
+          buf = EMPTY_BUFFER;
+        } else if (typeof code2 !== "number" || !isValidStatusCode(code2)) {
+          throw new TypeError("First argument must be a valid error code number");
+        } else if (data === void 0 || !data.length) {
+          buf = Buffer.allocUnsafe(2);
+          buf.writeUInt16BE(code2, 0);
+        } else {
+          const length = Buffer.byteLength(data);
+          if (length > 123) {
+            throw new RangeError("The message must not be greater than 123 bytes");
+          }
+          buf = Buffer.allocUnsafe(2 + length);
+          buf.writeUInt16BE(code2, 0);
+          if (typeof data === "string") {
+            buf.write(data, 2);
+          } else if (isUint8Array(data)) {
+            buf.set(data, 2);
+          } else {
+            throw new TypeError("Second argument must be a string or a Uint8Array");
+          }
+        }
+        const options = {
+          [kByteLength]: buf.length,
+          fin: true,
+          generateMask: this._generateMask,
+          mask,
+          maskBuffer: this._maskBuffer,
+          opcode: 8,
+          readOnly: false,
+          rsv1: false
+        };
+        if (this._state !== DEFAULT) {
+          this.enqueue([this.dispatch, buf, false, options, cb]);
+        } else {
+          this.sendFrame(_Sender.frame(buf, options), cb);
+        }
+      }
+      /**
+       * Sends a ping message to the other peer.
+       *
+       * @param {*} data The message to send
+       * @param {Boolean} [mask=false] Specifies whether or not to mask `data`
+       * @param {Function} [cb] Callback
+       * @public
+       */
+      ping(data, mask, cb) {
+        let byteLength;
+        let readOnly;
+        if (typeof data === "string") {
+          byteLength = Buffer.byteLength(data);
+          readOnly = false;
+        } else if (isBlob(data)) {
+          byteLength = data.size;
+          readOnly = false;
+        } else {
+          data = toBuffer(data);
+          byteLength = data.length;
+          readOnly = toBuffer.readOnly;
+        }
+        if (byteLength > 125) {
+          throw new RangeError("The data size must not be greater than 125 bytes");
+        }
+        const options = {
+          [kByteLength]: byteLength,
+          fin: true,
+          generateMask: this._generateMask,
+          mask,
+          maskBuffer: this._maskBuffer,
+          opcode: 9,
+          readOnly,
+          rsv1: false
+        };
+        if (isBlob(data)) {
+          if (this._state !== DEFAULT) {
+            this.enqueue([this.getBlobData, data, false, options, cb]);
+          } else {
+            this.getBlobData(data, false, options, cb);
+          }
+        } else if (this._state !== DEFAULT) {
+          this.enqueue([this.dispatch, data, false, options, cb]);
+        } else {
+          this.sendFrame(_Sender.frame(data, options), cb);
+        }
+      }
+      /**
+       * Sends a pong message to the other peer.
+       *
+       * @param {*} data The message to send
+       * @param {Boolean} [mask=false] Specifies whether or not to mask `data`
+       * @param {Function} [cb] Callback
+       * @public
+       */
+      pong(data, mask, cb) {
+        let byteLength;
+        let readOnly;
+        if (typeof data === "string") {
+          byteLength = Buffer.byteLength(data);
+          readOnly = false;
+        } else if (isBlob(data)) {
+          byteLength = data.size;
+          readOnly = false;
+        } else {
+          data = toBuffer(data);
+          byteLength = data.length;
+          readOnly = toBuffer.readOnly;
+        }
+        if (byteLength > 125) {
+          throw new RangeError("The data size must not be greater than 125 bytes");
+        }
+        const options = {
+          [kByteLength]: byteLength,
+          fin: true,
+          generateMask: this._generateMask,
+          mask,
+          maskBuffer: this._maskBuffer,
+          opcode: 10,
+          readOnly,
+          rsv1: false
+        };
+        if (isBlob(data)) {
+          if (this._state !== DEFAULT) {
+            this.enqueue([this.getBlobData, data, false, options, cb]);
+          } else {
+            this.getBlobData(data, false, options, cb);
+          }
+        } else if (this._state !== DEFAULT) {
+          this.enqueue([this.dispatch, data, false, options, cb]);
+        } else {
+          this.sendFrame(_Sender.frame(data, options), cb);
+        }
+      }
+      /**
+       * Sends a data message to the other peer.
+       *
+       * @param {*} data The message to send
+       * @param {Object} options Options object
+       * @param {Boolean} [options.binary=false] Specifies whether `data` is binary
+       *     or text
+       * @param {Boolean} [options.compress=false] Specifies whether or not to
+       *     compress `data`
+       * @param {Boolean} [options.fin=false] Specifies whether the fragment is the
+       *     last one
+       * @param {Boolean} [options.mask=false] Specifies whether or not to mask
+       *     `data`
+       * @param {Function} [cb] Callback
+       * @public
+       */
+      send(data, options, cb) {
+        const perMessageDeflate = this._extensions[PerMessageDeflate2.extensionName];
+        let opcode = options.binary ? 2 : 1;
+        let rsv1 = options.compress;
+        let byteLength;
+        let readOnly;
+        if (typeof data === "string") {
+          byteLength = Buffer.byteLength(data);
+          readOnly = false;
+        } else if (isBlob(data)) {
+          byteLength = data.size;
+          readOnly = false;
+        } else {
+          data = toBuffer(data);
+          byteLength = data.length;
+          readOnly = toBuffer.readOnly;
+        }
+        if (this._firstFragment) {
+          this._firstFragment = false;
+          if (rsv1 && perMessageDeflate && perMessageDeflate.params[perMessageDeflate._isServer ? "server_no_context_takeover" : "client_no_context_takeover"]) {
+            rsv1 = byteLength >= perMessageDeflate._threshold;
+          }
+          this._compress = rsv1;
+        } else {
+          rsv1 = false;
+          opcode = 0;
+        }
+        if (options.fin) this._firstFragment = true;
+        const opts = {
+          [kByteLength]: byteLength,
+          fin: options.fin,
+          generateMask: this._generateMask,
+          mask: options.mask,
+          maskBuffer: this._maskBuffer,
+          opcode,
+          readOnly,
+          rsv1
+        };
+        if (isBlob(data)) {
+          if (this._state !== DEFAULT) {
+            this.enqueue([this.getBlobData, data, this._compress, opts, cb]);
+          } else {
+            this.getBlobData(data, this._compress, opts, cb);
+          }
+        } else if (this._state !== DEFAULT) {
+          this.enqueue([this.dispatch, data, this._compress, opts, cb]);
+        } else {
+          this.dispatch(data, this._compress, opts, cb);
+        }
+      }
+      /**
+       * Gets the contents of a blob as binary data.
+       *
+       * @param {Blob} blob The blob
+       * @param {Boolean} [compress=false] Specifies whether or not to compress
+       *     the data
+       * @param {Object} options Options object
+       * @param {Boolean} [options.fin=false] Specifies whether or not to set the
+       *     FIN bit
+       * @param {Function} [options.generateMask] The function used to generate the
+       *     masking key
+       * @param {Boolean} [options.mask=false] Specifies whether or not to mask
+       *     `data`
+       * @param {Buffer} [options.maskBuffer] The buffer used to store the masking
+       *     key
+       * @param {Number} options.opcode The opcode
+       * @param {Boolean} [options.readOnly=false] Specifies whether `data` can be
+       *     modified
+       * @param {Boolean} [options.rsv1=false] Specifies whether or not to set the
+       *     RSV1 bit
+       * @param {Function} [cb] Callback
+       * @private
+       */
+      getBlobData(blob, compress, options, cb) {
+        this._bufferedBytes += options[kByteLength];
+        this._state = GET_BLOB_DATA;
+        blob.arrayBuffer().then((arrayBuffer) => {
+          if (this._socket.destroyed) {
+            const err = new Error(
+              "The socket was closed while the blob was being read"
+            );
+            process.nextTick(callCallbacks, this, err, cb);
+            return;
+          }
+          this._bufferedBytes -= options[kByteLength];
+          const data = toBuffer(arrayBuffer);
+          if (!compress) {
+            this._state = DEFAULT;
+            this.sendFrame(_Sender.frame(data, options), cb);
+            this.dequeue();
+          } else {
+            this.dispatch(data, compress, options, cb);
+          }
+        }).catch((err) => {
+          process.nextTick(onError, this, err, cb);
+        });
+      }
+      /**
+       * Dispatches a message.
+       *
+       * @param {(Buffer|String)} data The message to send
+       * @param {Boolean} [compress=false] Specifies whether or not to compress
+       *     `data`
+       * @param {Object} options Options object
+       * @param {Boolean} [options.fin=false] Specifies whether or not to set the
+       *     FIN bit
+       * @param {Function} [options.generateMask] The function used to generate the
+       *     masking key
+       * @param {Boolean} [options.mask=false] Specifies whether or not to mask
+       *     `data`
+       * @param {Buffer} [options.maskBuffer] The buffer used to store the masking
+       *     key
+       * @param {Number} options.opcode The opcode
+       * @param {Boolean} [options.readOnly=false] Specifies whether `data` can be
+       *     modified
+       * @param {Boolean} [options.rsv1=false] Specifies whether or not to set the
+       *     RSV1 bit
+       * @param {Function} [cb] Callback
+       * @private
+       */
+      dispatch(data, compress, options, cb) {
+        if (!compress) {
+          this.sendFrame(_Sender.frame(data, options), cb);
+          return;
+        }
+        const perMessageDeflate = this._extensions[PerMessageDeflate2.extensionName];
+        this._bufferedBytes += options[kByteLength];
+        this._state = DEFLATING;
+        perMessageDeflate.compress(data, options.fin, (_, buf) => {
+          if (this._socket.destroyed) {
+            const err = new Error(
+              "The socket was closed while data was being compressed"
+            );
+            callCallbacks(this, err, cb);
+            return;
+          }
+          this._bufferedBytes -= options[kByteLength];
+          this._state = DEFAULT;
+          options.readOnly = false;
+          this.sendFrame(_Sender.frame(buf, options), cb);
+          this.dequeue();
+        });
+      }
+      /**
+       * Executes queued send operations.
+       *
+       * @private
+       */
+      dequeue() {
+        while (this._state === DEFAULT && this._queue.length) {
+          const params = this._queue.shift();
+          this._bufferedBytes -= params[3][kByteLength];
+          Reflect.apply(params[0], this, params.slice(1));
+        }
+      }
+      /**
+       * Enqueues a send operation.
+       *
+       * @param {Array} params Send operation parameters.
+       * @private
+       */
+      enqueue(params) {
+        this._bufferedBytes += params[3][kByteLength];
+        this._queue.push(params);
+      }
+      /**
+       * Sends a frame.
+       *
+       * @param {(Buffer | String)[]} list The frame to send
+       * @param {Function} [cb] Callback
+       * @private
+       */
+      sendFrame(list, cb) {
+        if (list.length === 2) {
+          this._socket.cork();
+          this._socket.write(list[0]);
+          this._socket.write(list[1], cb);
+          this._socket.uncork();
+        } else {
+          this._socket.write(list[0], cb);
+        }
+      }
+    };
+    module2.exports = Sender2;
+    function callCallbacks(sender, err, cb) {
+      if (typeof cb === "function") cb(err);
+      for (let i = 0; i < sender._queue.length; i++) {
+        const params = sender._queue[i];
+        const callback = params[params.length - 1];
+        if (typeof callback === "function") callback(err);
+      }
+    }
+    function onError(sender, err, cb) {
+      callCallbacks(sender, err, cb);
+      sender.onerror(err);
+    }
+  }
+});
+
+// node_modules/ws/lib/event-target.js
+var require_event_target = __commonJS({
+  "node_modules/ws/lib/event-target.js"(exports2, module2) {
+    "use strict";
+    var { kForOnEventAttribute, kListener } = require_constants();
+    var kCode = /* @__PURE__ */ Symbol("kCode");
+    var kData = /* @__PURE__ */ Symbol("kData");
+    var kError = /* @__PURE__ */ Symbol("kError");
+    var kMessage = /* @__PURE__ */ Symbol("kMessage");
+    var kReason = /* @__PURE__ */ Symbol("kReason");
+    var kTarget = /* @__PURE__ */ Symbol("kTarget");
+    var kType = /* @__PURE__ */ Symbol("kType");
+    var kWasClean = /* @__PURE__ */ Symbol("kWasClean");
+    var Event = class {
+      /**
+       * Create a new `Event`.
+       *
+       * @param {String} type The name of the event
+       * @throws {TypeError} If the `type` argument is not specified
+       */
+      constructor(type) {
+        this[kTarget] = null;
+        this[kType] = type;
+      }
+      /**
+       * @type {*}
+       */
+      get target() {
+        return this[kTarget];
+      }
+      /**
+       * @type {String}
+       */
+      get type() {
+        return this[kType];
+      }
+    };
+    Object.defineProperty(Event.prototype, "target", { enumerable: true });
+    Object.defineProperty(Event.prototype, "type", { enumerable: true });
+    var CloseEvent = class extends Event {
+      /**
+       * Create a new `CloseEvent`.
+       *
+       * @param {String} type The name of the event
+       * @param {Object} [options] A dictionary object that allows for setting
+       *     attributes via object members of the same name
+       * @param {Number} [options.code=0] The status code explaining why the
+       *     connection was closed
+       * @param {String} [options.reason=''] A human-readable string explaining why
+       *     the connection was closed
+       * @param {Boolean} [options.wasClean=false] Indicates whether or not the
+       *     connection was cleanly closed
+       */
+      constructor(type, options = {}) {
+        super(type);
+        this[kCode] = options.code === void 0 ? 0 : options.code;
+        this[kReason] = options.reason === void 0 ? "" : options.reason;
+        this[kWasClean] = options.wasClean === void 0 ? false : options.wasClean;
+      }
+      /**
+       * @type {Number}
+       */
+      get code() {
+        return this[kCode];
+      }
+      /**
+       * @type {String}
+       */
+      get reason() {
+        return this[kReason];
+      }
+      /**
+       * @type {Boolean}
+       */
+      get wasClean() {
+        return this[kWasClean];
+      }
+    };
+    Object.defineProperty(CloseEvent.prototype, "code", { enumerable: true });
+    Object.defineProperty(CloseEvent.prototype, "reason", { enumerable: true });
+    Object.defineProperty(CloseEvent.prototype, "wasClean", { enumerable: true });
+    var ErrorEvent = class extends Event {
+      /**
+       * Create a new `ErrorEvent`.
+       *
+       * @param {String} type The name of the event
+       * @param {Object} [options] A dictionary object that allows for setting
+       *     attributes via object members of the same name
+       * @param {*} [options.error=null] The error that generated this event
+       * @param {String} [options.message=''] The error message
+       */
+      constructor(type, options = {}) {
+        super(type);
+        this[kError] = options.error === void 0 ? null : options.error;
+        this[kMessage] = options.message === void 0 ? "" : options.message;
+      }
+      /**
+       * @type {*}
+       */
+      get error() {
+        return this[kError];
+      }
+      /**
+       * @type {String}
+       */
+      get message() {
+        return this[kMessage];
+      }
+    };
+    Object.defineProperty(ErrorEvent.prototype, "error", { enumerable: true });
+    Object.defineProperty(ErrorEvent.prototype, "message", { enumerable: true });
+    var MessageEvent = class extends Event {
+      /**
+       * Create a new `MessageEvent`.
+       *
+       * @param {String} type The name of the event
+       * @param {Object} [options] A dictionary object that allows for setting
+       *     attributes via object members of the same name
+       * @param {*} [options.data=null] The message content
+       */
+      constructor(type, options = {}) {
+        super(type);
+        this[kData] = options.data === void 0 ? null : options.data;
+      }
+      /**
+       * @type {*}
+       */
+      get data() {
+        return this[kData];
+      }
+    };
+    Object.defineProperty(MessageEvent.prototype, "data", { enumerable: true });
+    var EventTarget = {
+      /**
+       * Register an event listener.
+       *
+       * @param {String} type A string representing the event type to listen for
+       * @param {(Function|Object)} handler The listener to add
+       * @param {Object} [options] An options object specifies characteristics about
+       *     the event listener
+       * @param {Boolean} [options.once=false] A `Boolean` indicating that the
+       *     listener should be invoked at most once after being added. If `true`,
+       *     the listener would be automatically removed when invoked.
+       * @public
+       */
+      addEventListener(type, handler, options = {}) {
+        for (const listener of this.listeners(type)) {
+          if (!options[kForOnEventAttribute] && listener[kListener] === handler && !listener[kForOnEventAttribute]) {
+            return;
+          }
+        }
+        let wrapper;
+        if (type === "message") {
+          wrapper = function onMessage(data, isBinary) {
+            const event = new MessageEvent("message", {
+              data: isBinary ? data : data.toString()
+            });
+            event[kTarget] = this;
+            callListener(handler, this, event);
+          };
+        } else if (type === "close") {
+          wrapper = function onClose(code2, message) {
+            const event = new CloseEvent("close", {
+              code: code2,
+              reason: message.toString(),
+              wasClean: this._closeFrameReceived && this._closeFrameSent
+            });
+            event[kTarget] = this;
+            callListener(handler, this, event);
+          };
+        } else if (type === "error") {
+          wrapper = function onError(error) {
+            const event = new ErrorEvent("error", {
+              error,
+              message: error.message
+            });
+            event[kTarget] = this;
+            callListener(handler, this, event);
+          };
+        } else if (type === "open") {
+          wrapper = function onOpen() {
+            const event = new Event("open");
+            event[kTarget] = this;
+            callListener(handler, this, event);
+          };
+        } else {
+          return;
+        }
+        wrapper[kForOnEventAttribute] = !!options[kForOnEventAttribute];
+        wrapper[kListener] = handler;
+        if (options.once) {
+          this.once(type, wrapper);
+        } else {
+          this.on(type, wrapper);
+        }
+      },
+      /**
+       * Remove an event listener.
+       *
+       * @param {String} type A string representing the event type to remove
+       * @param {(Function|Object)} handler The listener to remove
+       * @public
+       */
+      removeEventListener(type, handler) {
+        for (const listener of this.listeners(type)) {
+          if (listener[kListener] === handler && !listener[kForOnEventAttribute]) {
+            this.removeListener(type, listener);
+            break;
+          }
+        }
+      }
+    };
+    module2.exports = {
+      CloseEvent,
+      ErrorEvent,
+      Event,
+      EventTarget,
+      MessageEvent
+    };
+    function callListener(listener, thisArg, event) {
+      if (typeof listener === "object" && listener.handleEvent) {
+        listener.handleEvent.call(listener, event);
+      } else {
+        listener.call(thisArg, event);
+      }
+    }
+  }
+});
+
+// node_modules/ws/lib/extension.js
+var require_extension = __commonJS({
+  "node_modules/ws/lib/extension.js"(exports2, module2) {
+    "use strict";
+    var { tokenChars } = require_validation();
+    function push(dest, name, elem) {
+      if (dest[name] === void 0) dest[name] = [elem];
+      else dest[name].push(elem);
+    }
+    function parse(header) {
+      const offers = /* @__PURE__ */ Object.create(null);
+      let params = /* @__PURE__ */ Object.create(null);
+      let mustUnescape = false;
+      let isEscaping = false;
+      let inQuotes = false;
+      let extensionName;
+      let paramName;
+      let start = -1;
+      let code2 = -1;
+      let end = -1;
+      let i = 0;
+      for (; i < header.length; i++) {
+        code2 = header.charCodeAt(i);
+        if (extensionName === void 0) {
+          if (end === -1 && tokenChars[code2] === 1) {
+            if (start === -1) start = i;
+          } else if (i !== 0 && (code2 === 32 || code2 === 9)) {
+            if (end === -1 && start !== -1) end = i;
+          } else if (code2 === 59 || code2 === 44) {
+            if (start === -1) {
+              throw new SyntaxError(`Unexpected character at index ${i}`);
+            }
+            if (end === -1) end = i;
+            const name = header.slice(start, end);
+            if (code2 === 44) {
+              push(offers, name, params);
+              params = /* @__PURE__ */ Object.create(null);
+            } else {
+              extensionName = name;
+            }
+            start = end = -1;
+          } else {
+            throw new SyntaxError(`Unexpected character at index ${i}`);
+          }
+        } else if (paramName === void 0) {
+          if (end === -1 && tokenChars[code2] === 1) {
+            if (start === -1) start = i;
+          } else if (code2 === 32 || code2 === 9) {
+            if (end === -1 && start !== -1) end = i;
+          } else if (code2 === 59 || code2 === 44) {
+            if (start === -1) {
+              throw new SyntaxError(`Unexpected character at index ${i}`);
+            }
+            if (end === -1) end = i;
+            push(params, header.slice(start, end), true);
+            if (code2 === 44) {
+              push(offers, extensionName, params);
+              params = /* @__PURE__ */ Object.create(null);
+              extensionName = void 0;
+            }
+            start = end = -1;
+          } else if (code2 === 61 && start !== -1 && end === -1) {
+            paramName = header.slice(start, i);
+            start = end = -1;
+          } else {
+            throw new SyntaxError(`Unexpected character at index ${i}`);
+          }
+        } else {
+          if (isEscaping) {
+            if (tokenChars[code2] !== 1) {
+              throw new SyntaxError(`Unexpected character at index ${i}`);
+            }
+            if (start === -1) start = i;
+            else if (!mustUnescape) mustUnescape = true;
+            isEscaping = false;
+          } else if (inQuotes) {
+            if (tokenChars[code2] === 1) {
+              if (start === -1) start = i;
+            } else if (code2 === 34 && start !== -1) {
+              inQuotes = false;
+              end = i;
+            } else if (code2 === 92) {
+              isEscaping = true;
+            } else {
+              throw new SyntaxError(`Unexpected character at index ${i}`);
+            }
+          } else if (code2 === 34 && header.charCodeAt(i - 1) === 61) {
+            inQuotes = true;
+          } else if (end === -1 && tokenChars[code2] === 1) {
+            if (start === -1) start = i;
+          } else if (start !== -1 && (code2 === 32 || code2 === 9)) {
+            if (end === -1) end = i;
+          } else if (code2 === 59 || code2 === 44) {
+            if (start === -1) {
+              throw new SyntaxError(`Unexpected character at index ${i}`);
+            }
+            if (end === -1) end = i;
+            let value = header.slice(start, end);
+            if (mustUnescape) {
+              value = value.replace(/\\/g, "");
+              mustUnescape = false;
+            }
+            push(params, paramName, value);
+            if (code2 === 44) {
+              push(offers, extensionName, params);
+              params = /* @__PURE__ */ Object.create(null);
+              extensionName = void 0;
+            }
+            paramName = void 0;
+            start = end = -1;
+          } else {
+            throw new SyntaxError(`Unexpected character at index ${i}`);
+          }
+        }
+      }
+      if (start === -1 || inQuotes || code2 === 32 || code2 === 9) {
+        throw new SyntaxError("Unexpected end of input");
+      }
+      if (end === -1) end = i;
+      const token = header.slice(start, end);
+      if (extensionName === void 0) {
+        push(offers, token, params);
+      } else {
+        if (paramName === void 0) {
+          push(params, token, true);
+        } else if (mustUnescape) {
+          push(params, paramName, token.replace(/\\/g, ""));
+        } else {
+          push(params, paramName, token);
+        }
+        push(offers, extensionName, params);
+      }
+      return offers;
+    }
+    function format(extensions) {
+      return Object.keys(extensions).map((extension2) => {
+        let configurations = extensions[extension2];
+        if (!Array.isArray(configurations)) configurations = [configurations];
+        return configurations.map((params) => {
+          return [extension2].concat(
+            Object.keys(params).map((k) => {
+              let values = params[k];
+              if (!Array.isArray(values)) values = [values];
+              return values.map((v) => v === true ? k : `${k}=${v}`).join("; ");
+            })
+          ).join("; ");
+        }).join(", ");
+      }).join(", ");
+    }
+    module2.exports = { format, parse };
+  }
+});
+
+// node_modules/ws/lib/websocket.js
+var require_websocket = __commonJS({
+  "node_modules/ws/lib/websocket.js"(exports2, module2) {
+    "use strict";
+    var EventEmitter = require("events");
+    var https = require("https");
+    var http2 = require("http");
+    var net = require("net");
+    var querystring = require("querystring");
+    var tls = require("tls");
+    var { randomBytes: randomBytes2, createHash: createHash3 } = require("crypto");
+    var { Duplex, Readable } = require("stream");
+    var { URL: URL2 } = require("url");
+    var PerMessageDeflate2 = require_permessage_deflate();
+    var Receiver2 = require_receiver();
+    var Sender2 = require_sender();
+    var { isBlob } = require_validation();
+    var {
+      BINARY_TYPES,
+      CLOSE_TIMEOUT,
+      EMPTY_BUFFER,
+      GUID,
+      kForOnEventAttribute,
+      kListener,
+      kStatusCode,
+      kWebSocket,
+      NOOP
+    } = require_constants();
+    var {
+      EventTarget: { addEventListener, removeEventListener }
+    } = require_event_target();
+    var { format, parse } = require_extension();
+    var { toBuffer } = require_buffer_util();
+    var kAborted = /* @__PURE__ */ Symbol("kAborted");
+    var protocolVersions = [8, 13];
+    var readyStates = ["CONNECTING", "OPEN", "CLOSING", "CLOSED"];
+    var subprotocolRegex = /^[!#$%&'*+\-.0-9A-Z^_`|a-z~]+$/;
+    var WebSocket3 = class _WebSocket extends EventEmitter {
+      /**
+       * Create a new `WebSocket`.
+       *
+       * @param {(String|URL)} address The URL to which to connect
+       * @param {(String|String[])} [protocols] The subprotocols
+       * @param {Object} [options] Connection options
+       */
+      constructor(address, protocols, options) {
+        super();
+        this._binaryType = BINARY_TYPES[0];
+        this._closeCode = 1006;
+        this._closeFrameReceived = false;
+        this._closeFrameSent = false;
+        this._closeMessage = EMPTY_BUFFER;
+        this._closeTimer = null;
+        this._errorEmitted = false;
+        this._extensions = {};
+        this._paused = false;
+        this._protocol = "";
+        this._readyState = _WebSocket.CONNECTING;
+        this._receiver = null;
+        this._sender = null;
+        this._socket = null;
+        if (address !== null) {
+          this._bufferedAmount = 0;
+          this._isServer = false;
+          this._redirects = 0;
+          if (protocols === void 0) {
+            if (!options || options.protocols === void 0) {
+              protocols = [];
+            } else if (Array.isArray(options.protocols)) {
+              protocols = options.protocols;
+            } else {
+              protocols = [options.protocols];
+            }
+          } else if (!Array.isArray(protocols)) {
+            if (typeof protocols === "object" && protocols !== null) {
+              options = protocols;
+              if (options.protocols === void 0) {
+                protocols = [];
+              } else if (Array.isArray(options.protocols)) {
+                protocols = options.protocols;
+              } else {
+                protocols = [options.protocols];
+              }
+            } else {
+              protocols = [protocols];
+            }
+          }
+          options = initAsClient(this, address, protocols, options);
+        } else {
+          this._isServer = true;
+        }
+        if (options.autoPong) {
+          this._autoPong = true;
+          this._autoPongComplete = () => autoPongComplete(this);
+          this._pendingAutoPongs = 0;
+          this._maxPendingAutoPongs = options.maxPendingAutoPongs | 0;
+        }
+        this._closeTimeout = options.closeTimeout;
+      }
+      /**
+       * For historical reasons, the custom "nodebuffer" type is used by the default
+       * instead of "blob".
+       *
+       * @type {String}
+       */
+      get binaryType() {
+        return this._binaryType;
+      }
+      set binaryType(type) {
+        if (!BINARY_TYPES.includes(type)) return;
+        this._binaryType = type;
+        if (this._receiver) this._receiver._binaryType = type;
+      }
+      /**
+       * @type {Number}
+       */
+      get bufferedAmount() {
+        if (!this._socket) return this._bufferedAmount;
+        return this._socket._writableState.length + this._sender._bufferedBytes;
+      }
+      /**
+       * @type {String}
+       */
+      get extensions() {
+        return Object.keys(this._extensions).join();
+      }
+      /**
+       * @type {Boolean}
+       */
+      get isPaused() {
+        return this._paused;
+      }
+      /**
+       * @type {Function}
+       */
+      /* istanbul ignore next */
+      get onclose() {
+        return null;
+      }
+      /**
+       * @type {Function}
+       */
+      /* istanbul ignore next */
+      get onerror() {
+        return null;
+      }
+      /**
+       * @type {Function}
+       */
+      /* istanbul ignore next */
+      get onopen() {
+        return null;
+      }
+      /**
+       * @type {Function}
+       */
+      /* istanbul ignore next */
+      get onmessage() {
+        return null;
+      }
+      /**
+       * @type {String}
+       */
+      get protocol() {
+        return this._protocol;
+      }
+      /**
+       * @type {Number}
+       */
+      get readyState() {
+        return this._readyState;
+      }
+      /**
+       * @type {String}
+       */
+      get url() {
+        return this._url;
+      }
+      /**
+       * Set up the socket and the internal resources.
+       *
+       * @param {Duplex} socket The network socket between the server and client
+       * @param {Buffer} head The first packet of the upgraded stream
+       * @param {Object} options Options object
+       * @param {Boolean} [options.allowSynchronousEvents=false] Specifies whether
+       *     any of the `'message'`, `'ping'`, and `'pong'` events can be emitted
+       *     multiple times in the same tick
+       * @param {Function} [options.generateMask] The function used to generate the
+       *     masking key
+       * @param {Number} [options.maxBufferedChunks=0] The maximum number of
+       *     buffered data chunks
+       * @param {Number} [options.maxFragments=0] The maximum number of message
+       *     fragments
+       * @param {Number} [options.maxPayload=0] The maximum allowed message size
+       * @param {Boolean} [options.skipUTF8Validation=false] Specifies whether or
+       *     not to skip UTF-8 validation for text and close messages
+       * @private
+       */
+      setSocket(socket, head, options) {
+        const receiver = new Receiver2({
+          allowSynchronousEvents: options.allowSynchronousEvents,
+          binaryType: this.binaryType,
+          extensions: this._extensions,
+          isServer: this._isServer,
+          maxBufferedChunks: options.maxBufferedChunks,
+          maxFragments: options.maxFragments,
+          maxPayload: options.maxPayload,
+          skipUTF8Validation: options.skipUTF8Validation
+        });
+        const sender = new Sender2(socket, this._extensions, options.generateMask);
+        this._receiver = receiver;
+        this._sender = sender;
+        this._socket = socket;
+        receiver[kWebSocket] = this;
+        sender[kWebSocket] = this;
+        socket[kWebSocket] = this;
+        receiver.on("conclude", receiverOnConclude);
+        receiver.on("drain", receiverOnDrain);
+        receiver.on("error", receiverOnError);
+        receiver.on("message", receiverOnMessage);
+        receiver.on("ping", receiverOnPing);
+        receiver.on("pong", receiverOnPong);
+        sender.onerror = senderOnError;
+        if (socket.setTimeout) socket.setTimeout(0);
+        if (socket.setNoDelay) socket.setNoDelay();
+        if (head.length > 0) socket.unshift(head);
+        socket.on("close", socketOnClose);
+        socket.on("data", socketOnData);
+        socket.on("end", socketOnEnd);
+        socket.on("error", socketOnError);
+        this._readyState = _WebSocket.OPEN;
+        this.emit("open");
+      }
+      /**
+       * Emit the `'close'` event.
+       *
+       * @private
+       */
+      emitClose() {
+        if (!this._socket) {
+          this._readyState = _WebSocket.CLOSED;
+          this.emit("close", this._closeCode, this._closeMessage);
+          return;
+        }
+        if (this._extensions[PerMessageDeflate2.extensionName]) {
+          this._extensions[PerMessageDeflate2.extensionName].cleanup();
+        }
+        this._receiver.removeAllListeners();
+        this._readyState = _WebSocket.CLOSED;
+        this.emit("close", this._closeCode, this._closeMessage);
+      }
+      /**
+       * Start a closing handshake.
+       *
+       *          +----------+   +-----------+   +----------+
+       *     - - -|ws.close()|-->|close frame|-->|ws.close()|- - -
+       *    |     +----------+   +-----------+   +----------+     |
+       *          +----------+   +-----------+         |
+       * CLOSING  |ws.close()|<--|close frame|<--+-----+       CLOSING
+       *          +----------+   +-----------+   |
+       *    |           |                        |   +---+        |
+       *                +------------------------+-->|fin| - - - -
+       *    |         +---+                      |   +---+
+       *     - - - - -|fin|<---------------------+
+       *              +---+
+       *
+       * @param {Number} [code] Status code explaining why the connection is closing
+       * @param {(String|Buffer)} [data] The reason why the connection is
+       *     closing
+       * @public
+       */
+      close(code2, data) {
+        if (this.readyState === _WebSocket.CLOSED) return;
+        if (this.readyState === _WebSocket.CONNECTING) {
+          const msg = "WebSocket was closed before the connection was established";
+          abortHandshake(this, this._req, msg);
+          return;
+        }
+        if (this.readyState === _WebSocket.CLOSING) {
+          if (this._closeFrameSent && (this._closeFrameReceived || this._receiver._writableState.errorEmitted)) {
+            this._socket.end();
+          }
+          return;
+        }
+        this._sender.close(code2, data, !this._isServer, (err) => {
+          if (err) return;
+          this._closeFrameSent = true;
+          if (this._closeFrameReceived || this._receiver._writableState.errorEmitted) {
+            this._socket.end();
+          }
+        });
+        this._readyState = _WebSocket.CLOSING;
+        setCloseTimer(this);
+      }
+      /**
+       * Pause the socket.
+       *
+       * @public
+       */
+      pause() {
+        if (this.readyState === _WebSocket.CONNECTING || this.readyState === _WebSocket.CLOSED) {
+          return;
+        }
+        this._paused = true;
+        this._socket.pause();
+      }
+      /**
+       * Send a ping.
+       *
+       * @param {*} [data] The data to send
+       * @param {Boolean} [mask] Indicates whether or not to mask `data`
+       * @param {Function} [cb] Callback which is executed when the ping is sent
+       * @public
+       */
+      ping(data, mask, cb) {
+        if (this.readyState === _WebSocket.CONNECTING) {
+          throw new Error("WebSocket is not open: readyState 0 (CONNECTING)");
+        }
+        if (typeof data === "function") {
+          cb = data;
+          data = mask = void 0;
+        } else if (typeof mask === "function") {
+          cb = mask;
+          mask = void 0;
+        }
+        if (typeof data === "number") data = data.toString();
+        if (this.readyState !== _WebSocket.OPEN) {
+          sendAfterClose(this, data, cb);
+          return;
+        }
+        if (mask === void 0) mask = !this._isServer;
+        this._sender.ping(data || EMPTY_BUFFER, mask, cb);
+      }
+      /**
+       * Send a pong.
+       *
+       * @param {*} [data] The data to send
+       * @param {Boolean} [mask] Indicates whether or not to mask `data`
+       * @param {Function} [cb] Callback which is executed when the pong is sent
+       * @public
+       */
+      pong(data, mask, cb) {
+        if (this.readyState === _WebSocket.CONNECTING) {
+          throw new Error("WebSocket is not open: readyState 0 (CONNECTING)");
+        }
+        if (typeof data === "function") {
+          cb = data;
+          data = mask = void 0;
+        } else if (typeof mask === "function") {
+          cb = mask;
+          mask = void 0;
+        }
+        if (typeof data === "number") data = data.toString();
+        if (this.readyState !== _WebSocket.OPEN) {
+          sendAfterClose(this, data, cb);
+          return;
+        }
+        if (mask === void 0) mask = !this._isServer;
+        this._sender.pong(data || EMPTY_BUFFER, mask, cb);
+      }
+      /**
+       * Resume the socket.
+       *
+       * @public
+       */
+      resume() {
+        if (this.readyState === _WebSocket.CONNECTING || this.readyState === _WebSocket.CLOSED) {
+          return;
+        }
+        this._paused = false;
+        if (!this._receiver._writableState.needDrain) this._socket.resume();
+      }
+      /**
+       * Send a data message.
+       *
+       * @param {*} data The message to send
+       * @param {Object} [options] Options object
+       * @param {Boolean} [options.binary] Specifies whether `data` is binary or
+       *     text
+       * @param {Boolean} [options.compress] Specifies whether or not to compress
+       *     `data`
+       * @param {Boolean} [options.fin=true] Specifies whether the fragment is the
+       *     last one
+       * @param {Boolean} [options.mask] Specifies whether or not to mask `data`
+       * @param {Function} [cb] Callback which is executed when data is written out
+       * @public
+       */
+      send(data, options, cb) {
+        if (this.readyState === _WebSocket.CONNECTING) {
+          throw new Error("WebSocket is not open: readyState 0 (CONNECTING)");
+        }
+        if (typeof options === "function") {
+          cb = options;
+          options = {};
+        }
+        if (typeof data === "number") data = data.toString();
+        if (this.readyState !== _WebSocket.OPEN) {
+          sendAfterClose(this, data, cb);
+          return;
+        }
+        const opts = {
+          binary: typeof data !== "string",
+          mask: !this._isServer,
+          compress: true,
+          fin: true,
+          ...options
+        };
+        if (!this._extensions[PerMessageDeflate2.extensionName]) {
+          opts.compress = false;
+        }
+        this._sender.send(data || EMPTY_BUFFER, opts, cb);
+      }
+      /**
+       * Forcibly close the connection.
+       *
+       * @public
+       */
+      terminate() {
+        if (this.readyState === _WebSocket.CLOSED) return;
+        if (this.readyState === _WebSocket.CONNECTING) {
+          const msg = "WebSocket was closed before the connection was established";
+          abortHandshake(this, this._req, msg);
+          return;
+        }
+        if (this._socket) {
+          this._readyState = _WebSocket.CLOSING;
+          this._socket.destroy();
+        }
+      }
+    };
+    Object.defineProperty(WebSocket3, "CONNECTING", {
+      enumerable: true,
+      value: readyStates.indexOf("CONNECTING")
+    });
+    Object.defineProperty(WebSocket3.prototype, "CONNECTING", {
+      enumerable: true,
+      value: readyStates.indexOf("CONNECTING")
+    });
+    Object.defineProperty(WebSocket3, "OPEN", {
+      enumerable: true,
+      value: readyStates.indexOf("OPEN")
+    });
+    Object.defineProperty(WebSocket3.prototype, "OPEN", {
+      enumerable: true,
+      value: readyStates.indexOf("OPEN")
+    });
+    Object.defineProperty(WebSocket3, "CLOSING", {
+      enumerable: true,
+      value: readyStates.indexOf("CLOSING")
+    });
+    Object.defineProperty(WebSocket3.prototype, "CLOSING", {
+      enumerable: true,
+      value: readyStates.indexOf("CLOSING")
+    });
+    Object.defineProperty(WebSocket3, "CLOSED", {
+      enumerable: true,
+      value: readyStates.indexOf("CLOSED")
+    });
+    Object.defineProperty(WebSocket3.prototype, "CLOSED", {
+      enumerable: true,
+      value: readyStates.indexOf("CLOSED")
+    });
+    [
+      "binaryType",
+      "bufferedAmount",
+      "extensions",
+      "isPaused",
+      "protocol",
+      "readyState",
+      "url"
+    ].forEach((property) => {
+      Object.defineProperty(WebSocket3.prototype, property, { enumerable: true });
+    });
+    ["open", "error", "close", "message"].forEach((method) => {
+      Object.defineProperty(WebSocket3.prototype, `on${method}`, {
+        enumerable: true,
+        get() {
+          for (const listener of this.listeners(method)) {
+            if (listener[kForOnEventAttribute]) return listener[kListener];
+          }
+          return null;
+        },
+        set(handler) {
+          for (const listener of this.listeners(method)) {
+            if (listener[kForOnEventAttribute]) {
+              this.removeListener(method, listener);
+              break;
+            }
+          }
+          if (typeof handler !== "function") return;
+          this.addEventListener(method, handler, {
+            [kForOnEventAttribute]: true
+          });
+        }
+      });
+    });
+    WebSocket3.prototype.addEventListener = addEventListener;
+    WebSocket3.prototype.removeEventListener = removeEventListener;
+    module2.exports = WebSocket3;
+    function initAsClient(websocket, address, protocols, options) {
+      const opts = {
+        allowSynchronousEvents: true,
+        autoPong: true,
+        closeTimeout: CLOSE_TIMEOUT,
+        protocolVersion: protocolVersions[1],
+        maxBufferedChunks: 256 * 1024,
+        maxFragments: 16 * 1024,
+        maxPayload: 100 * 1024 * 1024,
+        maxPendingAutoPongs: 60,
+        skipUTF8Validation: false,
+        perMessageDeflate: true,
+        followRedirects: false,
+        maxRedirects: 10,
+        ...options,
+        socketPath: void 0,
+        hostname: void 0,
+        protocol: void 0,
+        protocols: void 0,
+        timeout: void 0,
+        method: "GET",
+        host: void 0,
+        path: void 0,
+        port: void 0
+      };
+      if (!protocolVersions.includes(opts.protocolVersion)) {
+        throw new RangeError(
+          `Unsupported protocol version: ${opts.protocolVersion} (supported versions: ${protocolVersions.join(", ")})`
+        );
+      }
+      let parsedUrl;
+      if (address instanceof URL2) {
+        parsedUrl = address;
+      } else {
+        try {
+          parsedUrl = new URL2(address);
+        } catch {
+          throw new SyntaxError(`Invalid URL: ${address}`);
+        }
+      }
+      if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+        parsedUrl = new URL2(parsedUrl);
+        parsedUrl.protocol = parsedUrl.protocol === "http:" ? "ws:" : "wss:";
+      }
+      websocket._url = parsedUrl.href;
+      const isSecure = parsedUrl.protocol === "wss:";
+      const isIpcUrl = parsedUrl.protocol === "ws+unix:";
+      let invalidUrlMessage;
+      if (parsedUrl.protocol !== "ws:" && !isSecure && !isIpcUrl) {
+        invalidUrlMessage = `The URL's protocol must be one of "ws:", "wss:", "http:", "https:", or "ws+unix:"`;
+      } else if (isIpcUrl && !parsedUrl.pathname) {
+        invalidUrlMessage = "The URL's pathname is empty";
+      } else if (parsedUrl.hash) {
+        invalidUrlMessage = "The URL contains a fragment identifier";
+      }
+      if (invalidUrlMessage) {
+        const err = new SyntaxError(invalidUrlMessage);
+        if (websocket._redirects === 0) {
+          throw err;
+        } else {
+          emitErrorAndClose(websocket, err);
+          return;
+        }
+      }
+      const defaultPort = isSecure ? 443 : 80;
+      const key2 = randomBytes2(16).toString("base64");
+      const request = isSecure ? https.request : http2.request;
+      const protocolSet = /* @__PURE__ */ new Set();
+      let perMessageDeflate;
+      opts.createConnection = opts.createConnection || (isSecure ? tlsConnect : netConnect);
+      opts.defaultPort = opts.defaultPort || defaultPort;
+      opts.port = parsedUrl.port || defaultPort;
+      opts.host = parsedUrl.hostname.startsWith("[") ? parsedUrl.hostname.slice(1, -1) : parsedUrl.hostname;
+      opts.headers = {
+        ...opts.headers,
+        "Sec-WebSocket-Version": opts.protocolVersion,
+        "Sec-WebSocket-Key": key2,
+        Connection: "Upgrade",
+        Upgrade: "websocket"
+      };
+      opts.path = parsedUrl.pathname + parsedUrl.search;
+      opts.timeout = opts.handshakeTimeout;
+      if (opts.perMessageDeflate) {
+        perMessageDeflate = new PerMessageDeflate2({
+          ...opts.perMessageDeflate,
+          isServer: false,
+          maxPayload: opts.maxPayload
+        });
+        opts.headers["Sec-WebSocket-Extensions"] = format({
+          [PerMessageDeflate2.extensionName]: perMessageDeflate.offer()
+        });
+      }
+      if (protocols.length) {
+        for (const protocol of protocols) {
+          if (typeof protocol !== "string" || !subprotocolRegex.test(protocol) || protocolSet.has(protocol)) {
+            throw new SyntaxError(
+              "An invalid or duplicated subprotocol was specified"
+            );
+          }
+          protocolSet.add(protocol);
+        }
+        opts.headers["Sec-WebSocket-Protocol"] = protocols.join(",");
+      }
+      if (opts.origin) {
+        if (opts.protocolVersion < 13) {
+          opts.headers["Sec-WebSocket-Origin"] = opts.origin;
+        } else {
+          opts.headers.Origin = opts.origin;
+        }
+      }
+      if (parsedUrl.username || parsedUrl.password) {
+        const username = querystring.unescape(parsedUrl.username);
+        const password = querystring.unescape(parsedUrl.password);
+        opts.auth = `${username}:${password}`;
+      }
+      if (isIpcUrl) {
+        const i = opts.path.indexOf(":");
+        if (i === -1) {
+          opts.socketPath = opts.path;
+          opts.path = "";
+        } else {
+          opts.socketPath = opts.path.slice(0, i);
+          opts.path = opts.path.slice(i + 1);
+        }
+      }
+      let req;
+      if (opts.followRedirects) {
+        if (websocket._redirects === 0) {
+          websocket._originalIpc = isIpcUrl;
+          websocket._originalSecure = isSecure;
+          websocket._originalHostOrSocketPath = isIpcUrl ? opts.socketPath : parsedUrl.host;
+          const headers = options && options.headers;
+          options = { ...options, headers: {} };
+          if (headers) {
+            for (const [key3, value] of Object.entries(headers)) {
+              options.headers[key3.toLowerCase()] = value;
+            }
+          }
+        } else if (websocket.listenerCount("redirect") === 0) {
+          const isSameHost = isIpcUrl ? websocket._originalIpc ? opts.socketPath === websocket._originalHostOrSocketPath : false : websocket._originalIpc ? false : parsedUrl.host === websocket._originalHostOrSocketPath;
+          if (!isSameHost || websocket._originalSecure && !isSecure) {
+            delete opts.headers.authorization;
+            delete opts.headers.cookie;
+            if (!isSameHost) delete opts.headers.host;
+            opts.auth = void 0;
+          }
+        }
+        if (opts.auth && !options.headers.authorization) {
+          options.headers.authorization = "Basic " + Buffer.from(opts.auth).toString("base64");
+        }
+        try {
+          req = websocket._req = request(opts);
+        } catch (err) {
+          if (websocket._redirects === 0) throw err;
+          emitErrorAndClose(websocket, err);
+          return;
+        }
+        if (websocket._redirects) {
+          websocket.emit("redirect", websocket.url, req);
+        }
+      } else {
+        req = websocket._req = request(opts);
+      }
+      if (opts.timeout) {
+        req.on("timeout", () => {
+          abortHandshake(websocket, req, "Opening handshake has timed out");
+        });
+      }
+      req.on("error", (err) => {
+        if (req === null || req[kAborted]) return;
+        req = websocket._req = null;
+        emitErrorAndClose(websocket, err);
+      });
+      req.on("response", (res) => {
+        const location = res.headers.location;
+        const statusCode = res.statusCode;
+        if (location && opts.followRedirects && statusCode >= 300 && statusCode < 400) {
+          if (++websocket._redirects > opts.maxRedirects) {
+            abortHandshake(websocket, req, "Maximum redirects exceeded");
+            return;
+          }
+          req.abort();
+          let addr;
+          try {
+            addr = new URL2(location, address);
+          } catch (e) {
+            const err = new SyntaxError(`Invalid URL: ${location}`);
+            emitErrorAndClose(websocket, err);
+            return;
+          }
+          initAsClient(websocket, addr, protocols, options);
+        } else if (!websocket.emit("unexpected-response", req, res)) {
+          abortHandshake(
+            websocket,
+            req,
+            `Unexpected server response: ${res.statusCode}`
+          );
+        }
+      });
+      req.on("upgrade", (res, socket, head) => {
+        websocket.emit("upgrade", res);
+        if (websocket.readyState !== WebSocket3.CONNECTING) return;
+        req = websocket._req = null;
+        const upgrade = res.headers.upgrade;
+        if (upgrade === void 0 || upgrade.toLowerCase() !== "websocket") {
+          abortHandshake(websocket, socket, "Invalid Upgrade header");
+          return;
+        }
+        const digest = createHash3("sha1").update(key2 + GUID).digest("base64");
+        if (res.headers["sec-websocket-accept"] !== digest) {
+          abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
+          return;
+        }
+        const serverProt = res.headers["sec-websocket-protocol"];
+        let protError;
+        if (serverProt !== void 0) {
+          if (!protocolSet.size) {
+            protError = "Server sent a subprotocol but none was requested";
+          } else if (!protocolSet.has(serverProt)) {
+            protError = "Server sent an invalid subprotocol";
+          }
+        } else if (protocolSet.size) {
+          protError = "Server sent no subprotocol";
+        }
+        if (protError) {
+          abortHandshake(websocket, socket, protError);
+          return;
+        }
+        if (serverProt) websocket._protocol = serverProt;
+        const secWebSocketExtensions = res.headers["sec-websocket-extensions"];
+        if (secWebSocketExtensions !== void 0) {
+          if (!perMessageDeflate) {
+            const message = "Server sent a Sec-WebSocket-Extensions header but no extension was requested";
+            abortHandshake(websocket, socket, message);
+            return;
+          }
+          let extensions;
+          try {
+            extensions = parse(secWebSocketExtensions);
+          } catch (err) {
+            const message = "Invalid Sec-WebSocket-Extensions header";
+            abortHandshake(websocket, socket, message);
+            return;
+          }
+          const extensionNames = Object.keys(extensions);
+          if (extensionNames.length !== 1 || extensionNames[0] !== PerMessageDeflate2.extensionName) {
+            const message = "Server indicated an extension that was not requested";
+            abortHandshake(websocket, socket, message);
+            return;
+          }
+          try {
+            perMessageDeflate.accept(extensions[PerMessageDeflate2.extensionName]);
+          } catch (err) {
+            const message = "Invalid Sec-WebSocket-Extensions header";
+            abortHandshake(websocket, socket, message);
+            return;
+          }
+          websocket._extensions[PerMessageDeflate2.extensionName] = perMessageDeflate;
+        }
+        websocket.setSocket(socket, head, {
+          allowSynchronousEvents: opts.allowSynchronousEvents,
+          generateMask: opts.generateMask,
+          maxBufferedChunks: opts.maxBufferedChunks,
+          maxFragments: opts.maxFragments,
+          maxPayload: opts.maxPayload,
+          skipUTF8Validation: opts.skipUTF8Validation
+        });
+      });
+      if (opts.finishRequest) {
+        opts.finishRequest(req, websocket);
+      } else {
+        req.end();
+      }
+      return opts;
+    }
+    function emitErrorAndClose(websocket, err) {
+      websocket._readyState = WebSocket3.CLOSING;
+      websocket._errorEmitted = true;
+      websocket.emit("error", err);
+      websocket.emitClose();
+    }
+    function netConnect(options) {
+      options.path = options.socketPath;
+      return net.connect(options);
+    }
+    function tlsConnect(options) {
+      options.path = void 0;
+      if (!options.servername && options.servername !== "") {
+        options.servername = net.isIP(options.host) ? "" : options.host;
+      }
+      return tls.connect(options);
+    }
+    function abortHandshake(websocket, stream, message) {
+      websocket._readyState = WebSocket3.CLOSING;
+      const err = new Error(message);
+      Error.captureStackTrace(err, abortHandshake);
+      if (stream.setHeader) {
+        stream[kAborted] = true;
+        stream.abort();
+        if (stream.socket && !stream.socket.destroyed) {
+          stream.socket.destroy();
+        }
+        process.nextTick(emitErrorAndClose, websocket, err);
+      } else {
+        stream.destroy(err);
+        stream.once("error", websocket.emit.bind(websocket, "error"));
+        stream.once("close", websocket.emitClose.bind(websocket));
+      }
+    }
+    function sendAfterClose(websocket, data, cb) {
+      if (data) {
+        const length = isBlob(data) ? data.size : toBuffer(data).length;
+        if (websocket._socket) websocket._sender._bufferedBytes += length;
+        else websocket._bufferedAmount += length;
+      }
+      if (cb) {
+        const err = new Error(
+          `WebSocket is not open: readyState ${websocket.readyState} (${readyStates[websocket.readyState]})`
+        );
+        process.nextTick(cb, err);
+      }
+    }
+    function receiverOnConclude(code2, reason) {
+      const websocket = this[kWebSocket];
+      websocket._closeFrameReceived = true;
+      websocket._closeCode = code2;
+      if (reason.length === 0) {
+        websocket._closeMessage = EMPTY_BUFFER;
+      } else {
+        websocket._closeMessage = Buffer.allocUnsafeSlow(reason.length);
+        websocket._closeMessage.set(reason);
+      }
+      if (websocket._socket[kWebSocket] === void 0) return;
+      websocket._socket.removeListener("data", socketOnData);
+      process.nextTick(resume, websocket._socket);
+      if (code2 === 1005) websocket.close();
+      else websocket.close(code2, reason);
+    }
+    function receiverOnDrain() {
+      const websocket = this[kWebSocket];
+      if (!websocket.isPaused) websocket._socket.resume();
+    }
+    function receiverOnError(err) {
+      const websocket = this[kWebSocket];
+      if (websocket._socket[kWebSocket] !== void 0) {
+        websocket._socket.removeListener("data", socketOnData);
+        process.nextTick(resume, websocket._socket);
+        websocket.close(err[kStatusCode]);
+      }
+      if (!websocket._errorEmitted) {
+        websocket._errorEmitted = true;
+        websocket.emit("error", err);
+      }
+    }
+    function receiverOnFinish() {
+      this[kWebSocket].emitClose();
+    }
+    function receiverOnMessage(data, isBinary) {
+      this[kWebSocket].emit("message", data, isBinary);
+    }
+    function receiverOnPing(data) {
+      const websocket = this[kWebSocket];
+      if (websocket._autoPong && websocket.readyState === WebSocket3.OPEN) {
+        if (websocket._maxPendingAutoPongs > 0 && websocket._pendingAutoPongs >= websocket._maxPendingAutoPongs) {
+          websocket.terminate();
+        } else {
+          websocket._pendingAutoPongs++;
+          websocket.pong(data, !this._isServer, websocket._autoPongComplete);
+        }
+      }
+      websocket.emit("ping", data);
+    }
+    function autoPongComplete(websocket) {
+      websocket._pendingAutoPongs--;
+    }
+    function receiverOnPong(data) {
+      this[kWebSocket].emit("pong", data);
+    }
+    function resume(stream) {
+      stream.resume();
+    }
+    function senderOnError(err) {
+      const websocket = this[kWebSocket];
+      if (websocket.readyState === WebSocket3.CLOSED) return;
+      if (websocket.readyState === WebSocket3.OPEN) {
+        websocket._readyState = WebSocket3.CLOSING;
+        setCloseTimer(websocket);
+      }
+      this._socket.end();
+      if (!websocket._errorEmitted) {
+        websocket._errorEmitted = true;
+        websocket.emit("error", err);
+      }
+    }
+    function setCloseTimer(websocket) {
+      websocket._closeTimer = setTimeout(
+        websocket._socket.destroy.bind(websocket._socket),
+        websocket._closeTimeout
+      );
+    }
+    function socketOnClose() {
+      const websocket = this[kWebSocket];
+      this.removeListener("close", socketOnClose);
+      this.removeListener("data", socketOnData);
+      this.removeListener("end", socketOnEnd);
+      websocket._readyState = WebSocket3.CLOSING;
+      if (!this._readableState.endEmitted && !websocket._closeFrameReceived && !websocket._receiver._writableState.errorEmitted && this._readableState.length !== 0) {
+        const chunk = this.read(this._readableState.length);
+        websocket._receiver.write(chunk);
+      }
+      websocket._receiver.end();
+      this[kWebSocket] = void 0;
+      clearTimeout(websocket._closeTimer);
+      if (websocket._receiver._writableState.finished || websocket._receiver._writableState.errorEmitted) {
+        websocket.emitClose();
+      } else {
+        websocket._receiver.on("error", receiverOnFinish);
+        websocket._receiver.on("finish", receiverOnFinish);
+      }
+    }
+    function socketOnData(chunk) {
+      if (!this[kWebSocket]._receiver.write(chunk)) {
+        this.pause();
+      }
+    }
+    function socketOnEnd() {
+      const websocket = this[kWebSocket];
+      websocket._readyState = WebSocket3.CLOSING;
+      websocket._receiver.end();
+      this.end();
+    }
+    function socketOnError() {
+      const websocket = this[kWebSocket];
+      this.removeListener("error", socketOnError);
+      this.on("error", NOOP);
+      if (websocket) {
+        websocket._readyState = WebSocket3.CLOSING;
+        this.destroy();
+      }
+    }
+  }
+});
+
+// node_modules/ws/lib/stream.js
+var require_stream = __commonJS({
+  "node_modules/ws/lib/stream.js"(exports2, module2) {
+    "use strict";
+    var WebSocket3 = require_websocket();
+    var { Duplex } = require("stream");
+    function emitClose(stream) {
+      stream.emit("close");
+    }
+    function duplexOnEnd() {
+      if (!this.destroyed && this._writableState.finished) {
+        this.destroy();
+      }
+    }
+    function duplexOnError(err) {
+      this.removeListener("error", duplexOnError);
+      this.destroy();
+      if (this.listenerCount("error") === 0) {
+        this.emit("error", err);
+      }
+    }
+    function createWebSocketStream2(ws, options) {
+      let terminateOnDestroy = true;
+      const duplex = new Duplex({
+        ...options,
+        autoDestroy: false,
+        emitClose: false,
+        objectMode: false,
+        writableObjectMode: false
+      });
+      ws.on("message", function message(msg, isBinary) {
+        const data = !isBinary && duplex._readableState.objectMode ? msg.toString() : msg;
+        if (!duplex.push(data)) ws.pause();
+      });
+      ws.once("error", function error(err) {
+        if (duplex.destroyed) return;
+        terminateOnDestroy = false;
+        duplex.destroy(err);
+      });
+      ws.once("close", function close() {
+        if (duplex.destroyed) return;
+        duplex.push(null);
+      });
+      duplex._destroy = function(err, callback) {
+        if (ws.readyState === ws.CLOSED) {
+          callback(err);
+          process.nextTick(emitClose, duplex);
+          return;
+        }
+        let called = false;
+        ws.once("error", function error(err2) {
+          called = true;
+          callback(err2);
+        });
+        ws.once("close", function close() {
+          if (!called) callback(err);
+          process.nextTick(emitClose, duplex);
+        });
+        if (terminateOnDestroy) ws.terminate();
+      };
+      duplex._final = function(callback) {
+        if (ws.readyState === ws.CONNECTING) {
+          ws.once("open", function open() {
+            duplex._final(callback);
+          });
+          return;
+        }
+        if (ws._socket === null) return;
+        if (ws._socket._writableState.finished) {
+          callback();
+          if (duplex._readableState.endEmitted) duplex.destroy();
+        } else {
+          ws._socket.once("finish", function finish() {
+            callback();
+          });
+          ws.close();
+        }
+      };
+      duplex._read = function() {
+        if (ws.isPaused) ws.resume();
+      };
+      duplex._write = function(chunk, encoding, callback) {
+        if (ws.readyState === ws.CONNECTING) {
+          ws.once("open", function open() {
+            duplex._write(chunk, encoding, callback);
+          });
+          return;
+        }
+        ws.send(chunk, callback);
+      };
+      duplex.on("end", duplexOnEnd);
+      duplex.on("error", duplexOnError);
+      return duplex;
+    }
+    module2.exports = createWebSocketStream2;
+  }
+});
+
+// node_modules/ws/lib/subprotocol.js
+var require_subprotocol = __commonJS({
+  "node_modules/ws/lib/subprotocol.js"(exports2, module2) {
+    "use strict";
+    var { tokenChars } = require_validation();
+    function parse(header) {
+      const protocols = /* @__PURE__ */ new Set();
+      let start = -1;
+      let end = -1;
+      let i = 0;
+      for (i; i < header.length; i++) {
+        const code2 = header.charCodeAt(i);
+        if (end === -1 && tokenChars[code2] === 1) {
+          if (start === -1) start = i;
+        } else if (i !== 0 && (code2 === 32 || code2 === 9)) {
+          if (end === -1 && start !== -1) end = i;
+        } else if (code2 === 44) {
+          if (start === -1) {
+            throw new SyntaxError(`Unexpected character at index ${i}`);
+          }
+          if (end === -1) end = i;
+          const protocol2 = header.slice(start, end);
+          if (protocols.has(protocol2)) {
+            throw new SyntaxError(`The "${protocol2}" subprotocol is duplicated`);
+          }
+          protocols.add(protocol2);
+          start = end = -1;
+        } else {
+          throw new SyntaxError(`Unexpected character at index ${i}`);
+        }
+      }
+      if (start === -1 || end !== -1) {
+        throw new SyntaxError("Unexpected end of input");
+      }
+      const protocol = header.slice(start, i);
+      if (protocols.has(protocol)) {
+        throw new SyntaxError(`The "${protocol}" subprotocol is duplicated`);
+      }
+      protocols.add(protocol);
+      return protocols;
+    }
+    module2.exports = { parse };
+  }
+});
+
+// node_modules/ws/lib/websocket-server.js
+var require_websocket_server = __commonJS({
+  "node_modules/ws/lib/websocket-server.js"(exports2, module2) {
+    "use strict";
+    var EventEmitter = require("events");
+    var http2 = require("http");
+    var { Duplex } = require("stream");
+    var { createHash: createHash3 } = require("crypto");
+    var extension2 = require_extension();
+    var PerMessageDeflate2 = require_permessage_deflate();
+    var subprotocol2 = require_subprotocol();
+    var WebSocket3 = require_websocket();
+    var { CLOSE_TIMEOUT, GUID, kWebSocket } = require_constants();
+    var keyRegex = /^[+/0-9A-Za-z]{22}==$/;
+    var RUNNING = 0;
+    var CLOSING = 1;
+    var CLOSED = 2;
+    var WebSocketServer2 = class extends EventEmitter {
+      /**
+       * Create a `WebSocketServer` instance.
+       *
+       * @param {Object} options Configuration options
+       * @param {Boolean} [options.allowSynchronousEvents=true] Specifies whether
+       *     any of the `'message'`, `'ping'`, and `'pong'` events can be emitted
+       *     multiple times in the same tick
+       * @param {Boolean} [options.autoPong=true] Specifies whether or not to
+       *     automatically send a pong in response to a ping
+       * @param {Number} [options.backlog=511] The maximum length of the queue of
+       *     pending connections
+       * @param {Boolean} [options.clientTracking=true] Specifies whether or not to
+       *     track clients
+       * @param {Number} [options.closeTimeout=30000] Duration in milliseconds to
+       *     wait for the closing handshake to finish after `websocket.close()` is
+       *     called
+       * @param {Function} [options.handleProtocols] A hook to handle protocols
+       * @param {String} [options.host] The hostname where to bind the server
+       * @param {Number} [options.maxBufferedChunks=262144] The maximum number of
+       *     buffered data chunks
+       * @param {Number} [options.maxFragments=16384] The maximum number of message
+       *     fragments
+       * @param {Number} [options.maxPayload=104857600] The maximum allowed message
+       *     size
+       * @param {Number} [options.maxPendingAutoPongs=60] The maximum number of
+       *     pending automatic pongs
+       * @param {Boolean} [options.noServer=false] Enable no server mode
+       * @param {String} [options.path] Accept only connections matching this path
+       * @param {(Boolean|Object)} [options.perMessageDeflate=false] Enable/disable
+       *     permessage-deflate
+       * @param {Number} [options.port] The port where to bind the server
+       * @param {(http.Server|https.Server)} [options.server] A pre-created HTTP/S
+       *     server to use
+       * @param {Boolean} [options.skipUTF8Validation=false] Specifies whether or
+       *     not to skip UTF-8 validation for text and close messages
+       * @param {Function} [options.verifyClient] A hook to reject connections
+       * @param {Function} [options.WebSocket=WebSocket] Specifies the `WebSocket`
+       *     class to use. It must be the `WebSocket` class or class that extends it
+       * @param {Function} [callback] A listener for the `listening` event
+       */
+      constructor(options, callback) {
+        super();
+        options = {
+          allowSynchronousEvents: true,
+          autoPong: true,
+          maxBufferedChunks: 256 * 1024,
+          maxFragments: 16 * 1024,
+          maxPayload: 100 * 1024 * 1024,
+          maxPendingAutoPongs: 60,
+          skipUTF8Validation: false,
+          perMessageDeflate: false,
+          handleProtocols: null,
+          clientTracking: true,
+          closeTimeout: CLOSE_TIMEOUT,
+          verifyClient: null,
+          noServer: false,
+          backlog: null,
+          // use default (511 as implemented in net.js)
+          server: null,
+          host: null,
+          path: null,
+          port: null,
+          WebSocket: WebSocket3,
+          ...options
+        };
+        if (options.port == null && !options.server && !options.noServer || options.port != null && (options.server || options.noServer) || options.server && options.noServer) {
+          throw new TypeError(
+            'One and only one of the "port", "server", or "noServer" options must be specified'
+          );
+        }
+        if (options.port != null) {
+          this._server = http2.createServer((req, res) => {
+            const body = http2.STATUS_CODES[426];
+            res.writeHead(426, {
+              "Content-Length": body.length,
+              "Content-Type": "text/plain"
+            });
+            res.end(body);
+          });
+          this._server.listen(
+            options.port,
+            options.host,
+            options.backlog,
+            callback
+          );
+        } else if (options.server) {
+          this._server = options.server;
+        }
+        if (this._server) {
+          const emitConnection = this.emit.bind(this, "connection");
+          this._removeListeners = addListeners(this._server, {
+            listening: this.emit.bind(this, "listening"),
+            error: this.emit.bind(this, "error"),
+            upgrade: (req, socket, head) => {
+              this.handleUpgrade(req, socket, head, emitConnection);
+            }
+          });
+        }
+        if (options.perMessageDeflate === true) options.perMessageDeflate = {};
+        if (options.clientTracking) {
+          this.clients = /* @__PURE__ */ new Set();
+          this._shouldEmitClose = false;
+        }
+        this.options = options;
+        this._state = RUNNING;
+      }
+      /**
+       * Returns the bound address, the address family name, and port of the server
+       * as reported by the operating system if listening on an IP socket.
+       * If the server is listening on a pipe or UNIX domain socket, the name is
+       * returned as a string.
+       *
+       * @return {(Object|String|null)} The address of the server
+       * @public
+       */
+      address() {
+        if (this.options.noServer) {
+          throw new Error('The server is operating in "noServer" mode');
+        }
+        if (!this._server) return null;
+        return this._server.address();
+      }
+      /**
+       * Stop the server from accepting new connections and emit the `'close'` event
+       * when all existing connections are closed.
+       *
+       * @param {Function} [cb] A one-time listener for the `'close'` event
+       * @public
+       */
+      close(cb) {
+        if (this._state === CLOSED) {
+          if (cb) {
+            this.once("close", () => {
+              cb(new Error("The server is not running"));
+            });
+          }
+          process.nextTick(emitClose, this);
+          return;
+        }
+        if (cb) this.once("close", cb);
+        if (this._state === CLOSING) return;
+        this._state = CLOSING;
+        if (this.options.noServer || this.options.server) {
+          if (this._server) {
+            this._removeListeners();
+            this._removeListeners = this._server = null;
+          }
+          if (this.clients) {
+            if (!this.clients.size) {
+              process.nextTick(emitClose, this);
+            } else {
+              this._shouldEmitClose = true;
+            }
+          } else {
+            process.nextTick(emitClose, this);
+          }
+        } else {
+          const server = this._server;
+          this._removeListeners();
+          this._removeListeners = this._server = null;
+          server.close(() => {
+            emitClose(this);
+          });
+        }
+      }
+      /**
+       * See if a given request should be handled by this server instance.
+       *
+       * @param {http.IncomingMessage} req Request object to inspect
+       * @return {Boolean} `true` if the request is valid, else `false`
+       * @public
+       */
+      shouldHandle(req) {
+        if (this.options.path) {
+          const index = req.url.indexOf("?");
+          const pathname = index !== -1 ? req.url.slice(0, index) : req.url;
+          if (pathname !== this.options.path) return false;
+        }
+        return true;
+      }
+      /**
+       * Handle a HTTP Upgrade request.
+       *
+       * @param {http.IncomingMessage} req The request object
+       * @param {Duplex} socket The network socket between the server and client
+       * @param {Buffer} head The first packet of the upgraded stream
+       * @param {Function} cb Callback
+       * @public
+       */
+      handleUpgrade(req, socket, head, cb) {
+        socket.on("error", socketOnError);
+        const key2 = req.headers["sec-websocket-key"];
+        const upgrade = req.headers.upgrade;
+        const version = req.headers["sec-websocket-version"];
+        if (req.method !== "GET") {
+          const message = "Invalid HTTP method";
+          abortHandshakeOrEmitwsClientError(this, req, socket, 405, message);
+          return;
+        }
+        if (upgrade === void 0 || upgrade.toLowerCase() !== "websocket") {
+          const message = "Invalid Upgrade header";
+          abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
+          return;
+        }
+        if (key2 === void 0 || !keyRegex.test(key2)) {
+          const message = "Missing or invalid Sec-WebSocket-Key header";
+          abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
+          return;
+        }
+        if (version !== "13" && version !== "8") {
+          const message = "Missing or invalid Sec-WebSocket-Version header";
+          abortHandshakeOrEmitwsClientError(this, req, socket, 400, message, {
+            "Sec-WebSocket-Version": "13, 8"
+          });
+          return;
+        }
+        if (!this.shouldHandle(req)) {
+          abortHandshake(socket, 400);
+          return;
+        }
+        const secWebSocketProtocol = req.headers["sec-websocket-protocol"];
+        let protocols = /* @__PURE__ */ new Set();
+        if (secWebSocketProtocol !== void 0) {
+          try {
+            protocols = subprotocol2.parse(secWebSocketProtocol);
+          } catch (err) {
+            const message = "Invalid Sec-WebSocket-Protocol header";
+            abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
+            return;
+          }
+        }
+        const secWebSocketExtensions = req.headers["sec-websocket-extensions"];
+        const extensions = {};
+        if (this.options.perMessageDeflate && secWebSocketExtensions !== void 0) {
+          const perMessageDeflate = new PerMessageDeflate2({
+            ...this.options.perMessageDeflate,
+            isServer: true,
+            maxPayload: this.options.maxPayload
+          });
+          try {
+            const offers = extension2.parse(secWebSocketExtensions);
+            if (offers[PerMessageDeflate2.extensionName]) {
+              perMessageDeflate.accept(offers[PerMessageDeflate2.extensionName]);
+              extensions[PerMessageDeflate2.extensionName] = perMessageDeflate;
+            }
+          } catch (err) {
+            const message = "Invalid or unacceptable Sec-WebSocket-Extensions header";
+            abortHandshakeOrEmitwsClientError(this, req, socket, 400, message);
+            return;
+          }
+        }
+        if (this.options.verifyClient) {
+          const info = {
+            origin: req.headers[`${version === "8" ? "sec-websocket-origin" : "origin"}`],
+            secure: !!(req.socket.authorized || req.socket.encrypted),
+            req
+          };
+          if (this.options.verifyClient.length === 2) {
+            this.options.verifyClient(info, (verified, code2, message, headers) => {
+              if (!verified) {
+                return abortHandshake(socket, code2 || 401, message, headers);
+              }
+              this.completeUpgrade(
+                extensions,
+                key2,
+                protocols,
+                req,
+                socket,
+                head,
+                cb
+              );
+            });
+            return;
+          }
+          if (!this.options.verifyClient(info)) return abortHandshake(socket, 401);
+        }
+        this.completeUpgrade(extensions, key2, protocols, req, socket, head, cb);
+      }
+      /**
+       * Upgrade the connection to WebSocket.
+       *
+       * @param {Object} extensions The accepted extensions
+       * @param {String} key The value of the `Sec-WebSocket-Key` header
+       * @param {Set} protocols The subprotocols
+       * @param {http.IncomingMessage} req The request object
+       * @param {Duplex} socket The network socket between the server and client
+       * @param {Buffer} head The first packet of the upgraded stream
+       * @param {Function} cb Callback
+       * @throws {Error} If called more than once with the same socket
+       * @private
+       */
+      completeUpgrade(extensions, key2, protocols, req, socket, head, cb) {
+        if (!socket.readable || !socket.writable) return socket.destroy();
+        if (socket[kWebSocket]) {
+          throw new Error(
+            "server.handleUpgrade() was called more than once with the same socket, possibly due to a misconfiguration"
+          );
+        }
+        if (this._state > RUNNING) return abortHandshake(socket, 503);
+        const digest = createHash3("sha1").update(key2 + GUID).digest("base64");
+        const headers = [
+          "HTTP/1.1 101 Switching Protocols",
+          "Upgrade: websocket",
+          "Connection: Upgrade",
+          `Sec-WebSocket-Accept: ${digest}`
+        ];
+        const ws = new this.options.WebSocket(null, void 0, this.options);
+        if (protocols.size) {
+          const protocol = this.options.handleProtocols ? this.options.handleProtocols(protocols, req) : protocols.values().next().value;
+          if (protocol) {
+            headers.push(`Sec-WebSocket-Protocol: ${protocol}`);
+            ws._protocol = protocol;
+          }
+        }
+        if (extensions[PerMessageDeflate2.extensionName]) {
+          const params = extensions[PerMessageDeflate2.extensionName].params;
+          const value = extension2.format({
+            [PerMessageDeflate2.extensionName]: [params]
+          });
+          headers.push(`Sec-WebSocket-Extensions: ${value}`);
+          ws._extensions = extensions;
+        }
+        this.emit("headers", headers, req);
+        socket.write(headers.concat("\r\n").join("\r\n"));
+        socket.removeListener("error", socketOnError);
+        ws.setSocket(socket, head, {
+          allowSynchronousEvents: this.options.allowSynchronousEvents,
+          maxBufferedChunks: this.options.maxBufferedChunks,
+          maxFragments: this.options.maxFragments,
+          maxPayload: this.options.maxPayload,
+          skipUTF8Validation: this.options.skipUTF8Validation
+        });
+        if (this.clients) {
+          this.clients.add(ws);
+          ws.on("close", () => {
+            this.clients.delete(ws);
+            if (this._shouldEmitClose && !this.clients.size) {
+              process.nextTick(emitClose, this);
+            }
+          });
+        }
+        cb(ws, req);
+      }
+    };
+    module2.exports = WebSocketServer2;
+    function addListeners(server, map) {
+      for (const event of Object.keys(map)) server.on(event, map[event]);
+      return function removeListeners() {
+        for (const event of Object.keys(map)) {
+          server.removeListener(event, map[event]);
+        }
+      };
+    }
+    function emitClose(server) {
+      server._state = CLOSED;
+      server.emit("close");
+    }
+    function socketOnError() {
+      this.destroy();
+    }
+    function abortHandshake(socket, code2, message, headers) {
+      message = message || http2.STATUS_CODES[code2];
+      headers = {
+        Connection: "close",
+        "Content-Type": "text/html",
+        "Content-Length": Buffer.byteLength(message),
+        ...headers
+      };
+      socket.once("finish", socket.destroy);
+      socket.end(
+        `HTTP/1.1 ${code2} ${http2.STATUS_CODES[code2]}\r
+` + Object.keys(headers).map((h) => `${h}: ${headers[h]}`).join("\r\n") + "\r\n\r\n" + message
+      );
+    }
+    function abortHandshakeOrEmitwsClientError(server, req, socket, code2, message, headers) {
+      if (server.listenerCount("wsClientError")) {
+        const err = new Error(message);
+        Error.captureStackTrace(err, abortHandshakeOrEmitwsClientError);
+        server.emit("wsClientError", err, socket, req);
+      } else {
+        abortHandshake(socket, code2, message, headers);
+      }
+    }
+  }
+});
+
+// node_modules/postgres-array/index.js
+var require_postgres_array = __commonJS({
+  "node_modules/postgres-array/index.js"(exports2) {
+    "use strict";
+    exports2.parse = function(source, transform) {
+      return new ArrayParser(source, transform).parse();
+    };
+    var ArrayParser = class _ArrayParser {
+      constructor(source, transform) {
+        this.source = source;
+        this.transform = transform || identity;
+        this.position = 0;
+        this.entries = [];
+        this.recorded = [];
+        this.dimension = 0;
+      }
+      isEof() {
+        return this.position >= this.source.length;
+      }
+      nextCharacter() {
+        var character = this.source[this.position++];
+        if (character === "\\") {
+          return {
+            value: this.source[this.position++],
+            escaped: true
+          };
+        }
+        return {
+          value: character,
+          escaped: false
+        };
+      }
+      record(character) {
+        this.recorded.push(character);
+      }
+      newEntry(includeEmpty) {
+        var entry;
+        if (this.recorded.length > 0 || includeEmpty) {
+          entry = this.recorded.join("");
+          if (entry === "NULL" && !includeEmpty) {
+            entry = null;
+          }
+          if (entry !== null) entry = this.transform(entry);
+          this.entries.push(entry);
+          this.recorded = [];
+        }
+      }
+      consumeDimensions() {
+        if (this.source[0] === "[") {
+          while (!this.isEof()) {
+            var char = this.nextCharacter();
+            if (char.value === "=") break;
+          }
+        }
+      }
+      parse(nested) {
+        var character, parser, quote;
+        this.consumeDimensions();
+        while (!this.isEof()) {
+          character = this.nextCharacter();
+          if (character.value === "{" && !quote) {
+            this.dimension++;
+            if (this.dimension > 1) {
+              parser = new _ArrayParser(this.source.substr(this.position - 1), this.transform);
+              this.entries.push(parser.parse(true));
+              this.position += parser.position - 2;
+            }
+          } else if (character.value === "}" && !quote) {
+            this.dimension--;
+            if (!this.dimension) {
+              this.newEntry();
+              if (nested) return this.entries;
+            }
+          } else if (character.value === '"' && !character.escaped) {
+            if (quote) this.newEntry(true);
+            quote = !quote;
+          } else if (character.value === "," && !quote) {
+            this.newEntry();
+          } else {
+            this.record(character.value);
+          }
+        }
+        if (this.dimension !== 0) {
+          throw new Error("array dimension not balanced");
+        }
+        return this.entries;
+      }
+    };
+    function identity(value) {
+      return value;
+    }
+  }
+});
+
+// node_modules/pg-types/lib/arrayParser.js
+var require_arrayParser = __commonJS({
+  "node_modules/pg-types/lib/arrayParser.js"(exports2, module2) {
+    var array = require_postgres_array();
+    module2.exports = {
+      create: function(source, transform) {
+        return {
+          parse: function() {
+            return array.parse(source, transform);
+          }
+        };
+      }
+    };
+  }
+});
+
+// node_modules/postgres-date/index.js
+var require_postgres_date = __commonJS({
+  "node_modules/postgres-date/index.js"(exports2, module2) {
+    "use strict";
+    var DATE_TIME = /(\d{1,})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})(\.\d{1,})?.*?( BC)?$/;
+    var DATE = /^(\d{1,})-(\d{2})-(\d{2})( BC)?$/;
+    var TIME_ZONE = /([Z+-])(\d{2})?:?(\d{2})?:?(\d{2})?/;
+    var INFINITY = /^-?infinity$/;
+    module2.exports = function parseDate(isoDate) {
+      if (INFINITY.test(isoDate)) {
+        return Number(isoDate.replace("i", "I"));
+      }
+      var matches = DATE_TIME.exec(isoDate);
+      if (!matches) {
+        return getDate(isoDate) || null;
+      }
+      var isBC = !!matches[8];
+      var year = parseInt(matches[1], 10);
+      if (isBC) {
+        year = bcYearToNegativeYear(year);
+      }
+      var month = parseInt(matches[2], 10) - 1;
+      var day = matches[3];
+      var hour = parseInt(matches[4], 10);
+      var minute = parseInt(matches[5], 10);
+      var second = parseInt(matches[6], 10);
+      var ms = matches[7];
+      ms = ms ? 1e3 * parseFloat(ms) : 0;
+      var date;
+      var offset = timeZoneOffset(isoDate);
+      if (offset != null) {
+        date = new Date(Date.UTC(year, month, day, hour, minute, second, ms));
+        if (is0To99(year)) {
+          date.setUTCFullYear(year);
+        }
+        if (offset !== 0) {
+          date.setTime(date.getTime() - offset);
+        }
+      } else {
+        date = new Date(year, month, day, hour, minute, second, ms);
+        if (is0To99(year)) {
+          date.setFullYear(year);
+        }
+      }
+      return date;
+    };
+    function getDate(isoDate) {
+      var matches = DATE.exec(isoDate);
+      if (!matches) {
+        return;
+      }
+      var year = parseInt(matches[1], 10);
+      var isBC = !!matches[4];
+      if (isBC) {
+        year = bcYearToNegativeYear(year);
+      }
+      var month = parseInt(matches[2], 10) - 1;
+      var day = matches[3];
+      var date = new Date(year, month, day);
+      if (is0To99(year)) {
+        date.setFullYear(year);
+      }
+      return date;
+    }
+    function timeZoneOffset(isoDate) {
+      if (isoDate.endsWith("+00")) {
+        return 0;
+      }
+      var zone = TIME_ZONE.exec(isoDate.split(" ")[1]);
+      if (!zone) return;
+      var type = zone[1];
+      if (type === "Z") {
+        return 0;
+      }
+      var sign = type === "-" ? -1 : 1;
+      var offset = parseInt(zone[2], 10) * 3600 + parseInt(zone[3] || 0, 10) * 60 + parseInt(zone[4] || 0, 10);
+      return offset * sign * 1e3;
+    }
+    function bcYearToNegativeYear(year) {
+      return -(year - 1);
+    }
+    function is0To99(num2) {
+      return num2 >= 0 && num2 < 100;
+    }
+  }
+});
+
+// node_modules/xtend/mutable.js
+var require_mutable = __commonJS({
+  "node_modules/xtend/mutable.js"(exports2, module2) {
+    module2.exports = extend;
+    var hasOwnProperty = Object.prototype.hasOwnProperty;
+    function extend(target) {
+      for (var i = 1; i < arguments.length; i++) {
+        var source = arguments[i];
+        for (var key2 in source) {
+          if (hasOwnProperty.call(source, key2)) {
+            target[key2] = source[key2];
+          }
+        }
+      }
+      return target;
+    }
+  }
+});
+
+// node_modules/postgres-interval/index.js
+var require_postgres_interval = __commonJS({
+  "node_modules/postgres-interval/index.js"(exports2, module2) {
+    "use strict";
+    var extend = require_mutable();
+    module2.exports = PostgresInterval;
+    function PostgresInterval(raw) {
+      if (!(this instanceof PostgresInterval)) {
+        return new PostgresInterval(raw);
+      }
+      extend(this, parse(raw));
+    }
+    var properties = ["seconds", "minutes", "hours", "days", "months", "years"];
+    PostgresInterval.prototype.toPostgres = function() {
+      var filtered = properties.filter(this.hasOwnProperty, this);
+      if (this.milliseconds && filtered.indexOf("seconds") < 0) {
+        filtered.push("seconds");
+      }
+      if (filtered.length === 0) return "0";
+      return filtered.map(function(property) {
+        var value = this[property] || 0;
+        if (property === "seconds" && this.milliseconds) {
+          value = (value + this.milliseconds / 1e3).toFixed(6).replace(/\.?0+$/, "");
+        }
+        return value + " " + property;
+      }, this).join(" ");
+    };
+    var propertiesISOEquivalent = {
+      years: "Y",
+      months: "M",
+      days: "D",
+      hours: "H",
+      minutes: "M",
+      seconds: "S"
+    };
+    var dateProperties = ["years", "months", "days"];
+    var timeProperties = ["hours", "minutes", "seconds"];
+    PostgresInterval.prototype.toISOString = PostgresInterval.prototype.toISO = function() {
+      var datePart = dateProperties.map(buildProperty, this).join("");
+      var timePart = timeProperties.map(buildProperty, this).join("");
+      return "P" + datePart + "T" + timePart;
+      function buildProperty(property) {
+        var value = this[property] || 0;
+        if (property === "seconds" && this.milliseconds) {
+          value = (value + this.milliseconds / 1e3).toFixed(6).replace(/0+$/, "");
+        }
+        return value + propertiesISOEquivalent[property];
+      }
+    };
+    var NUMBER = "([+-]?\\d+)";
+    var YEAR = NUMBER + "\\s+years?";
+    var MONTH = NUMBER + "\\s+mons?";
+    var DAY = NUMBER + "\\s+days?";
+    var TIME = "([+-])?([\\d]*):(\\d\\d):(\\d\\d)\\.?(\\d{1,6})?";
+    var INTERVAL = new RegExp([YEAR, MONTH, DAY, TIME].map(function(regexString) {
+      return "(" + regexString + ")?";
+    }).join("\\s*"));
+    var positions = {
+      years: 2,
+      months: 4,
+      days: 6,
+      hours: 9,
+      minutes: 10,
+      seconds: 11,
+      milliseconds: 12
+    };
+    var negatives = ["hours", "minutes", "seconds", "milliseconds"];
+    function parseMilliseconds(fraction) {
+      var microseconds = fraction + "000000".slice(fraction.length);
+      return parseInt(microseconds, 10) / 1e3;
+    }
+    function parse(interval) {
+      if (!interval) return {};
+      var matches = INTERVAL.exec(interval);
+      var isNegative = matches[8] === "-";
+      return Object.keys(positions).reduce(function(parsed, property) {
+        var position = positions[property];
+        var value = matches[position];
+        if (!value) return parsed;
+        value = property === "milliseconds" ? parseMilliseconds(value) : parseInt(value, 10);
+        if (!value) return parsed;
+        if (isNegative && ~negatives.indexOf(property)) {
+          value *= -1;
+        }
+        parsed[property] = value;
+        return parsed;
+      }, {});
+    }
+  }
+});
+
+// node_modules/postgres-bytea/index.js
+var require_postgres_bytea = __commonJS({
+  "node_modules/postgres-bytea/index.js"(exports2, module2) {
+    "use strict";
+    var bufferFrom = Buffer.from || Buffer;
+    module2.exports = function parseBytea(input) {
+      if (/^\\x/.test(input)) {
+        return bufferFrom(input.substr(2), "hex");
+      }
+      var output = "";
+      var i = 0;
+      while (i < input.length) {
+        if (input[i] !== "\\") {
+          output += input[i];
+          ++i;
+        } else {
+          if (/[0-7]{3}/.test(input.substr(i + 1, 3))) {
+            output += String.fromCharCode(parseInt(input.substr(i + 1, 3), 8));
+            i += 4;
+          } else {
+            var backslashes = 1;
+            while (i + backslashes < input.length && input[i + backslashes] === "\\") {
+              backslashes++;
+            }
+            for (var k = 0; k < Math.floor(backslashes / 2); ++k) {
+              output += "\\";
+            }
+            i += Math.floor(backslashes / 2) * 2;
+          }
+        }
+      }
+      return bufferFrom(output, "binary");
+    };
+  }
+});
+
+// node_modules/pg-types/lib/textParsers.js
+var require_textParsers = __commonJS({
+  "node_modules/pg-types/lib/textParsers.js"(exports2, module2) {
+    var array = require_postgres_array();
+    var arrayParser = require_arrayParser();
+    var parseDate = require_postgres_date();
+    var parseInterval = require_postgres_interval();
+    var parseByteA = require_postgres_bytea();
+    function allowNull(fn) {
+      return function nullAllowed(value) {
+        if (value === null) return value;
+        return fn(value);
+      };
+    }
+    function parseBool(value) {
+      if (value === null) return value;
+      return value === "TRUE" || value === "t" || value === "true" || value === "y" || value === "yes" || value === "on" || value === "1";
+    }
+    function parseBoolArray(value) {
+      if (!value) return null;
+      return array.parse(value, parseBool);
+    }
+    function parseBaseTenInt(string) {
+      return parseInt(string, 10);
+    }
+    function parseIntegerArray(value) {
+      if (!value) return null;
+      return array.parse(value, allowNull(parseBaseTenInt));
+    }
+    function parseBigIntegerArray(value) {
+      if (!value) return null;
+      return array.parse(value, allowNull(function(entry) {
+        return parseBigInteger(entry).trim();
+      }));
+    }
+    var parsePointArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      var p = arrayParser.create(value, function(entry) {
+        if (entry !== null) {
+          entry = parsePoint(entry);
+        }
+        return entry;
+      });
+      return p.parse();
+    };
+    var parseFloatArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      var p = arrayParser.create(value, function(entry) {
+        if (entry !== null) {
+          entry = parseFloat(entry);
+        }
+        return entry;
+      });
+      return p.parse();
+    };
+    var parseStringArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      var p = arrayParser.create(value);
+      return p.parse();
+    };
+    var parseDateArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      var p = arrayParser.create(value, function(entry) {
+        if (entry !== null) {
+          entry = parseDate(entry);
+        }
+        return entry;
+      });
+      return p.parse();
+    };
+    var parseIntervalArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      var p = arrayParser.create(value, function(entry) {
+        if (entry !== null) {
+          entry = parseInterval(entry);
+        }
+        return entry;
+      });
+      return p.parse();
+    };
+    var parseByteAArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      return array.parse(value, allowNull(parseByteA));
+    };
+    var parseInteger = function(value) {
+      return parseInt(value, 10);
+    };
+    var parseBigInteger = function(value) {
+      var valStr = String(value);
+      if (/^\d+$/.test(valStr)) {
+        return valStr;
+      }
+      return value;
+    };
+    var parseJsonArray = function(value) {
+      if (!value) {
+        return null;
+      }
+      return array.parse(value, allowNull(JSON.parse));
+    };
+    var parsePoint = function(value) {
+      if (value[0] !== "(") {
+        return null;
+      }
+      value = value.substring(1, value.length - 1).split(",");
+      return {
+        x: parseFloat(value[0]),
+        y: parseFloat(value[1])
+      };
+    };
+    var parseCircle = function(value) {
+      if (value[0] !== "<" && value[1] !== "(") {
+        return null;
+      }
+      var point = "(";
+      var radius = "";
+      var pointParsed = false;
+      for (var i = 2; i < value.length - 1; i++) {
+        if (!pointParsed) {
+          point += value[i];
+        }
+        if (value[i] === ")") {
+          pointParsed = true;
+          continue;
+        } else if (!pointParsed) {
+          continue;
+        }
+        if (value[i] === ",") {
+          continue;
+        }
+        radius += value[i];
+      }
+      var result = parsePoint(point);
+      result.radius = parseFloat(radius);
+      return result;
+    };
+    var init = function(register) {
+      register(20, parseBigInteger);
+      register(21, parseInteger);
+      register(23, parseInteger);
+      register(26, parseInteger);
+      register(700, parseFloat);
+      register(701, parseFloat);
+      register(16, parseBool);
+      register(1082, parseDate);
+      register(1114, parseDate);
+      register(1184, parseDate);
+      register(600, parsePoint);
+      register(651, parseStringArray);
+      register(718, parseCircle);
+      register(1e3, parseBoolArray);
+      register(1001, parseByteAArray);
+      register(1005, parseIntegerArray);
+      register(1007, parseIntegerArray);
+      register(1028, parseIntegerArray);
+      register(1016, parseBigIntegerArray);
+      register(1017, parsePointArray);
+      register(1021, parseFloatArray);
+      register(1022, parseFloatArray);
+      register(1231, parseFloatArray);
+      register(1014, parseStringArray);
+      register(1015, parseStringArray);
+      register(1008, parseStringArray);
+      register(1009, parseStringArray);
+      register(1040, parseStringArray);
+      register(1041, parseStringArray);
+      register(1115, parseDateArray);
+      register(1182, parseDateArray);
+      register(1185, parseDateArray);
+      register(1186, parseInterval);
+      register(1187, parseIntervalArray);
+      register(17, parseByteA);
+      register(114, JSON.parse.bind(JSON));
+      register(3802, JSON.parse.bind(JSON));
+      register(199, parseJsonArray);
+      register(3807, parseJsonArray);
+      register(3907, parseStringArray);
+      register(2951, parseStringArray);
+      register(791, parseStringArray);
+      register(1183, parseStringArray);
+      register(1270, parseStringArray);
+    };
+    module2.exports = {
+      init
+    };
+  }
+});
+
+// node_modules/pg-int8/index.js
+var require_pg_int8 = __commonJS({
+  "node_modules/pg-int8/index.js"(exports2, module2) {
+    "use strict";
+    var BASE = 1e6;
+    function readInt8(buffer) {
+      var high = buffer.readInt32BE(0);
+      var low = buffer.readUInt32BE(4);
+      var sign = "";
+      if (high < 0) {
+        high = ~high + (low === 0);
+        low = ~low + 1 >>> 0;
+        sign = "-";
+      }
+      var result = "";
+      var carry;
+      var t;
+      var digits;
+      var pad;
+      var l;
+      var i;
+      {
+        carry = high % BASE;
+        high = high / BASE >>> 0;
+        t = 4294967296 * carry + low;
+        low = t / BASE >>> 0;
+        digits = "" + (t - BASE * low);
+        if (low === 0 && high === 0) {
+          return sign + digits + result;
+        }
+        pad = "";
+        l = 6 - digits.length;
+        for (i = 0; i < l; i++) {
+          pad += "0";
+        }
+        result = pad + digits + result;
+      }
+      {
+        carry = high % BASE;
+        high = high / BASE >>> 0;
+        t = 4294967296 * carry + low;
+        low = t / BASE >>> 0;
+        digits = "" + (t - BASE * low);
+        if (low === 0 && high === 0) {
+          return sign + digits + result;
+        }
+        pad = "";
+        l = 6 - digits.length;
+        for (i = 0; i < l; i++) {
+          pad += "0";
+        }
+        result = pad + digits + result;
+      }
+      {
+        carry = high % BASE;
+        high = high / BASE >>> 0;
+        t = 4294967296 * carry + low;
+        low = t / BASE >>> 0;
+        digits = "" + (t - BASE * low);
+        if (low === 0 && high === 0) {
+          return sign + digits + result;
+        }
+        pad = "";
+        l = 6 - digits.length;
+        for (i = 0; i < l; i++) {
+          pad += "0";
+        }
+        result = pad + digits + result;
+      }
+      {
+        carry = high % BASE;
+        t = 4294967296 * carry + low;
+        digits = "" + t % BASE;
+        return sign + digits + result;
+      }
+    }
+    module2.exports = readInt8;
+  }
+});
+
+// node_modules/pg-types/lib/binaryParsers.js
+var require_binaryParsers = __commonJS({
+  "node_modules/pg-types/lib/binaryParsers.js"(exports2, module2) {
+    var parseInt64 = require_pg_int8();
+    var parseBits = function(data, bits, offset, invert, callback) {
+      offset = offset || 0;
+      invert = invert || false;
+      callback = callback || function(lastValue, newValue, bits2) {
+        return lastValue * Math.pow(2, bits2) + newValue;
+      };
+      var offsetBytes = offset >> 3;
+      var inv = function(value) {
+        if (invert) {
+          return ~value & 255;
+        }
+        return value;
+      };
+      var mask = 255;
+      var firstBits = 8 - offset % 8;
+      if (bits < firstBits) {
+        mask = 255 << 8 - bits & 255;
+        firstBits = bits;
+      }
+      if (offset) {
+        mask = mask >> offset % 8;
+      }
+      var result = 0;
+      if (offset % 8 + bits >= 8) {
+        result = callback(0, inv(data[offsetBytes]) & mask, firstBits);
+      }
+      var bytes = bits + offset >> 3;
+      for (var i = offsetBytes + 1; i < bytes; i++) {
+        result = callback(result, inv(data[i]), 8);
+      }
+      var lastBits = (bits + offset) % 8;
+      if (lastBits > 0) {
+        result = callback(result, inv(data[bytes]) >> 8 - lastBits, lastBits);
+      }
+      return result;
+    };
+    var parseFloatFromBits = function(data, precisionBits, exponentBits) {
+      var bias = Math.pow(2, exponentBits - 1) - 1;
+      var sign = parseBits(data, 1);
+      var exponent = parseBits(data, exponentBits, 1);
+      if (exponent === 0) {
+        return 0;
+      }
+      var precisionBitsCounter = 1;
+      var parsePrecisionBits = function(lastValue, newValue, bits) {
+        if (lastValue === 0) {
+          lastValue = 1;
+        }
+        for (var i = 1; i <= bits; i++) {
+          precisionBitsCounter /= 2;
+          if ((newValue & 1 << bits - i) > 0) {
+            lastValue += precisionBitsCounter;
+          }
+        }
+        return lastValue;
+      };
+      var mantissa = parseBits(data, precisionBits, exponentBits + 1, false, parsePrecisionBits);
+      if (exponent == Math.pow(2, exponentBits + 1) - 1) {
+        if (mantissa === 0) {
+          return sign === 0 ? Infinity : -Infinity;
+        }
+        return NaN;
+      }
+      return (sign === 0 ? 1 : -1) * Math.pow(2, exponent - bias) * mantissa;
+    };
+    var parseInt16 = function(value) {
+      if (parseBits(value, 1) == 1) {
+        return -1 * (parseBits(value, 15, 1, true) + 1);
+      }
+      return parseBits(value, 15, 1);
+    };
+    var parseInt32 = function(value) {
+      if (parseBits(value, 1) == 1) {
+        return -1 * (parseBits(value, 31, 1, true) + 1);
+      }
+      return parseBits(value, 31, 1);
+    };
+    var parseFloat32 = function(value) {
+      return parseFloatFromBits(value, 23, 8);
+    };
+    var parseFloat64 = function(value) {
+      return parseFloatFromBits(value, 52, 11);
+    };
+    var parseNumeric = function(value) {
+      var sign = parseBits(value, 16, 32);
+      if (sign == 49152) {
+        return NaN;
+      }
+      var weight = Math.pow(1e4, parseBits(value, 16, 16));
+      var result = 0;
+      var digits = [];
+      var ndigits = parseBits(value, 16);
+      for (var i = 0; i < ndigits; i++) {
+        result += parseBits(value, 16, 64 + 16 * i) * weight;
+        weight /= 1e4;
+      }
+      var scale = Math.pow(10, parseBits(value, 16, 48));
+      return (sign === 0 ? 1 : -1) * Math.round(result * scale) / scale;
+    };
+    var parseDate = function(isUTC, value) {
+      var sign = parseBits(value, 1);
+      var rawValue = parseBits(value, 63, 1);
+      var result = new Date((sign === 0 ? 1 : -1) * rawValue / 1e3 + 9466848e5);
+      if (!isUTC) {
+        result.setTime(result.getTime() + result.getTimezoneOffset() * 6e4);
+      }
+      result.usec = rawValue % 1e3;
+      result.getMicroSeconds = function() {
+        return this.usec;
+      };
+      result.setMicroSeconds = function(value2) {
+        this.usec = value2;
+      };
+      result.getUTCMicroSeconds = function() {
+        return this.usec;
+      };
+      return result;
+    };
+    var parseArray = function(value) {
+      var dim = parseBits(value, 32);
+      var flags = parseBits(value, 32, 32);
+      var elementType = parseBits(value, 32, 64);
+      var offset = 96;
+      var dims = [];
+      for (var i = 0; i < dim; i++) {
+        dims[i] = parseBits(value, 32, offset);
+        offset += 32;
+        offset += 32;
+      }
+      var parseElement = function(elementType2) {
+        var length = parseBits(value, 32, offset);
+        offset += 32;
+        if (length == 4294967295) {
+          return null;
+        }
+        var result;
+        if (elementType2 == 23 || elementType2 == 20) {
+          result = parseBits(value, length * 8, offset);
+          offset += length * 8;
+          return result;
+        } else if (elementType2 == 25) {
+          result = value.toString(this.encoding, offset >> 3, (offset += length << 3) >> 3);
+          return result;
+        } else {
+          console.log("ERROR: ElementType not implemented: " + elementType2);
+        }
+      };
+      var parse = function(dimension, elementType2) {
+        var array = [];
+        var i2;
+        if (dimension.length > 1) {
+          var count = dimension.shift();
+          for (i2 = 0; i2 < count; i2++) {
+            array[i2] = parse(dimension, elementType2);
+          }
+          dimension.unshift(count);
+        } else {
+          for (i2 = 0; i2 < dimension[0]; i2++) {
+            array[i2] = parseElement(elementType2);
+          }
+        }
+        return array;
+      };
+      return parse(dims, elementType);
+    };
+    var parseText = function(value) {
+      return value.toString("utf8");
+    };
+    var parseBool = function(value) {
+      if (value === null) return null;
+      return parseBits(value, 8) > 0;
+    };
+    var init = function(register) {
+      register(20, parseInt64);
+      register(21, parseInt16);
+      register(23, parseInt32);
+      register(26, parseInt32);
+      register(1700, parseNumeric);
+      register(700, parseFloat32);
+      register(701, parseFloat64);
+      register(16, parseBool);
+      register(1114, parseDate.bind(null, false));
+      register(1184, parseDate.bind(null, true));
+      register(1e3, parseArray);
+      register(1007, parseArray);
+      register(1016, parseArray);
+      register(1008, parseArray);
+      register(1009, parseArray);
+      register(25, parseText);
+    };
+    module2.exports = {
+      init
+    };
+  }
+});
+
+// node_modules/pg-types/lib/builtins.js
+var require_builtins = __commonJS({
+  "node_modules/pg-types/lib/builtins.js"(exports2, module2) {
+    module2.exports = {
+      BOOL: 16,
+      BYTEA: 17,
+      CHAR: 18,
+      INT8: 20,
+      INT2: 21,
+      INT4: 23,
+      REGPROC: 24,
+      TEXT: 25,
+      OID: 26,
+      TID: 27,
+      XID: 28,
+      CID: 29,
+      JSON: 114,
+      XML: 142,
+      PG_NODE_TREE: 194,
+      SMGR: 210,
+      PATH: 602,
+      POLYGON: 604,
+      CIDR: 650,
+      FLOAT4: 700,
+      FLOAT8: 701,
+      ABSTIME: 702,
+      RELTIME: 703,
+      TINTERVAL: 704,
+      CIRCLE: 718,
+      MACADDR8: 774,
+      MONEY: 790,
+      MACADDR: 829,
+      INET: 869,
+      ACLITEM: 1033,
+      BPCHAR: 1042,
+      VARCHAR: 1043,
+      DATE: 1082,
+      TIME: 1083,
+      TIMESTAMP: 1114,
+      TIMESTAMPTZ: 1184,
+      INTERVAL: 1186,
+      TIMETZ: 1266,
+      BIT: 1560,
+      VARBIT: 1562,
+      NUMERIC: 1700,
+      REFCURSOR: 1790,
+      REGPROCEDURE: 2202,
+      REGOPER: 2203,
+      REGOPERATOR: 2204,
+      REGCLASS: 2205,
+      REGTYPE: 2206,
+      UUID: 2950,
+      TXID_SNAPSHOT: 2970,
+      PG_LSN: 3220,
+      PG_NDISTINCT: 3361,
+      PG_DEPENDENCIES: 3402,
+      TSVECTOR: 3614,
+      TSQUERY: 3615,
+      GTSVECTOR: 3642,
+      REGCONFIG: 3734,
+      REGDICTIONARY: 3769,
+      JSONB: 3802,
+      REGNAMESPACE: 4089,
+      REGROLE: 4096
+    };
+  }
+});
+
+// node_modules/pg-types/index.js
+var require_pg_types = __commonJS({
+  "node_modules/pg-types/index.js"(exports2) {
+    var textParsers = require_textParsers();
+    var binaryParsers = require_binaryParsers();
+    var arrayParser = require_arrayParser();
+    var builtinTypes = require_builtins();
+    exports2.getTypeParser = getTypeParser;
+    exports2.setTypeParser = setTypeParser;
+    exports2.arrayParser = arrayParser;
+    exports2.builtins = builtinTypes;
+    var typeParsers = {
+      text: {},
+      binary: {}
+    };
+    function noParse(val) {
+      return String(val);
+    }
+    function getTypeParser(oid, format) {
+      format = format || "text";
+      if (!typeParsers[format]) {
+        return noParse;
+      }
+      return typeParsers[format][oid] || noParse;
+    }
+    function setTypeParser(oid, format, parseFn) {
+      if (typeof format == "function") {
+        parseFn = format;
+        format = "text";
+      }
+      typeParsers[format][oid] = parseFn;
+    }
+    textParsers.init(function(oid, converter) {
+      typeParsers.text[oid] = converter;
+    });
+    binaryParsers.init(function(oid, converter) {
+      typeParsers.binary[oid] = converter;
+    });
+  }
+});
+
+// node_modules/pg/lib/defaults.js
+var require_defaults = __commonJS({
+  "node_modules/pg/lib/defaults.js"(exports2, module2) {
+    "use strict";
+    var user;
+    try {
+      user = process.platform === "win32" ? process.env.USERNAME : process.env.USER;
+    } catch {
+    }
+    module2.exports = {
+      // database host. defaults to localhost
+      host: "localhost",
+      // database user's name
+      user,
+      // name of database to connect
+      database: void 0,
+      // database user's password
+      password: null,
+      // a Postgres connection string to be used instead of setting individual connection items
+      // NOTE:  Setting this value will cause it to override any other value (such as database or user) defined
+      // in the defaults object.
+      connectionString: void 0,
+      // database port
+      port: 5432,
+      // number of rows to return at a time from a prepared statement's
+      // portal. 0 will return all rows at once
+      rows: 0,
+      // binary result mode
+      binary: false,
+      // Connection pool options - see https://github.com/brianc/node-pg-pool
+      // number of connections to use in connection pool
+      // 0 will disable connection pooling
+      max: 10,
+      // max milliseconds a client can go unused before it is removed
+      // from the pool and destroyed
+      idleTimeoutMillis: 3e4,
+      client_encoding: "",
+      ssl: false,
+      // SSL negotiation style: 'postgres' (traditional SSLRequest) or 'direct'
+      sslnegotiation: void 0,
+      application_name: void 0,
+      fallback_application_name: void 0,
+      options: void 0,
+      parseInputDatesAsUTC: false,
+      // max milliseconds any query using this connection will execute for before timing out in error.
+      // false=unlimited
+      statement_timeout: false,
+      // Abort any statement that waits longer than the specified duration in milliseconds while attempting to acquire a lock.
+      // false=unlimited
+      lock_timeout: false,
+      // Terminate any session with an open transaction that has been idle for longer than the specified duration in milliseconds
+      // false=unlimited
+      idle_in_transaction_session_timeout: false,
+      // max milliseconds to wait for query to complete (client side)
+      query_timeout: false,
+      connect_timeout: 0,
+      keepalives: 1,
+      keepalives_idle: 0
+    };
+    var pgTypes = require_pg_types();
+    var parseBigInteger = pgTypes.getTypeParser(20, "text");
+    var parseBigIntegerArray = pgTypes.getTypeParser(1016, "text");
+    module2.exports.__defineSetter__("parseInt8", function(val) {
+      pgTypes.setTypeParser(20, "text", val ? pgTypes.getTypeParser(23, "text") : parseBigInteger);
+      pgTypes.setTypeParser(1016, "text", val ? pgTypes.getTypeParser(1007, "text") : parseBigIntegerArray);
+    });
+  }
+});
+
+// node_modules/pg/lib/utils.js
+var require_utils = __commonJS({
+  "node_modules/pg/lib/utils.js"(exports2, module2) {
+    "use strict";
+    var defaults2 = require_defaults();
+    var nodeUtils = require("util");
+    var { isDate } = require("util/types");
+    var invalidDateDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "Sending an invalid date to Postgres is deprecated and will throw an error in the next major version of pg. Ensure any Date object passed as a query parameter is valid.",
+      "PG_INVALID_DATE"
+    );
+    function escapeElement(elementRepresentation) {
+      const escaped = elementRepresentation.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      return '"' + escaped + '"';
+    }
+    function arrayString(val) {
+      let result = "{";
+      for (let i = 0; i < val.length; i++) {
+        if (i > 0) {
+          result += ",";
+        }
+        let item = val[i];
+        if (item == null) {
+          result += "NULL";
+        } else if (Array.isArray(item)) {
+          result += arrayString(item);
+        } else if (ArrayBuffer.isView(item)) {
+          if (!(item instanceof Buffer)) {
+            item = Buffer.from(item.buffer, item.byteOffset, item.byteLength);
+          }
+          result += "\\\\x" + item.toString("hex");
+        } else {
+          result += escapeElement(prepareValue(item));
+        }
+      }
+      result += "}";
+      return result;
+    }
+    var prepareValue = function(val, seen) {
+      if (val == null) {
+        return null;
+      }
+      if (typeof val === "object") {
+        if (val instanceof Buffer) {
+          return val;
+        }
+        if (ArrayBuffer.isView(val)) {
+          return Buffer.from(val.buffer, val.byteOffset, val.byteLength);
+        }
+        if (isDate(val)) {
+          if (isNaN(val.getTime())) {
+            invalidDateDeprecationNotice();
+          }
+          if (defaults2.parseInputDatesAsUTC) {
+            return dateToStringUTC(val);
+          } else {
+            return dateToString(val);
+          }
+        }
+        if (Array.isArray(val)) {
+          return arrayString(val);
+        }
+        return prepareObject(val, seen);
+      }
+      return val.toString();
+    };
+    function prepareObject(val, seen) {
+      if (val && typeof val.toPostgres === "function") {
+        seen = seen || [];
+        if (seen.indexOf(val) !== -1) {
+          throw new Error('circular reference detected while preparing "' + val + '" for query');
+        }
+        seen.push(val);
+        return prepareValue(val.toPostgres(prepareValue), seen);
+      }
+      return JSON.stringify(val);
+    }
+    function dateToString(date) {
+      let offset = -date.getTimezoneOffset();
+      let year = date.getFullYear();
+      const isBCYear = year < 1;
+      if (isBCYear) year = Math.abs(year) + 1;
+      let ret = String(year).padStart(4, "0") + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0") + "T" + String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0") + ":" + String(date.getSeconds()).padStart(2, "0") + "." + String(date.getMilliseconds()).padStart(3, "0");
+      if (offset < 0) {
+        ret += "-";
+        offset *= -1;
+      } else {
+        ret += "+";
+      }
+      ret += String(Math.floor(offset / 60)).padStart(2, "0") + ":" + String(offset % 60).padStart(2, "0");
+      if (isBCYear) ret += " BC";
+      return ret;
+    }
+    function dateToStringUTC(date) {
+      let year = date.getUTCFullYear();
+      const isBCYear = year < 1;
+      if (isBCYear) year = Math.abs(year) + 1;
+      let ret = String(year).padStart(4, "0") + "-" + String(date.getUTCMonth() + 1).padStart(2, "0") + "-" + String(date.getUTCDate()).padStart(2, "0") + "T" + String(date.getUTCHours()).padStart(2, "0") + ":" + String(date.getUTCMinutes()).padStart(2, "0") + ":" + String(date.getUTCSeconds()).padStart(2, "0") + "." + String(date.getUTCMilliseconds()).padStart(3, "0");
+      ret += "+00:00";
+      if (isBCYear) ret += " BC";
+      return ret;
+    }
+    function normalizeQueryConfig(config, values, callback) {
+      config = typeof config === "string" ? { text: config } : cloneQueryConfig(config);
+      if (values) {
+        if (typeof values === "function") {
+          config.callback = values;
+        } else {
+          config.values = values;
+        }
+      }
+      if (callback) {
+        config.callback = callback;
+      }
+      return config;
+    }
+    function cloneQueryConfig(config) {
+      if (config == null) {
+        return config;
+      }
+      return Object.defineProperties(Object.create(Object.getPrototypeOf(config)), Object.getOwnPropertyDescriptors(config));
+    }
+    var escapeIdentifier2 = function(str) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    };
+    var escapeLiteral2 = function(str) {
+      let hasBackslash = false;
+      let escaped = "'";
+      if (str == null) {
+        return "''";
+      }
+      if (typeof str !== "string") {
+        return "''";
+      }
+      for (let i = 0; i < str.length; i++) {
+        const c = str[i];
+        if (c === "'") {
+          escaped += c + c;
+        } else if (c === "\\") {
+          escaped += c + c;
+          hasBackslash = true;
+        } else {
+          escaped += c;
+        }
+      }
+      escaped += "'";
+      if (hasBackslash === true) {
+        escaped = " E" + escaped;
+      }
+      return escaped;
+    };
+    module2.exports = {
+      prepareValue: function prepareValueWrapper(value) {
+        return prepareValue(value);
+      },
+      normalizeQueryConfig,
+      escapeIdentifier: escapeIdentifier2,
+      escapeLiteral: escapeLiteral2
+    };
+  }
+});
+
+// node_modules/pg/lib/crypto/utils.js
+var require_utils2 = __commonJS({
+  "node_modules/pg/lib/crypto/utils.js"(exports2, module2) {
+    var nodeCrypto = require("crypto");
+    module2.exports = {
+      postgresMd5PasswordHash,
+      randomBytes: randomBytes2,
+      deriveKey,
+      sha256,
+      hashByName,
+      hmacSha256,
+      md5
+    };
+    var webCrypto = nodeCrypto.webcrypto || globalThis.crypto;
+    var subtleCrypto = webCrypto.subtle;
+    var textEncoder = new TextEncoder();
+    function randomBytes2(length) {
+      return webCrypto.getRandomValues(Buffer.alloc(length));
+    }
+    async function md5(string) {
+      try {
+        return nodeCrypto.createHash("md5").update(string, "utf-8").digest("hex");
+      } catch (e) {
+        const data = typeof string === "string" ? textEncoder.encode(string) : string;
+        const hash = await subtleCrypto.digest("MD5", data);
+        return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+    }
+    async function postgresMd5PasswordHash(user, password, salt) {
+      const inner = await md5(password + user);
+      const outer = await md5(Buffer.concat([Buffer.from(inner), salt]));
+      return "md5" + outer;
+    }
+    async function sha256(text) {
+      return await subtleCrypto.digest("SHA-256", text);
+    }
+    async function hashByName(hashName, text) {
+      return await subtleCrypto.digest(hashName, text);
+    }
+    async function hmacSha256(keyBuffer, msg) {
+      const key2 = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      return await subtleCrypto.sign("HMAC", key2, textEncoder.encode(msg));
+    }
+    async function deriveKey(password, salt, iterations) {
+      const key2 = await subtleCrypto.importKey("raw", textEncoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const params = { name: "PBKDF2", hash: "SHA-256", salt, iterations };
+      return await subtleCrypto.deriveBits(params, key2, 32 * 8, ["deriveBits"]);
+    }
+  }
+});
+
+// node_modules/pg/lib/crypto/cert-signatures.js
+var require_cert_signatures = __commonJS({
+  "node_modules/pg/lib/crypto/cert-signatures.js"(exports2, module2) {
+    function x509Error(msg, cert) {
+      return new Error("SASL channel binding: " + msg + " when parsing public certificate " + cert.toString("base64"));
+    }
+    function readASN1Length(data, index) {
+      let length = data[index++];
+      if (length < 128) return { length, index };
+      const lengthBytes = length & 127;
+      if (lengthBytes > 4) throw x509Error("bad length", data);
+      length = 0;
+      for (let i = 0; i < lengthBytes; i++) {
+        length = length << 8 | data[index++];
+      }
+      return { length, index };
+    }
+    function readASN1OID(data, index) {
+      if (data[index++] !== 6) throw x509Error("non-OID data", data);
+      const { length: OIDLength, index: indexAfterOIDLength } = readASN1Length(data, index);
+      index = indexAfterOIDLength;
+      const lastIndex = index + OIDLength;
+      const byte1 = data[index++];
+      let oid = (byte1 / 40 >> 0) + "." + byte1 % 40;
+      while (index < lastIndex) {
+        let value = 0;
+        while (index < lastIndex) {
+          const nextByte = data[index++];
+          value = value << 7 | nextByte & 127;
+          if (nextByte < 128) break;
+        }
+        oid += "." + value;
+      }
+      return { oid, index };
+    }
+    function expectASN1Seq(data, index) {
+      if (data[index++] !== 48) throw x509Error("non-sequence data", data);
+      return readASN1Length(data, index);
+    }
+    function signatureAlgorithmHashFromCertificate(data, index) {
+      if (index === void 0) index = 0;
+      index = expectASN1Seq(data, index).index;
+      const { length: certInfoLength, index: indexAfterCertInfoLength } = expectASN1Seq(data, index);
+      index = indexAfterCertInfoLength + certInfoLength;
+      index = expectASN1Seq(data, index).index;
+      const { oid, index: indexAfterOID } = readASN1OID(data, index);
+      switch (oid) {
+        // RSA
+        case "1.2.840.113549.1.1.4":
+          return "MD5";
+        case "1.2.840.113549.1.1.5":
+          return "SHA-1";
+        case "1.2.840.113549.1.1.11":
+          return "SHA-256";
+        case "1.2.840.113549.1.1.12":
+          return "SHA-384";
+        case "1.2.840.113549.1.1.13":
+          return "SHA-512";
+        case "1.2.840.113549.1.1.14":
+          return "SHA-224";
+        case "1.2.840.113549.1.1.15":
+          return "SHA512-224";
+        case "1.2.840.113549.1.1.16":
+          return "SHA512-256";
+        // ECDSA
+        case "1.2.840.10045.4.1":
+          return "SHA-1";
+        case "1.2.840.10045.4.3.1":
+          return "SHA-224";
+        case "1.2.840.10045.4.3.2":
+          return "SHA-256";
+        case "1.2.840.10045.4.3.3":
+          return "SHA-384";
+        case "1.2.840.10045.4.3.4":
+          return "SHA-512";
+        // RSASSA-PSS: hash is indicated separately
+        case "1.2.840.113549.1.1.10": {
+          index = indexAfterOID;
+          index = expectASN1Seq(data, index).index;
+          if (data[index++] !== 160) throw x509Error("non-tag data", data);
+          index = readASN1Length(data, index).index;
+          index = expectASN1Seq(data, index).index;
+          const { oid: hashOID } = readASN1OID(data, index);
+          switch (hashOID) {
+            // standalone hash OIDs
+            case "1.2.840.113549.2.5":
+              return "MD5";
+            case "1.3.14.3.2.26":
+              return "SHA-1";
+            case "2.16.840.1.101.3.4.2.1":
+              return "SHA-256";
+            case "2.16.840.1.101.3.4.2.2":
+              return "SHA-384";
+            case "2.16.840.1.101.3.4.2.3":
+              return "SHA-512";
+          }
+          throw x509Error("unknown hash OID " + hashOID, data);
+        }
+        // Ed25519 -- see https://github.com/openssl/openssl/issues/15477
+        case "1.3.101.110":
+        case "1.3.101.112":
+          return "SHA-512";
+        // Ed448 -- still not in pg 17.2 (if supported, digest would be SHAKE256 x 64 bytes)
+        case "1.3.101.111":
+        case "1.3.101.113":
+          throw x509Error("Ed448 certificate channel binding is not currently supported by Postgres");
+      }
+      throw x509Error("unknown OID " + oid, data);
+    }
+    module2.exports = { signatureAlgorithmHashFromCertificate };
+  }
+});
+
+// node_modules/pg/lib/crypto/sasl.js
+var require_sasl = __commonJS({
+  "node_modules/pg/lib/crypto/sasl.js"(exports2, module2) {
+    "use strict";
+    var crypto2 = require_utils2();
+    var { signatureAlgorithmHashFromCertificate } = require_cert_signatures();
+    function saslprep(password) {
+      const nonAsciiSpace = /[\u00A0\u1680\u2000-\u200B\u202F\u205F\u3000]/g;
+      const mappedToNothing = /[\u00AD\u034F\u1806\u180B\u180C\u180D\u200C\u200D\u2060\uFE00-\uFE0F\uFEFF]/g;
+      return password.replace(nonAsciiSpace, " ").replace(mappedToNothing, "").normalize("NFKC");
+    }
+    var DEFAULT_MAX_SCRAM_ITERATIONS = 1e5;
+    function startSession(mechanisms, stream, scramMaxIterations = DEFAULT_MAX_SCRAM_ITERATIONS) {
+      const candidates = ["SCRAM-SHA-256"];
+      if (stream) candidates.unshift("SCRAM-SHA-256-PLUS");
+      const mechanism = candidates.find((candidate) => mechanisms.includes(candidate));
+      if (!mechanism) {
+        throw new Error("SASL: Only mechanism(s) " + candidates.join(" and ") + " are supported");
+      }
+      if (mechanism === "SCRAM-SHA-256-PLUS" && typeof stream.getPeerCertificate !== "function") {
+        throw new Error("SASL: Mechanism SCRAM-SHA-256-PLUS requires a certificate");
+      }
+      const clientNonce = crypto2.randomBytes(18).toString("base64");
+      const gs2Header = mechanism === "SCRAM-SHA-256-PLUS" ? "p=tls-server-end-point" : stream ? "y" : "n";
+      return {
+        mechanism,
+        clientNonce,
+        response: gs2Header + ",,n=*,r=" + clientNonce,
+        message: "SASLInitialResponse",
+        scramMaxIterations
+      };
+    }
+    async function continueSession(session, password, serverData, stream) {
+      if (session.message !== "SASLInitialResponse") {
+        throw new Error("SASL: Last message was not SASLInitialResponse");
+      }
+      if (typeof password !== "string") {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string");
+      }
+      if (password === "") {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a non-empty string");
+      }
+      if (typeof serverData !== "string") {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: serverData must be a string");
+      }
+      const sv2 = parseServerFirstMessage(serverData);
+      if (!sv2.nonce.startsWith(session.clientNonce)) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: server nonce does not start with client nonce");
+      } else if (sv2.nonce.length === session.clientNonce.length) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: server nonce is too short");
+      }
+      const scramMaxIterations = typeof session.scramMaxIterations === "number" ? session.scramMaxIterations : DEFAULT_MAX_SCRAM_ITERATIONS;
+      if (scramMaxIterations !== 0 && sv2.iteration > scramMaxIterations) {
+        throw new Error(
+          "SASL: SCRAM-SERVER-FIRST-MESSAGE: iteration count " + sv2.iteration + " exceeds scramMaxIterations of " + scramMaxIterations
+        );
+      }
+      const clientFirstMessageBare = "n=*,r=" + session.clientNonce;
+      const serverFirstMessage = "r=" + sv2.nonce + ",s=" + sv2.salt + ",i=" + sv2.iteration;
+      let channelBinding = stream ? "eSws" : "biws";
+      if (session.mechanism === "SCRAM-SHA-256-PLUS") {
+        const peerCert = stream.getPeerCertificate().raw;
+        let hashName = signatureAlgorithmHashFromCertificate(peerCert);
+        if (hashName === "MD5" || hashName === "SHA-1") hashName = "SHA-256";
+        const certHash = await crypto2.hashByName(hashName, peerCert);
+        const bindingData = Buffer.concat([Buffer.from("p=tls-server-end-point,,"), Buffer.from(certHash)]);
+        channelBinding = bindingData.toString("base64");
+      }
+      const clientFinalMessageWithoutProof = "c=" + channelBinding + ",r=" + sv2.nonce;
+      const authMessage = clientFirstMessageBare + "," + serverFirstMessage + "," + clientFinalMessageWithoutProof;
+      const saltBytes = Buffer.from(sv2.salt, "base64");
+      const saltedPassword = await crypto2.deriveKey(saslprep(password), saltBytes, sv2.iteration);
+      const clientKey = await crypto2.hmacSha256(saltedPassword, "Client Key");
+      const storedKey = await crypto2.sha256(clientKey);
+      const clientSignature = await crypto2.hmacSha256(storedKey, authMessage);
+      const clientProof = xorBuffers(Buffer.from(clientKey), Buffer.from(clientSignature)).toString("base64");
+      const serverKey = await crypto2.hmacSha256(saltedPassword, "Server Key");
+      const serverSignatureBytes = await crypto2.hmacSha256(serverKey, authMessage);
+      session.message = "SASLResponse";
+      session.serverSignature = Buffer.from(serverSignatureBytes).toString("base64");
+      session.response = clientFinalMessageWithoutProof + ",p=" + clientProof;
+    }
+    function finalizeSession(session, serverData) {
+      if (session.message !== "SASLResponse") {
+        throw new Error("SASL: Last message was not SASLResponse");
+      }
+      if (typeof serverData !== "string") {
+        throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: serverData must be a string");
+      }
+      const { serverSignature } = parseServerFinalMessage(serverData);
+      if (serverSignature !== session.serverSignature) {
+        throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: server signature does not match");
+      }
+    }
+    function isPrintableChars(text) {
+      if (typeof text !== "string") {
+        throw new TypeError("SASL: text must be a string");
+      }
+      return text.split("").map((_, i) => text.charCodeAt(i)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
+    }
+    function isBase64(text) {
+      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text);
+    }
+    function parseAttributePairs(text) {
+      if (typeof text !== "string") {
+        throw new TypeError("SASL: attribute pairs text must be a string");
+      }
+      return new Map(
+        text.split(",").map((attrValue) => {
+          if (!/^.=/.test(attrValue)) {
+            throw new Error("SASL: Invalid attribute pair entry");
+          }
+          const name = attrValue[0];
+          const value = attrValue.substring(2);
+          return [name, value];
+        })
+      );
+    }
+    function parseServerFirstMessage(data) {
+      const attrPairs = parseAttributePairs(data);
+      const nonce = attrPairs.get("r");
+      if (!nonce) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: nonce missing");
+      } else if (!isPrintableChars(nonce)) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: nonce must only contain printable characters");
+      }
+      const salt = attrPairs.get("s");
+      if (!salt) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: salt missing");
+      } else if (!isBase64(salt)) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: salt must be base64");
+      }
+      const iterationText = attrPairs.get("i");
+      if (!iterationText) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: iteration missing");
+      } else if (!/^[1-9][0-9]*$/.test(iterationText)) {
+        throw new Error("SASL: SCRAM-SERVER-FIRST-MESSAGE: invalid iteration count");
+      }
+      const iteration = parseInt(iterationText, 10);
+      return {
+        nonce,
+        salt,
+        iteration
+      };
+    }
+    function parseServerFinalMessage(serverData) {
+      const attrPairs = parseAttributePairs(serverData);
+      const error = attrPairs.get("e");
+      const serverSignature = attrPairs.get("v");
+      if (error) {
+        throw new Error(`SASL: SCRAM-SERVER-FINAL-MESSAGE: server returned error: "${error}"`);
+      }
+      if (!serverSignature) {
+        throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: server signature is missing");
+      } else if (!isBase64(serverSignature)) {
+        throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: server signature must be base64");
+      }
+      return {
+        serverSignature
+      };
+    }
+    function xorBuffers(a, b) {
+      if (!Buffer.isBuffer(a)) {
+        throw new TypeError("first argument must be a Buffer");
+      }
+      if (!Buffer.isBuffer(b)) {
+        throw new TypeError("second argument must be a Buffer");
+      }
+      if (a.length !== b.length) {
+        throw new Error("Buffer lengths must match");
+      }
+      if (a.length === 0) {
+        throw new Error("Buffers cannot be empty");
+      }
+      return Buffer.from(a.map((_, i) => a[i] ^ b[i]));
+    }
+    module2.exports = {
+      startSession,
+      continueSession,
+      finalizeSession,
+      DEFAULT_MAX_SCRAM_ITERATIONS
+    };
+  }
+});
+
+// node_modules/pg/lib/type-overrides.js
+var require_type_overrides = __commonJS({
+  "node_modules/pg/lib/type-overrides.js"(exports2, module2) {
+    "use strict";
+    var types2 = require_pg_types();
+    function TypeOverrides2(userTypes) {
+      this._types = userTypes || types2;
+      this.text = {};
+      this.binary = {};
+    }
+    TypeOverrides2.prototype.getOverrides = function(format) {
+      switch (format) {
+        case "text":
+          return this.text;
+        case "binary":
+          return this.binary;
+        default:
+          return {};
+      }
+    };
+    TypeOverrides2.prototype.setTypeParser = function(oid, format, parseFn) {
+      if (typeof format === "function") {
+        parseFn = format;
+        format = "text";
+      }
+      this.getOverrides(format)[oid] = parseFn;
+    };
+    TypeOverrides2.prototype.getTypeParser = function(oid, format) {
+      format = format || "text";
+      return this.getOverrides(format)[oid] || this._types.getTypeParser(oid, format);
+    };
+    module2.exports = TypeOverrides2;
+  }
+});
+
+// node_modules/pg-connection-string/index.js
+var require_pg_connection_string = __commonJS({
+  "node_modules/pg-connection-string/index.js"(exports2, module2) {
+    "use strict";
+    function parse(str, options = {}) {
+      if (str.charAt(0) === "/") {
+        const config2 = str.split(" ");
+        return { host: config2[0], database: config2[1] };
+      }
+      const config = /* @__PURE__ */ Object.create(null);
+      let result;
+      let dummyHost = false;
+      if (/ |%[^a-f0-9]|%[a-f0-9][^a-f0-9]/i.test(str)) {
+        str = encodeURI(str).replace(/%25(\d\d)/g, "%$1");
+      }
+      try {
+        try {
+          result = new URL(str, "postgres://base");
+        } catch (e) {
+          result = new URL(str.replace("@/", "@___DUMMY___/"), "postgres://base");
+          dummyHost = true;
+        }
+      } catch (err) {
+        err.input && (err.input = "*****REDACTED*****");
+        throw err;
+      }
+      for (const entry of result.searchParams.entries()) {
+        config[entry[0]] = entry[1];
+      }
+      config.user = config.user || decodeURIComponent(result.username);
+      config.password = config.password || decodeURIComponent(result.password);
+      if (result.protocol == "socket:") {
+        config.host = decodeURI(result.pathname);
+        config.database = result.searchParams.get("db");
+        config.client_encoding = result.searchParams.get("encoding");
+        return config;
+      }
+      const hostname = (dummyHost ? "" : result.hostname).replace(/^\[(.+)\]$/, "$1");
+      if (!config.host) {
+        config.host = decodeURIComponent(hostname);
+      } else if (hostname && /^%2f/i.test(hostname)) {
+        result.pathname = hostname + result.pathname;
+      }
+      if (!config.port) {
+        config.port = result.port;
+      }
+      const pathname = result.pathname.slice(1) || null;
+      config.database = pathname ? decodeURI(pathname) : null;
+      if (config.ssl === "true" || config.ssl === "1") {
+        config.ssl = true;
+      }
+      if (config.ssl === "0") {
+        config.ssl = false;
+      }
+      if (config.sslcert || config.sslkey || config.sslrootcert || config.sslmode) {
+        config.ssl = {};
+      }
+      if (config.sslnegotiation === "direct" && config.ssl === void 0) {
+        config.ssl = true;
+      }
+      const fs3 = config.sslcert || config.sslkey || config.sslrootcert ? require("fs") : null;
+      if (config.sslcert) {
+        config.ssl.cert = fs3.readFileSync(config.sslcert).toString();
+      }
+      if (config.sslkey) {
+        config.ssl.key = fs3.readFileSync(config.sslkey).toString();
+      }
+      if (config.sslrootcert) {
+        config.ssl.ca = fs3.readFileSync(config.sslrootcert).toString();
+      }
+      if (options.useLibpqCompat && config.uselibpqcompat) {
+        throw new Error("Both useLibpqCompat and uselibpqcompat are set. Please use only one of them.");
+      }
+      if (config.uselibpqcompat === "true" || options.useLibpqCompat) {
+        switch (config.sslmode) {
+          case "disable": {
+            config.ssl = false;
+            break;
+          }
+          case "prefer": {
+            config.ssl.rejectUnauthorized = false;
+            break;
+          }
+          case "require": {
+            if (config.sslrootcert) {
+              config.ssl.checkServerIdentity = function() {
+              };
+            } else {
+              config.ssl.rejectUnauthorized = false;
+            }
+            break;
+          }
+          case "verify-ca": {
+            if (!config.ssl.ca) {
+              throw new Error(
+                "SECURITY WARNING: Using sslmode=verify-ca requires specifying a CA with sslrootcert. If a public CA is used, verify-ca allows connections to a server that somebody else may have registered with the CA, making you vulnerable to Man-in-the-Middle attacks. Either specify a custom CA certificate with sslrootcert parameter or use sslmode=verify-full for proper security."
+              );
+            }
+            config.ssl.checkServerIdentity = function() {
+            };
+            break;
+          }
+          case "verify-full": {
+            break;
+          }
+        }
+      } else {
+        switch (config.sslmode) {
+          case "disable": {
+            config.ssl = false;
+            break;
+          }
+          case "prefer":
+          case "require":
+          case "verify-ca":
+          case "verify-full": {
+            if (config.sslmode !== "verify-full") {
+              deprecatedSslModeWarning(config.sslmode);
+            }
+            break;
+          }
+          case "no-verify": {
+            config.ssl.rejectUnauthorized = false;
+            break;
+          }
+        }
+      }
+      return config;
+    }
+    function toConnectionOptions(sslConfig) {
+      const connectionOptions = Object.entries(sslConfig).reduce((c, [key2, value]) => {
+        if (value !== void 0 && value !== null) {
+          c[key2] = value;
+        }
+        return c;
+      }, /* @__PURE__ */ Object.create(null));
+      return connectionOptions;
+    }
+    function toClientConfig(config) {
+      const poolConfig = Object.entries(config).reduce((c, [key2, value]) => {
+        if (key2 === "ssl") {
+          const sslConfig = value;
+          if (typeof sslConfig === "boolean") {
+            c[key2] = sslConfig;
+          }
+          if (typeof sslConfig === "object") {
+            c[key2] = toConnectionOptions(sslConfig);
+          }
+        } else if (value !== void 0 && value !== null) {
+          if (key2 === "port") {
+            if (value !== "") {
+              const v = parseInt(value, 10);
+              if (isNaN(v)) {
+                throw new Error(`Invalid ${key2}: ${value}`);
+              }
+              c[key2] = v;
+            }
+          } else {
+            c[key2] = value;
+          }
+        }
+        return c;
+      }, /* @__PURE__ */ Object.create(null));
+      return poolConfig;
+    }
+    function parseIntoClientConfig(str) {
+      return toClientConfig(parse(str));
+    }
+    function deprecatedSslModeWarning(sslmode) {
+      if (!deprecatedSslModeWarning.warned && typeof process !== "undefined" && process.emitWarning) {
+        deprecatedSslModeWarning.warned = true;
+        process.emitWarning(`SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=${sslmode}'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.`);
+      }
+    }
+    module2.exports = parse;
+    parse.parse = parse;
+    parse.toClientConfig = toClientConfig;
+    parse.parseIntoClientConfig = parseIntoClientConfig;
+  }
+});
+
+// node_modules/pg/lib/connection-parameters.js
+var require_connection_parameters = __commonJS({
+  "node_modules/pg/lib/connection-parameters.js"(exports2, module2) {
+    "use strict";
+    var dns = require("dns");
+    var defaults2 = require_defaults();
+    var parse = require_pg_connection_string().parse;
+    var val = function(key2, config, envVar) {
+      if (config[key2]) {
+        return config[key2];
+      }
+      if (envVar === void 0) {
+        envVar = process.env["PG" + key2.toUpperCase()];
+      } else if (envVar === false) {
+      } else {
+        envVar = process.env[envVar];
+      }
+      return envVar || defaults2[key2];
+    };
+    var readSSLConfigFromEnvironment = function() {
+      switch (process.env.PGSSLMODE) {
+        case "disable":
+          return false;
+        case "prefer":
+        case "require":
+        case "verify-ca":
+        case "verify-full":
+          return true;
+        case "no-verify":
+          return { rejectUnauthorized: false };
+      }
+      return defaults2.ssl;
+    };
+    var quoteParamValue = function(value) {
+      return "'" + ("" + value).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
+    };
+    var add = function(params, config, paramName) {
+      const value = config[paramName];
+      if (value !== void 0 && value !== null) {
+        params.push(paramName + "=" + quoteParamValue(value));
+      }
+    };
+    var ConnectionParameters = class {
+      constructor(config) {
+        config = typeof config === "string" ? parse(config) : config || {};
+        if (config.connectionString) {
+          config = Object.assign({}, config, parse(config.connectionString));
+        }
+        this.user = val("user", config);
+        this.database = val("database", config);
+        if (this.database === void 0) {
+          this.database = this.user;
+        }
+        this.port = parseInt(val("port", config), 10);
+        this.host = val("host", config);
+        Object.defineProperty(this, "password", {
+          configurable: true,
+          enumerable: false,
+          writable: true,
+          value: val("password", config)
+        });
+        this.binary = val("binary", config);
+        this.options = val("options", config);
+        this.ssl = typeof config.ssl === "undefined" ? readSSLConfigFromEnvironment() : config.ssl;
+        if (typeof this.ssl === "string") {
+          if (this.ssl === "true") {
+            this.ssl = true;
+          }
+        }
+        if (this.ssl === "no-verify") {
+          this.ssl = { rejectUnauthorized: false };
+        }
+        if (this.ssl && this.ssl.key) {
+          Object.defineProperty(this.ssl, "key", {
+            enumerable: false
+          });
+        }
+        this.sslnegotiation = val("sslnegotiation", config, "PGSSLNEGOTIATION");
+        if (this.sslnegotiation !== void 0 && this.sslnegotiation !== "postgres" && this.sslnegotiation !== "direct") {
+          throw new Error(
+            `Invalid sslnegotiation value: "${this.sslnegotiation}". Valid values are "postgres" and "direct".`
+          );
+        }
+        if (this.sslnegotiation === "direct" && !this.ssl) {
+          throw new Error("sslnegotiation=direct requires SSL to be enabled");
+        }
+        this.client_encoding = val("client_encoding", config);
+        this.replication = val("replication", config);
+        this.isDomainSocket = !(this.host || "").indexOf("/");
+        this.application_name = val("application_name", config, "PGAPPNAME");
+        this.fallback_application_name = val("fallback_application_name", config, false);
+        this.statement_timeout = val("statement_timeout", config, false);
+        this.lock_timeout = val("lock_timeout", config, false);
+        this.idle_in_transaction_session_timeout = val("idle_in_transaction_session_timeout", config, false);
+        this.query_timeout = val("query_timeout", config, false);
+        if (config.connectionTimeoutMillis === void 0) {
+          this.connect_timeout = process.env.PGCONNECT_TIMEOUT || 0;
+        } else {
+          this.connect_timeout = Math.floor(config.connectionTimeoutMillis / 1e3);
+        }
+        if (config.keepAlive === false) {
+          this.keepalives = 0;
+        } else if (config.keepAlive === true) {
+          this.keepalives = 1;
+        }
+        if (typeof config.keepAliveInitialDelayMillis === "number") {
+          this.keepalives_idle = Math.floor(config.keepAliveInitialDelayMillis / 1e3);
+        }
+      }
+      getLibpqConnectionString(cb) {
+        const params = [];
+        add(params, this, "user");
+        add(params, this, "password");
+        add(params, this, "port");
+        add(params, this, "application_name");
+        add(params, this, "fallback_application_name");
+        add(params, this, "connect_timeout");
+        add(params, this, "options");
+        const ssl = typeof this.ssl === "object" ? this.ssl : this.ssl ? { sslmode: this.ssl } : {};
+        add(params, ssl, "sslmode");
+        add(params, ssl, "sslca");
+        add(params, ssl, "sslkey");
+        add(params, ssl, "sslcert");
+        add(params, ssl, "sslrootcert");
+        add(params, this, "sslnegotiation");
+        if (this.database) {
+          params.push("dbname=" + quoteParamValue(this.database));
+        }
+        if (this.replication) {
+          params.push("replication=" + quoteParamValue(this.replication));
+        }
+        if (this.host) {
+          params.push("host=" + quoteParamValue(this.host));
+        }
+        if (this.isDomainSocket) {
+          return cb(null, params.join(" "));
+        }
+        if (this.client_encoding) {
+          params.push("client_encoding=" + quoteParamValue(this.client_encoding));
+        }
+        dns.lookup(this.host, function(err, address) {
+          if (err) return cb(err, null);
+          params.push("hostaddr=" + quoteParamValue(address));
+          return cb(null, params.join(" "));
+        });
+      }
+    };
+    module2.exports = ConnectionParameters;
+  }
+});
+
+// node_modules/pg/lib/result.js
+var require_result = __commonJS({
+  "node_modules/pg/lib/result.js"(exports2, module2) {
+    "use strict";
+    var types2 = require_pg_types();
+    var matchRegexp = /^([A-Za-z]+)(?: (\d+))?(?: (\d+))?/;
+    var Result2 = class {
+      constructor(rowMode, types3) {
+        this.command = null;
+        this.rowCount = null;
+        this.oid = null;
+        this.rows = [];
+        this.fields = [];
+        this._parsers = void 0;
+        this._types = types3;
+        this.RowCtor = null;
+        this.rowAsArray = rowMode === "array";
+        if (this.rowAsArray) {
+          this.parseRow = this._parseRowAsArray;
+        }
+        this._prebuiltEmptyResultObject = null;
+      }
+      // adds a command complete message
+      addCommandComplete(msg) {
+        let match;
+        if (msg.text) {
+          match = matchRegexp.exec(msg.text);
+        } else {
+          match = matchRegexp.exec(msg.command);
+        }
+        if (match) {
+          this.command = match[1];
+          if (match[3]) {
+            this.oid = parseInt(match[2], 10);
+            this.rowCount = parseInt(match[3], 10);
+          } else if (match[2]) {
+            this.rowCount = parseInt(match[2], 10);
+          }
+        }
+      }
+      _parseRowAsArray(rowData) {
+        const row = new Array(rowData.length);
+        for (let i = 0, len = rowData.length; i < len; i++) {
+          const rawValue = rowData[i];
+          if (rawValue !== null) {
+            row[i] = this._parsers[i](rawValue);
+          } else {
+            row[i] = null;
+          }
+        }
+        return row;
+      }
+      parseRow(rowData) {
+        const row = { ...this._prebuiltEmptyResultObject };
+        for (let i = 0, len = rowData.length; i < len; i++) {
+          const rawValue = rowData[i];
+          const field = this.fields[i].name;
+          if (rawValue !== null) {
+            const v = this.fields[i].format === "binary" ? Buffer.from(rawValue) : rawValue;
+            row[field] = this._parsers[i](v);
+          } else {
+            row[field] = null;
+          }
+        }
+        return row;
+      }
+      addRow(row) {
+        this.rows.push(row);
+      }
+      addFields(fieldDescriptions) {
+        this.fields = fieldDescriptions;
+        if (this.fields.length) {
+          this._parsers = new Array(fieldDescriptions.length);
+        }
+        const row = /* @__PURE__ */ Object.create(null);
+        for (let i = 0; i < fieldDescriptions.length; i++) {
+          const desc = fieldDescriptions[i];
+          row[desc.name] = null;
+          if (this._types) {
+            this._parsers[i] = this._types.getTypeParser(desc.dataTypeID, desc.format || "text");
+          } else {
+            this._parsers[i] = types2.getTypeParser(desc.dataTypeID, desc.format || "text");
+          }
+        }
+        this._prebuiltEmptyResultObject = { ...row };
+      }
+    };
+    module2.exports = Result2;
+  }
+});
+
+// node_modules/pg/lib/query.js
+var require_query = __commonJS({
+  "node_modules/pg/lib/query.js"(exports2, module2) {
+    "use strict";
+    var { EventEmitter } = require("events");
+    var Result2 = require_result();
+    var utils = require_utils();
+    var Query2 = class extends EventEmitter {
+      constructor(config, values, callback) {
+        super();
+        config = utils.normalizeQueryConfig(config, values, callback);
+        this.text = config.text;
+        this.values = config.values;
+        this.rows = config.rows;
+        this.types = config.types;
+        this.name = config.name;
+        this.queryMode = config.queryMode;
+        this.binary = config.binary;
+        this.portal = config.portal || "";
+        this.callback = config.callback;
+        this._rowMode = config.rowMode;
+        if (process.domain && config.callback) {
+          this.callback = process.domain.bind(config.callback);
+        }
+        this._result = new Result2(this._rowMode, this.types);
+        this._results = this._result;
+        this._canceledDueToError = false;
+      }
+      requiresPreparation() {
+        if (this.queryMode === "extended") {
+          return true;
+        }
+        if (this.name) {
+          return true;
+        }
+        if (this.rows) {
+          return true;
+        }
+        if (!this.text) {
+          return false;
+        }
+        if (!this.values) {
+          return false;
+        }
+        return this.values.length > 0;
+      }
+      _checkForMultirow() {
+        if (this._result.command) {
+          if (!Array.isArray(this._results)) {
+            this._results = [this._result];
+          }
+          this._result = new Result2(this._rowMode, this._result._types);
+          this._results.push(this._result);
+        }
+      }
+      // associates row metadata from the supplied
+      // message with this query object
+      // metadata used when parsing row results
+      handleRowDescription(msg) {
+        this._checkForMultirow();
+        this._result.addFields(msg.fields);
+        this._accumulateRows = this.callback || !this.listeners("row").length;
+      }
+      handleDataRow(msg) {
+        let row;
+        if (this._canceledDueToError) {
+          return;
+        }
+        try {
+          row = this._result.parseRow(msg.fields);
+        } catch (err) {
+          this._canceledDueToError = err;
+          return;
+        }
+        this.emit("row", row, this._result);
+        if (this._accumulateRows) {
+          this._result.addRow(row);
+        }
+      }
+      handleCommandComplete(msg, connection) {
+        this._checkForMultirow();
+        this._result.addCommandComplete(msg);
+        if (this.rows) {
+          connection.sync();
+        }
+      }
+      // if a named prepared statement is created with empty query text
+      // the backend will send an emptyQuery message but *not* a command complete message
+      // since we pipeline sync immediately after execute we don't need to do anything here
+      // unless we have rows specified, in which case we did not pipeline the initial sync call
+      handleEmptyQuery(connection) {
+        if (this.rows) {
+          connection.sync();
+        }
+      }
+      handleError(err, connection) {
+        if (this._canceledDueToError) {
+          err = this._canceledDueToError;
+          this._canceledDueToError = false;
+        }
+        if (this.callback) {
+          return this.callback(err);
+        }
+        this.emit("error", err);
+      }
+      handleReadyForQuery(con) {
+        if (this._canceledDueToError) {
+          return this.handleError(this._canceledDueToError, con);
+        }
+        if (this.callback) {
+          try {
+            this.callback(null, this._results);
+          } catch (err) {
+            process.nextTick(() => {
+              throw err;
+            });
+          }
+        }
+        this.emit("end", this._results);
+      }
+      submit(connection) {
+        if (typeof this.text !== "string" && typeof this.name !== "string") {
+          return new Error("A query must have either text or a name. Supplying neither is unsupported.");
+        }
+        const previous = connection.parsedStatements[this.name] || connection.submittedNamedStatements[this.name];
+        if (this.text && previous && this.text !== previous) {
+          return new Error(`Prepared statements must be unique - '${this.name}' was used for a different statement`);
+        }
+        if (this.values && !Array.isArray(this.values)) {
+          return new Error("Query values must be an array");
+        }
+        if (this.requiresPreparation()) {
+          connection.stream.cork && connection.stream.cork();
+          try {
+            this.prepare(connection);
+          } finally {
+            connection.stream.uncork && connection.stream.uncork();
+          }
+        } else {
+          connection.query(this.text);
+        }
+        return null;
+      }
+      hasBeenParsed(connection) {
+        return this.name && (connection.parsedStatements[this.name] !== void 0 || connection.submittedNamedStatements[this.name] !== void 0);
+      }
+      handlePortalSuspended(connection) {
+        this._getRows(connection, this.rows);
+      }
+      _getRows(connection, rows) {
+        connection.execute({
+          portal: this.portal,
+          rows
+        });
+        if (!rows) {
+          connection.sync();
+        } else {
+          connection.flush();
+        }
+      }
+      // http://developer.postgresql.org/pgdocs/postgres/protocol-flow.html#PROTOCOL-FLOW-EXT-QUERY
+      prepare(connection) {
+        if (!this.hasBeenParsed(connection)) {
+          connection.parse({
+            text: this.text,
+            name: this.name,
+            types: this.types
+          });
+          if (this.name) {
+            connection.submittedNamedStatements[this.name] = this.text;
+          }
+        }
+        try {
+          connection.bind({
+            portal: this.portal,
+            statement: this.name,
+            values: this.values,
+            binary: this.binary,
+            valueMapper: utils.prepareValue
+          });
+        } catch (err) {
+          connection.close({ type: "S", name: this.name });
+          connection.sync();
+          this.handleError(err, connection);
+          return;
+        }
+        connection.describe({
+          type: "P",
+          name: this.portal || ""
+        });
+        this._getRows(connection, this.rows);
+      }
+      handleCopyInResponse(connection) {
+        connection.sendCopyFail("No source stream defined");
+      }
+      handleCopyData(msg, connection) {
+      }
+    };
+    module2.exports = Query2;
+  }
+});
+
+// node_modules/pg-protocol/dist/messages.js
+var require_messages = __commonJS({
+  "node_modules/pg-protocol/dist/messages.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.NoticeMessage = exports2.DataRowMessage = exports2.CommandCompleteMessage = exports2.ReadyForQueryMessage = exports2.NotificationResponseMessage = exports2.BackendKeyDataMessage = exports2.AuthenticationMD5Password = exports2.ParameterStatusMessage = exports2.ParameterDescriptionMessage = exports2.RowDescriptionMessage = exports2.Field = exports2.CopyResponse = exports2.CopyDataMessage = exports2.DatabaseError = exports2.copyDone = exports2.emptyQuery = exports2.replicationStart = exports2.portalSuspended = exports2.noData = exports2.closeComplete = exports2.bindComplete = exports2.parseComplete = void 0;
+    exports2.parseComplete = {
+      name: "parseComplete",
+      length: 5
+    };
+    exports2.bindComplete = {
+      name: "bindComplete",
+      length: 5
+    };
+    exports2.closeComplete = {
+      name: "closeComplete",
+      length: 5
+    };
+    exports2.noData = {
+      name: "noData",
+      length: 5
+    };
+    exports2.portalSuspended = {
+      name: "portalSuspended",
+      length: 5
+    };
+    exports2.replicationStart = {
+      name: "replicationStart",
+      length: 4
+    };
+    exports2.emptyQuery = {
+      name: "emptyQuery",
+      length: 4
+    };
+    exports2.copyDone = {
+      name: "copyDone",
+      length: 4
+    };
+    var DatabaseError2 = class extends Error {
+      constructor(message, length, name) {
+        super(message);
+        this.length = length;
+        this.name = name;
+      }
+    };
+    exports2.DatabaseError = DatabaseError2;
+    var CopyDataMessage = class {
+      constructor(length, chunk) {
+        this.length = length;
+        this.chunk = chunk;
+        this.name = "copyData";
+      }
+    };
+    exports2.CopyDataMessage = CopyDataMessage;
+    var CopyResponse = class {
+      constructor(length, name, binary, columnCount) {
+        this.length = length;
+        this.name = name;
+        this.binary = binary;
+        this.columnTypes = new Array(columnCount);
+      }
+    };
+    exports2.CopyResponse = CopyResponse;
+    var Field = class {
+      constructor(name, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, format) {
+        this.name = name;
+        this.tableID = tableID;
+        this.columnID = columnID;
+        this.dataTypeID = dataTypeID;
+        this.dataTypeSize = dataTypeSize;
+        this.dataTypeModifier = dataTypeModifier;
+        this.format = format;
+      }
+    };
+    exports2.Field = Field;
+    var RowDescriptionMessage = class {
+      constructor(length, fieldCount) {
+        this.length = length;
+        this.fieldCount = fieldCount;
+        this.name = "rowDescription";
+        this.fields = new Array(this.fieldCount);
+      }
+    };
+    exports2.RowDescriptionMessage = RowDescriptionMessage;
+    var ParameterDescriptionMessage = class {
+      constructor(length, parameterCount) {
+        this.length = length;
+        this.parameterCount = parameterCount;
+        this.name = "parameterDescription";
+        this.dataTypeIDs = new Array(this.parameterCount);
+      }
+    };
+    exports2.ParameterDescriptionMessage = ParameterDescriptionMessage;
+    var ParameterStatusMessage = class {
+      constructor(length, parameterName, parameterValue) {
+        this.length = length;
+        this.parameterName = parameterName;
+        this.parameterValue = parameterValue;
+        this.name = "parameterStatus";
+      }
+    };
+    exports2.ParameterStatusMessage = ParameterStatusMessage;
+    var AuthenticationMD5Password = class {
+      constructor(length, salt) {
+        this.length = length;
+        this.salt = salt;
+        this.name = "authenticationMD5Password";
+      }
+    };
+    exports2.AuthenticationMD5Password = AuthenticationMD5Password;
+    var BackendKeyDataMessage = class {
+      constructor(length, processID, secretKey) {
+        this.length = length;
+        this.processID = processID;
+        this.secretKey = secretKey;
+        this.name = "backendKeyData";
+      }
+    };
+    exports2.BackendKeyDataMessage = BackendKeyDataMessage;
+    var NotificationResponseMessage = class {
+      constructor(length, processId, channel, payload) {
+        this.length = length;
+        this.processId = processId;
+        this.channel = channel;
+        this.payload = payload;
+        this.name = "notification";
+      }
+    };
+    exports2.NotificationResponseMessage = NotificationResponseMessage;
+    var ReadyForQueryMessage = class {
+      constructor(length, status) {
+        this.length = length;
+        this.status = status;
+        this.name = "readyForQuery";
+      }
+    };
+    exports2.ReadyForQueryMessage = ReadyForQueryMessage;
+    var CommandCompleteMessage = class {
+      constructor(length, text) {
+        this.length = length;
+        this.text = text;
+        this.name = "commandComplete";
+      }
+    };
+    exports2.CommandCompleteMessage = CommandCompleteMessage;
+    var DataRowMessage = class {
+      constructor(length, fields) {
+        this.length = length;
+        this.fields = fields;
+        this.name = "dataRow";
+        this.fieldCount = fields.length;
+      }
+    };
+    exports2.DataRowMessage = DataRowMessage;
+    var NoticeMessage = class {
+      constructor(length, message) {
+        this.length = length;
+        this.message = message;
+        this.name = "notice";
+      }
+    };
+    exports2.NoticeMessage = NoticeMessage;
+  }
+});
+
+// node_modules/pg-protocol/dist/buffer-writer.js
+var require_buffer_writer = __commonJS({
+  "node_modules/pg-protocol/dist/buffer-writer.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Writer = void 0;
+    var Writer = class {
+      constructor(size = 256) {
+        this.size = size;
+        this.offset = 5;
+        this.headerPosition = 0;
+        this.buffer = Buffer.allocUnsafe(size);
+      }
+      ensure(size) {
+        const remaining = this.buffer.length - this.offset;
+        if (remaining < size) {
+          const oldBuffer = this.buffer;
+          const newSize = oldBuffer.length + (oldBuffer.length >> 1) + size;
+          this.buffer = Buffer.allocUnsafe(newSize);
+          oldBuffer.copy(this.buffer, 0, 0, this.offset);
+        }
+      }
+      addInt32(num2) {
+        this.ensure(4);
+        this.buffer[this.offset++] = num2 >>> 24 & 255;
+        this.buffer[this.offset++] = num2 >>> 16 & 255;
+        this.buffer[this.offset++] = num2 >>> 8 & 255;
+        this.buffer[this.offset++] = num2 >>> 0 & 255;
+        return this;
+      }
+      addInt16(num2) {
+        this.ensure(2);
+        this.buffer[this.offset++] = num2 >>> 8 & 255;
+        this.buffer[this.offset++] = num2 >>> 0 & 255;
+        return this;
+      }
+      addCString(string) {
+        if (!string) {
+          this.ensure(1);
+        } else {
+          const len = Buffer.byteLength(string);
+          this.ensure(len + 1);
+          this.buffer.write(string, this.offset, "utf-8");
+          this.offset += len;
+        }
+        this.buffer[this.offset++] = 0;
+        return this;
+      }
+      addString(string = "") {
+        const len = Buffer.byteLength(string);
+        this.ensure(len);
+        this.buffer.write(string, this.offset);
+        this.offset += len;
+        return this;
+      }
+      // Write an Int32 byte-length prefix immediately followed by the string's UTF-8
+      // bytes. Postgres' Bind wire format prefixes every parameter with its length,
+      // and doing it in one method computes Buffer.byteLength ONCE — the previous
+      // `addInt32(Buffer.byteLength(s)).addString(s)` pairing scanned the string
+      // three times (byteLength for the prefix, byteLength again inside addString,
+      // then the encode), which is costly for large text parameters.
+      addInt32PrefixedString(string) {
+        const len = Buffer.byteLength(string);
+        this.ensure(4 + len);
+        const buffer = this.buffer;
+        let offset = this.offset;
+        buffer[offset++] = len >>> 24 & 255;
+        buffer[offset++] = len >>> 16 & 255;
+        buffer[offset++] = len >>> 8 & 255;
+        buffer[offset++] = len >>> 0 & 255;
+        buffer.write(string, offset, "utf-8");
+        this.offset = offset + len;
+        return this;
+      }
+      add(otherBuffer) {
+        this.ensure(otherBuffer.length);
+        otherBuffer.copy(this.buffer, this.offset);
+        this.offset += otherBuffer.length;
+        return this;
+      }
+      /**
+       * Appends an uninitialized block of {@link size} bytes to the buffer and returns its offset.
+       */
+      reserveUnsafe(size) {
+        const offset = this.offset;
+        this.ensure(size);
+        this.offset += size;
+        return offset;
+      }
+      join(code2) {
+        if (code2) {
+          this.buffer[this.headerPosition] = code2;
+          const length = this.offset - (this.headerPosition + 1);
+          this.buffer.writeInt32BE(length, this.headerPosition + 1);
+        }
+        return this.buffer.slice(code2 ? 0 : 5, this.offset);
+      }
+      flush(code2) {
+        const result = this.join(code2);
+        this.offset = 5;
+        this.headerPosition = 0;
+        this.buffer = Buffer.allocUnsafe(this.size);
+        return result;
+      }
+      clear() {
+        this.offset = 5;
+        this.headerPosition = 0;
+      }
+    };
+    exports2.Writer = Writer;
+  }
+});
+
+// node_modules/pg-protocol/dist/serializer.js
+var require_serializer = __commonJS({
+  "node_modules/pg-protocol/dist/serializer.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.serialize = void 0;
+    var buffer_writer_1 = require_buffer_writer();
+    var writer = new buffer_writer_1.Writer();
+    var startup = (opts) => {
+      writer.addInt16(3).addInt16(0);
+      for (const key2 of Object.keys(opts)) {
+        writer.addCString(key2).addCString(opts[key2]);
+      }
+      writer.addCString("client_encoding").addCString("UTF8");
+      const bodyBuffer = writer.addCString("").flush();
+      const length = bodyBuffer.length + 4;
+      return new buffer_writer_1.Writer().addInt32(length).add(bodyBuffer).flush();
+    };
+    var requestSsl = () => {
+      const response = Buffer.allocUnsafe(8);
+      response.writeInt32BE(8, 0);
+      response.writeInt32BE(80877103, 4);
+      return response;
+    };
+    var password = (password2) => {
+      return writer.addCString(password2).flush(
+        112
+        /* code.startup */
+      );
+    };
+    var sendSASLInitialResponseMessage = function(mechanism, initialResponse) {
+      writer.addCString(mechanism).addInt32PrefixedString(initialResponse);
+      return writer.flush(
+        112
+        /* code.startup */
+      );
+    };
+    var sendSCRAMClientFinalMessage = function(additionalData) {
+      return writer.addString(additionalData).flush(
+        112
+        /* code.startup */
+      );
+    };
+    var query = (text) => {
+      return writer.addCString(text).flush(
+        81
+        /* code.query */
+      );
+    };
+    var emptyArray = [];
+    var parse = (query2) => {
+      const name = query2.name || "";
+      if (name.length > 63) {
+        console.error("Warning! Postgres only supports 63 characters for query names.");
+        console.error("You supplied %s (%s)", name, name.length);
+        console.error("This can cause conflicts and silent errors executing queries");
+      }
+      const types2 = query2.types || emptyArray;
+      const len = types2.length;
+      const buffer = writer.addCString(name).addCString(query2.text).addInt16(len);
+      for (let i = 0; i < len; i++) {
+        buffer.addInt32(types2[i]);
+      }
+      return writer.flush(
+        80
+        /* code.parse */
+      );
+    };
+    var writeValues = function(values, valueMapper, formatsOffset) {
+      const len = values.length;
+      for (let i = 0; i < len; i++) {
+        const mappedVal = valueMapper ? valueMapper(values[i], i) : values[i];
+        let formatByte = 0;
+        if (mappedVal == null) {
+          writer.addInt32(-1);
+        } else if (mappedVal instanceof Buffer) {
+          formatByte = 1;
+          writer.addInt32(mappedVal.length);
+          writer.add(mappedVal);
+        } else {
+          writer.addInt32PrefixedString(mappedVal);
+        }
+        const buf = writer.buffer;
+        buf[formatsOffset++] = 0;
+        buf[formatsOffset++] = formatByte;
+      }
+    };
+    var bind = (config = {}) => {
+      const portal = config.portal || "";
+      const statement = config.statement || "";
+      const binary = config.binary || false;
+      const values = config.values || emptyArray;
+      const len = values.length;
+      writer.addCString(portal).addCString(statement);
+      writer.addInt16(len);
+      const formatsOffset = writer.reserveUnsafe(len * 2);
+      writer.addInt16(len);
+      try {
+        writeValues(values, config.valueMapper, formatsOffset);
+      } catch (err) {
+        writer.clear();
+        throw err;
+      }
+      writer.addInt16(1);
+      writer.addInt16(
+        binary ? 1 : 0
+        /* ParamType.STRING */
+      );
+      return writer.flush(
+        66
+        /* code.bind */
+      );
+    };
+    var emptyExecute = Buffer.from([69, 0, 0, 0, 9, 0, 0, 0, 0, 0]);
+    var execute = (config) => {
+      if (!config || !config.portal && !config.rows) {
+        return emptyExecute;
+      }
+      const portal = config.portal || "";
+      const rows = config.rows || 0;
+      const portalLength = Buffer.byteLength(portal);
+      const len = 4 + portalLength + 1 + 4;
+      const buff = Buffer.allocUnsafe(1 + len);
+      buff[0] = 69;
+      buff.writeInt32BE(len, 1);
+      buff.write(portal, 5, "utf-8");
+      buff[portalLength + 5] = 0;
+      buff.writeUInt32BE(rows, buff.length - 4);
+      return buff;
+    };
+    var cancel = (processID, secretKey) => {
+      const buffer = Buffer.allocUnsafe(16);
+      buffer.writeInt32BE(16, 0);
+      buffer.writeInt16BE(1234, 4);
+      buffer.writeInt16BE(5678, 6);
+      buffer.writeInt32BE(processID, 8);
+      buffer.writeInt32BE(secretKey, 12);
+      return buffer;
+    };
+    var cstringMessage = (code2, string) => {
+      const stringLen = Buffer.byteLength(string);
+      const len = 4 + stringLen + 1;
+      const buffer = Buffer.allocUnsafe(1 + len);
+      buffer[0] = code2;
+      buffer.writeInt32BE(len, 1);
+      buffer.write(string, 5, "utf-8");
+      buffer[len] = 0;
+      return buffer;
+    };
+    var emptyDescribePortal = writer.addCString("P").flush(
+      68
+      /* code.describe */
+    );
+    var emptyDescribeStatement = writer.addCString("S").flush(
+      68
+      /* code.describe */
+    );
+    var describe = (msg) => {
+      return msg.name ? cstringMessage(68, `${msg.type}${msg.name || ""}`) : msg.type === "P" ? emptyDescribePortal : emptyDescribeStatement;
+    };
+    var close = (msg) => {
+      const text = `${msg.type}${msg.name || ""}`;
+      return cstringMessage(67, text);
+    };
+    var copyData = (chunk) => {
+      return writer.add(chunk).flush(
+        100
+        /* code.copyFromChunk */
+      );
+    };
+    var copyFail = (message) => {
+      return cstringMessage(102, message);
+    };
+    var codeOnlyBuffer = (code2) => Buffer.from([code2, 0, 0, 0, 4]);
+    var flushBuffer = codeOnlyBuffer(
+      72
+      /* code.flush */
+    );
+    var syncBuffer = codeOnlyBuffer(
+      83
+      /* code.sync */
+    );
+    var endBuffer = codeOnlyBuffer(
+      88
+      /* code.end */
+    );
+    var copyDoneBuffer = codeOnlyBuffer(
+      99
+      /* code.copyDone */
+    );
+    var serialize = {
+      startup,
+      password,
+      requestSsl,
+      sendSASLInitialResponseMessage,
+      sendSCRAMClientFinalMessage,
+      query,
+      parse,
+      bind,
+      execute,
+      describe,
+      close,
+      flush: () => flushBuffer,
+      sync: () => syncBuffer,
+      end: () => endBuffer,
+      copyData,
+      copyDone: () => copyDoneBuffer,
+      copyFail,
+      cancel
+    };
+    exports2.serialize = serialize;
+  }
+});
+
+// node_modules/pg-protocol/dist/buffer-reader.js
+var require_buffer_reader = __commonJS({
+  "node_modules/pg-protocol/dist/buffer-reader.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.BufferReader = void 0;
+    var BufferReader = class {
+      constructor(offset = 0) {
+        this.offset = offset;
+        this.buffer = Buffer.allocUnsafe(0);
+        this.encoding = "utf-8";
+      }
+      setBuffer(offset, buffer) {
+        this.offset = offset;
+        this.buffer = buffer;
+      }
+      int16() {
+        const result = this.buffer.readInt16BE(this.offset);
+        this.offset += 2;
+        return result;
+      }
+      byte() {
+        const result = this.buffer[this.offset];
+        this.offset++;
+        return result;
+      }
+      int32() {
+        const result = this.buffer.readInt32BE(this.offset);
+        this.offset += 4;
+        return result;
+      }
+      uint32() {
+        const result = this.buffer.readUInt32BE(this.offset);
+        this.offset += 4;
+        return result;
+      }
+      string(length) {
+        const result = this.buffer.toString(this.encoding, this.offset, this.offset + length);
+        this.offset += length;
+        return result;
+      }
+      cstring() {
+        const start = this.offset;
+        let end = start;
+        while (this.buffer[end++]) {
+        }
+        this.offset = end;
+        return this.buffer.toString(this.encoding, start, end - 1);
+      }
+      bytes(length) {
+        const result = this.buffer.slice(this.offset, this.offset + length);
+        this.offset += length;
+        return result;
+      }
+    };
+    exports2.BufferReader = BufferReader;
+  }
+});
+
+// node_modules/pg-protocol/dist/parser.js
+var require_parser = __commonJS({
+  "node_modules/pg-protocol/dist/parser.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Parser = void 0;
+    var messages_1 = require_messages();
+    var buffer_reader_1 = require_buffer_reader();
+    var CODE_LENGTH = 1;
+    var LEN_LENGTH = 4;
+    var HEADER_LENGTH = CODE_LENGTH + LEN_LENGTH;
+    var LATEINIT_LENGTH = -1;
+    var emptyBuffer = Buffer.allocUnsafe(0);
+    var Parser = class {
+      constructor(opts) {
+        this.buffer = emptyBuffer;
+        this.bufferLength = 0;
+        this.bufferOffset = 0;
+        this.reader = new buffer_reader_1.BufferReader();
+        if ((opts === null || opts === void 0 ? void 0 : opts.mode) === "binary") {
+          throw new Error("Binary mode not supported yet");
+        }
+        this.mode = (opts === null || opts === void 0 ? void 0 : opts.mode) || "text";
+      }
+      parse(buffer, callback) {
+        this.mergeBuffer(buffer);
+        const bufferFullLength = this.bufferOffset + this.bufferLength;
+        let offset = this.bufferOffset;
+        while (offset + HEADER_LENGTH <= bufferFullLength) {
+          const code2 = this.buffer[offset];
+          const length = this.buffer.readUInt32BE(offset + CODE_LENGTH);
+          const fullMessageLength = CODE_LENGTH + length;
+          if (fullMessageLength + offset <= bufferFullLength) {
+            const message = this.handlePacket(offset + HEADER_LENGTH, code2, length, this.buffer);
+            callback(message);
+            offset += fullMessageLength;
+          } else {
+            break;
+          }
+        }
+        if (offset === bufferFullLength) {
+          this.buffer = emptyBuffer;
+          this.bufferLength = 0;
+          this.bufferOffset = 0;
+        } else {
+          this.bufferLength = bufferFullLength - offset;
+          this.bufferOffset = offset;
+        }
+      }
+      mergeBuffer(buffer) {
+        if (this.bufferLength > 0) {
+          const newLength = this.bufferLength + buffer.byteLength;
+          const newFullLength = newLength + this.bufferOffset;
+          if (newFullLength > this.buffer.byteLength) {
+            let newBuffer;
+            if (newLength <= this.buffer.byteLength && this.bufferOffset >= this.bufferLength) {
+              newBuffer = this.buffer;
+            } else {
+              let newBufferLength = this.buffer.byteLength * 2;
+              while (newLength >= newBufferLength) {
+                newBufferLength *= 2;
+              }
+              newBuffer = Buffer.allocUnsafe(newBufferLength);
+            }
+            this.buffer.copy(newBuffer, 0, this.bufferOffset, this.bufferOffset + this.bufferLength);
+            this.buffer = newBuffer;
+            this.bufferOffset = 0;
+          }
+          buffer.copy(this.buffer, this.bufferOffset + this.bufferLength);
+          this.bufferLength = newLength;
+        } else {
+          this.buffer = buffer;
+          this.bufferOffset = 0;
+          this.bufferLength = buffer.byteLength;
+        }
+      }
+      handlePacket(offset, code2, length, bytes) {
+        const { reader } = this;
+        reader.setBuffer(offset, bytes);
+        let message;
+        switch (code2) {
+          case 50:
+            message = messages_1.bindComplete;
+            break;
+          case 49:
+            message = messages_1.parseComplete;
+            break;
+          case 51:
+            message = messages_1.closeComplete;
+            break;
+          case 110:
+            message = messages_1.noData;
+            break;
+          case 115:
+            message = messages_1.portalSuspended;
+            break;
+          case 99:
+            message = messages_1.copyDone;
+            break;
+          case 87:
+            message = messages_1.replicationStart;
+            break;
+          case 73:
+            message = messages_1.emptyQuery;
+            break;
+          case 68:
+            message = parseDataRowMessage(reader);
+            break;
+          case 67:
+            message = parseCommandCompleteMessage(reader);
+            break;
+          case 90:
+            message = parseReadyForQueryMessage(reader);
+            break;
+          case 65:
+            message = parseNotificationMessage(reader);
+            break;
+          case 82:
+            message = parseAuthenticationResponse(reader, length);
+            break;
+          case 83:
+            message = parseParameterStatusMessage(reader);
+            break;
+          case 75:
+            message = parseBackendKeyData(reader);
+            break;
+          case 69:
+            message = parseErrorMessage(reader, "error");
+            break;
+          case 78:
+            message = parseErrorMessage(reader, "notice");
+            break;
+          case 84:
+            message = parseRowDescriptionMessage(reader);
+            break;
+          case 116:
+            message = parseParameterDescriptionMessage(reader);
+            break;
+          case 71:
+            message = parseCopyInMessage(reader);
+            break;
+          case 72:
+            message = parseCopyOutMessage(reader);
+            break;
+          case 100:
+            message = parseCopyData(reader, length);
+            break;
+          default:
+            return new messages_1.DatabaseError("received invalid response: " + code2.toString(16), length, "error");
+        }
+        reader.setBuffer(0, emptyBuffer);
+        message.length = length;
+        return message;
+      }
+    };
+    exports2.Parser = Parser;
+    var parseReadyForQueryMessage = (reader) => {
+      const status = reader.string(1);
+      return new messages_1.ReadyForQueryMessage(LATEINIT_LENGTH, status);
+    };
+    var parseCommandCompleteMessage = (reader) => {
+      const text = reader.cstring();
+      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text);
+    };
+    var parseCopyData = (reader, length) => {
+      const chunk = reader.bytes(length - 4);
+      return new messages_1.CopyDataMessage(LATEINIT_LENGTH, chunk);
+    };
+    var parseCopyInMessage = (reader) => parseCopyMessage(reader, "copyInResponse");
+    var parseCopyOutMessage = (reader) => parseCopyMessage(reader, "copyOutResponse");
+    var parseCopyMessage = (reader, messageName) => {
+      const isBinary = reader.byte() !== 0;
+      const columnCount = reader.int16();
+      const message = new messages_1.CopyResponse(LATEINIT_LENGTH, messageName, isBinary, columnCount);
+      for (let i = 0; i < columnCount; i++) {
+        message.columnTypes[i] = reader.int16();
+      }
+      return message;
+    };
+    var parseNotificationMessage = (reader) => {
+      const processId = reader.int32();
+      const channel = reader.cstring();
+      const payload = reader.cstring();
+      return new messages_1.NotificationResponseMessage(LATEINIT_LENGTH, processId, channel, payload);
+    };
+    var parseRowDescriptionMessage = (reader) => {
+      const fieldCount = reader.int16();
+      const message = new messages_1.RowDescriptionMessage(LATEINIT_LENGTH, fieldCount);
+      for (let i = 0; i < fieldCount; i++) {
+        message.fields[i] = parseField(reader);
+      }
+      return message;
+    };
+    var parseField = (reader) => {
+      const name = reader.cstring();
+      const tableID = reader.uint32();
+      const columnID = reader.int16();
+      const dataTypeID = reader.uint32();
+      const dataTypeSize = reader.int16();
+      const dataTypeModifier = reader.int32();
+      const mode = reader.int16() === 0 ? "text" : "binary";
+      return new messages_1.Field(name, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, mode);
+    };
+    var parseParameterDescriptionMessage = (reader) => {
+      const parameterCount = reader.int16();
+      const message = new messages_1.ParameterDescriptionMessage(LATEINIT_LENGTH, parameterCount);
+      for (let i = 0; i < parameterCount; i++) {
+        message.dataTypeIDs[i] = reader.uint32();
+      }
+      return message;
+    };
+    var parseDataRowMessage = (reader) => {
+      const fieldCount = reader.int16();
+      const fields = new Array(fieldCount);
+      for (let i = 0; i < fieldCount; i++) {
+        const len = reader.int32();
+        fields[i] = len === -1 ? null : reader.string(len);
+      }
+      return new messages_1.DataRowMessage(LATEINIT_LENGTH, fields);
+    };
+    var parseParameterStatusMessage = (reader) => {
+      const name = reader.cstring();
+      const value = reader.cstring();
+      return new messages_1.ParameterStatusMessage(LATEINIT_LENGTH, name, value);
+    };
+    var parseBackendKeyData = (reader) => {
+      const processID = reader.int32();
+      const secretKey = reader.int32();
+      return new messages_1.BackendKeyDataMessage(LATEINIT_LENGTH, processID, secretKey);
+    };
+    var parseAuthenticationResponse = (reader, length) => {
+      const code2 = reader.int32();
+      const message = {
+        name: "authenticationOk",
+        length
+      };
+      switch (code2) {
+        case 0:
+          break;
+        case 3:
+          if (message.length === 8) {
+            message.name = "authenticationCleartextPassword";
+          }
+          break;
+        case 5:
+          if (message.length === 12) {
+            message.name = "authenticationMD5Password";
+            const salt = reader.bytes(4);
+            return new messages_1.AuthenticationMD5Password(LATEINIT_LENGTH, salt);
+          }
+          break;
+        case 10:
+          {
+            message.name = "authenticationSASL";
+            message.mechanisms = [];
+            let mechanism;
+            do {
+              mechanism = reader.cstring();
+              if (mechanism) {
+                message.mechanisms.push(mechanism);
+              }
+            } while (mechanism);
+          }
+          break;
+        case 11:
+          message.name = "authenticationSASLContinue";
+          message.data = reader.string(length - 8);
+          break;
+        case 12:
+          message.name = "authenticationSASLFinal";
+          message.data = reader.string(length - 8);
+          break;
+        default:
+          throw new Error("Unknown authenticationOk message type " + code2);
+      }
+      return message;
+    };
+    var parseErrorMessage = (reader, name) => {
+      const fields = {};
+      let fieldType = reader.string(1);
+      while (fieldType !== "\0") {
+        fields[fieldType] = reader.cstring();
+        fieldType = reader.string(1);
+      }
+      const messageValue = fields.M;
+      const message = name === "notice" ? new messages_1.NoticeMessage(LATEINIT_LENGTH, messageValue) : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name);
+      message.severity = fields.S;
+      message.code = fields.C;
+      message.detail = fields.D;
+      message.hint = fields.H;
+      message.position = fields.P;
+      message.internalPosition = fields.p;
+      message.internalQuery = fields.q;
+      message.where = fields.W;
+      message.schema = fields.s;
+      message.table = fields.t;
+      message.column = fields.c;
+      message.dataType = fields.d;
+      message.constraint = fields.n;
+      message.file = fields.F;
+      message.line = fields.L;
+      message.routine = fields.R;
+      return message;
+    };
+  }
+});
+
+// node_modules/pg-protocol/dist/index.js
+var require_dist = __commonJS({
+  "node_modules/pg-protocol/dist/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.DatabaseError = exports2.serialize = void 0;
+    exports2.parse = parse;
+    var messages_1 = require_messages();
+    Object.defineProperty(exports2, "DatabaseError", { enumerable: true, get: function() {
+      return messages_1.DatabaseError;
+    } });
+    var serializer_1 = require_serializer();
+    Object.defineProperty(exports2, "serialize", { enumerable: true, get: function() {
+      return serializer_1.serialize;
+    } });
+    var parser_1 = require_parser();
+    function parse(stream, callback) {
+      const parser = new parser_1.Parser();
+      stream.on("data", (buffer) => parser.parse(buffer, callback));
+      return new Promise((resolve) => stream.on("end", () => resolve()));
+    }
+  }
+});
+
+// node_modules/pg-cloudflare/dist/empty.js
+var require_empty = __commonJS({
+  "node_modules/pg-cloudflare/dist/empty.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.default = {};
+  }
+});
+
+// node_modules/pg/lib/stream.js
+var require_stream2 = __commonJS({
+  "node_modules/pg/lib/stream.js"(exports2, module2) {
+    var { getStream, getSecureStream } = getStreamFuncs();
+    module2.exports = {
+      /**
+       * Get a socket stream compatible with the current runtime environment.
+       * @returns {Duplex}
+       */
+      getStream,
+      /**
+       * Get a TLS secured socket, compatible with the current environment,
+       * using the socket and other settings given in `options`.
+       * @returns {Duplex}
+       */
+      getSecureStream
+    };
+    function getNodejsStreamFuncs() {
+      function getStream2(ssl) {
+        const net = require("net");
+        return new net.Socket();
+      }
+      function getSecureStream2(options) {
+        const tls = require("tls");
+        return tls.connect(options);
+      }
+      return {
+        getStream: getStream2,
+        getSecureStream: getSecureStream2
+      };
+    }
+    function getCloudflareStreamFuncs() {
+      function getStream2(ssl) {
+        const { CloudflareSocket } = require_empty();
+        return new CloudflareSocket(ssl);
+      }
+      function getSecureStream2(options) {
+        options.socket.startTls(options);
+        return options.socket;
+      }
+      return {
+        getStream: getStream2,
+        getSecureStream: getSecureStream2
+      };
+    }
+    function isCloudflareRuntime() {
+      if (typeof navigator === "object" && navigator !== null && typeof navigator.userAgent === "string") {
+        return navigator.userAgent === "Cloudflare-Workers";
+      }
+      if (typeof Response === "function") {
+        const resp = new Response(null, { cf: { thing: true } });
+        if (typeof resp.cf === "object" && resp.cf !== null && resp.cf.thing) {
+          return true;
+        }
+      }
+      return false;
+    }
+    function getStreamFuncs() {
+      if (isCloudflareRuntime()) {
+        return getCloudflareStreamFuncs();
+      }
+      return getNodejsStreamFuncs();
+    }
+  }
+});
+
+// node_modules/pg/lib/connection.js
+var require_connection = __commonJS({
+  "node_modules/pg/lib/connection.js"(exports2, module2) {
+    "use strict";
+    var EventEmitter = require("events").EventEmitter;
+    var { parse, serialize } = require_dist();
+    var stream = require_stream2();
+    var { getStream } = stream;
+    var flushBuffer = serialize.flush();
+    var syncBuffer = serialize.sync();
+    var endBuffer = serialize.end();
+    var Connection2 = class extends EventEmitter {
+      constructor(config) {
+        super();
+        config = config || {};
+        this.stream = config.stream || getStream(config.ssl);
+        if (typeof this.stream === "function") {
+          this.stream = this.stream(config);
+        }
+        this._keepAlive = config.keepAlive;
+        this._keepAliveInitialDelayMillis = config.keepAliveInitialDelayMillis;
+        this.parsedStatements = {};
+        this.submittedNamedStatements = {};
+        this.ssl = config.ssl || false;
+        this.sslNegotiation = config.sslNegotiation || "postgres";
+        this._ending = false;
+        this._emitMessage = false;
+        const self = this;
+        this.on("newListener", function(eventName) {
+          if (eventName === "message") {
+            self._emitMessage = true;
+          }
+        });
+      }
+      connect(port, host) {
+        const self = this;
+        this._connecting = true;
+        this.stream.setNoDelay(true);
+        this.stream.connect(port, host);
+        this.stream.once("connect", function() {
+          if (self._keepAlive) {
+            self.stream.setKeepAlive(true, self._keepAliveInitialDelayMillis);
+          }
+          self.emit("connect");
+        });
+        const reportStreamError = function(error) {
+          if (self._ending && (error.code === "ECONNRESET" || error.code === "EPIPE")) {
+            return;
+          }
+          self.emit("error", error);
+        };
+        this.stream.on("error", reportStreamError);
+        this.stream.on("close", function() {
+          self.emit("end");
+        });
+        if (!this.ssl) {
+          return this.attachListeners(this.stream);
+        }
+        if (this.sslNegotiation === "direct") {
+          return this.stream.once("connect", function() {
+            self.upgradeToSSL(host, reportStreamError);
+          });
+        }
+        this.stream.once("data", function(buffer) {
+          const responseCode = buffer.toString("utf8");
+          switch (responseCode) {
+            case "S":
+              break;
+            case "N":
+              self.stream.end();
+              return self.emit("error", new Error("The server does not support SSL connections"));
+            default:
+              self.stream.end();
+              return self.emit("error", new Error("There was an error establishing an SSL connection"));
+          }
+          self.upgradeToSSL(host, reportStreamError);
+        });
+      }
+      upgradeToSSL(host, reportStreamError) {
+        const self = this;
+        const options = {
+          socket: self.stream,
+          // tls.connect checks the server identity against `servername`, falling
+          // back to `host` and then to 'localhost'. `servername` must stay unset
+          // for IP addresses (see below), so `host` is needed to keep certificate
+          // validation working when connecting to an IP address.
+          host
+        };
+        if (self.ssl !== true) {
+          Object.assign(options, self.ssl);
+          if ("key" in self.ssl) {
+            options.key = self.ssl.key;
+          }
+        }
+        if (self.sslNegotiation === "direct") {
+          options.ALPNProtocols = ["postgresql"];
+        }
+        const net = require("net");
+        if (net.isIP && net.isIP(host) === 0) {
+          options.servername = host;
+        }
+        try {
+          self.stream = stream.getSecureStream(options);
+        } catch (err) {
+          return self.emit("error", err);
+        }
+        self.attachListeners(self.stream);
+        self.stream.on("error", reportStreamError);
+        self.emit("sslconnect");
+      }
+      attachListeners(stream2) {
+        parse(stream2, (msg) => {
+          const eventName = msg.name === "error" ? "errorMessage" : msg.name;
+          if (this._emitMessage) {
+            this.emit("message", msg);
+          }
+          this.emit(eventName, msg);
+        });
+      }
+      requestSsl() {
+        this.stream.write(serialize.requestSsl());
+      }
+      startup(config) {
+        this.stream.write(serialize.startup(config));
+      }
+      cancel(processID, secretKey) {
+        this._send(serialize.cancel(processID, secretKey));
+      }
+      password(password) {
+        this._send(serialize.password(password));
+      }
+      sendSASLInitialResponseMessage(mechanism, initialResponse) {
+        this._send(serialize.sendSASLInitialResponseMessage(mechanism, initialResponse));
+      }
+      sendSCRAMClientFinalMessage(additionalData) {
+        this._send(serialize.sendSCRAMClientFinalMessage(additionalData));
+      }
+      _send(buffer) {
+        if (!this.stream.writable) {
+          return false;
+        }
+        return this.stream.write(buffer);
+      }
+      query(text) {
+        this._send(serialize.query(text));
+      }
+      // send parse message
+      parse(query) {
+        this._send(serialize.parse(query));
+      }
+      // send bind message
+      bind(config) {
+        this._send(serialize.bind(config));
+      }
+      // send execute message
+      execute(config) {
+        this._send(serialize.execute(config));
+      }
+      flush() {
+        if (this.stream.writable) {
+          this.stream.write(flushBuffer);
+        }
+      }
+      sync() {
+        this._send(syncBuffer);
+      }
+      ref() {
+        this.stream.ref();
+      }
+      unref() {
+        this.stream.unref();
+      }
+      end() {
+        this._ending = true;
+        if (!this._connecting || !this.stream.writable) {
+          this.stream.end();
+          return;
+        }
+        return this.stream.write(endBuffer, () => {
+          this.stream.end();
+        });
+      }
+      close(msg) {
+        this._send(serialize.close(msg));
+      }
+      describe(msg) {
+        this._send(serialize.describe(msg));
+      }
+      sendCopyFromChunk(chunk) {
+        this._send(serialize.copyData(chunk));
+      }
+      endCopyFrom() {
+        this._send(serialize.copyDone());
+      }
+      sendCopyFail(msg) {
+        this._send(serialize.copyFail(msg));
+      }
+    };
+    module2.exports = Connection2;
+  }
+});
+
+// node_modules/split2/index.js
+var require_split2 = __commonJS({
+  "node_modules/split2/index.js"(exports2, module2) {
+    "use strict";
+    var { Transform } = require("stream");
+    var { StringDecoder } = require("string_decoder");
+    var kLast = /* @__PURE__ */ Symbol("last");
+    var kDecoder = /* @__PURE__ */ Symbol("decoder");
+    function transform(chunk, enc, cb) {
+      let list;
+      if (this.overflow) {
+        const buf = this[kDecoder].write(chunk);
+        list = buf.split(this.matcher);
+        if (list.length === 1) return cb();
+        list.shift();
+        this.overflow = false;
+      } else {
+        this[kLast] += this[kDecoder].write(chunk);
+        list = this[kLast].split(this.matcher);
+      }
+      this[kLast] = list.pop();
+      for (let i = 0; i < list.length; i++) {
+        try {
+          push(this, this.mapper(list[i]));
+        } catch (error) {
+          return cb(error);
+        }
+      }
+      this.overflow = this[kLast].length > this.maxLength;
+      if (this.overflow && !this.skipOverflow) {
+        cb(new Error("maximum buffer reached"));
+        return;
+      }
+      cb();
+    }
+    function flush(cb) {
+      this[kLast] += this[kDecoder].end();
+      if (this[kLast]) {
+        try {
+          push(this, this.mapper(this[kLast]));
+        } catch (error) {
+          return cb(error);
+        }
+      }
+      cb();
+    }
+    function push(self, val) {
+      if (val !== void 0) {
+        self.push(val);
+      }
+    }
+    function noop(incoming) {
+      return incoming;
+    }
+    function split(matcher, mapper, options) {
+      matcher = matcher || /\r?\n/;
+      mapper = mapper || noop;
+      options = options || {};
+      switch (arguments.length) {
+        case 1:
+          if (typeof matcher === "function") {
+            mapper = matcher;
+            matcher = /\r?\n/;
+          } else if (typeof matcher === "object" && !(matcher instanceof RegExp) && !matcher[Symbol.split]) {
+            options = matcher;
+            matcher = /\r?\n/;
+          }
+          break;
+        case 2:
+          if (typeof matcher === "function") {
+            options = mapper;
+            mapper = matcher;
+            matcher = /\r?\n/;
+          } else if (typeof mapper === "object") {
+            options = mapper;
+            mapper = noop;
+          }
+      }
+      options = Object.assign({}, options);
+      options.autoDestroy = true;
+      options.transform = transform;
+      options.flush = flush;
+      options.readableObjectMode = true;
+      const stream = new Transform(options);
+      stream[kLast] = "";
+      stream[kDecoder] = new StringDecoder("utf8");
+      stream.matcher = matcher;
+      stream.mapper = mapper;
+      stream.maxLength = options.maxLength;
+      stream.skipOverflow = options.skipOverflow || false;
+      stream.overflow = false;
+      stream._destroy = function(err, cb) {
+        this._writableState.errorEmitted = false;
+        cb(err);
+      };
+      return stream;
+    }
+    module2.exports = split;
+  }
+});
+
+// node_modules/pgpass/lib/helper.js
+var require_helper = __commonJS({
+  "node_modules/pgpass/lib/helper.js"(exports2, module2) {
+    "use strict";
+    var path2 = require("path");
+    var Stream = require("stream").Stream;
+    var split = require_split2();
+    var util = require("util");
+    var defaultPort = 5432;
+    var isWin = process.platform === "win32";
+    var warnStream = process.stderr;
+    var S_IRWXG = 56;
+    var S_IRWXO = 7;
+    var S_IFMT = 61440;
+    var S_IFREG = 32768;
+    function isRegFile(mode) {
+      return (mode & S_IFMT) == S_IFREG;
+    }
+    var fieldNames = ["host", "port", "database", "user", "password"];
+    var nrOfFields = fieldNames.length;
+    var passKey = fieldNames[nrOfFields - 1];
+    function warn() {
+      var isWritable = warnStream instanceof Stream && true === warnStream.writable;
+      if (isWritable) {
+        var args = Array.prototype.slice.call(arguments).concat("\n");
+        warnStream.write(util.format.apply(util, args));
+      }
+    }
+    Object.defineProperty(module2.exports, "isWin", {
+      get: function() {
+        return isWin;
+      },
+      set: function(val) {
+        isWin = val;
+      }
+    });
+    module2.exports.warnTo = function(stream) {
+      var old = warnStream;
+      warnStream = stream;
+      return old;
+    };
+    module2.exports.getFileName = function(rawEnv) {
+      var env = rawEnv || process.env;
+      var file = env.PGPASSFILE || (isWin ? path2.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path2.join(env.HOME || "./", ".pgpass"));
+      return file;
+    };
+    module2.exports.usePgPass = function(stats, fname) {
+      if (Object.prototype.hasOwnProperty.call(process.env, "PGPASSWORD")) {
+        return false;
+      }
+      if (isWin) {
+        return true;
+      }
+      fname = fname || "<unkn>";
+      if (!isRegFile(stats.mode)) {
+        warn('WARNING: password file "%s" is not a plain file', fname);
+        return false;
+      }
+      if (stats.mode & (S_IRWXG | S_IRWXO)) {
+        warn('WARNING: password file "%s" has group or world access; permissions should be u=rw (0600) or less', fname);
+        return false;
+      }
+      return true;
+    };
+    var matcher = module2.exports.match = function(connInfo, entry) {
+      return fieldNames.slice(0, -1).reduce(function(prev, field, idx) {
+        if (idx == 1) {
+          if (Number(connInfo[field] || defaultPort) === Number(entry[field])) {
+            return prev && true;
+          }
+        }
+        return prev && (entry[field] === "*" || entry[field] === connInfo[field]);
+      }, true);
+    };
+    module2.exports.getPassword = function(connInfo, stream, cb) {
+      var pass;
+      var lineStream = stream.pipe(split());
+      function onLine(line) {
+        var entry = parseLine(line);
+        if (entry && isValidEntry(entry) && matcher(connInfo, entry)) {
+          pass = entry[passKey];
+          lineStream.end();
+        }
+      }
+      var onEnd = function() {
+        stream.destroy();
+        cb(pass);
+      };
+      var onErr = function(err) {
+        stream.destroy();
+        warn("WARNING: error on reading file: %s", err);
+        cb(void 0);
+      };
+      stream.on("error", onErr);
+      lineStream.on("data", onLine).on("end", onEnd).on("error", onErr);
+    };
+    var parseLine = module2.exports.parseLine = function(line) {
+      if (line.length < 11 || line.match(/^\s+#/)) {
+        return null;
+      }
+      var curChar = "";
+      var prevChar = "";
+      var fieldIdx = 0;
+      var startIdx = 0;
+      var endIdx = 0;
+      var obj = {};
+      var isLastField = false;
+      var addToObj = function(idx, i0, i1) {
+        var field = line.substring(i0, i1);
+        if (!Object.hasOwnProperty.call(process.env, "PGPASS_NO_DEESCAPE")) {
+          field = field.replace(/\\([:\\])/g, "$1");
+        }
+        obj[fieldNames[idx]] = field;
+      };
+      for (var i = 0; i < line.length - 1; i += 1) {
+        curChar = line.charAt(i + 1);
+        prevChar = line.charAt(i);
+        isLastField = fieldIdx == nrOfFields - 1;
+        if (isLastField) {
+          addToObj(fieldIdx, startIdx);
+          break;
+        }
+        if (i >= 0 && curChar == ":" && prevChar !== "\\") {
+          addToObj(fieldIdx, startIdx, i + 1);
+          startIdx = i + 2;
+          fieldIdx += 1;
+        }
+      }
+      obj = Object.keys(obj).length === nrOfFields ? obj : null;
+      return obj;
+    };
+    var isValidEntry = module2.exports.isValidEntry = function(entry) {
+      var rules = {
+        // host
+        0: function(x) {
+          return x.length > 0;
+        },
+        // port
+        1: function(x) {
+          if (x === "*") {
+            return true;
+          }
+          x = Number(x);
+          return isFinite(x) && x > 0 && x < 9007199254740992 && Math.floor(x) === x;
+        },
+        // database
+        2: function(x) {
+          return x.length > 0;
+        },
+        // username
+        3: function(x) {
+          return x.length > 0;
+        },
+        // password
+        4: function(x) {
+          return x.length > 0;
+        }
+      };
+      for (var idx = 0; idx < fieldNames.length; idx += 1) {
+        var rule = rules[idx];
+        var value = entry[fieldNames[idx]] || "";
+        var res = rule(value);
+        if (!res) {
+          return false;
+        }
+      }
+      return true;
+    };
+  }
+});
+
+// node_modules/pgpass/lib/index.js
+var require_lib = __commonJS({
+  "node_modules/pgpass/lib/index.js"(exports2, module2) {
+    "use strict";
+    var path2 = require("path");
+    var fs3 = require("fs");
+    var helper = require_helper();
+    module2.exports = function(connInfo, cb) {
+      var file = helper.getFileName();
+      fs3.stat(file, function(err, stat) {
+        if (err || !helper.usePgPass(stat, file)) {
+          return cb(void 0);
+        }
+        var st = fs3.createReadStream(file);
+        helper.getPassword(connInfo, st, cb);
+      });
+    };
+    module2.exports.warnTo = helper.warnTo;
+  }
+});
+
+// node_modules/pg/lib/client.js
+var require_client = __commonJS({
+  "node_modules/pg/lib/client.js"(exports2, module2) {
+    var EventEmitter = require("events").EventEmitter;
+    var utils = require_utils();
+    var nodeUtils = require("util");
+    var sasl = require_sasl();
+    var TypeOverrides2 = require_type_overrides();
+    var ConnectionParameters = require_connection_parameters();
+    var Query2 = require_query();
+    var defaults2 = require_defaults();
+    var Connection2 = require_connection();
+    var crypto2 = require_utils2();
+    var activeQueryDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "Client.activeQuery is deprecated and will be removed in pg@9.0"
+    );
+    var queryQueueDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "Client.queryQueue is deprecated and will be removed in pg@9.0."
+    );
+    var pgPassDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "pgpass support is deprecated and will be removed in pg@9.0. You can provide an async function as the password property to the Client/Pool constructor that returns a password instead. Within this function you can call the pgpass module in your own code."
+    );
+    var byoPromiseDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "Passing a custom Promise implementation to the Client/Pool constructor is deprecated and will be removed in pg@9.0."
+    );
+    var queryQueueLengthDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead."
+    );
+    function coerceNumberOrDefault(value, defaultValue) {
+      if (typeof value === "number") {
+        return Number.isFinite(value) ? value : defaultValue;
+      }
+      if (typeof value === "string" && value.trim() !== "") {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : defaultValue;
+      }
+      return defaultValue;
+    }
+    var Client2 = class extends EventEmitter {
+      constructor(config) {
+        super();
+        this.connectionParameters = new ConnectionParameters(config);
+        this.user = this.connectionParameters.user;
+        this.database = this.connectionParameters.database;
+        this.port = this.connectionParameters.port;
+        this.host = this.connectionParameters.host;
+        Object.defineProperty(this, "password", {
+          configurable: true,
+          enumerable: false,
+          writable: true,
+          value: this.connectionParameters.password
+        });
+        this.replication = this.connectionParameters.replication;
+        const c = config || {};
+        if (c.Promise) {
+          byoPromiseDeprecationNotice();
+        }
+        this._Promise = c.Promise || global.Promise;
+        this._types = new TypeOverrides2(c.types);
+        this._ending = false;
+        this._ended = false;
+        this._connecting = false;
+        this._connected = false;
+        this._connectionError = false;
+        this._queryable = true;
+        this._activeQuery = null;
+        this._txStatus = null;
+        this.enableChannelBinding = Boolean(c.enableChannelBinding);
+        this.scramMaxIterations = coerceNumberOrDefault(c.scramMaxIterations, sasl.DEFAULT_MAX_SCRAM_ITERATIONS);
+        this.connection = c.connection || new Connection2({
+          stream: c.stream,
+          ssl: this.connectionParameters.ssl,
+          sslNegotiation: this.connectionParameters.sslnegotiation,
+          keepAlive: c.keepAlive || false,
+          keepAliveInitialDelayMillis: c.keepAliveInitialDelayMillis || 0,
+          encoding: this.connectionParameters.client_encoding || "utf8"
+        });
+        this._queryQueue = [];
+        this._sentQueryQueue = [];
+        this.pipeline = Boolean(c.pipeline);
+        this.binary = c.binary || defaults2.binary;
+        this.processID = null;
+        this.secretKey = null;
+        this.ssl = this.connectionParameters.ssl || false;
+        this.sslNegotiation = this.connectionParameters.sslnegotiation || "postgres";
+        if (this.ssl && this.ssl.key) {
+          Object.defineProperty(this.ssl, "key", {
+            enumerable: false
+          });
+        }
+        this._connectionTimeoutMillis = c.connectionTimeoutMillis || 0;
+      }
+      get activeQuery() {
+        activeQueryDeprecationNotice();
+        return this._activeQuery;
+      }
+      set activeQuery(val) {
+        activeQueryDeprecationNotice();
+        this._activeQuery = val;
+      }
+      _getActiveQuery() {
+        return this._activeQuery;
+      }
+      _errorAllQueries(err) {
+        const enqueueError = (query) => {
+          process.nextTick(() => {
+            query.handleError(err, this.connection);
+          });
+        };
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery) {
+          enqueueError(activeQuery);
+          this._activeQuery = null;
+        }
+        this._sentQueryQueue.forEach(enqueueError);
+        this._sentQueryQueue.length = 0;
+        this._queryQueue.forEach(enqueueError);
+        this._queryQueue.length = 0;
+      }
+      _connect(callback) {
+        const self = this;
+        const con = this.connection;
+        this._connectionCallback = callback;
+        if (this._connecting || this._connected) {
+          const err = new Error("Client has already been connected. You cannot reuse a client.");
+          process.nextTick(() => {
+            callback(err);
+          });
+          return;
+        }
+        this._connecting = true;
+        if (this._connectionTimeoutMillis > 0) {
+          this.connectionTimeoutHandle = setTimeout(() => {
+            con._ending = true;
+            con.stream.destroy(new Error("timeout expired"));
+          }, this._connectionTimeoutMillis);
+          if (this.connectionTimeoutHandle.unref) {
+            this.connectionTimeoutHandle.unref();
+          }
+        }
+        if (this.host && this.host.indexOf("/") === 0) {
+          con.connect(this.host + "/.s.PGSQL." + this.port);
+        } else {
+          con.connect(this.port, this.host);
+        }
+        con.on("connect", function() {
+          if (self.ssl) {
+            if (self.sslNegotiation !== "direct") {
+              con.requestSsl();
+            }
+          } else {
+            con.startup(self.getStartupConf());
+          }
+        });
+        con.on("sslconnect", function() {
+          con.startup(self.getStartupConf());
+        });
+        this._attachListeners(con);
+        con.once("end", () => {
+          const error = this._ending ? new Error("Connection terminated") : new Error("Connection terminated unexpectedly");
+          clearTimeout(this.connectionTimeoutHandle);
+          this._errorAllQueries(error);
+          this._ended = true;
+          if (!this._ending) {
+            if (this._connecting && !this._connectionError) {
+              if (this._connectionCallback) {
+                this._connectionCallback(error);
+              } else {
+                this._handleErrorEvent(error);
+              }
+            } else if (!this._connectionError) {
+              this._handleErrorEvent(error);
+            }
+          }
+          process.nextTick(() => {
+            this.emit("end");
+          });
+        });
+      }
+      connect(callback) {
+        if (callback) {
+          this._connect(callback);
+          return;
+        }
+        return new this._Promise((resolve, reject) => {
+          this._connect((error) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve(this);
+            }
+          });
+        });
+      }
+      _attachListeners(con) {
+        con.on("authenticationCleartextPassword", this._handleAuthCleartextPassword.bind(this));
+        con.on("authenticationMD5Password", this._handleAuthMD5Password.bind(this));
+        con.on("authenticationSASL", this._handleAuthSASL.bind(this));
+        con.on("authenticationSASLContinue", this._handleAuthSASLContinue.bind(this));
+        con.on("authenticationSASLFinal", this._handleAuthSASLFinal.bind(this));
+        con.on("backendKeyData", this._handleBackendKeyData.bind(this));
+        con.on("error", this._handleErrorEvent.bind(this));
+        con.on("errorMessage", this._handleErrorMessage.bind(this));
+        con.on("readyForQuery", this._handleReadyForQuery.bind(this));
+        con.on("notice", this._handleNotice.bind(this));
+        con.on("rowDescription", this._handleRowDescription.bind(this));
+        con.on("dataRow", this._handleDataRow.bind(this));
+        con.on("portalSuspended", this._handlePortalSuspended.bind(this));
+        con.on("emptyQuery", this._handleEmptyQuery.bind(this));
+        con.on("commandComplete", this._handleCommandComplete.bind(this));
+        con.on("parseComplete", this._handleParseComplete.bind(this));
+        con.on("copyInResponse", this._handleCopyInResponse.bind(this));
+        con.on("copyData", this._handleCopyData.bind(this));
+        con.on("notification", this._handleNotification.bind(this));
+      }
+      _getPassword(cb) {
+        const con = this.connection;
+        if (typeof this.password === "function") {
+          this._Promise.resolve().then(() => this.password(this.connectionParameters)).then((pass) => {
+            if (pass !== void 0) {
+              if (typeof pass !== "string") {
+                con.emit("error", new TypeError("Password must be a string"));
+                return;
+              }
+              this.connectionParameters.password = this.password = pass;
+            } else {
+              this.connectionParameters.password = this.password = null;
+            }
+            cb();
+          }).catch((err) => {
+            con.emit("error", err);
+          });
+        } else if (this.password !== null) {
+          cb();
+        } else {
+          try {
+            const pgPass = require_lib();
+            pgPass(this.connectionParameters, (pass) => {
+              if (void 0 !== pass) {
+                pgPassDeprecationNotice();
+                this.connectionParameters.password = this.password = pass;
+              }
+              cb();
+            });
+          } catch (e) {
+            this.emit("error", e);
+          }
+        }
+      }
+      _handleAuthCleartextPassword(msg) {
+        this._getPassword(() => {
+          this.connection.password(this.password);
+        });
+      }
+      _handleAuthMD5Password(msg) {
+        this._getPassword(async () => {
+          try {
+            const hashedPassword = await crypto2.postgresMd5PasswordHash(this.user, this.password, msg.salt);
+            this.connection.password(hashedPassword);
+          } catch (e) {
+            this.emit("error", e);
+          }
+        });
+      }
+      _handleAuthSASL(msg) {
+        this._getPassword(() => {
+          try {
+            this.saslSession = sasl.startSession(
+              msg.mechanisms,
+              this.enableChannelBinding && this.connection.stream,
+              this.scramMaxIterations
+            );
+            this.connection.sendSASLInitialResponseMessage(this.saslSession.mechanism, this.saslSession.response);
+          } catch (err) {
+            this.connection.emit("error", err);
+          }
+        });
+      }
+      async _handleAuthSASLContinue(msg) {
+        try {
+          await sasl.continueSession(
+            this.saslSession,
+            this.password,
+            msg.data,
+            this.enableChannelBinding && this.connection.stream
+          );
+          this.connection.sendSCRAMClientFinalMessage(this.saslSession.response);
+        } catch (err) {
+          this.connection.emit("error", err);
+        }
+      }
+      _handleAuthSASLFinal(msg) {
+        try {
+          sasl.finalizeSession(this.saslSession, msg.data);
+          this.saslSession = null;
+        } catch (err) {
+          this.connection.emit("error", err);
+        }
+      }
+      _handleBackendKeyData(msg) {
+        this.processID = msg.processID;
+        this.secretKey = msg.secretKey;
+      }
+      _handleReadyForQuery(msg) {
+        if (this._connecting) {
+          this._connecting = false;
+          this._connected = true;
+          clearTimeout(this.connectionTimeoutHandle);
+          if (this._connectionCallback) {
+            this._connectionCallback(null, this);
+            this._connectionCallback = null;
+          }
+          this.emit("connect");
+        }
+        const activeQuery = this._getActiveQuery();
+        this._activeQuery = null;
+        this._txStatus = msg?.status ?? null;
+        this.readyForQuery = true;
+        if (activeQuery) {
+          activeQuery.handleReadyForQuery(this.connection);
+        }
+        this._pulseQueryQueue();
+      }
+      // if we receive an error event or error message
+      // during the connection process we handle it here
+      _handleErrorWhileConnecting(err) {
+        if (this._connectionError) {
+          return;
+        }
+        this._connectionError = true;
+        clearTimeout(this.connectionTimeoutHandle);
+        if (this._connectionCallback) {
+          return this._connectionCallback(err);
+        }
+        this.emit("error", err);
+      }
+      // if we're connected and we receive an error event from the connection
+      // this means the socket is dead - do a hard abort of all queries and emit
+      // the socket error on the client as well
+      _handleErrorEvent(err) {
+        if (this._connecting) {
+          return this._handleErrorWhileConnecting(err);
+        }
+        this._queryable = false;
+        this._errorAllQueries(err);
+        this.emit("error", err);
+      }
+      // handle error messages from the postgres backend
+      _handleErrorMessage(msg) {
+        if (this._connecting) {
+          return this._handleErrorWhileConnecting(msg);
+        }
+        const activeQuery = this._getActiveQuery();
+        if (!activeQuery) {
+          this._handleErrorEvent(msg);
+          return;
+        }
+        this._activeQuery = null;
+        if (activeQuery.name) {
+          delete this.connection.submittedNamedStatements[activeQuery.name];
+        }
+        activeQuery.handleError(msg, this.connection);
+      }
+      _handleRowDescription(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected rowDescription message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handleRowDescription(msg);
+      }
+      _handleDataRow(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected dataRow message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handleDataRow(msg);
+      }
+      _handlePortalSuspended(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected portalSuspended message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handlePortalSuspended(this.connection);
+      }
+      _handleEmptyQuery(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected emptyQuery message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handleEmptyQuery(this.connection);
+      }
+      _handleCommandComplete(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected commandComplete message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handleCommandComplete(msg, this.connection);
+      }
+      _handleParseComplete() {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected parseComplete message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        if (activeQuery.name) {
+          this.connection.parsedStatements[activeQuery.name] = activeQuery.text;
+          delete this.connection.submittedNamedStatements[activeQuery.name];
+        }
+      }
+      _handleCopyInResponse(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected copyInResponse message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handleCopyInResponse(this.connection);
+      }
+      _handleCopyData(msg) {
+        const activeQuery = this._getActiveQuery();
+        if (activeQuery == null) {
+          const error = new Error("Received unexpected copyData message from backend.");
+          this._handleErrorEvent(error);
+          return;
+        }
+        activeQuery.handleCopyData(msg, this.connection);
+      }
+      _handleNotification(msg) {
+        this.emit("notification", msg);
+      }
+      _handleNotice(msg) {
+        this.emit("notice", msg);
+      }
+      getStartupConf() {
+        const params = this.connectionParameters;
+        const data = {
+          user: params.user,
+          database: params.database
+        };
+        const appName = params.application_name || params.fallback_application_name;
+        if (appName) {
+          data.application_name = appName;
+        }
+        if (params.replication) {
+          data.replication = "" + params.replication;
+        }
+        if (params.statement_timeout) {
+          data.statement_timeout = String(parseInt(params.statement_timeout, 10));
+        }
+        if (params.lock_timeout) {
+          data.lock_timeout = String(parseInt(params.lock_timeout, 10));
+        }
+        if (params.idle_in_transaction_session_timeout) {
+          data.idle_in_transaction_session_timeout = String(parseInt(params.idle_in_transaction_session_timeout, 10));
+        }
+        if (params.options) {
+          data.options = params.options;
+        }
+        return data;
+      }
+      cancel(client, query) {
+        if (client.activeQuery === query) {
+          const con = this.connection;
+          if (this.host && this.host.indexOf("/") === 0) {
+            con.connect(this.host + "/.s.PGSQL." + this.port);
+          } else {
+            con.connect(this.port, this.host);
+          }
+          con.on("connect", function() {
+            con.cancel(client.processID, client.secretKey);
+          });
+        } else if (client._queryQueue.indexOf(query) !== -1) {
+          client._queryQueue.splice(client._queryQueue.indexOf(query), 1);
+        } else if (client._sentQueryQueue.indexOf(query) !== -1) {
+          query.callback = () => {
+          };
+        }
+      }
+      setTypeParser(oid, format, parseFn) {
+        return this._types.setTypeParser(oid, format, parseFn);
+      }
+      getTypeParser(oid, format) {
+        return this._types.getTypeParser(oid, format);
+      }
+      // escapeIdentifier and escapeLiteral moved to utility functions & exported
+      // on PG
+      // re-exported here for backwards compatibility
+      escapeIdentifier(str) {
+        return utils.escapeIdentifier(str);
+      }
+      escapeLiteral(str) {
+        return utils.escapeLiteral(str);
+      }
+      _pulseQueryQueue() {
+        if (this.pipeline) {
+          this._pulsePipelinedQueryQueue();
+          return;
+        }
+        if (this.readyForQuery === true) {
+          this._activeQuery = this._queryQueue.shift();
+          const activeQuery = this._getActiveQuery();
+          if (activeQuery) {
+            this.readyForQuery = false;
+            this.hasExecuted = true;
+            const queryError = activeQuery.submit(this.connection);
+            if (queryError) {
+              process.nextTick(() => {
+                activeQuery.handleError(queryError, this.connection);
+                this.readyForQuery = true;
+                this._pulseQueryQueue();
+              });
+            }
+          } else if (this.hasExecuted) {
+            this._activeQuery = null;
+            this.emit("drain");
+          }
+        }
+      }
+      _pulsePipelinedQueryQueue() {
+        if (!this._connected || !this._queryable) {
+          return;
+        }
+        while (this._queryQueue.length > 0) {
+          const query = this._queryQueue.shift();
+          this.hasExecuted = true;
+          const queryError = query.submit(this.connection);
+          if (queryError) {
+            process.nextTick(() => {
+              query.handleError(queryError, this.connection);
+            });
+            continue;
+          }
+          this._sentQueryQueue.push(query);
+        }
+        if (this.readyForQuery && !this._activeQuery && this._sentQueryQueue.length > 0) {
+          this._activeQuery = this._sentQueryQueue.shift();
+          this.readyForQuery = false;
+        }
+        if (!this._activeQuery && this._sentQueryQueue.length === 0 && this._queryQueue.length === 0 && this.hasExecuted) {
+          this.emit("drain");
+        }
+      }
+      query(config, values, callback) {
+        let query;
+        let result;
+        if (config == null) {
+          throw new TypeError("Client was passed a null or undefined query");
+        }
+        if (typeof config.submit === "function") {
+          result = query = config;
+          if (!query.callback) {
+            if (typeof values === "function") {
+              query.callback = values;
+            } else if (callback) {
+              query.callback = callback;
+            }
+          }
+        } else {
+          query = new Query2(config, values, callback);
+          if (!query.callback) {
+            result = new this._Promise((resolve, reject) => {
+              query.callback = (err, res) => err ? reject(err) : resolve(res);
+            }).catch((err) => {
+              Error.captureStackTrace(err);
+              throw err;
+            });
+          } else if (typeof query.callback !== "function") {
+            throw new TypeError("callback is not a function");
+          }
+        }
+        const readTimeout = config.query_timeout || this.connectionParameters.query_timeout;
+        if (readTimeout) {
+          const queryCallback = query.callback || (() => {
+          });
+          const readTimeoutTimer = setTimeout(() => {
+            const error = new Error("Query read timeout");
+            process.nextTick(() => {
+              query.handleError(error, this.connection);
+            });
+            queryCallback(error);
+            query.callback = () => {
+            };
+            const index = this._queryQueue.indexOf(query);
+            if (index > -1) {
+              this._queryQueue.splice(index, 1);
+            } else if (this.pipeline) {
+              this.connection.stream.destroy();
+              return;
+            }
+            this._pulseQueryQueue();
+          }, readTimeout);
+          query.callback = (err, res) => {
+            clearTimeout(readTimeoutTimer);
+            queryCallback(err, res);
+          };
+        }
+        if (this.binary && !query.binary) {
+          query.binary = true;
+        }
+        if (query._result && !query._result._types) {
+          query._result._types = this._types;
+        }
+        if (this.pipeline) {
+          const portalQuery = typeof config.submit === "function" && !(query instanceof Query2) ? "Custom query classes such as pg-cursor and pg-query-stream are" : query.rows ? "The `rows` option is" : null;
+          if (portalQuery) {
+            process.nextTick(() => {
+              query.handleError(new Error(`${portalQuery} not supported in pipeline mode`), this.connection);
+            });
+            return result;
+          }
+        }
+        if (!this._queryable) {
+          process.nextTick(() => {
+            query.handleError(new Error("Client has encountered a connection error and is not queryable"), this.connection);
+          });
+          return result;
+        }
+        if (this._ending) {
+          process.nextTick(() => {
+            query.handleError(new Error("Client was closed and is not queryable"), this.connection);
+          });
+          return result;
+        }
+        if (this._queryQueue.length > 0 && !this.pipeline) {
+          queryQueueLengthDeprecationNotice();
+        }
+        this._queryQueue.push(query);
+        this._pulseQueryQueue();
+        return result;
+      }
+      ref() {
+        this.connection.ref();
+      }
+      unref() {
+        this.connection.unref();
+      }
+      getTransactionStatus() {
+        return this._txStatus;
+      }
+      end(cb) {
+        this._ending = true;
+        if (!this.connection._connecting || this._ended) {
+          if (cb) {
+            cb();
+            return;
+          } else {
+            return this._Promise.resolve();
+          }
+        }
+        if (!this._queryable) {
+          this.connection.stream.destroy();
+        } else if (this.pipeline && (this._getActiveQuery() || this._sentQueryQueue.length > 0 || this._queryQueue.length > 0)) {
+          this.once("drain", () => this.connection.end());
+        } else if (this._getActiveQuery()) {
+          this.connection.stream.destroy();
+        } else {
+          this.connection.end();
+        }
+        if (cb) {
+          this.connection.once("end", cb);
+        } else {
+          return new this._Promise((resolve) => {
+            this.connection.once("end", resolve);
+          });
+        }
+      }
+      get queryQueue() {
+        queryQueueDeprecationNotice();
+        return this._queryQueue;
+      }
+    };
+    Client2.Query = Query2;
+    module2.exports = Client2;
+  }
+});
+
+// node_modules/pg-pool/index.js
+var require_pg_pool = __commonJS({
+  "node_modules/pg-pool/index.js"(exports2, module2) {
+    "use strict";
+    var EventEmitter = require("events").EventEmitter;
+    var NOOP = function() {
+    };
+    var removeWhere = (list, predicate) => {
+      const i = list.findIndex(predicate);
+      return i === -1 ? void 0 : list.splice(i, 1)[0];
+    };
+    var IdleItem = class {
+      constructor(client, idleListener, timeoutId) {
+        this.client = client;
+        this.idleListener = idleListener;
+        this.timeoutId = timeoutId;
+      }
+    };
+    var PendingItem = class {
+      constructor(callback) {
+        this.callback = callback;
+      }
+    };
+    function throwOnDoubleRelease() {
+      throw new Error("Release called on client which has already been released to the pool.");
+    }
+    function promisify(Promise2, callback) {
+      if (callback) {
+        return { callback, result: void 0 };
+      }
+      let rej;
+      let res;
+      const cb = function(err, client) {
+        err ? rej(err) : res(client);
+      };
+      const result = new Promise2(function(resolve, reject) {
+        res = resolve;
+        rej = reject;
+      }).catch((err) => {
+        Error.captureStackTrace(err);
+        throw err;
+      });
+      return { callback: cb, result };
+    }
+    function makeIdleListener(pool, client) {
+      return function idleListener(err) {
+        err.client = client;
+        client.removeListener("error", idleListener);
+        client.on("error", () => {
+          pool.log("additional client error after disconnection due to error", err);
+        });
+        pool._remove(client);
+        pool.emit("error", err, client);
+      };
+    }
+    var Pool2 = class extends EventEmitter {
+      constructor(options, Client2) {
+        super();
+        this.options = Object.assign({}, options);
+        if (options != null && "password" in options) {
+          Object.defineProperty(this.options, "password", {
+            configurable: true,
+            enumerable: false,
+            writable: true,
+            value: options.password
+          });
+        }
+        if (options != null && options.ssl && options.ssl.key) {
+          Object.defineProperty(this.options.ssl, "key", {
+            enumerable: false
+          });
+        }
+        this.options.max = this.options.max || this.options.poolSize || 10;
+        this.options.min = this.options.min || 0;
+        this.options.maxUses = this.options.maxUses || Infinity;
+        this.options.allowExitOnIdle = this.options.allowExitOnIdle || false;
+        this.options.maxLifetimeSeconds = this.options.maxLifetimeSeconds || 0;
+        this.log = this.options.log || function() {
+        };
+        this.Client = this.options.Client || Client2 || require_lib2().Client;
+        this.Promise = this.options.Promise || global.Promise;
+        if (typeof this.options.idleTimeoutMillis === "undefined") {
+          this.options.idleTimeoutMillis = 1e4;
+        }
+        this._clients = [];
+        this._idle = [];
+        this._expired = /* @__PURE__ */ new WeakSet();
+        this._pendingQueue = [];
+        this._endCallback = void 0;
+        this.ending = false;
+        this.ended = false;
+      }
+      _promiseTry(f) {
+        const Promise2 = this.Promise;
+        if (typeof Promise2.try === "function") {
+          return Promise2.try(f);
+        }
+        return new Promise2((resolve) => resolve(f()));
+      }
+      _isFull() {
+        return this._clients.length >= this.options.max;
+      }
+      _isAboveMin() {
+        return this._clients.length > this.options.min;
+      }
+      _pulseQueue() {
+        this.log("pulse queue");
+        if (this.ended) {
+          this.log("pulse queue ended");
+          return;
+        }
+        if (this.ending) {
+          this.log("pulse queue on ending");
+          if (this._idle.length) {
+            this._idle.slice().map((item) => {
+              this._remove(item.client);
+            });
+          }
+          if (!this._clients.length) {
+            this.ended = true;
+            this._endCallback();
+          }
+          return;
+        }
+        if (!this._pendingQueue.length) {
+          this.log("no queued requests");
+          return;
+        }
+        if (!this._idle.length && this._isFull()) {
+          return;
+        }
+        const pendingItem = this._pendingQueue.shift();
+        if (this._idle.length) {
+          const idleItem = this._idle.pop();
+          clearTimeout(idleItem.timeoutId);
+          const client = idleItem.client;
+          client.ref && client.ref();
+          const idleListener = idleItem.idleListener;
+          return this._acquireClient(client, pendingItem, idleListener, false);
+        }
+        if (!this._isFull()) {
+          return this.newClient(pendingItem);
+        }
+        throw new Error("unexpected condition");
+      }
+      _remove(client, callback) {
+        const removed = removeWhere(this._idle, (item) => item.client === client);
+        if (removed !== void 0) {
+          clearTimeout(removed.timeoutId);
+        }
+        this._clients = this._clients.filter((c) => c !== client);
+        const context = this;
+        client.end(() => {
+          context.emit("remove", client);
+          if (typeof callback === "function") {
+            callback();
+          }
+        });
+      }
+      connect(cb) {
+        if (this.ending) {
+          const err = new Error("Cannot use a pool after calling end on the pool");
+          return cb ? cb(err) : this.Promise.reject(err);
+        }
+        const response = promisify(this.Promise, cb);
+        const result = response.result;
+        if (this._isFull() || this._idle.length) {
+          if (this._idle.length) {
+            process.nextTick(() => this._pulseQueue());
+          }
+          if (!this.options.connectionTimeoutMillis) {
+            this._pendingQueue.push(new PendingItem(response.callback));
+            return result;
+          }
+          const queueCallback = (err, res, done) => {
+            clearTimeout(tid);
+            response.callback(err, res, done);
+          };
+          const pendingItem = new PendingItem(queueCallback);
+          const tid = setTimeout(() => {
+            removeWhere(this._pendingQueue, (i) => i.callback === queueCallback);
+            pendingItem.timedOut = true;
+            response.callback(new Error("timeout exceeded when trying to connect"));
+          }, this.options.connectionTimeoutMillis);
+          if (tid.unref) {
+            tid.unref();
+          }
+          this._pendingQueue.push(pendingItem);
+          return result;
+        }
+        this.newClient(new PendingItem(response.callback));
+        return result;
+      }
+      newClient(pendingItem) {
+        const client = new this.Client(this.options);
+        this._clients.push(client);
+        const idleListener = makeIdleListener(this, client);
+        this.log("checking client timeout");
+        let tid;
+        let timeoutHit = false;
+        if (this.options.connectionTimeoutMillis) {
+          tid = setTimeout(() => {
+            if (client.connection) {
+              this.log("ending client due to timeout");
+              timeoutHit = true;
+              client.connection.stream.destroy();
+            } else if (!client.isConnected()) {
+              this.log("ending client due to timeout");
+              timeoutHit = true;
+              client.end();
+            }
+          }, this.options.connectionTimeoutMillis);
+        }
+        this.log("connecting new client");
+        client.connect((err) => {
+          if (tid) {
+            clearTimeout(tid);
+          }
+          client.on("error", idleListener);
+          if (err) {
+            this.log("client failed to connect", err);
+            this._clients = this._clients.filter((c) => c !== client);
+            if (timeoutHit) {
+              err = new Error("Connection terminated due to connection timeout", { cause: err });
+            }
+            this._pulseQueue();
+            if (!pendingItem.timedOut) {
+              pendingItem.callback(err, void 0, NOOP);
+            }
+          } else {
+            this.log("new client connected");
+            if (this.options.onConnect) {
+              this._promiseTry(() => this.options.onConnect(client)).then(
+                () => {
+                  this._afterConnect(client, pendingItem, idleListener);
+                },
+                (hookErr) => {
+                  this._clients = this._clients.filter((c) => c !== client);
+                  client.end(() => {
+                    this._pulseQueue();
+                    if (!pendingItem.timedOut) {
+                      pendingItem.callback(hookErr, void 0, NOOP);
+                    }
+                  });
+                }
+              );
+              return;
+            }
+            return this._afterConnect(client, pendingItem, idleListener);
+          }
+        });
+      }
+      _afterConnect(client, pendingItem, idleListener) {
+        if (this.options.maxLifetimeSeconds !== 0) {
+          const maxLifetimeTimeout = setTimeout(() => {
+            this.log("ending client due to expired lifetime");
+            this._expired.add(client);
+            const idleIndex = this._idle.findIndex((idleItem) => idleItem.client === client);
+            if (idleIndex !== -1) {
+              this._acquireClient(
+                client,
+                new PendingItem((err, client2, clientRelease) => clientRelease()),
+                idleListener,
+                false
+              );
+            }
+          }, this.options.maxLifetimeSeconds * 1e3);
+          maxLifetimeTimeout.unref();
+          client.once("end", () => clearTimeout(maxLifetimeTimeout));
+        }
+        return this._acquireClient(client, pendingItem, idleListener, true);
+      }
+      // acquire a client for a pending work item
+      _acquireClient(client, pendingItem, idleListener, isNew) {
+        if (isNew) {
+          this.emit("connect", client);
+        }
+        this.emit("acquire", client);
+        client.release = this._releaseOnce(client, idleListener);
+        client.removeListener("error", idleListener);
+        if (!pendingItem.timedOut) {
+          if (isNew && this.options.verify) {
+            this.options.verify(client, (err) => {
+              if (err) {
+                client.release(err);
+                return pendingItem.callback(err, void 0, NOOP);
+              }
+              pendingItem.callback(void 0, client, client.release);
+            });
+          } else {
+            pendingItem.callback(void 0, client, client.release);
+          }
+        } else {
+          if (isNew && this.options.verify) {
+            this.options.verify(client, client.release);
+          } else {
+            client.release();
+          }
+        }
+      }
+      // returns a function that wraps _release and throws if called more than once
+      _releaseOnce(client, idleListener) {
+        let released = false;
+        return (err) => {
+          if (released) {
+            throwOnDoubleRelease();
+          }
+          released = true;
+          this._release(client, idleListener, err);
+        };
+      }
+      // release a client back to the poll, include an error
+      // to remove it from the pool
+      _release(client, idleListener, err) {
+        client.on("error", idleListener);
+        client._poolUseCount = (client._poolUseCount || 0) + 1;
+        this.emit("release", err, client);
+        if (err || this.ending || !client._queryable || client._ending || client._poolUseCount >= this.options.maxUses) {
+          if (client._poolUseCount >= this.options.maxUses) {
+            this.log("remove expended client");
+          }
+          return this._remove(client, this._pulseQueue.bind(this));
+        }
+        const isExpired = this._expired.has(client);
+        if (isExpired) {
+          this.log("remove expired client");
+          this._expired.delete(client);
+          return this._remove(client, this._pulseQueue.bind(this));
+        }
+        let tid;
+        if (this.options.idleTimeoutMillis && this._isAboveMin()) {
+          tid = setTimeout(() => {
+            if (this._isAboveMin()) {
+              this.log("remove idle client");
+              this._remove(client, this._pulseQueue.bind(this));
+            }
+          }, this.options.idleTimeoutMillis);
+          if (this.options.allowExitOnIdle) {
+            tid.unref();
+          }
+        }
+        if (this.options.allowExitOnIdle) {
+          client.unref();
+        }
+        this._idle.push(new IdleItem(client, idleListener, tid));
+        this._pulseQueue();
+      }
+      query(text, values, cb) {
+        if (typeof text === "function") {
+          const response2 = promisify(this.Promise, text);
+          setImmediate(function() {
+            return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
+          });
+          return response2.result;
+        }
+        if (typeof values === "function") {
+          cb = values;
+          values = void 0;
+        }
+        const response = promisify(this.Promise, cb);
+        cb = response.callback;
+        this.connect((err, client) => {
+          if (err) {
+            return cb(err);
+          }
+          let clientReleased = false;
+          const onError = (err2) => {
+            if (clientReleased) {
+              return;
+            }
+            clientReleased = true;
+            client.release(err2);
+            cb(err2);
+          };
+          client.once("error", onError);
+          this.log("dispatching query");
+          try {
+            client.query(text, values, (err2, res) => {
+              this.log("query dispatched");
+              client.removeListener("error", onError);
+              if (clientReleased) {
+                return;
+              }
+              clientReleased = true;
+              client.release(err2);
+              if (err2) {
+                return cb(err2);
+              }
+              return cb(void 0, res);
+            });
+          } catch (err2) {
+            client.release(err2);
+            return cb(err2);
+          }
+        });
+        return response.result;
+      }
+      end(cb) {
+        this.log("ending");
+        if (this.ending) {
+          const err = new Error("Called end on pool more than once");
+          return cb ? cb(err) : this.Promise.reject(err);
+        }
+        this.ending = true;
+        const promised = promisify(this.Promise, cb);
+        this._endCallback = promised.callback;
+        this._pulseQueue();
+        return promised.result;
+      }
+      get waitingCount() {
+        return this._pendingQueue.length;
+      }
+      get idleCount() {
+        return this._idle.length;
+      }
+      get expiredCount() {
+        return this._clients.reduce((acc, client) => acc + (this._expired.has(client) ? 1 : 0), 0);
+      }
+      get totalCount() {
+        return this._clients.length;
+      }
+    };
+    module2.exports = Pool2;
+  }
+});
+
+// node_modules/pg/lib/native/query.js
+var require_query2 = __commonJS({
+  "node_modules/pg/lib/native/query.js"(exports2, module2) {
+    "use strict";
+    var EventEmitter = require("events").EventEmitter;
+    var util = require("util");
+    var utils = require_utils();
+    var NativeQuery = module2.exports = function(config, values, callback) {
+      EventEmitter.call(this);
+      config = utils.normalizeQueryConfig(config, values, callback);
+      this.text = config.text;
+      this.values = config.values;
+      this.name = config.name;
+      this.queryMode = config.queryMode;
+      this.callback = config.callback;
+      this.state = "new";
+      this._arrayMode = config.rowMode === "array";
+      this._emitRowEvents = false;
+      this.on(
+        "newListener",
+        function(event) {
+          if (event === "row") this._emitRowEvents = true;
+        }.bind(this)
+      );
+    };
+    util.inherits(NativeQuery, EventEmitter);
+    var errorFieldMap = {
+      sqlState: "code",
+      statementPosition: "position",
+      messagePrimary: "message",
+      messageDetail: "detail",
+      messageHint: "hint",
+      context: "where",
+      schemaName: "schema",
+      tableName: "table",
+      columnName: "column",
+      dataTypeName: "dataType",
+      constraintName: "constraint",
+      sourceFile: "file",
+      sourceLine: "line",
+      sourceFunction: "routine"
+    };
+    NativeQuery.prototype.handleError = function(err) {
+      const fields = this.native && this.native.pq.resultErrorFields();
+      if (fields) {
+        for (const key2 in fields) {
+          const normalizedFieldName = errorFieldMap[key2] || key2;
+          err[normalizedFieldName] = fields[key2];
+        }
+      }
+      if (this.callback) {
+        this.callback(err);
+      } else {
+        this.emit("error", err);
+      }
+      this.state = "error";
+    };
+    NativeQuery.prototype.then = function(onSuccess, onFailure) {
+      return this._getPromise().then(onSuccess, onFailure);
+    };
+    NativeQuery.prototype.catch = function(callback) {
+      return this._getPromise().catch(callback);
+    };
+    NativeQuery.prototype._getPromise = function() {
+      if (this._promise) return this._promise;
+      this._promise = new Promise(
+        function(resolve, reject) {
+          this._once("end", resolve);
+          this._once("error", reject);
+        }.bind(this)
+      );
+      return this._promise;
+    };
+    NativeQuery.prototype.submit = function(client) {
+      this.state = "running";
+      const self = this;
+      this.native = client.native;
+      client.native.arrayMode = this._arrayMode;
+      let after = function(err, rows, results) {
+        client.native.arrayMode = false;
+        setImmediate(function() {
+          self.emit("_done");
+        });
+        if (err) {
+          return self.handleError(err);
+        }
+        if (self._emitRowEvents) {
+          if (results.length > 1) {
+            rows.forEach((rowOfRows, i) => {
+              rowOfRows.forEach((row) => {
+                self.emit("row", row, results[i]);
+              });
+            });
+          } else {
+            rows.forEach(function(row) {
+              self.emit("row", row, results);
+            });
+          }
+        }
+        self.state = "end";
+        self.emit("end", results);
+        if (self.callback) {
+          self.callback(null, results);
+        }
+      };
+      if (process.domain) {
+        after = process.domain.bind(after);
+      }
+      if (this.name) {
+        if (this.name.length > 63) {
+          console.error("Warning! Postgres only supports 63 characters for query names.");
+          console.error("You supplied %s (%s)", this.name, this.name.length);
+          console.error("This can cause conflicts and silent errors executing queries");
+        }
+        const values = (this.values || []).map(utils.prepareValue);
+        if (client.namedQueries[this.name] !== void 0) {
+          if (this.text && client.namedQueries[this.name] !== this.text) {
+            const err = new Error(`Prepared statements must be unique - '${this.name}' was used for a different statement`);
+            return after(err);
+          }
+          return client.native.execute(this.name, values, after);
+        }
+        return client.native.prepare(this.name, this.text, values.length, function(err) {
+          if (err) return after(err);
+          client.namedQueries[self.name] = self.text;
+          return self.native.execute(self.name, values, after);
+        });
+      } else if (this.values) {
+        if (!Array.isArray(this.values)) {
+          const err = new Error("Query values must be an array");
+          return after(err);
+        }
+        const vals = this.values.map(utils.prepareValue);
+        client.native.query(this.text, vals, after);
+      } else if (this.queryMode === "extended") {
+        client.native.query(this.text, [], after);
+      } else {
+        client.native.query(this.text, after);
+      }
+    };
+  }
+});
+
+// node_modules/pg/lib/native/client.js
+var require_client2 = __commonJS({
+  "node_modules/pg/lib/native/client.js"(exports2, module2) {
+    var nodeUtils = require("util");
+    var Native;
+    try {
+      Native = require("pg-native");
+    } catch (e) {
+      throw e;
+    }
+    var TypeOverrides2 = require_type_overrides();
+    var EventEmitter = require("events").EventEmitter;
+    var util = require("util");
+    var ConnectionParameters = require_connection_parameters();
+    var NativeQuery = require_query2();
+    var queryQueueLengthDeprecationNotice = nodeUtils.deprecate(
+      () => {
+      },
+      "Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead."
+    );
+    var Client2 = module2.exports = function(config) {
+      EventEmitter.call(this);
+      config = config || {};
+      this._Promise = config.Promise || global.Promise;
+      this._types = new TypeOverrides2(config.types);
+      this.native = new Native({
+        types: this._types
+      });
+      this._queryQueue = [];
+      this._ending = false;
+      this._connecting = false;
+      this._connected = false;
+      this._queryable = true;
+      this.pipeline = Boolean(config.pipeline);
+      this._pipelineInFlight = false;
+      const cp = this.connectionParameters = new ConnectionParameters(config);
+      if (config.nativeConnectionString) cp.nativeConnectionString = config.nativeConnectionString;
+      this.user = cp.user;
+      Object.defineProperty(this, "password", {
+        configurable: true,
+        enumerable: false,
+        writable: true,
+        value: cp.password
+      });
+      this.database = cp.database;
+      this.host = cp.host;
+      this.port = cp.port;
+      this.namedQueries = {};
+    };
+    Client2.Query = NativeQuery;
+    util.inherits(Client2, EventEmitter);
+    Client2.prototype._errorAllQueries = function(err) {
+      const enqueueError = (query) => {
+        process.nextTick(() => {
+          query.native = this.native;
+          query.handleError(err);
+        });
+      };
+      if (this._hasActiveQuery()) {
+        enqueueError(this._activeQuery);
+        this._activeQuery = null;
+      }
+      this._queryQueue.forEach(enqueueError);
+      this._queryQueue.length = 0;
+    };
+    Client2.prototype._connect = function(cb) {
+      const self = this;
+      if (this._connecting) {
+        process.nextTick(() => cb(new Error("Client has already been connected. You cannot reuse a client.")));
+        return;
+      }
+      this._connecting = true;
+      this.connectionParameters.getLibpqConnectionString(function(err, conString) {
+        if (self.connectionParameters.nativeConnectionString) conString = self.connectionParameters.nativeConnectionString;
+        if (err) return cb(err);
+        self.native.connect(conString, function(err2) {
+          if (err2) {
+            self.native.end();
+            return cb(err2);
+          }
+          self._connected = true;
+          self.native.on("error", function(err3) {
+            self._queryable = false;
+            self._errorAllQueries(err3);
+            self.emit("error", err3);
+          });
+          self.native.on("notification", function(msg) {
+            self.emit("notification", {
+              channel: msg.relname,
+              payload: msg.extra
+            });
+          });
+          self.emit("connect");
+          self._pulseQueryQueue(true);
+          cb(null, this);
+        });
+      });
+    };
+    Client2.prototype.connect = function(callback) {
+      if (callback) {
+        this._connect(callback);
+        return;
+      }
+      return new this._Promise((resolve, reject) => {
+        this._connect((error) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(this);
+          }
+        });
+      });
+    };
+    Client2.prototype.query = function(config, values, callback) {
+      let query;
+      let result;
+      let readTimeout;
+      let readTimeoutTimer;
+      let queryCallback;
+      if (config === null || config === void 0) {
+        throw new TypeError("Client was passed a null or undefined query");
+      } else if (typeof config.submit === "function") {
+        readTimeout = config.query_timeout || this.connectionParameters.query_timeout;
+        result = query = config;
+        if (typeof values === "function") {
+          config.callback = values;
+        }
+      } else {
+        readTimeout = config.query_timeout || this.connectionParameters.query_timeout;
+        query = new NativeQuery(config, values, callback);
+        if (!query.callback) {
+          let resolveOut, rejectOut;
+          result = new this._Promise((resolve, reject) => {
+            resolveOut = resolve;
+            rejectOut = reject;
+          }).catch((err) => {
+            Error.captureStackTrace(err);
+            throw err;
+          });
+          query.callback = (err, res) => err ? rejectOut(err) : resolveOut(res);
+        }
+      }
+      if (readTimeout) {
+        queryCallback = query.callback || (() => {
+        });
+        readTimeoutTimer = setTimeout(() => {
+          const error = new Error("Query read timeout");
+          process.nextTick(() => {
+            query.handleError(error, this.connection);
+          });
+          queryCallback(error);
+          query.callback = () => {
+          };
+          const index = this._queryQueue.indexOf(query);
+          if (index > -1) {
+            this._queryQueue.splice(index, 1);
+          }
+          this._pulseQueryQueue();
+        }, readTimeout);
+        query.callback = (err, res) => {
+          clearTimeout(readTimeoutTimer);
+          queryCallback(err, res);
+        };
+      }
+      if (!this._queryable) {
+        query.native = this.native;
+        process.nextTick(() => {
+          query.handleError(new Error("Client has encountered a connection error and is not queryable"));
+        });
+        return result;
+      }
+      if (this._ending) {
+        query.native = this.native;
+        process.nextTick(() => {
+          query.handleError(new Error("Client was closed and is not queryable"));
+        });
+        return result;
+      }
+      if (this._queryQueue.length > 0 && !this.pipeline) {
+        queryQueueLengthDeprecationNotice();
+      }
+      this._queryQueue.push(query);
+      this._pulseQueryQueue();
+      return result;
+    };
+    Client2.prototype.end = function(cb) {
+      const self = this;
+      this._ending = true;
+      if (this._connecting && !this._connected) {
+        this.once("connect", () => {
+          this.end(() => {
+          });
+        });
+      }
+      let result;
+      if (!cb) {
+        result = new this._Promise(function(resolve, reject) {
+          cb = (err) => err ? reject(err) : resolve();
+        });
+      }
+      const doEnd = function() {
+        self.native.end(function() {
+          self._connected = false;
+          self._errorAllQueries(new Error("Connection terminated"));
+          process.nextTick(() => {
+            self.emit("end");
+            if (cb) cb();
+          });
+        });
+      };
+      if (this.pipeline && (this._pipelineInFlight || this._queryQueue.length > 0)) {
+        this.once("drain", doEnd);
+      } else {
+        doEnd();
+      }
+      return result;
+    };
+    Client2.prototype._hasActiveQuery = function() {
+      return this._activeQuery && this._activeQuery.state !== "error" && this._activeQuery.state !== "end";
+    };
+    Client2.prototype._pulseQueryQueue = function(initialConnection) {
+      if (!this._connected) {
+        return;
+      }
+      if (this.pipeline && !initialConnection) {
+        return this._pulsePipelinedQueryQueue();
+      }
+      if (this._hasActiveQuery()) {
+        return;
+      }
+      const query = this._queryQueue.shift();
+      if (!query) {
+        if (!initialConnection) {
+          this.emit("drain");
+        }
+        return;
+      }
+      this._activeQuery = query;
+      query.submit(this);
+      const self = this;
+      query.once("_done", function() {
+        self._pulseQueryQueue();
+      });
+    };
+    Client2.prototype._pulsePipelinedQueryQueue = function() {
+      if (!this._connected || this._pipelineInFlight) {
+        return;
+      }
+      if (this._queryQueue.length === 0) {
+        if (this.hasExecuted) {
+          this.emit("drain");
+        }
+        return;
+      }
+      this._pipelineInFlight = true;
+      const self = this;
+      const queries = [];
+      const nativeQueries = [];
+      const utils = require_utils();
+      while (this._queryQueue.length > 0) {
+        const query = this._queryQueue.shift();
+        this.hasExecuted = true;
+        nativeQueries.push(query);
+        const values = query.values ? query.values.map(utils.prepareValue) : null;
+        const pipelineEntry = { text: query.text, name: query.name, arrayMode: query._arrayMode };
+        if (values) {
+          pipelineEntry.values = values;
+        }
+        if (query.name && this.namedQueries[query.name]) {
+          pipelineEntry._alreadyPrepared = true;
+        }
+        queries.push(pipelineEntry);
+      }
+      this.native.pipeline(queries, function(err, results) {
+        self._pipelineInFlight = false;
+        if (err) {
+          self._connected = false;
+          self._queryable = false;
+          for (let i = 0; i < nativeQueries.length; i++) {
+            const q = nativeQueries[i];
+            q.native = self.native;
+            q.handleError(err);
+          }
+          self._errorAllQueries(err);
+          self.emit("error", err);
+          self.emit("end");
+          return;
+        }
+        for (let i = 0; i < nativeQueries.length; i++) {
+          const q = nativeQueries[i];
+          const r = results[i];
+          q.native = self.native;
+          if (r.err) {
+            q.handleError(r.err);
+          } else {
+            if (q.name) {
+              self.namedQueries[q.name] = q.text;
+            }
+            q.state = "end";
+            q.emit("end", r.result);
+            if (q.callback) {
+              q.callback(null, r.result);
+            }
+          }
+          setImmediate(function() {
+            q.emit("_done");
+          });
+        }
+        self._pulsePipelinedQueryQueue();
+      });
+    };
+    Client2.prototype.cancel = function(query) {
+      if (this._activeQuery === query) {
+        this.native.cancel(function() {
+        });
+      } else if (this._queryQueue.indexOf(query) !== -1) {
+        this._queryQueue.splice(this._queryQueue.indexOf(query), 1);
+      }
+    };
+    Client2.prototype.ref = function() {
+    };
+    Client2.prototype.unref = function() {
+    };
+    Client2.prototype.setTypeParser = function(oid, format, parseFn) {
+      return this._types.setTypeParser(oid, format, parseFn);
+    };
+    Client2.prototype.getTypeParser = function(oid, format) {
+      return this._types.getTypeParser(oid, format);
+    };
+    Client2.prototype.isConnected = function() {
+      return this._connected;
+    };
+    Client2.prototype.getTransactionStatus = function() {
+      return this.native.getTransactionStatus();
+    };
+  }
+});
+
+// node_modules/pg/lib/native/index.js
+var require_native = __commonJS({
+  "node_modules/pg/lib/native/index.js"(exports2, module2) {
+    "use strict";
+    module2.exports = require_client2();
+  }
+});
+
+// node_modules/pg/lib/index.js
+var require_lib2 = __commonJS({
+  "node_modules/pg/lib/index.js"(exports2, module2) {
+    "use strict";
+    var Client2 = require_client();
+    var defaults2 = require_defaults();
+    var Connection2 = require_connection();
+    var Result2 = require_result();
+    var utils = require_utils();
+    var Pool2 = require_pg_pool();
+    var TypeOverrides2 = require_type_overrides();
+    var { DatabaseError: DatabaseError2 } = require_dist();
+    var { escapeIdentifier: escapeIdentifier2, escapeLiteral: escapeLiteral2 } = require_utils();
+    var poolFactory = (Client3) => {
+      return class BoundPool extends Pool2 {
+        constructor(options) {
+          super(options, Client3);
+        }
+      };
+    };
+    var PG = function(clientConstructor2) {
+      this.defaults = defaults2;
+      this.Client = clientConstructor2;
+      this.Query = this.Client.Query;
+      this.Pool = poolFactory(this.Client);
+      this._pools = [];
+      this.Connection = Connection2;
+      this.types = require_pg_types();
+      this.DatabaseError = DatabaseError2;
+      this.TypeOverrides = TypeOverrides2;
+      this.escapeIdentifier = escapeIdentifier2;
+      this.escapeLiteral = escapeLiteral2;
+      this.Result = Result2;
+      this.utils = utils;
+    };
+    var clientConstructor = Client2;
+    var forceNative = false;
+    try {
+      forceNative = !!process.env.NODE_PG_FORCE_NATIVE;
+    } catch {
+    }
+    if (forceNative) {
+      clientConstructor = require_native();
+    }
+    module2.exports = new PG(clientConstructor);
+    Object.defineProperty(module2.exports, "native", {
+      configurable: true,
+      enumerable: false,
+      get() {
+        let native = null;
+        try {
+          native = new PG(require_native());
+        } catch (err) {
+          if (err.code !== "MODULE_NOT_FOUND") {
+            throw err;
+          }
+        }
+        Object.defineProperty(module2.exports, "native", {
+          value: native
+        });
+        return native;
+      }
+    });
+  }
+});
+
+// src/server.js
+var import_http = __toESM(require("http"), 1);
+var import_zlib = require("zlib");
+var import_fs2 = __toESM(require("fs"), 1);
+var import_path = __toESM(require("path"), 1);
+var import_crypto2 = require("crypto");
+
+// node_modules/ws/wrapper.mjs
+var import_stream = __toESM(require_stream(), 1);
+var import_extension = __toESM(require_extension(), 1);
+var import_permessage_deflate = __toESM(require_permessage_deflate(), 1);
+var import_receiver = __toESM(require_receiver(), 1);
+var import_sender = __toESM(require_sender(), 1);
+var import_subprotocol = __toESM(require_subprotocol(), 1);
+var import_websocket = __toESM(require_websocket(), 1);
+var import_websocket_server = __toESM(require_websocket_server(), 1);
+
+// src/data.js
+var HEROES = {
+  saci: {
+    name: "Saci",
+    title: "P\xE9-de-vento",
+    role: "Ligeiro",
+    hp: 3500,
+    speed: 4.75,
+    reload: 1.2,
+    w: 1,
+    mec: ["Travessura", "Cada esquiva devolve uma carga de muni\xE7\xE3o."],
+    pro: "O mais r\xE1pido. A esquiva volta em metade do tempo.",
+    con: "Pouqu\xEDssima vida: dois golpes fortes e ele cai.",
+    superCost: 5e3,
+    ideal: 4,
+    desc: "Pula numa perna s\xF3 e nunca fica parado. Espeta o inimigo com rajadas e some num redemoinho.",
+    atk: { name: "Rajadas", kind: "seq", n: 3, gap: 0.085, speed: 13.5, range: 6.8, dmg: 525, r: 0.24, art: "gust", txt: "Tr\xEAs rajadas r\xE1pidas em linha." },
+    sup: { name: "Redemoinho", kind: "whirl", T: 3.4, dmg: 430, r: 2.3, steal: 0.4, range: 0, txt: "Vira um redemoinho: suga os rivais, rouba a muni\xE7\xE3o deles e atravessa \xE1gua." },
+    pal: { body: "#5a3726", dark: "#2a7d63", light: "#dff5e6", accent: "#dc2a20", eye: "#2a1608" },
+    alt: { body: "#5a3726", dark: "#3a2f8f", light: "#e0dcff", accent: "#4a5cf0", eye: "#2a1608" }
+  },
+  iara: {
+    name: "Iara",
+    title: "Voz do rio",
+    role: "Controle",
+    hp: 3350,
+    speed: 3.5,
+    reload: 1.6,
+    w: 2,
+    swim: true,
+    mec: ["Filha do rio", "Dentro da \xE1gua ela anda mais r\xE1pido."],
+    pro: "Anda por cima da \xE1gua e tira um rival da briga com um verso.",
+    con: "Lenta em terra firme e fr\xE1gil quando chegam perto.",
+    superCost: 5e3,
+    ideal: 6,
+    desc: "As bolhas dela quicam nas pedras. Quem ouve o canto dela esquece a luta e vai at\xE9 ela.",
+    atk: { name: "Bolha d'\xE1gua", kind: "shot", speed: 10.5, range: 9.5, dmg: 1040, r: 0.36, bounce: 3, art: "bubble", txt: "Bolha que quica at\xE9 tr\xEAs vezes nas paredes." },
+    sup: { name: "Verso da Iara", kind: "verso", range: 8.5, speed: 9.5, r: 0.8, T: 2.3, dmg: 700, heal: 420, txt: "Canta um verso para onde voc\xEA mirar. O primeiro rival que ouvir larga tudo e anda at\xE9 ela, sem atacar. Se o verso passar por um aliado, ele recupera um pouco de vida." },
+    pal: { body: "#b8764c", dark: "#1b1a26", light: "#7fe3d0", accent: "#f2b632", eye: "#1f6b4a", tail: "#1f9a86" },
+    alt: { body: "#b8764c", dark: "#2a1230", light: "#ffb3d9", accent: "#dfe9ff", eye: "#5a2f8f", tail: "#b0468f" }
+  },
+  mula: {
+    name: "Mula",
+    title: "Fogo no lugar da cabe\xE7a",
+    role: "Incendi\xE1ria",
+    hp: 5600,
+    speed: 3.6,
+    reload: 1.7,
+    w: 3,
+    gallop: 0.42,
+    mec: ["Embalo", "Correndo em linha reta, ganha velocidade."],
+    pro: "Pega embalo correndo reto e derrete quem est\xE1 perto.",
+    con: "Arranca devagar, alcance curto e recarga lenta.",
+    superCost: 7200,
+    ideal: 2.2,
+    desc: "No lugar da cabe\xE7a, s\xF3 fogo. Quando dispara, leva quem estiver na frente.",
+    atk: { name: "Cuspe de fogo", kind: "spread", n: 5, arc: 0.52, speed: 12.5, range: 5.6, dmg: 385, r: 0.2, art: "spark", txt: "Cinco bolas de fogo saem do pesco\xE7o, fort\xEDssimas de perto." },
+    sup: { name: "Disparada", kind: "dispara", range: 7.5, speed: 12.5, dmg: 480, fall: 520, up: 0.7, stun: 1.1, tr: 80, txt: "Dispara em linha reta soltando fogo e arrasta quem estiver na frente. No fim d\xE1 um coice, e quem foi arrastado voa e cai tonto." },
+    pal: { body: "#5c3524", dark: "#2c1812", light: "#d9a56b", accent: "#ff6a14", eye: "#ffd84a" },
+    alt: { body: "#e9e3d4", dark: "#6d6458", light: "#ffffff", accent: "#34c6ff", eye: "#d4f7ff" }
+  },
+  curupira: {
+    name: "Curupira",
+    title: "P\xE9 virado",
+    role: "Atirador",
+    hp: 3200,
+    speed: 3.95,
+    reload: 1.8,
+    w: 1,
+    mec: ["Tocaia", "Depois de um instante parado no capim, a pr\xF3xima lan\xE7a d\xF3i 40% mais."],
+    pro: "Quanto mais longe, mais forte. O maior alcance da mata.",
+    con: "De perto o dano cai pela metade.",
+    superCost: 4800,
+    ideal: 6.5,
+    desc: "Quanto mais longe a lan\xE7a voa, mais d\xF3i. Quem segue o rastro dele vai para o lado errado.",
+    atk: { name: "Lan\xE7a de bambu", kind: "shot", speed: 18, range: 10.8, dmg: 800, far: 2.3, r: 0.2, art: "spear", txt: "Tiro longo que fica mais forte com a dist\xE2ncia." },
+    sup: { name: "Rastro trocado", kind: "rastro", range: 0, T: 4.5, haste: 4.5, zone: { kind: "pisada", r: 0.95, t: 4.5, dmg: 210, conf: 0.9, slow: 0.2 }, txt: "Corre deixando pegadas ao contr\xE1rio atr\xE1s dele. Quem pisa na trilha fica confuso e anda para o lado errado." },
+    pal: { body: "#a9673f", dark: "#2f6a2c", light: "#8fc24a", accent: "#f0401a", eye: "#2f8f2f" },
+    alt: { body: "#a9673f", dark: "#1b4a66", light: "#a6dcf0", accent: "#f5d23b", eye: "#2f6f8f" }
+  },
+  boitata: {
+    name: "Boitat\xE1",
+    title: "Cobra de fogo",
+    role: "Queimador",
+    hp: 4900,
+    speed: 3.8,
+    reload: 1.5,
+    w: 2,
+    mec: ["Brasa viva", "Acertar quem j\xE1 est\xE1 queimando d\xF3i 25% mais."],
+    pro: "Queima v\xE1rios de uma vez, atravessando todo mundo.",
+    con: "De perto o bafo \xE9 fraco: ele depende da queimadura.",
+    superCost: 6400,
+    ideal: 4.6,
+    desc: "O bafo atravessa todo mundo e deixa queimando. Guarda a mata contra quem p\xF5e fogo nela.",
+    atk: { name: "Bafo quente", kind: "spread", n: 6, arc: 0.46, speed: 11, range: 6.2, dmg: 200, r: 0.34, pierce: true, burn: 300, art: "flame", txt: "Leque de chamas que atravessa e queima." },
+    sup: { name: "Serpente de fogo", kind: "cobra", range: 10, speed: 8.5, r: 0.62, dmg: 1050, burn: 420, tr: 190, txt: "Solta uma cobra de fogo que corre pelo ch\xE3o para onde voc\xEA mirar. Ela atravessa os rivais, quica nas pedras e deixa o caminho queimando." },
+    pal: { body: "#f06a16", dark: "#a82a10", light: "#ffd23a", accent: "#ff9a1f", eye: "#fffbe0" },
+    alt: { body: "#2f7fe0", dark: "#173a86", light: "#9fe8ff", accent: "#5fd0ff", eye: "#f4ffff" }
+  },
+  mapinguari: {
+    name: "Mapinguari",
+    title: "Gigante de um olho",
+    role: "Parrudo",
+    hp: 6300,
+    speed: 2.95,
+    reload: 2,
+    w: 3,
+    mec: ["Couro grosso", "Quanto menos vida tem, menos dano leva."],
+    pro: "A maior vida e a patada mais forte. Quase n\xE3o \xE9 empurrado.",
+    con: "Muito lento, ataque demorado e alvo grande.",
+    superCost: 6800,
+    ideal: 1.4,
+    desc: "Enorme, peludo e com uma boca na barriga. Quem chega perto demais vai parar dentro dela.",
+    atk: { name: "Patada", kind: "melee", range: 3.1, arc: 2, dmg: 1520, wind: 0.36, art: "claw", txt: "Golpe largo e pesado. Ele arma a patada antes de bater." },
+    sup: { name: "Boca da barriga", kind: "engole", range: 3.5, arc: 1.5, T: 1.5, dmg: 330, fall: 1150, far: 6, r: 2, stun: 1, txt: "A boca da barriga engole um rival, mastiga e cospe longe, para onde ele estiver virado. Quem estiver na queda tamb\xE9m se machuca. Se errar, metade do especial volta." },
+    pal: { body: "#8c3f2b", dark: "#4c1f1a", light: "#e8b98a", accent: "#f7e27a", eye: "#f7fbe0" },
+    alt: { body: "#5d6f86", dark: "#2b3647", light: "#c9d8e6", accent: "#ff8a5c", eye: "#fff" }
+  },
+  caipora: {
+    name: "Caipora",
+    title: "A Comadre Florzinha",
+    role: "Veneno",
+    hp: 3800,
+    speed: 4,
+    reload: 1.05,
+    w: 1,
+    mec: ["Surra de cip\xF3", "Cada lapada renova o veneno e empilha at\xE9 3 vezes. Quem est\xE1 envenenado anda mais devagar."],
+    pro: "Envenena de longe e prende quem tenta fugir.",
+    con: "O dano vem aos poucos: rival que bate forte e r\xE1pido ganha a troca.",
+    superCost: 5200,
+    ideal: 3.6,
+    desc: "Dona da mata e amiga dos bichos. Quem ca\xE7a sem pedir licen\xE7a apanha de cip\xF3 e nem v\xEA de onde veio.",
+    atk: { name: "Lapada de cip\xF3", kind: "melee", vine: true, range: 4.7, arc: 0.6, dmg: 470, ven: 620, stack: 3, wind: 0.15, kb: 0.6, art: "cipo", txt: "Um tapa comprido de cip\xF3 que envenena. Quanto mais lapadas seguidas, mais forte o veneno." },
+    sup: { name: "Casulo", kind: "prende", range: 7.6, w: 0.9, r: 2.7, dmg: 350, hp: 100, gasta: 15, kz: 20, tot: 2600, txt: "Fecha um rival num casulo de cip\xF3. O casulo \xE9 fr\xE1gil: qualquer golpe estoura, ou ele se gasta sozinho em uns 7 segundos. Ao estourar, envenena quem estava dentro e os rivais em volta por 20 segundos." },
+    pal: { body: "#a35d3a", dark: "#5f7a1f", light: "#f3c98b", accent: "#b7d433", eye: "#2a1420" },
+    alt: { body: "#a35d3a", dark: "#0f5f7a", light: "#dff3ff", accent: "#4ad0e0", eye: "#102a28" }
+  },
+  boto: {
+    name: "Boto",
+    title: "Gal\xE3 do rio",
+    role: "Curandeiro",
+    hp: 3850,
+    speed: 3.8,
+    reload: 1.6,
+    w: 2,
+    swim: true,
+    mec: ["Vai e volta", "S\xF3 tem um chap\xE9u. Ao pegar de volta, ganha um impulso."],
+    pro: "Cura o time, nada na \xE1gua e bate duas vezes com o mesmo chap\xE9u.",
+    con: "Sem o chap\xE9u na m\xE3o, n\xE3o ataca.",
+    superCost: 8200,
+    ideal: 4.5,
+    desc: "Joga o chap\xE9u, que vai e volta: bate em rival e cura amigo. Na hora do baile, o chap\xE9u tira todo mundo para dan\xE7ar.",
+    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 14.5, range: 7.6, dmg: 730, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
+    sup: { name: "Baile do chap\xE9u", kind: "baile", range: 8, speed: 13, r: 0.75, n: 5, T: 4, dmg: 440, heal: 340, txt: "O chap\xE9u cresce e vai sozinho de pessoa em pessoa, at\xE9 cinco vezes: bate em rival e cura amigo. Depois volta para a cabe\xE7a dele." },
+    pal: { body: "#c98a5f", dark: "#c2407a", light: "#f79abb", accent: "#fff8ea", eye: "#4a2a18" },
+    alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
+  },
+  lobis: {
+    name: "Lobisomem",
+    title: "O s\xE9timo filho",
+    role: "Fera da lua",
+    hp: 6300,
+    speed: 4.7,
+    reload: 0.95,
+    w: 2,
+    mec: ["Maldi\xE7\xE3o da lua", "Na lua cheia vira fera de vez, at\xE9 o fim da partida, mesmo se cair: triplo de for\xE7a, mas tamb\xE9m acerta os amigos."],
+    pro: "Na lua cheia \xE9 o mais forte do jogo.",
+    con: "Transformado, sofre muito com tiro. E a lua pode demorar.",
+    superCost: 4e3,
+    ideal: 1.7,
+    desc: "De dia \xE9 s\xF3 um homem cansado. Quando a lua enche, nem os amigos ficam por perto.",
+    atk: { name: "Unhada", kind: "melee", range: 2.7, arc: 1.7, dmg: 900, wind: 0.12, art: "claw", txt: "Golpe curto e r\xE1pido com as m\xE3os." },
+    sup: { name: "S\xF3 o Canino", kind: "form", to: "lobo", T: 14, range: 0, r: 2.8, dmg: 600, heal: 0.4, txt: "Vira lobo por 14 segundos: mais r\xE1pido e mais forte, mas tiro de rival d\xF3i o dobro. Na lua cheia a ult vira Raiva Sangrenta." },
+    forms: [["Lua cheia", "O dano triplica e tiro d\xF3i 1,5 vez em vez de 2. Cuidado: ele fere os aliados, e derrubar um amigo cura 40% da vida dele, mas d\xE1 ponto para o outro time."], ["Raiva Sangrenta", "Cura para cada aliado ca\xEDdo. Para cada aliado de p\xE9, fica mais resistente e bate um pouco mais fraco, por 9 segundos."]],
+    pal: { body: "#6b5140", dark: "#2c211d", light: "#e8cfa8", accent: "#b8452c", eye: "#ffc62e" },
+    alt: { body: "#8f96a8", dark: "#343a4c", light: "#eef2ff", accent: "#3f6fd8", eye: "#7ff0ff" }
+  },
+  lobo: {
+    name: "Lobo",
+    title: "Meia transforma\xE7\xE3o",
+    role: "Forma",
+    form: "lobis",
+    hp: 6600,
+    speed: 5.4,
+    tough: 0.85,
+    reload: 0.95,
+    w: 2,
+    proj: 2,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 4600,
+    ideal: 1.6,
+    desc: "",
+    atk: { name: "Garras", kind: "melee", range: 2.6, arc: 1.7, dmg: 1400, wind: 0.1, art: "claw", txt: "" },
+    sup: { name: "Uivo", kind: "uivo", range: 0, r: 4.6, stun: 0.5, txt: "" },
+    pal: { body: "#6b5140", dark: "#2c211d", light: "#e8cfa8", accent: "#b8452c", eye: "#ffc62e" },
+    alt: { body: "#8f96a8", dark: "#343a4c", light: "#eef2ff", accent: "#3f6fd8", eye: "#7ff0ff" }
+  },
+  lobocheia: {
+    name: "Lobisomem da Lua Cheia",
+    title: "A fera",
+    role: "Forma",
+    form: "lobis",
+    perm: true,
+    hp: 6600,
+    speed: 5.4,
+    tough: 0.95,
+    reload: 1.08,
+    w: 2,
+    proj: 1.5,
+    fera: true,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 7500,
+    ideal: 1.6,
+    desc: "",
+    atk: { name: "Garras da lua cheia", kind: "melee", range: 3.1, arc: 1.8, dmg: 2800, wind: 0.12, art: "claw", txt: "" },
+    sup: { name: "Raiva Sangrenta", kind: "raiva", range: 0, r: 4, T: 9, heal: 0.35, txt: "" },
+    pal: { body: "#3d2f33", dark: "#17100f", light: "#e8cfa8", accent: "#b8452c", eye: "#ff2a2a" },
+    alt: { body: "#8f96a8", dark: "#343a4c", light: "#eef2ff", accent: "#3f6fd8", eye: "#7ff0ff" }
+  },
+  eclipse: {
+    name: "Eclipse",
+    title: "A noite inteira em um s\xF3 corpo",
+    role: "Secreto",
+    hp: 4400,
+    speed: 4.1,
+    reload: 1.4,
+    w: 2,
+    swim: true,
+    mec: ["Ca\xE7ada do c\xE9u", "Derrubar algu\xE9m transformado aumenta o tempo da forma. Quem usa tr\xEAs bichos diferentes na partida libera o Eclipse Pleno."],
+    pro: "Seis corpos em um: escolhe a forma certa para cada briga.",
+    con: "Nenhuma.",
+    superCost: 8600,
+    ideal: 4.5,
+    desc: "Ningu\xE9m sabe de onde veio. Quando aparece, a lua some e os bichos do c\xE9u descem no corpo dela.",
+    forms: [["Drag\xE3o Celeste", "Para cima. Voa por cima das paredes, cospe fogo e mergulha do c\xE9u."], ["Tatu de Pedra-Lua", "Para a direita. Aguenta muito, cura os aliados por perto e gira como meteoro."], ["On\xE7a Celeste", "Para a esquerda. Garras r\xE1pidas e uma ult sorteada a cada vez."], ["Guariba Rei", "Para baixo. Macaco de borduna com quatro truques \xE0 escolha: ficar gigante, se multiplicar, dar uma pancada do alto ou sumir."], ["Eclipse Pleno", "Depois de tr\xEAs bichos: cinco luas por ataque e as ults da on\xE7a, mais fortes."], ["Divindade do C\xE9u", "Quando a lua enche numa partida com a Eclipse, o sol some e aparece um bot\xE3o novo: virar um deus gigante, uma vez. Com Lobisomem na partida \xE9 o Eclipse Total; sem ele, o Eclipse Solar, um pouco mais fraco."]],
+    atk: { name: "Luas do eclipse", kind: "spread", n: 3, arc: 0.5, speed: 13, range: 7.4, dmg: 320, r: 0.42, pierce: true, boomer: true, burn: 180, ven: 220, art: "lua", txt: "Tr\xEAs luas que se espalham e voltam para ela. Cada uma bate, queima e envenena, na ida e na volta." },
+    sup: { name: "C\xE9u em f\xFAria", kind: "form", T: 15, range: 5, r: 3.2, dmg: 450, heal: 0.35, txt: "Explode em luas que v\xE3o e voltam, e ela vira um bicho do c\xE9u. Mire para escolher qual; s\xF3 tocar pega um que ainda n\xE3o usou. Transformada, o especial vira outro." },
+    pal: { body: "#2c2056", dark: "#130d2b", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
+    alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  },
+  onca: {
+    name: "On\xE7a Celeste",
+    title: "A que devora a lua",
+    role: "Forma",
+    form: "eclipse",
+    hp: 4400,
+    speed: 4.6,
+    reload: 0.95,
+    w: 2,
+    swim: true,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 4200,
+    ideal: 1.6,
+    desc: "",
+    atk: { name: "Garras da lua", kind: "melee", range: 2.5, arc: 1.7, dmg: 900, wind: 0.12, art: "claw", txt: "" },
+    sup: { name: "Ult da on\xE7a", kind: "caos", range: 7, r: 3, dmg: 900, txt: "" },
+    pal: { body: "#2c2056", dark: "#130d2b", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
+    alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  },
+  dragao: {
+    name: "Drag\xE3o Celeste",
+    title: "O que puxa a noite",
+    role: "Forma",
+    form: "eclipse",
+    hp: 4400,
+    speed: 4.7,
+    reload: 1.15,
+    w: 2,
+    swim: true,
+    fly: true,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 4400,
+    ideal: 5,
+    desc: "",
+    atk: { name: "Cuspe de estrela", kind: "seq", n: 3, gap: 0.09, speed: 15, range: 7.6, dmg: 330, r: 0.38, burn: 200, art: "flame", txt: "" },
+    sup: { name: "Mergulho do c\xE9u", kind: "leap", range: 7.5, T: 0.62, r: 2.9, dmg: 1250, stun: 0.8, moons: 8, txt: "" },
+    pal: { body: "#3d2fa8", dark: "#1a1354", light: "#f6edff", accent: "#ffc62e", eye: "#5ff0ff" },
+    alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  },
+  tatu: {
+    name: "Tatu de Pedra-Lua",
+    title: "O que carrega a lua",
+    role: "Forma",
+    form: "eclipse",
+    hp: 4400,
+    speed: 3.5,
+    reload: 1.35,
+    w: 3,
+    swim: true,
+    tough: 0.6,
+    aura: 0.022,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 4400,
+    ideal: 1.8,
+    desc: "",
+    atk: { name: "Rabada de pedra", kind: "melee", range: 2.8, arc: 2.4, dmg: 1e3, wind: 0.2, art: "claw", txt: "" },
+    sup: { name: "Meteoro", kind: "whirl", T: 2.8, dmg: 430, r: 2.2, steal: 0, range: 0, txt: "" },
+    pal: { body: "#8d88c4", dark: "#3a3470", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
+    alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  },
+  macaco: {
+    name: "Guariba Rei",
+    title: "O que ri da lua",
+    role: "Forma",
+    form: "eclipse",
+    hp: 4400,
+    speed: 4.6,
+    reload: 1,
+    w: 2,
+    swim: true,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 4200,
+    ideal: 1.9,
+    desc: "",
+    atk: { name: "Borduna", kind: "melee", range: 2.9, arc: 1.5, dmg: 930, wind: 0.13, art: "claw", txt: "" },
+    sup: { name: "Truques", kind: "truque", range: 5, r: 3, dmg: 1200, txt: "" },
+    pal: { body: "#8f4a1c", dark: "#3a1d12", light: "#f2c48a", accent: "#ffc62e", eye: "#ff3d9a" },
+    alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  },
+  deus: {
+    name: "Divindade do C\xE9u",
+    title: "O sol e a lua",
+    role: "Forma",
+    form: "eclipse",
+    hp: 4400,
+    speed: 4.6,
+    reload: 0.95,
+    w: 3,
+    swim: true,
+    tough: 0.42,
+    size: 1.75,
+    deus: true,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 5e3,
+    ideal: 4,
+    desc: "",
+    atk: { name: "Sete luas", kind: "spread", n: 7, arc: 0.75, speed: 14, range: 8.5, dmg: 330, r: 0.5, pierce: true, boomer: true, burn: 220, ven: 260, art: "lua", txt: "" },
+    sup: { name: "Ult do c\xE9u", kind: "caos", range: 7, r: 3, dmg: 2e3, txt: "" },
+    pal: { body: "#140b33", dark: "#05030f", light: "#fff3c8", accent: "#ffd23a", eye: "#ff5a1f" },
+    alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  },
+  total: {
+    name: "Eclipse Pleno",
+    title: "O c\xE9u inteiro",
+    role: "Forma",
+    form: "eclipse",
+    hp: 4400,
+    speed: 4.5,
+    reload: 1.05,
+    w: 2,
+    swim: true,
+    mec: ["", ""],
+    pro: "",
+    con: "",
+    superCost: 4400,
+    ideal: 4,
+    desc: "",
+    atk: { name: "Cinco luas", kind: "spread", n: 5, arc: 0.85, speed: 14, range: 8, dmg: 300, r: 0.45, pierce: true, boomer: true, burn: 200, ven: 240, art: "lua", txt: "" },
+    sup: { name: "Ult do c\xE9u", kind: "caos", range: 7, r: 3, dmg: 1150, txt: "" },
+    pal: { body: "#1c1140", dark: "#0b0720", light: "#fff3c8", accent: "#ff8a1f", eye: "#ff3d9a" },
+    alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
+  }
+};
+var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 20%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 25% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 15% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 15% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 30% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 14% menos dano."] };
+var FORMAS = ["dragao", "tatu", "onca", "macaco"];
+var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
+var cheio = (m) => {
+  let n = 0;
+  for (let i = 0; i < 4; i++) n += m >> i & 1;
+  return n >= 3;
+};
+var TRUQ = [["Gigante", "gig"], ["Multiplicar", "multi"], ["Pancada", "panc"], ["Sumir", "sumir"]];
+var lado = (ang) => {
+  let b = 0, q = -9;
+  FANG.forEach((a, i) => {
+    const c = Math.cos(a - ang);
+    if (c > q) {
+      q = c;
+      b = i;
+    }
+  });
+  return b;
+};
+var EVP = { saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "Os queixadas atropelam o mapa inteiro."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
+var LUA = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 0.86 }, saci: { s: 0.92 } };
+var formPick = (f, ang, d) => {
+  const m = f.ml || 0;
+  if (f.h.sup.to) return f.h.sup.to;
+  if (cheio(m)) return "total";
+  if (!(d >= 0.3)) {
+    for (const k of ["onca", "dragao", "macaco", "tatu"]) if (!(m >> FORMAS.indexOf(k) & 1)) return k;
+  }
+  return FORMAS[lado(ang)];
+};
+var CAOS = [["Pux\xE3o da noite", "pull"], ["Bote celeste", "dash"], ["Sopro de eclipse", "jet"], ["Chuva de luas", "rain"], ["Rugido do c\xE9u", "roar"]];
+var ORDER = ["saci", "iara", "mula", "curupira", "boitata", "mapinguari", "caipora", "boto", "lobis"];
+var SECRET = "eclipse";
+var MODES = {
+  vagalumes: { name: "Vagalumes", team: true, time: 300, goal: 50, size: "3 contra 3", desc: "Junte vagalumes e leve at\xE9 a lanterna do seu time. Caiu, derrubou tudo.", win: "Primeiro time com 50 na lanterna" },
+  fogueira: { name: "Fogueira Errante", team: true, time: 300, goal: 180, size: "3 contra 3", desc: "Fique no c\xEDrculo da fogueira para pontuar. Ela muda de lugar.", win: "Primeiro time com 180 pontos" },
+  pelada: { name: "Pelada", team: true, time: 300, goal: 5, size: "3 contra 3", desc: "Futebol sem juiz. Empurre a bola com o corpo ou chute com os ataques.", win: "Primeiro time com 5 gols" },
+  rabo: { name: "Arranca-Rabo", team: true, time: 300, goal: 20, size: "3 contra 3", desc: "S\xF3 porrada. Cada rival derrubado vale um ponto.", win: "Primeiro time com 20 derrubadas" },
+  duelo: { name: "Duelo", team: true, per: 1, time: 180, goal: 4, size: "1 contra 1", desc: "Voc\xEA e um rival, sem ajuda de ningu\xE9m.", win: "Quem derrubar 4 vezes primeiro" },
+  chefe: { name: "Chef\xE3o", team: true, time: 180, size: "3 contra o chefe", desc: "Junte o time contra um gigante que quebra paredes. Voc\xEAs t\xEAm 8 vidas.", win: "Derrubem o gigante antes do tempo acabar" },
+  treino: { name: "Treino", team: true, time: 99999, size: "Sem press\xE3o", desc: "Alvos que n\xE3o revidam e especial carregando r\xE1pido. Bom para aprender cada um.", win: "Teste \xE0 vontade. Saia pelo bot\xE3o de pausa" },
+  ultima: { name: "\xDAltima Brasa", team: false, time: 200, size: "8, cada um por si", desc: "Abra cestos, pegue amuletos e fuja da n\xE9voa. S\xF3 um fica de p\xE9.", win: "Fique entre os 4 \xFAltimos" }
+};
+var M = (name, s) => ({ name, half: s.trim().split("\n").map((r) => r.trim()) });
+var MAPS = {
+  vagalumes: [
+    M("Clareira do Lampejo", `
+...................
+......gg.......gggg
+......gg..##...gggg
+..........##.......
+...TT..........~~..
+...T.....gg....~~~.
+.........gg......~.
+..##...............
+..#....T.....##....
+.......T.....#.....
+................gg.
+...................
+................gg.
+.......#.....T.....
+..#....#.....T.....
+..##...............
+.........~~.....##.
+.........~~.....#..
+...TT...........#..
+...TT..ggg.........
+.......ggg...TT.gg.
+gg...........TT.gg.
+gggg...............`),
+    M("Brejo da Coruja", `
+gg.................
+gg....##....ggg....
+......#.....ggg..##
+.................#.
+...gg....~~........
+...gg....~~~~......
+...........~~...TT.
+..T.............T..
+..T....##..........
+.......#....gg.....
+............gg..~..
+................~~.
+............gg..~..
+.......#....gg.....
+..T....##..........
+..T.............#..
+...........ggg..##.
+...##......ggg.....
+...##..T...........
+.......T.....~~....
+gg...........~~~..g
+ggg...##.........gg
+ggg...##........ggg`)
+  ],
+  pelada: [M("Campinho de Terra", `
+gg.................
+gg.....##.......gg.
+........#.......gg.
+...................
+.....gg......TT....
+.....gg.......T....
+...................
+...................
+..........#........
+..........#........
+...................
+...................
+...................
+..........#........
+..........#........
+...................
+...................
+.....gg.......#....
+.....gg......##....
+...................
+........#.......gg.
+gg.....##.......gg.
+gg.................`)],
+  rabo: [M("Beco do Cupim", `
+gggg...............
+gg.....TT....gg....
+.......T.....gg..##
+.................#.
+....##.............
+....#....gg....~~..
+.........gg....~~..
+...................
+......TT.....#.....
+......T......##....
+................gg.
+...................
+................gg.
+......T......##....
+......TT.....#.....
+...................
+.........gg....TT..
+....#....gg....T...
+....##.............
+.................#.
+.......#.....gg..##
+gg.....##....gg....
+gggg...............`)],
+  fogueira: [
+    M("Terreiro da Lua", `
+.................gg
+....gg....TT.....gg
+....gg....TT.......
+..............##...
+..T............#...
+..T....gg..........
+.......gg....gg....
+..........#..gg....
+....##....#........
+...................
+.............T.....
+.............T.....
+.............T.....
+...................
+....##....#........
+..........#..gg....
+.......gg....gg....
+..T....gg..........
+..T............#...
+..............##...
+....gg....~~.......
+....gg...~~~~....gg
+..........~~.....gg`),
+    M("Pedra Rachada", `
+ggg..............~~
+gg....TT........~~~
+......T.........~~.
+..............g....
+...gg.......ggg....
+...gg..##...gg.....
+........#..........
+...............##..
+..#.............#..
+..#....gg..........
+.......gg...#......
+............#......
+.......gg...#......
+..#....gg..........
+..#.............#..
+...............##..
+........#..........
+...gg..##...gg.....
+...gg.......ggg....
+..............g....
+......T.......TT...
+gg....TT......TT..g
+ggg..............gg`)
+  ]
+};
+MAPS.simples = [M("Ro\xE7a Aberta", `
+...................
+...................
+...................
+......ggg..........
+......ggg......#...
+...............#...
+...................
+...................
+.........#.........
+.........#.........
+...................
+.................gg
+...................
+.........T.........
+...................
+...................
+...................
+...............#...
+.....ggg.......#...
+.....ggg...........
+...................
+...................
+...................`)];
+var RANKS = [[0, "Semente", "#b98a5a"], [40, "Broto", "#8fbf4a"], [100, "Cip\xF3", "#3fae7a"], [180, "Jatob\xE1", "#c9693f"], [280, "Brasa", "#ff7a1a"], [400, "Lua Cheia", "#ffd23a"]];
+var rankOf = (t) => {
+  let i = 0;
+  while (i + 1 < RANKS.length && t >= RANKS[i + 1][0]) i++;
+  return i;
+};
+var rankPts = (t, win, draw, k) => {
+  if (draw) return 1;
+  const r = rankOf(t);
+  return win ? Math.max(6, 12 - r) + Math.min(3, k / 3 | 0) : -Math.min(t, [0, 2, 4, 6, 8, 9][r]);
+};
+MAPS.duelo = [MAPS.rabo[0], MAPS.fogueira[0]];
+MAPS.chefe = [MAPS.fogueira[0], MAPS.fogueira[1]];
+MAPS.treino = [MAPS.pelada[0]];
+MAPS.rabo.push(MAPS.fogueira[1], MAPS.simples[0]);
+var DIFF = [{ name: "F\xE1cil", foe: 0.02, ally: 0.45, dmg: 0.5, lim: 1, boss: 125e3 }, { name: "Normal", foe: 0.35, ally: 0.4, dmg: 0.72, lim: 2, boss: 1e5 }, { name: "Dif\xEDcil", foe: 0.85, ally: 0.5, dmg: 1, lim: 3, boss: 95e3 }];
+var BOTNAMES = ["Z\xE9 Trov\xE3o", "Dona On\xE7a", "Tatu Bola", "Capivara", "Quero-Quero", "Mandacaru", "P\xE9 de Moleque", "Jabuti", "Caju\xEDna", "Seu Bento", "Rapadura", "Maritaca", "Tamandu\xE1", "Farofa", "Guar\xE1", "Ticotico", "Pitanga", "Sucuri", "Coruja", "Xaxado", "Caju", "Muri\xE7oca", "Vaga-lume", "Buriti", "Jenipapo", "Tucano"];
+var ARM = { ferro: ["Ponta de Ferro", "Ataque 12% mais forte, recarga 10% mais lenta."], cabo: ["Cabo Comprido", "Alcance 12% maior, ataque 7% mais fraco."], leve: ["M\xE3o Leve", "Recarga 14% mais r\xE1pida, ataque 7% mais fraco."], brava: ["Semente Brava", "Especial enche 15% mais r\xE1pido, ataque 6% mais fraco."] };
+var AM = { ferro: { d: 1.12, r: 1.1 }, cabo: { g: 1.12, d: 0.93 }, leve: { r: 0.86, d: 0.93 }, brava: { c: 0.85, d: 0.94 } };
+var armar = (h, a) => {
+  const m = Object.hasOwn(AM, a || "") ? AM[a] : null;
+  if (!m) return h;
+  const k = { ...h.atk };
+  for (const f of ["dmg", "heal", "burn", "ven"]) if (k[f]) k[f] *= m.d;
+  if (m.g) k.range *= m.g;
+  return { ...h, atk: k, reload: h.reload * (m.r || 1), superCost: h.superCost * (m.c || 1) };
+};
+
+// src/sim.js
+var TAU = Math.PI * 2;
+var clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+var hyp = Math.hypot;
+var adiff = (a, b) => {
+  let d = (a - b) % TAU;
+  if (d > Math.PI) d -= TAU;
+  if (d < -Math.PI) d += TAU;
+  return d;
+};
+function rng(s) {
+  s = s >>> 0 || 1;
+  return () => {
+    s = s + 1831565813 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4 };
+function moita(t, W2, H, x0) {
+  const o = t.slice();
+  for (let y = 0; y < H; y++) for (let x = x0; x < W2 - x0; x++) {
+    if (t[y * W2 + x]) continue;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const X2 = x + a, Y = y + b;
+      if (X2 >= 0 && Y >= 0 && X2 < W2 && Y < H && t[Y * W2 + X2] === 4) {
+        o[y * W2 + x] = 4;
+        break;
+      }
+    }
+  }
+  return o;
+}
+function teamMap(m) {
+  const H = 23, W2 = 37, t = new Uint8Array(W2 * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < 19; x++) {
+    let c = CH[(m.half[y] || "")[x]] || 0;
+    if (x === 18 && y > 11) continue;
+    t[y * W2 + x] = c;
+    t[(H - 1 - y) * W2 + (W2 - 1 - x)] = c;
+  }
+  for (let y = 6; y < 17; y++) for (let x = 0; x < (y > 8 && y < 14 ? 6 : 3); x++) {
+    const i = y * W2 + x;
+    if (t[i] && t[i] < 4) t[i] = t[(H - 1 - y) * W2 + W2 - 1 - x] = 0;
+  }
+  return { W: W2, H, t: moita(t, W2, H, 4), name: m.name };
+}
+function bigMap(r) {
+  const N = 45;
+  for (; ; ) {
+    const t = new Uint8Array(N * N);
+    const put = (x, y, c) => {
+      if (x < 0 || y < 0 || x >= N || y >= N) return;
+      for (let k = 0; k < 4; k++) {
+        t[y * N + x] = c;
+        [x, y] = [N - 1 - y, x];
+      }
+    };
+    const blob = (c, n2, s) => {
+      for (let i = 0; i < n2; i++) {
+        let x = 2 + r() * 21 | 0, y = 2 + r() * 21 | 0, k = s + r() * s | 0;
+        for (let j = 0; j < k; j++) {
+          put(x, y, c);
+          put(x + 1, y, c);
+          r() < 0.5 ? x += r() < 0.5 ? 1 : -1 : y += r() < 0.5 ? 1 : -1;
+        }
+      }
+    };
+    blob(4, 8, 4);
+    blob(3, 2, 4);
+    blob(1, 7, 2);
+    blob(2, 5, 2);
+    for (let y = 19; y < 26; y++) for (let x = 19; x < 26; x++) t[y * N + x] = (x === 19 || x === 25) && (y === 19 || y === 25) ? 1 : 0;
+    const sp = [];
+    for (const [x, y] of [[4, 4], [22, 4]]) for (let k = 0, a = x, b = y; k < 4; k++) {
+      sp.push([a + 0.5, b + 0.5]);
+      for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) t[(b + j) * N + a + i] = 0;
+      [a, b] = [N - 1 - b, a];
+    }
+    const seen = new Uint8Array(N * N), q = [22 * N + 22];
+    seen[q[0]] = 1;
+    let n = 0, fr = 0;
+    for (let i = 0; i < N * N; i++) if (!t[i] || t[i] === 4) fr++;
+    while (q.length) {
+      const c = q.pop();
+      n++;
+      const x = c % N, y = c / N | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = x + dx, b = y + dy;
+        if (a < 0 || b < 0 || a >= N || b >= N) continue;
+        const d = b * N + a;
+        if (!seen[d] && (t[d] === 0 || t[d] === 4)) {
+          seen[d] = 1;
+          q.push(d);
+        }
+      }
+    }
+    if (n < fr * 0.97) continue;
+    for (let i = 0; i < N * N; i++) if (!seen[i] && (t[i] === 0 || t[i] === 4)) t[i] = 1;
+    return { W: N, H: N, t: moita(t, N, N, 0), name: "Mata Fechada", sp };
+  }
+}
+var UID = 1;
+var HPK = 1.35;
+var SPD = 0.8;
+var PSP = 0.82;
+var ACC = [0, 20, 14, 7.5];
+var DCD = [0, 3.2, 5.5, 8];
+var DV = [0, 14.5, 13, 10];
+var KNK = [0, 1.25, 1, 0.3];
+function gallop(f, mx, my, dt) {
+  const g = f.h.gallop;
+  if (!g) return;
+  const l = hyp(mx, my), a = Math.atan2(my, mx), keep = l > 0.8 && f.face <= 0 && !(f.stun > 0) && !(f.slowT > 0) && !f.jet && Math.abs(adiff(a, f.ga ?? a)) < 0.5;
+  f.ga = f.ga == null || !keep ? a : f.ga + adiff(a, f.ga) * Math.min(1, dt * 4);
+  f.gal = keep ? Math.min(g, (f.gal || 0) + g * dt / 1.5) : Math.max(0, (f.gal || 0) - dt * 2);
+}
+function setForm(f, k) {
+  const a = f.key;
+  f.key = k;
+  f.h = armar(HEROES[k], f.arm);
+  f.gal = 0;
+  f.q = [];
+  f.wind = f.jet = f.dash = null;
+  f.ammo = Math.min(f.ammo, 3);
+  return a;
+}
+var clr = (f) => {
+  f.air = f.spin = f.kazo = f.eng = f.boca = null;
+  f.rast = 0;
+  f.amb = f.preso = f.gig = f.sumi = f.raiva = 0;
+  f.form = 0;
+  if (f.h.perm) {
+    f.sc = 0;
+    f.form = 1e6;
+  } else if (f.h.form) {
+    setForm(f, f.h.form);
+    f.sc = 0;
+  }
+};
+var Game = class {
+  constructor(o) {
+    this.o = o;
+    this.rank = !!o.rank;
+    this.mode = o.mode;
+    this.M = MODES[o.mode];
+    this.r = rng(o.seed || Math.random() * 1e9);
+    const maps = o.rank ? MAPS.simples : MAPS[o.mode];
+    this.map = maps ? teamMap(maps[(o.map ?? this.r() * maps.length | 0) % maps.length]) : bigMap(this.r);
+    this.W = this.map.W;
+    this.H = this.map.H;
+    this.t = this.map.t;
+    this.time = 0;
+    this.left = this.M.time;
+    this.ev = [];
+    this.over = null;
+    this.moon = false;
+    this.count = o.count ?? 3.2;
+    this.fs = [];
+    this.ps = [];
+    this.lobs = [];
+    this.zones = [];
+    this.totems = [];
+    this.crates = [];
+    this.items = [];
+    this.score = [0, 0];
+    this.diff = o.diff ?? 0.5;
+    this.dc = DIFF[o.dif ?? 1];
+    this.tc = [0, 0];
+    o.players.forEach((p, i) => this.novo(p, i));
+    this.hu = this.fs.find((f) => f.human);
+    for (const f of this.fs) if (f.boss) {
+      f.r = 0.8;
+      f.hpBase = f.hp = f.maxHp = this.dc.boss;
+      f.stomp = 4;
+      f.sx = f.x = f.px = this.W - 7;
+    }
+    if (this.mode === "chefe") {
+      this.lives = 8;
+      this.brk(this.W - 7, 11.5, 2);
+    }
+    if (this.mode === "pelada") this.ball = { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, r: 0.5, rot: 0, last: null };
+    if (this.mode === "vagalumes") {
+      this.lamp = [{ x: 3.5, y: 11.5 }, { x: this.W - 3.5, y: 11.5 }];
+      this.spawnT = 0.5;
+    }
+    if (this.mode === "fogueira") {
+      this.spots = [[18.5, 11.5], [13.5, 4.5], [23.5, 18.5]].map(([x, y]) => this.free(x, y));
+      this.zi = 0;
+      this.zone = { x: this.spots[0][0], y: this.spots[0][1], r: 3.1 };
+      this.zt = 32;
+    }
+    if (this.mode === "ultima") {
+      this.fog = this.W / 2 + 1;
+      const N = this.W;
+      let k = 0;
+      for (let g = 0; g < 900 && k < 22; g++) {
+        const x = 2 + (this.r() * (N - 4) | 0), y = 2 + (this.r() * (N - 4) | 0);
+        if (this.t[y * N + x] !== 0 || this.fs.some((f) => hyp(f.x - x, f.y - y) < 4) || this.crates.some((c) => hyp(c.x - x, c.y - y) < 3.4)) continue;
+        this.crates.push({ id: UID++, n: k, type: "c", team: -1, x: x + 0.5, y: y + 0.5, r: 0.48, hp: 3200, maxHp: 3200, alive: true });
+        k++;
+      }
+    }
+  }
+  // um lutador novo; também serve para alguém entrar com a partida andando
+  novo(p, i) {
+    const o = this.o, per = this.M.per || 3, tc = this.tc;
+    const h = armar(HEROES[p.hero], p.arm), lm = 1 + 0.025 * ((p.level || 1) - 1);
+    let team = this.M.team ? p.team : i, sx, sy;
+    if (this.M.team) {
+      const k = tc[team]++;
+      sx = 1.5;
+      sy = per === 1 ? 11.5 : 7.5 + k * 4;
+      if (p.boss) sy = 11.5, sx = 6;
+      if (p.dummy) {
+        sx = 11 + k * 3;
+        sy = 5 + k * 4.2;
+      }
+      if (team && p.dummy) {
+        [sx, sy] = this.free(37 - sx, sy);
+      } else if (team) {
+        sx = this.W - sx;
+        sy = this.H - sy;
+      }
+    } else [sx, sy] = this.map.sp[i];
+    this.fs.push({
+      id: UID++,
+      i,
+      type: "f",
+      key: p.hero,
+      h,
+      skin: p.skin || 0,
+      name: p.name,
+      human: !!p.human,
+      level: p.level || 1,
+      team,
+      boss: !!p.boss,
+      pat: p.pat || null,
+      arm: p.arm || null,
+      dummy: p.dummy,
+      df: p.human ? 0.4 : o.net ? 0.3 : o.dif == null ? this.diff : team === 0 && this.M.team ? this.dc.ally : this.dc.foe,
+      x: sx,
+      y: sy,
+      px: sx,
+      py: sy,
+      sx,
+      sy,
+      r: [0, 0.38, 0.42, 0.5][h.w],
+      lm,
+      hpBase: h.hp * lm * HPK,
+      hp: h.hp * lm * HPK,
+      maxHp: h.hp * lm * HPK,
+      ammo: 3,
+      sc: 0,
+      ang: team === 1 ? Math.PI : 0,
+      face: 0,
+      mx: 0,
+      my: 0,
+      alive: true,
+      resp: 0,
+      kx: 0,
+      ky: 0,
+      stun: 0,
+      slow: 0,
+      slowT: 0,
+      haste: 0,
+      burn: null,
+      reveal: 0,
+      combat: 9,
+      dash: null,
+      whirl: 0,
+      leap: null,
+      dodge: 0,
+      dodgeT: 0,
+      q: [],
+      shootT: 0,
+      wind: null,
+      inv: 1.5,
+      power: 0,
+      carry: 0,
+      depT: 0,
+      bush: false,
+      place: 0,
+      st: { k: 0, d: 0, dmg: 0, heal: 0, dep: 0, taken: 0 },
+      ai: { t: this.r() * 0.3, path: null, side: this.r() < 0.5 ? 1 : -1, fcd: 0.3, sk: 0.5 + this.r() * 0.5 }
+    });
+    return this.fs.at(-1);
+  }
+  entra(p) {
+    const f = this.novo(p, this.fs.length);
+    f.inv = 2;
+    return f;
+  }
+  free(x, y) {
+    for (let r = 0; r < 6; r += 0.5) for (let a = 0; a < TAU; a += 0.5) {
+      const X2 = x + Math.cos(a) * r, Y = y + Math.sin(a) * r;
+      if (!this.solid(X2, Y)) return [Math.floor(X2) + 0.5, Math.floor(Y) + 0.5];
+    }
+    return [x, y];
+  }
+  tile(x, y) {
+    x = Math.floor(x);
+    y = Math.floor(y);
+    return x < 0 || y < 0 || x >= this.W || y >= this.H ? 1 : this.t[y * this.W + x];
+  }
+  solid(x, y) {
+    const t = this.tile(x, y);
+    return t === 1 || t === 2 || t === 3;
+  }
+  wall(x, y) {
+    const t = this.tile(x, y);
+    return t === 1 || t === 2;
+  }
+  los(x0, y0, x1, y1, walk) {
+    const d = hyp(x1 - x0, y1 - y0), n = Math.ceil(d / 0.22);
+    const nx = -(y1 - y0) / (d || 1) * 0.3, ny = (x1 - x0) / (d || 1) * 0.3;
+    for (let i = 1; i < n; i++) {
+      const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
+      if (walk) {
+        if (this.solid(x + nx, y + ny) || this.solid(x - nx, y - ny)) return false;
+      } else if (this.wall(x, y)) return false;
+    }
+    return true;
+  }
+  visible(f, team) {
+    if (f.type === "f" && f.sumi > 0 && f.team !== team && !(f.reveal > 0)) {
+      for (const g of this.fs) if (g.alive && g.team === team && hyp(g.x - f.x, g.y - f.y) < 1.3) return true;
+      return false;
+    }
+    if (f.team === team || f.type !== "f" || !f.bush || f.reveal > 0 || f.carry >= 3 || f.whirl > 0) return true;
+    for (const g of this.fs) if (g.alive && g.team === team && hyp(g.x - f.x, g.y - f.y) < 2.1) return true;
+    return false;
+  }
+  *foes(team, noCrate) {
+    for (const f of this.fs) if (f.alive && f.team !== team && !f.leap && !f.eng) yield f;
+    for (const f of this.totems) if (f.team !== team) yield f;
+    if (!noCrate) for (const c of this.crates) yield c;
+  }
+  mul(f) {
+    return (f.lm || 1) * (1 + 0.1 * (f.power || 0));
+  }
+  // ---------- dano e cura ----------
+  hurt(t, d, src, o = {}) {
+    if (!t.alive || this.over) return;
+    if (t.cas === 1 && src && (src.owner || src).type !== "f") return;
+    if (t.type === "f" && t.cas && !o.dot) return this.hurt(t.cas, d, src, o);
+    if (t.type === "f" && (t.inv > 0 || t.leap || t.dodgeT > 0)) {
+      this.ev.push({ e: "miss", x: t.x, y: t.y });
+      return;
+    }
+    if (t.whirl > 0) d *= 0.4;
+    if (t.armor > 0) d *= 0.55;
+    if (t.key === "mapinguari") d *= 1 - 0.25 * (1 - t.hp / t.maxHp);
+    if (t.h?.tough) d *= t.h.tough;
+    if (o.pj && t.h?.proj) d *= t.h.proj;
+    if (t.gig > 0) d *= 0.65;
+    if (t.raiva > 0) d *= 1 - 0.15 * (t.rn || 0);
+    {
+      const a = src?.owner || src;
+      if (a?.type === "f") {
+        const l = this.lua(a);
+        if (l?.d) d *= l.d;
+        if (a.h?.deus) d *= a.gd || 1;
+        if (a.gig > 0) d *= 1.35;
+        if (a.raiva > 0) d *= 1 - 0.1 * (a.rn || 0);
+        if (a !== t && a.team === t.team && t.type === "f") d *= 0.5;
+      }
+    }
+    if (t.pat === "casca" && t.hp > t.maxHp * 0.7) d *= 0.86;
+    {
+      const a = src?.owner || src;
+      if (a?.pat === "sangue" && a.hp < a.maxHp * 0.5) d *= 1.2;
+      if (a?.key === "boitata" && t.burn && !o.dot) d *= 1.25;
+    }
+    {
+      const w = src?.owner || src;
+      if (this.o.net) {
+        if (w && !w.human && t.human) d *= w.boss ? 0.5 : 0.6;
+      } else if (w && !w.human && this.hu && this.o.dif != null && t.type === "f" && t.team === this.hu.team && w.team !== t.team) d *= this.dc.dmg * (w.boss ? 0.75 : 1);
+      if (t.boss && o.sup) d *= 1.25;
+      if (w?.godD && w.team !== t.team) d = 999999;
+    }
+    d = Math.round(d);
+    t.hp -= d;
+    if (t.type === "f") {
+      t.combat = 0;
+      if (!o.dot) t.reveal = Math.max(t.reveal, 0.9);
+      t.st.taken += d;
+      if (o.knock && !t.boss) {
+        const a = o.ka, k = o.knock * KNK[t.h.w];
+        t.kx += Math.cos(a) * k;
+        t.ky += Math.sin(a) * k;
+      }
+      if (o.stun) {
+        t.stun = Math.max(t.stun, t.boss ? o.stun * 0.35 : o.stun);
+        t.dash = t.wind = t.jet = null;
+        t.q = [];
+      }
+      if (o.burn) t.burn = { t: 1.6, n: 0.4, d: o.burn / 4, src };
+      if (o.ven) {
+        const k = o.stack ? Math.min(o.stack, t.ven && t.ven.k ? t.ven.k + 1 : 1) : 0;
+        t.ven = { t: 3, n: t.ven ? t.ven.n : 0.6, d: o.ven / 5 * (k || 1), src, k };
+        if (o.stack) {
+          t.slow = Math.max(t.slowT > 0 ? t.slow : 0, 0.15);
+          t.slowT = Math.max(t.slowT, 3);
+        }
+      }
+    }
+    this.ev.push({ e: "hit", x: t.x, y: t.y, d, id: t.id, src: src?.id, tt: t.type, dot: o.dot });
+    const own = src?.owner || src;
+    if (own && own.type === "f" && t.type !== "c" && (t.team !== own.team || own === t)) {
+      own.st.dmg += d;
+      if (!o.sup) own.sc = Math.min(1, own.sc + d / (own.h.superCost * own.lm) * (this.moon ? 2 : 1) * (t.type === "f" ? 1 : 0.4));
+    }
+    if (t.type === "f" && t.hp > 0) {
+      if (t.pat === "ligeiro") t.lig = 1.6;
+      if (t.pat === "reza" && t.hp < t.maxHp * 0.35 && !(t.rez > 0)) {
+        t.rez = 20;
+        this.heal(t, t.maxHp * 0.25, t);
+        this.ev.push({ e: "reza", x: t.x, y: t.y, id: t.id });
+      }
+    }
+    if (t.hp <= 0) this.kill(t, own);
+  }
+  heal(t, d, src) {
+    if (!t.alive || t.hp >= t.maxHp) return;
+    if (t.pat === "mel") d *= 1.3;
+    {
+      const l = src?.h && this.lua(src);
+      if (l?.c) d *= l.c;
+    }
+    d = Math.min(Math.round(d), t.maxHp - t.hp);
+    t.hp += d;
+    if (src && src !== t) src.st.heal += d;
+    if (d > 5) this.ev.push({ e: "heal", x: t.x, y: t.y, d: Math.round(d), id: t.id });
+  }
+  kill(t, by) {
+    t.alive = false;
+    t.hp = 0;
+    if (t.cas === 1) {
+      this.estoura(t);
+      return;
+    }
+    this.ev.push({ e: "ko", x: t.x, y: t.y, id: t.id, by: by?.id, tt: t.type, team: t.team });
+    if (t.type === "c") {
+      this.drop("amuleto", t.x, t.y, 1);
+      if (this.r() < 0.4) this.drop("caju", t.x + 0.6, t.y, 1);
+      return;
+    }
+    if (t.type !== "f") return;
+    t.st.d++;
+    if (by && by !== t && by.type === "f" && by.team !== t.team) {
+      by.st.k++;
+      if (by.form > 0 && by.form < 99 && by.alive) {
+        by.form = Math.min(20, by.form + 4);
+      }
+    }
+    if (by && by !== t && by.h?.fera && by.alive && by.team === t.team) this.heal(by, by.maxHp * 0.4, by);
+    if ((this.mode === "rabo" || this.mode === "duelo") && by) this.score[1 - t.team]++;
+    if (t.boss) {
+      t.resp = 999;
+      return this.end(0);
+    }
+    if (this.mode === "chefe") {
+      this.lives--;
+      if (this.lives <= 0) return this.end(1);
+    }
+    for (const g of this.fs) if (g !== t && g !== by && g.alive && g.raiva > 0 && g.team === t.team) this.heal(g, g.maxHp * 0.25, g);
+    if (t.cas) {
+      t.cas.alive = false;
+      t.cas.ok = true;
+      t.cas = null;
+    }
+    clr(t);
+    t.rez = 0;
+    Object.assign(t, { charm: null, conf: 0, jet: null, armor: 0, dance: 0, dash: null, whirl: 0, leap: null, burn: null, ven: null, q: [], wind: null, stun: 0, slowT: 0, haste: 0, kx: 0, ky: 0 });
+    if (t.carry) {
+      this.drop("luz", t.x, t.y, t.carry);
+      t.carry = 0;
+    }
+    if (this.mode === "ultima") {
+      t.place = this.fs.filter((f) => f.alive).length + 1;
+      this.drop("amuleto", t.x, t.y, Math.min(6, 1 + Math.ceil(t.power * 0.6)));
+    } else t.resp = t.dummy ? 1.6 : this.mode === "duelo" ? 2.5 : t.human ? 3 : 4.5;
+  }
+  drop(k, x, y, n) {
+    for (let i = 0; i < n; i++) {
+      const a = this.r() * TAU, d = n > 1 ? 0.5 + this.r() * 1.1 : 0.1;
+      let X2 = clamp(x + Math.cos(a) * d, 0.5, this.W - 0.5), Y = clamp(y + Math.sin(a) * d, 0.5, this.H - 0.5);
+      if (this.solid(X2, Y)) {
+        X2 = x;
+        Y = y;
+      }
+      this.items.push({ id: UID++, k, x: X2, y: Y, fx: x, fy: y, age: 0 });
+    }
+  }
+  brk(x, y, r) {
+    for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) {
+      if (i < 0 || j < 0 || i >= this.W || j >= this.H) continue;
+      const k = j * this.W + i, t = this.t[k];
+      if ((t === 1 || t === 2 || t === 4) && hyp(clamp(x, i, i + 1) - x, clamp(y, j, j + 1) - y) < r) {
+        this.t[k] = 0;
+        this.ev.push({ e: "brk", i, j, t });
+      }
+    }
+  }
+  // ---------- ataques ----------
+  shot(f, ang, s, o = {}) {
+    const x = f.x + Math.cos(ang) * 0.45, y = f.y + Math.sin(ang) * 0.45;
+    this.ps.push({ id: UID++, x: this.wall(x, y) ? f.x : x, y: this.wall(x, y) ? f.y : y, px: f.x, py: f.y, vx: Math.cos(ang) * s.speed * PSP, vy: Math.sin(ang) * s.speed * PSP, r: s.r * (f.boss ? 1.7 : 1), left: s.range, range: s.range, go: 0, team: f.team, src: f, dmg: s.dmg * this.mul(f), art: s.art, bounce: s.bounce || 0, pierce: s.pierce, boomer: s.boomer, back: false, burn: s.burn ? s.burn * this.mul(f) : 0, ven: s.ven ? s.ven * this.mul(f) : 0, far: s.far, heal: s.heal ? s.heal * this.mul(f) : 0, knock: s.knock || 0, sup: o.sup, breaks: o.breaks, stun: s.stun, hit: /* @__PURE__ */ new Set(), ang });
+  }
+  attack(f, ang, dist) {
+    if (f.ammo < 1 || f.shootT > 0 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.wind || f.jet || f.charm || f.air || f.spin || f.eng || f.boca) return false;
+    const a = f.h.atk;
+    f.ammo -= 1;
+    f.shootT = a.kind === "seq" ? 0.36 : 0.3;
+    f.ang = ang;
+    f.face = 0.5;
+    f.reveal = Math.max(f.reveal, 0.7);
+    f.combat = 0;
+    f.inv = 0;
+    const bote = f.sumi > 0 ? 2 : 1;
+    f.sumi = 0;
+    this.ev.push({ e: "atk", id: f.id, key: f.key, x: f.x, y: f.y, ang });
+    const am = f.amb >= 0.7 ? 1.4 : 1;
+    f.amb = 0;
+    if (a.kind === "shot") this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
+    else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
+    else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
+    else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote };
+    else if (a.kind === "lob") this.lob(f, ang, clamp(dist ?? a.range, 1, a.range), { T: a.T, r: a.r, dmg: a.dmg * this.mul(f), art: a.art });
+    return true;
+  }
+  lob(f, ang, d, o) {
+    const x = clamp(f.x + Math.cos(ang) * d, 0.3, this.W - 0.3), y = clamp(f.y + Math.sin(ang) * d, 0.3, this.H - 0.3);
+    this.lobs.push({ id: UID++, x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: o.T * (0.65 + 0.35 * d / 8), team: f.team, src: f, ...o, T0: o.T });
+  }
+  super(f, ang, dist) {
+    if (f.sc < 1 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.jet || f.charm || f.air || f.spin || f.wind || f.eng || f.boca) return false;
+    const s = f.h.sup, m = this.mul(f);
+    f.sc = 0;
+    f.ang = ang;
+    f.face = 0.5;
+    f.reveal = 1.2;
+    f.combat = 0;
+    f.inv = 0;
+    this.ev.push({ e: "sup", id: f.id, key: f.key, x: f.x, y: f.y, ang });
+    const d = clamp(dist ?? s.range, 1, s.range || 1);
+    if (s.kind === "whirl") {
+      f.whirl = s.T;
+      f.wt = 0;
+    } else if (s.kind === "dash") f.dash = { t: s.len / s.speed, vx: Math.cos(ang) * s.speed, vy: Math.sin(ang) * s.speed, dmg: s.dmg * m, knock: s.knock, stun: s.stun, breaks: s.breaks, trail: 0, hit: /* @__PURE__ */ new Set(), ang };
+    else if (s.kind === "leap") {
+      const [x, y] = this.free(clamp(f.x + Math.cos(ang) * d, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * d, 0.6, this.H - 0.6));
+      f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: s.T };
+    } else if (s.kind === "boars") for (let i = 0; i < s.n; i++) {
+      const o = (i - (s.n - 1) / 2) * 1.05, k = Math.abs(i - (s.n - 1) / 2);
+      const g = { ...f, x: f.x - Math.sin(ang) * o - Math.cos(ang) * 0.3 * k, y: f.y + Math.cos(ang) * o - Math.sin(ang) * 0.3 * k };
+      this.shot(g, ang, { speed: s.speed, range: s.range, dmg: s.dmg, r: 0.5, knock: s.knock, stun: s.stun, pierce: true, art: "boar" }, { sup: true, breaks: true });
+      this.ps.at(-1).src = f;
+    }
+    else if (s.kind === "lobzone") this.lob(f, ang, d, { T: s.T, r: s.zone.r, art: s.art || "jar", zone: s.zone }), f.haste = Math.max(f.haste, s.haste || 0);
+    else if (s.kind === "zone") {
+      if (s.flash) {
+        for (const t of this.foes(f.team, 1)) if (t.type === "f" && hyp(t.x - f.x, t.y - f.y) < s.flash.r && this.los(f.x, f.y, t.x, t.y)) this.hurt(t, 300 * m, f, { sup: true, stun: s.flash.stun });
+        this.ev.push({ e: "flash", x: f.x, y: f.y, r: s.flash.r });
+      }
+      this.zone_(f, f.x, f.y, s.zone);
+    } else if (s.kind === "charm") {
+      for (const t of this.foes(f.team, 1)) if (t.type === "f" && t.inv <= 0 && !t.leap && hyp(t.x - f.x, t.y - f.y) < s.r) {
+        t.charm = { t: s.T * (t.boss ? 0.3 : 1), src: f };
+        t.jet = t.wind = null;
+        t.whirl = 0;
+        t.q = [];
+        t.reveal = s.T;
+      }
+      this.zone_(f, f.x, f.y, s.zone);
+      this.ev.push({ e: "song", x: f.x, y: f.y, r: s.r });
+    } else if (s.kind === "jet") f.jet = { t: s.T, n: 0, e: 0.5 };
+    else if (s.kind === "roar") {
+      if (s.breaks) this.brk(f.x, f.y, s.r * 0.75);
+      for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, stun: s.stun, knock: 3, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      this.blast(f.x, f.y, s.r, 10, f);
+      f.armor = s.armor;
+      this.zone_(f, f.x, f.y, s.zone);
+      this.ev.push({ e: "roar", x: f.x, y: f.y, r: s.r });
+    } else if (s.kind === "totem") {
+      const [x, y] = this.free(clamp(f.x + Math.cos(ang) * d, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * d, 0.6, this.H - 0.6));
+      for (const t of this.totems) if (t.owner === f) {
+        t.alive = false;
+      }
+      this.totems.push({ id: UID++, type: "t", team: f.team, owner: f, x, y, r: 0.45, hp: s.hp * m, maxHp: s.hp * m, alive: true, cd: 0.5, dmg: s.dmg, rate: s.rate, reach: s.reach, ang: 0, lm: f.lm, power: f.power });
+    } else if (s.kind === "launch") {
+      this.ev.push({ e: "launch", x: f.x, y: f.y, r: s.r, id: f.id });
+      this.blast(f.x, f.y, s.r, 10, f);
+      f.shootT = 0.4;
+      for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < s.r + t.r) {
+        this.hurt(t, s.dmg * m, f, { sup: true });
+        if (t.type === "f" && t.alive && !(t.inv > 0) && !(t.dodgeT > 0)) {
+          if (t.boss) t.stun = Math.max(t.stun, 0.5);
+          else {
+            Object.assign(t, { jet: null, wind: null, spin: null, charm: null, dash: null, whirl: 0, q: [] });
+            t.air = { t: 0, T: s.up, src: f, d: s.fall * m, s: s.stun };
+          }
+        }
+      }
+    } else if (s.kind === "prende") {
+      const L2 = s.range;
+      let b = null, bu = 99;
+      for (const t of this.foes(f.team, 1)) {
+        if (t.type !== "f" || t.cas || t.inv > 0 || t.dodgeT > 0) continue;
+        const dx = t.x - f.x, dy = t.y - f.y, u = dx * Math.cos(ang) + dy * Math.sin(ang), v = Math.abs(-dx * Math.sin(ang) + dy * Math.cos(ang));
+        if (u > -0.4 && u < L2 + t.r && v < s.w + t.r && u < bu) {
+          bu = u;
+          b = t;
+        }
+      }
+      this.ev.push({ e: "kazo", x: f.x, y: f.y, ang, r: b ? Math.max(1, bu) : L2, id: f.id });
+      if (b) {
+        this.hurt(b, s.dmg * m, f, { sup: true });
+        if (b.alive) {
+          if (b.boss) this.peste(b, f, s.tot * m, s.kz);
+          else {
+            Object.assign(b, { dash: null, jet: null, wind: null, spin: null, charm: null, air: null, whirl: 0, q: [], kx: 0, ky: 0 });
+            const c = { id: UID++, type: "t", cas: 1, team: -2, owner: f, pr: b, x: b.x, y: b.y, r: 0.75, hp: s.hp, maxHp: s.hp, alive: true, ang: 0, g: s.gasta, rr: s.r, tot: s.tot * m, kz: s.kz };
+            this.totems.push(c);
+            b.cas = c;
+            this.ev.push({ e: "preso", x: b.x, y: b.y, id: b.id });
+          }
+        }
+      }
+    } else if (s.kind === "uivo") {
+      this.ev.push({ e: "roar", x: f.x, y: f.y, r: s.r });
+      for (const t of this.foes(f.team, 1)) if (t.type === "f" && hyp(t.x - f.x, t.y - f.y) < s.r) this.hurt(t, 300 * m, f, { sup: true, stun: s.stun });
+      for (const g of this.fs) if (g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < s.r + 1) g.haste = Math.max(g.haste, 4);
+    } else if (s.kind === "raiva") {
+      const al = this.M.team ? this.fs.filter((g) => g !== f && g.team === f.team) : this.fs.filter((g) => g !== f && !g.alive).slice(0, 3), mo = al.filter((g) => !g.alive).length;
+      f.raiva = s.T;
+      f.rn = al.length - mo;
+      if (mo) this.heal(f, f.maxHp * s.heal * mo, f);
+      f.haste = Math.max(f.haste, 3);
+      this.ev.push({ e: "raiva", x: f.x, y: f.y, id: f.id, n: mo });
+    } else if (s.kind === "truque") {
+      const i = dist >= 0.3 ? lado(ang) : f.ux || 0, k = TRUQ[i][1];
+      f.ux = (i + 1) % 4;
+      this.ev.push({ e: "truque", id: f.id, x: f.x, y: f.y, i });
+      if (k === "gig") f.gig = 8;
+      else if (k === "sumir") {
+        f.sumi = 5;
+        f.reveal = 0;
+        f.haste = Math.max(f.haste, 5);
+      } else if (k === "multi") for (let n = 0; n < 3; n++) {
+        const a = f.ang + 2.1 + n * 2.1, [x, y] = this.free(clamp(f.x + Math.cos(a) * 1.3, 0.6, this.W - 0.6), clamp(f.y + Math.sin(a) * 1.3, 0.6, this.H - 0.6));
+        this.totems.push({ id: UID++, type: "t", mk: 1, team: f.team, owner: f, x, y, r: 0.4, hp: 1700 * m, maxHp: 1700 * m, alive: true, cd: 0.4 + n * 0.2, dmg: 360 * m, ang: f.ang, life: 8, vx: 0, vy: 0 });
+      }
+      else {
+        let b = null, bd = 7;
+        for (const t of this.foes(f.team, 1)) {
+          const d2 = hyp(t.x - f.x, t.y - f.y);
+          if (d2 < bd && this.visible(t, f.team)) {
+            bd = d2;
+            b = t;
+          }
+        }
+        const [x, y] = this.free(clamp(b ? b.x : f.x + Math.cos(ang) * 4, 0.6, this.W - 0.6), clamp(b ? b.y : f.y + Math.sin(ang) * 4, 0.6, this.H - 0.6));
+        f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: 0.62, s: { r: 3, dmg: s.dmg, stun: 0.9 } };
+      }
+    } else if (s.kind === "verso") {
+      this.shot(f, ang, { speed: s.speed, range: s.range, dmg: s.dmg, r: s.r, heal: s.heal, art: "nota" }, { sup: true });
+      this.ps.at(-1).charm = s.T;
+      this.ev.push({ e: "song", x: f.x, y: f.y, r: 1.6 });
+    } else if (s.kind === "cobra") {
+      this.shot(f, ang, { speed: s.speed, range: s.range, dmg: s.dmg, r: s.r, burn: s.burn, pierce: true, bounce: 2, art: "cobra" }, { sup: true });
+      Object.assign(this.ps.at(-1), { cob: ang, tr: s.tr * m, trT: 0.1 });
+      this.ev.push({ e: "flash", x: f.x, y: f.y, r: 1.8 });
+    } else if (s.kind === "baile") {
+      this.shot(f, ang, { speed: s.speed, range: s.range, dmg: s.dmg, r: s.r, heal: s.heal, pierce: true, boomer: true, art: "hat" }, { sup: true });
+      Object.assign(this.ps.at(-1), { seek: s.n, sT: s.T, sv: s.speed * PSP, lt: null, wt: 0 });
+      if (f.h.atk.one) f.ammo = 0;
+      f.haste = Math.max(f.haste, 2.5);
+    } else if (s.kind === "rastro") {
+      f.rast = s.T;
+      f.rt = 0;
+      f.haste = Math.max(f.haste, s.haste);
+    } else if (s.kind === "dispara") f.dash = { t: s.range / s.speed, vx: Math.cos(ang) * s.speed, vy: Math.sin(ang) * s.speed, dmg: s.dmg * m, trail: 0, tr: s.tr, hit: /* @__PURE__ */ new Set(), ang, car: [], s, m };
+    else if (s.kind === "engole") {
+      const L2 = s.range * (f.boss ? 1.7 : 1);
+      let b = null, bd = 99;
+      for (const t of this.foes(f.team, 1)) {
+        if (t.type !== "f" || t.inv > 0 || t.dodgeT > 0 || t.cas || t.air) continue;
+        const d2 = hyp(t.x - f.x, t.y - f.y);
+        if (d2 < L2 + t.r && d2 < bd && (d2 < 1 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), ang)) < s.arc / 2 + 0.15) && this.los(f.x, f.y, t.x, t.y)) {
+          b = t;
+          bd = d2;
+        }
+      }
+      this.ev.push({ e: "claw", x: f.x, y: f.y, ang, r: L2, arc: s.arc, id: f.id });
+      if (!b) f.sc = 0.5;
+      else if (b.boss) {
+        this.hurt(b, (s.dmg * 3 + s.fall) * m, f, { sup: true });
+      } else {
+        Object.assign(b, { dash: null, jet: null, wind: null, spin: null, charm: null, boca: null, whirl: 0, rast: 0, q: [], kx: 0, ky: 0 });
+        const z = { t: s.T, n: 0.4, v: b, s, m };
+        b.eng = z;
+        f.boca = z;
+        f.armor = Math.max(f.armor, s.T);
+        this.ev.push({ e: "nhac", x: b.x, y: b.y, id: f.id });
+      }
+    } else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
+    else if (s.kind === "form") {
+      const k = formPick(f, ang, dist), T = s.T;
+      for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      if (!s.to) this.moons(f, k === "total" ? 18 : 12, f.h.atk);
+      if (!s.to) f.ml = k === "total" ? 0 : (f.ml || 0) | 1 << FORMAS.indexOf(k);
+      setForm(f, k);
+      f.form = T;
+      f.ammo = 3;
+      f.ux = this.r() * CAOS.length | 0;
+      this.ev.push({ e: "form", id: f.id, k, x: f.x, y: f.y });
+    } else if (s.kind === "caos") {
+      const k = CAOS[f.ux ?? 0][1];
+      this.ev.push({ e: "caos", id: f.id, x: f.x, y: f.y, i: f.ux });
+      let n;
+      do
+        n = this.r() * CAOS.length | 0;
+      while (n === f.ux);
+      f.ux = n;
+      const D = s.dmg * m, near = (r) => [...this.foes(f.team)].filter((t) => hyp(t.x - f.x, t.y - f.y) < r + t.r);
+      if (k === "pull") {
+        for (const t of near(7.5)) {
+          this.hurt(t, D * 0.75, f, { sup: true });
+          if (t.type === "f" && !t.boss && t.alive && !(t.inv > 0)) {
+            const a = Math.atan2(f.y - t.y, f.x - t.x), q = Math.max(0, hyp(t.x - f.x, t.y - f.y) - 1.1);
+            t.kx = Math.cos(a) * q * 7.2;
+            t.ky = Math.sin(a) * q * 7.2;
+            t.slow = 0.5;
+            t.slowT = 1.1;
+          }
+        }
+        this.ev.push({ e: "pull", x: f.x, y: f.y, r: 7.5 });
+      } else if (k === "dash") f.dash = { t: 0.5, vx: Math.cos(ang) * 16, vy: Math.sin(ang) * 16, dmg: D * 1.3, knock: 6, stun: 0.5, breaks: true, nt: true, trail: 9, hit: /* @__PURE__ */ new Set(), ang };
+      else if (k === "jet") f.jet = { t: 1.7, n: 0, e: 99 };
+      else if (k === "rain") for (let i = 0; i < 6; i++) {
+        const a = i * 1.257, R2 = i ? 1.9 : 0, x = clamp(f.x + Math.cos(ang) * d + Math.cos(a) * R2, 0.5, this.W - 0.5), y = clamp(f.y + Math.sin(ang) * d + Math.sin(a) * R2, 0.5, this.H - 0.5);
+        this.lobs.push({ id: UID++, x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: 0.55 + i * 0.11, team: f.team, src: f, r: 1.4, dmg: D * 0.62, art: "lua", sup: true });
+      }
+      else {
+        this.brk(f.x, f.y, 3);
+        for (const t of near(5)) this.hurt(t, D * 0.8, f, { sup: true, stun: 1, knock: 5, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+        this.ev.push({ e: "roar", x: f.x, y: f.y, r: 5 });
+      }
+    }
+    return true;
+  }
+  // luas para todo lado, que vão e voltam
+  moons(f, n, a) {
+    const o = this.r() * TAU;
+    for (let i = 0; i < n; i++) this.shot(f, o + i / n * TAU, { speed: 11 + i % 2 * 2.5, range: 4.2 + i % 2 * 1.6, dmg: 260, r: 0.42, pierce: true, boomer: true, burn: a.burn || 0, ven: a.ven || 0, art: "lua" }, { sup: true });
+  }
+  // veneno comprido e lento; o casulo estourado passa para quem está perto
+  peste(t, src, tot, T) {
+    t.kazo = { t: T, n: 1, d: tot / T, src };
+  }
+  estoura(c) {
+    if (c.ok) return;
+    c.ok = true;
+    c.alive = false;
+    const b = c.pr, o = c.owner;
+    if (b.cas === c) b.cas = null;
+    b.preso = 0;
+    this.ev.push({ e: "estouro", x: c.x, y: c.y, r: c.rr });
+    for (const t of this.fs) if (t.alive && t.team !== o.team && (t === b || !t.cas && hyp(t.x - c.x, t.y - c.y) < c.rr + t.r)) this.peste(t, o, c.tot, c.kz);
+  }
+  zone_(f, x, y, z) {
+    const m = this.mul(f);
+    this.zones.push({ id: UID++, ...z, x, y, team: f.team, src: f, left: z.t, n: 0, dmg: z.dmg * m, heal: (z.heal || 0) * m, sup: true });
+  }
+  dodge(f, ang) {
+    if (f.dodge > 0 || f.stun > 0 || f.preso > 0 || f.eng || f.charm || f.air || f.dash || f.leap || f.whirl > 0 || !f.alive) return false;
+    f.dodge = DCD[f.h.w];
+    f.dodgeT = 0.2;
+    f.dvx = Math.cos(ang) * DV[f.h.w];
+    f.dvy = Math.sin(ang) * DV[f.h.w];
+    f.wind = null;
+    if (f.key === "saci") f.ammo = Math.min(3, f.ammo + 1);
+    this.ev.push({ e: "dodge", id: f.id, x: f.x, y: f.y, ang });
+    return true;
+  }
+  auto(f, range, lob2) {
+    let b = null, bd = range + 1.2;
+    for (const t of this.foes(f.team)) {
+      if (t.type === "f" && !this.visible(t, f.team)) continue;
+      let d = hyp(t.x - f.x, t.y - f.y);
+      if (t.type === "c") d += 3;
+      if (!lob2 && !this.los(f.x, f.y, t.x, t.y)) d += 5;
+      if (d < bd) {
+        bd = d;
+        b = t;
+      }
+    }
+    if (!b) return null;
+    return this.lead(f, b);
+  }
+  lead(f, b, k = 1) {
+    const a = f.h.atk, d0 = hyp(b.x - f.x, b.y - f.y);
+    const tt = a.kind === "lob" ? a.T * (0.65 + 0.35 * d0 / 8) : a.speed ? d0 / (a.speed * PSP) : 0.12;
+    const x = b.x + (b.vx || 0) * tt * k, y = b.y + (b.vy || 0) * tt * k;
+    return { ang: Math.atan2(y - f.y, x - f.x), dist: hyp(x - f.x, y - f.y), t: b };
+  }
+  // ---------- passo ----------
+  step(dt, inp) {
+    for (const f of this.fs) {
+      f.px = f.x;
+      f.py = f.y;
+    }
+    for (const p of this.ps) {
+      p.px = p.x;
+      p.py = p.y;
+    }
+    if (this.count > 0) {
+      const c = Math.ceil(this.count);
+      this.count -= dt;
+      if (Math.ceil(this.count) !== c) this.ev.push({ e: "count", n: Math.ceil(this.count) });
+      return;
+    }
+    if (this.over) {
+      this.over.t += dt;
+      return;
+    }
+    this.time += dt;
+    this.left -= dt;
+    if (!this.moon) {
+      const tr = this.mode === "treino";
+      let on = tr ? this.time > 45 && !this.tut : this.left < 60;
+      if (!on && !tr && this.time >= 60 * (this.mr ??= 1)) {
+        this.mr++;
+        on = this.r() < 0.5;
+      }
+      if (on) this.enluara();
+    }
+    if (this.fart > 0) this.fart -= dt;
+    if (this.mode !== "treino" && !this.over) {
+      this.evT = (this.evT ?? 20) - dt;
+      if (this.evT <= 0) {
+        this.evT = 20;
+        const p = [...new Set(this.fs.map((f) => f.h.form || f.key))].filter((k) => EVP[k]);
+        if (this.r() < 0.6) {
+          if (p.length && this.r() < 0.5) this.proprio(p[this.r() * p.length | 0]);
+          else this.acaso(["caju", "vento", "raio", "fartura"][this.r() * 4 | 0]);
+        }
+      }
+      if (this.trov > 0) {
+        this.trov -= dt;
+        this.tn = (this.tn || 0) - dt;
+        if (this.tn <= 0) {
+          this.tn = 0.32;
+          const a = this.fs.filter((f2) => f2.alive), f = a[this.r() * a.length | 0];
+          let x = 2 + this.r() * (this.W - 4), y = 2 + this.r() * (this.H - 4);
+          if (f && this.r() < 0.55) {
+            x = clamp(f.x + (this.r() - 0.5) * 5, 1, this.W - 1);
+            y = clamp(f.y + (this.r() - 0.5) * 5, 1, this.H - 1);
+          }
+          this.lobs.push({ id: UID++, x0: x, y0: y, x1: x, y1: y, t: 0, T: 1.15, team: -1, src: null, r: 1.5, dmg: 850, art: "raio", sup: true });
+        }
+      }
+    }
+    for (const f of this.fs) this.fighter(f, dt, f.human ? inp : null);
+    for (let i = 0; i < this.fs.length; i++) for (let j = i + 1; j < this.fs.length; j++) {
+      const a = this.fs[i], b = this.fs[j];
+      if (!a.alive || !b.alive || a.leap || b.leap) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy);
+      if (d < 0.8 && d > 1e-3) {
+        const p = (0.8 - d) * 0.25;
+        a.x -= dx / d * p;
+        a.y -= dy / d * p;
+        b.x += dx / d * p;
+        b.y += dy / d * p;
+        this.push(a, a.h.swim || a.whirl > 0);
+        this.push(b, b.h.swim || b.whirl > 0);
+      }
+    }
+    this.projectiles(dt);
+    this.world(dt);
+  }
+  // a cada 20 segundos pode acontecer alguma coisa
+  acaso(k) {
+    this.ev.push({ e: "acaso", k });
+    if (k === "vento") {
+      for (const f of this.fs) if (f.alive) f.haste = Math.max(f.haste, 7);
+    } else if (k === "fartura") {
+      this.fart = 8;
+      for (const f of this.fs) f.ammo = 3;
+    } else if (k === "raio") this.trov = 6;
+    else for (let i = 0; i < 8; i++) {
+      const [x, y] = this.free(3 + this.r() * (this.W - 6), 3 + this.r() * (this.H - 6));
+      this.items.push({ id: UID++, k: "caju", x, y, fx: x, fy: y, age: 0 });
+    }
+  }
+  proprio(k, q) {
+    if (!q) this.ev.push({ e: "proprio", k });
+    for (const f of this.fs) {
+      if (!f.alive || (f.h.form || f.key) !== k) continue;
+      const al = this.fs.filter((g) => g.alive && g.team === f.team), rv = this.fs.filter((g) => g.alive && g.team !== f.team);
+      if (k === "saci") {
+        f.sc = 1;
+        f.haste = Math.max(f.haste, 5);
+        for (const g of rv) g.ammo = Math.max(0, g.ammo - 2.5);
+      } else if (k === "iara") for (const g of al) {
+        g.sc = Math.min(1, g.sc + 0.25);
+        if (g !== f) this.heal(g, g.maxHp * 0.3, f);
+      }
+      else if (k === "lobis") {
+        f.sc = 1;
+        f.haste = Math.max(f.haste, 7);
+        f.armor = Math.max(f.armor, 4);
+      } else if (k === "eclipse") {
+        f.sc = Math.min(1, f.sc + 0.5);
+        this.moons(f, 14, f.h.atk.art === "lua" ? f.h.atk : HEROES.eclipse.atk);
+      } else if (k === "mula") {
+        f.sc = Math.min(1, f.sc + 0.5);
+        f.haste = Math.max(f.haste, 6);
+        f.armor = Math.max(f.armor, 4);
+      } else if (k === "curupira") {
+        f.haste = Math.max(f.haste, 6);
+        for (const g of rv) if (!g.boss) g.conf = Math.max(g.conf || 0, 3);
+      } else if (k === "boitata") for (const g of rv) this.zones.push({ id: UID++, kind: "ember", x: g.x, y: g.y, r: 1.5, team: f.team, src: f, left: 3, t: 3, n: 0.7, dmg: 360 * this.mul(f), sup: true });
+      else if (k === "mapinguari") {
+        f.armor = Math.max(f.armor, 9);
+        f.haste = Math.max(f.haste, 9);
+      } else if (k === "boto") for (const g of al) {
+        g.haste = Math.max(g.haste, 6);
+        if (g !== f) this.heal(g, g.maxHp * 0.2, f);
+      }
+      else if (k === "caipora") {
+        const e = f.team === 1 ? -1 : 1;
+        for (let i = 0; i < 5; i++) {
+          const y = this.H * (i + 0.5) / 5 + (this.r() - 0.5) * 2, g = { ...f, x: e > 0 ? 1.5 : this.W - 1.5, y };
+          this.shot(g, e > 0 ? 0 : Math.PI, { speed: 10, range: this.W - 3, dmg: 1150, r: 0.55, knock: 8, stun: 0.5, pierce: true, art: "boar" }, { sup: true, breaks: true });
+          this.ps.at(-1).src = f;
+        }
+      }
+    }
+  }
+  // o sol sumiu: a Eclipse pode virar uma divindade, uma vez
+  // a lua enche: a cada minuto tem 50% de chance, no último minuto é certa, e o admin também pode chamar. Ela traz o acontecimento de todos os personagens de uma vez
+  qualEcl() {
+    const h = (k) => this.fs.some((f) => (f.h.form || f.key) === k);
+    return h("eclipse") ? h("lobis") || h("lobo") || h("lobocheia") ? 2 : 1 : 0;
+  }
+  enluara() {
+    if (this.moon) return;
+    this.moon = true;
+    this.ecl = this.qualEcl();
+    this.ev.push({ e: "moon", ecl: this.ecl });
+    if (!this.tut) {
+      this.evT = 20;
+      for (const k of new Set(this.fs.map((f) => f.h.form || f.key))) if (EVP[k]) this.proprio(k, 1);
+    }
+  }
+  deus(f) {
+    if (f.dz !== 1 || !f.alive || f.stun > 0 || f.cas || f.leap) return false;
+    f.dz = 2;
+    setForm(f, "deus");
+    f.form = this.ecl === 2 ? 25 : 20;
+    f.gd = this.ecl === 2 ? 1.4 : 1.2;
+    f.ammo = 3;
+    f.inv = 1.6;
+    f.burn = f.ven = f.kazo = null;
+    this.moons(f, 20, f.h.atk);
+    this.brk(f.x, f.y, 2.6);
+    this.ev.push({ e: "form", id: f.id, k: "deus", x: f.x, y: f.y });
+    return true;
+  }
+  lua(f) {
+    return this.moon ? LUA[f.h?.form || f.key] : null;
+  }
+  // alvos de um golpe: a fera da lua cheia não separa amigo de rival
+  *alvos(f) {
+    yield* this.foes(f.team);
+    if (f.h.fera) {
+      for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && !g.leap) yield g;
+    }
+  }
+  push(f, water) {
+    if (f.h?.fly) {
+      f.x = clamp(f.x, 1.6, this.W - 1.6);
+      f.y = clamp(f.y, 1.6, this.H - 1.6);
+      return;
+    }
+    const r = f.r - 0.04;
+    for (let k = 0; k < 2; k++) for (let j = Math.floor(f.y - r); j <= Math.floor(f.y + r); j++) for (let i = Math.floor(f.x - r); i <= Math.floor(f.x + r); i++) {
+      const t = this.tile(i, j);
+      if (!(t === 1 || t === 2 || t === 3 && !water)) continue;
+      const cx = clamp(f.x, i, i + 1), cy = clamp(f.y, j, j + 1), dx = f.x - cx, dy = f.y - cy, d = hyp(dx, dy);
+      if (d === 0) {
+        const e = [f.x - i, i + 1 - f.x, f.y - j, j + 1 - f.y], m = Math.min(...e);
+        if (m === e[0]) f.x = i - r;
+        else if (m === e[1]) f.x = i + 1 + r;
+        else if (m === e[2]) f.y = j - r;
+        else f.y = j + 1 + r;
+      } else if (d < r) {
+        f.x += dx / d * (r - d);
+        f.y += dy / d * (r - d);
+      }
+    }
+    for (const c of this.crates) {
+      const dx = f.x - c.x, dy = f.y - c.y, d = hyp(dx, dy);
+      if (d < 0.85 && d > 0) {
+        f.x += dx / d * (0.85 - d);
+        f.y += dy / d * (0.85 - d);
+      }
+    }
+    f.x = clamp(f.x, f.r, this.W - f.r);
+    f.y = clamp(f.y, f.r, this.H - f.r);
+  }
+  fighter(f, dt, inp) {
+    if (!f.alive) {
+      if (this.mode !== "ultima") {
+        f.resp -= dt;
+        if (f.resp <= 0) {
+          Object.assign(f, { alive: true, hp: f.maxHp, x: f.sx, y: f.sy, px: f.sx, py: f.sy, ammo: 3, inv: 2, combat: 9, vx: 0, vy: 0 });
+          f.ai.path = null;
+          this.ev.push({ e: "spawn", id: f.id, x: f.x, y: f.y });
+        }
+      }
+      return;
+    }
+    f.sc = Math.min(1, f.sc + dt * (f.dummy ? 0 : this.mode === "treino" ? 0.2 : f.boss ? 0.07 : 66 / f.h.superCost) * (this.moon ? 2 : 1));
+    for (const k of ["preso", "gig", "sumi", "raiva", "dance", "lig", "rez", "armor", "conf", "stun", "slowT", "haste", "reveal", "inv", "dodge", "dodgeT", "shootT", "face"]) if (f[k] > 0) f[k] -= dt;
+    if (f.inf) {
+      f.ammo = 3;
+      f.sc = 1;
+    }
+    f.combat += dt;
+    if (f.h.atk.one) {
+      if (f.ammo > 1) f.ammo = 1;
+      if (f.ammo < 1 && f.shootT <= 0 && !this.ps.some((p) => p.src === f && p.boomer)) f.ammo = 1;
+    } else if (f.ammo < 3 && f.shootT <= 0) f.ammo = Math.min(3, f.ammo + dt * (this.fart > 0 ? 2 : 1) / f.h.reload * (f.pat === "cheia" ? 1.15 : 1));
+    this.mech(f, dt);
+    if (f.combat > (f.pat === "mel" ? 3 : 4.5) && f.hp < f.maxHp) {
+      f.regT = (f.regT || 0) + dt;
+      if (f.regT > 0.9) {
+        f.regT = 0;
+        this.heal(f, f.maxHp * 0.09);
+      }
+    }
+    if (f.burn) {
+      const b = f.burn;
+      b.t -= dt;
+      b.n -= dt;
+      if (b.n <= 0) {
+        b.n += 0.4;
+        this.hurt(f, b.d, b.src, { dot: true });
+        if (!f.alive) return;
+      }
+      if (b.t <= 0) f.burn = null;
+    }
+    if (f.ven) {
+      const b = f.ven;
+      b.t -= dt;
+      b.n -= dt;
+      if (b.n <= 0) {
+        b.n += 0.6;
+        this.hurt(f, b.d, b.src, { dot: true });
+        if (!f.alive) return;
+      }
+      if (b.t <= 0) f.ven = null;
+    }
+    let c = f.human ? f.ctl ? f.rin : inp : f.dummy ? this.dumb(f) : this.think(f, dt);
+    if (f.boss) this.bossy(f, dt);
+    if (f.cas || f.eng) c = null;
+    const aim = c?.aim;
+    if (f.charm) {
+      const q = f.charm;
+      q.t -= dt;
+      if (q.t <= 0 || !q.src.alive) f.charm = null;
+      else {
+        const dx = q.src.x - f.x, dy = q.src.y - f.y, d = hyp(dx, dy) || 1;
+        c = d > 1.2 ? { mx: dx / d * 0.85, my: dy / d * 0.85 } : { mx: 0, my: 0 };
+      }
+    }
+    let mx = c?.mx || 0, my = c?.my || 0;
+    if (f.conf > 0) {
+      mx = -mx;
+      my = -my;
+    }
+    {
+      const l = hyp(mx, my);
+      if (l > 1) {
+        mx /= l;
+        my /= l;
+      }
+      const q = Math.min(1, dt * ACC[f.h.w]);
+      f.ix = (f.ix || 0) + (mx - (f.ix || 0)) * q;
+      f.iy = (f.iy || 0) + (my - (f.iy || 0)) * q;
+      gallop(f, mx, my, dt);
+      mx = f.ix;
+      my = f.iy;
+    }
+    const ml = hyp(mx, my);
+    if (c?.deus) {
+      if (f.dz === 1) f.dq = true;
+      if (f.ctl) c.deus = null;
+    }
+    if (c && f.stun <= 0 && !f.air) {
+      if (c.dodge != null && this.dodge(f, c.dodge) && f.ctl) c.dodge = null;
+      if (c.sup && this.super(f, c.sup.ang, c.sup.dist) && f.ctl) c.sup = null;
+      if (c.fire && this.attack(f, c.fire.ang, c.fire.dist) && f.ctl) c.fire = null;
+    }
+    for (let i = 0; i < f.q.length; i++) {
+      const q = f.q[i];
+      q.t -= dt;
+      if (q.t <= 0) {
+        this.shot(f, q.ang, q.s);
+        f.q.splice(i--, 1);
+      }
+    }
+    if (f.wind) {
+      f.wind.t -= dt;
+      if (f.wind.t <= 0) {
+        const a = f.h.atk, g = f.wind.ang, bt = f.wind.m || 1, al = f.gig > 0 ? 1.35 : 1;
+        f.wind = null;
+        this.ev.push({ e: "claw", x: f.x, y: f.y, ang: g, r: a.range * al, arc: a.arc, id: f.id });
+        if (this.ball) {
+          const B = this.ball, d = hyp(B.x - f.x, B.y - f.y);
+          if (d < a.range + 0.5 && Math.abs(adiff(Math.atan2(B.y - f.y, B.x - f.x), g)) < a.arc / 2 + 0.2) this.kick(g, 9, f);
+        }
+        for (const t of [...this.alvos(f)]) {
+          const d = hyp(t.x - f.x, t.y - f.y);
+          if (d < a.range * al * (f.boss ? 1.5 : 1) + t.r && (d < 0.7 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), g)) < a.arc / 2 + 0.15) && this.los(f.x, f.y, t.x, t.y)) this.hurt(t, a.dmg * bt * this.mul(f), f, { knock: a.kb ?? 2.5, ka: g, ven: a.ven ? a.ven * this.mul(f) : 0, stack: a.stack });
+        }
+      }
+    }
+    if (f.jet) this.flame(f, dt, aim);
+    const ox = f.x, oy = f.y;
+    let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? 0.62 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.15 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1);
+    if (f.leap) {
+      const l = f.leap;
+      l.t += dt;
+      const k = Math.min(1, l.t / l.T);
+      f.x = l.x0 + (l.x1 - l.x0) * k;
+      f.y = l.y0 + (l.y1 - l.y0) * k;
+      if (k >= 1 && l.by) {
+        const s = l.s;
+        f.leap = null;
+        this.ev.push({ e: "boom", x: f.x, y: f.y, r: s.r, c: "quake" });
+        this.push(f);
+        for (const t of [...this.foes(l.by.team)]) if (t === f || hyp(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.fall * l.m * (t === f ? 1 : 0.75), l.by, { sup: true, stun: t === f ? s.stun : 0.3 });
+      } else if (k >= 1) {
+        const s = f.leap.s || f.h.sup;
+        f.leap = null;
+        if (s.moons) this.moons(f, s.moons, f.h.atk);
+        this.brk(f.x, f.y, s.r * 0.8);
+        this.ev.push({ e: "boom", x: f.x, y: f.y, r: s.r, c: "quake" });
+        for (const t of this.foes(f.team)) {
+          const d = hyp(t.x - f.x, t.y - f.y);
+          if (d < s.r + t.r) this.hurt(t, s.dmg * this.mul(f), f, { sup: true, stun: s.stun, knock: 4, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+        }
+        this.push(f);
+      }
+    } else if (f.dash) {
+      const d = f.dash;
+      d.t -= dt;
+      f.x += d.vx * dt;
+      f.y += d.vy * dt;
+      if (d.breaks) this.brk(f.x + d.vx * dt * 2, f.y + d.vy * dt * 2, 0.55);
+      this.push(f);
+      d.trail -= dt;
+      if (d.trail <= 0 && !d.nt) {
+        d.trail = 0.07;
+        this.zones.push({ id: UID++, kind: "trail", x: f.x, y: f.y, r: 0.7, team: f.team, src: f, left: 1.8, t: 1.8, n: 0.3, dmg: (d.tr || 330) * this.mul(f), sup: true });
+      }
+      for (const t of this.foes(f.team)) if (!d.hit.has(t.id) && hyp(t.x - f.x, t.y - f.y) < 1.05) {
+        d.hit.add(t.id);
+        this.hurt(t, d.dmg, f, { sup: true, knock: d.knock, stun: d.stun, ka: d.ang + (this.r() < 0.5 ? 0.5 : -0.5) });
+      }
+      if (d.car) {
+        for (const t of this.foes(f.team, 1)) if (t.type === "f" && d.hit.has(t.id) && !t.boss && t.alive && !d.car.includes(t) && !(t.inv > 0) && !(t.dodgeT > 0)) d.car.push(t);
+        const cx = Math.cos(d.ang), cy = Math.sin(d.ang);
+        for (const t of d.car) if (t.alive && !t.leap && !t.eng) {
+          const px = t.x, py = t.y;
+          let dx = f.x + cx * 0.95 - t.x, dy = f.y + cy * 0.95 - t.y;
+          const q = hyp(dx, dy);
+          if (q > 0.5) {
+            dx *= 0.5 / q;
+            dy *= 0.5 / q;
+          }
+          t.x += dx;
+          t.y += dy;
+          t.stun = Math.max(t.stun, 0.12);
+          this.push(t);
+          if (this.wall(t.x, t.y)) {
+            t.x = px;
+            t.y = py;
+          }
+        }
+        if (hyp(f.x - ox, f.y - oy) < hyp(d.vx, d.vy) * dt * 0.35 && d.t > 0.03) {
+          d.t = 0;
+          d.bateu = 1;
+          this.ev.push({ e: "thud", x: f.x, y: f.y, id: f.id });
+        }
+        if (d.t <= 0) {
+          this.ev.push({ e: "launch", x: f.x + cx, y: f.y + cy, r: 1.5, id: f.id });
+          for (const t of d.car) if (t.alive && !(t.inv > 0) && !t.eng) {
+            this.hurt(t, 120 * d.m, f, { sup: true });
+            if (t.alive) {
+              Object.assign(t, { jet: null, wind: null, spin: null, charm: null, dash: null, boca: null, whirl: 0, q: [], kx: cx * 9, ky: cy * 9 });
+              t.air = { t: 0, T: d.s.up, src: f, d: d.s.fall * d.m * (d.bateu ? 1.25 : 1), s: d.s.stun };
+            }
+          }
+        }
+      }
+      if (d.t <= 0) f.dash = null;
+    } else if (f.dodgeT > 0) {
+      f.x += f.dvx * dt;
+      f.y += f.dvy * dt;
+      this.push(f, f.h.swim);
+    } else if (f.stun <= 0 && !f.air) {
+      if (f.whirl > 0) {
+        f.whirl -= dt;
+        sp *= 1.7;
+        f.wt -= dt;
+        const s = f.h.sup;
+        for (const t of this.foes(f.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0) {
+          const dx = f.x - t.x, dy = f.y - t.y, d = hyp(dx, dy);
+          if (d < s.r + 1 && d > 0.6) {
+            t.x += dx / d * 2.4 * dt;
+            t.y += dy / d * 2.4 * dt;
+            this.push(t, t.h.swim);
+          }
+        }
+        if (f.wt <= 0) {
+          f.wt = 0.25;
+          for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < s.r + t.r) {
+            if (s.steal && t.type === "f" && !t.boss && t.ammo > 0) {
+              const k = Math.min(t.ammo, s.steal);
+              t.ammo -= k;
+              f.ammo = Math.min(3, f.ammo + k);
+            }
+            this.hurt(t, s.dmg * this.mul(f), f, { sup: true, knock: 1.5, ka: Math.atan2(t.y - f.y, t.x - f.x) + 1.4 });
+          }
+        }
+        if (f.whirl <= 0 && !f.h.swim && this.tile(f.x, f.y) === 3) [f.x, f.y] = this.free(f.x, f.y);
+      }
+      f.x += mx * sp * dt;
+      f.y += my * sp * dt;
+      if (ml > 0.1 && f.face <= 0 && !f.jet) f.ang += adiff(Math.atan2(my, mx), f.ang) * Math.min(1, dt * 8);
+    }
+    if (f.kx || f.ky) {
+      f.x += f.kx * dt;
+      f.y += f.ky * dt;
+      const k = Math.exp(-7 * dt);
+      f.kx *= k;
+      f.ky *= k;
+      if (hyp(f.kx, f.ky) < 0.1) f.kx = f.ky = 0;
+    }
+    if (!f.leap && !f.eng) {
+      if (hyp(f.x - ox, f.y - oy) > 0.35) {
+        const m = hyp(f.x - ox, f.y - oy);
+        f.x = ox + (f.x - ox) / m * 0.35;
+        f.y = oy + (f.y - oy) / m * 0.35;
+      }
+      this.push(f, f.whirl > 0 || f.h.swim);
+    }
+    f.vx = (f.x - ox) / dt;
+    f.vy = (f.y - oy) / dt;
+    f.mv = hyp(f.vx, f.vy);
+    if (f.gal > 0 && f.mv < f.h.speed * SPD * 0.8 && !f.dash) {
+      f.gal = 0;
+      f.ga = null;
+    }
+    f.bush = this.tile(f.x, f.y) === 4 && !f.leap && !f.h.fly;
+    for (const it of this.items) if (it.age > 0.45 && !it.got && !f.leap && hyp(it.x - f.x, it.y - f.y) < 0.95) {
+      if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && f.hp >= f.maxHp) continue;
+      it.got = f;
+      if (it.k === "luz") f.carry++;
+      else if (it.k === "caju") this.heal(f, f.maxHp * 0.4, f);
+      else {
+        f.power++;
+        const m = f.hpBase * 0.1;
+        f.maxHp += m;
+        f.hp += m;
+      }
+      this.ev.push({ e: "pick", k: it.k, x: it.x, y: it.y, id: f.id });
+    }
+    if (this.lamp && f.carry) {
+      const l = this.lamp[f.team];
+      if (hyp(l.x - f.x, l.y - f.y) < 2.1) {
+        f.depT -= dt;
+        if (f.depT <= 0) {
+          f.depT = 0.16;
+          f.carry--;
+          f.st.dep++;
+          this.score[f.team]++;
+          this.ev.push({ e: "dep", x: f.x, y: f.y, lx: l.x, ly: l.y, team: f.team, id: f.id });
+        }
+      }
+    }
+  }
+  // a boca da barriga: mastiga, depois cospe para onde ele está virado
+  mastiga(f, dt) {
+    const z = f.boca, v = z.v, s = z.s;
+    if (!v.alive || v.eng !== z) {
+      f.boca = null;
+      return;
+    }
+    v.x = v.px = f.x;
+    v.y = v.py = f.y;
+    v.stun = Math.max(v.stun, 0.15);
+    v.reveal = 0.3;
+    f.combat = 0;
+    z.t -= dt;
+    z.n -= dt;
+    if (z.n <= 0) {
+      z.n += 0.4;
+      this.hurt(v, s.dmg * z.m, f, { sup: true, dot: true });
+      if (!v.alive || v.eng !== z) {
+        f.boca = null;
+        return;
+      }
+    }
+    if (z.t <= 0) {
+      f.boca = null;
+      v.eng = null;
+      let d = s.far;
+      while (d > 1 && this.solid(f.x + Math.cos(f.ang) * d, f.y + Math.sin(f.ang) * d)) d -= 0.5;
+      const [x, y] = this.free(clamp(f.x + Math.cos(f.ang) * d, 0.6, this.W - 0.6), clamp(f.y + Math.sin(f.ang) * d, 0.6, this.H - 0.6));
+      v.stun = 0;
+      v.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: 0.5, by: f, s, m: z.m };
+      f.face = 0.5;
+      this.ev.push({ e: "cospe", x: f.x, y: f.y, ang: f.ang, id: f.id });
+    }
+  }
+  mech(f, dt) {
+    const k = f.key;
+    if (f.boca) this.mastiga(f, dt);
+    if (f.rast > 0) {
+      f.rast -= dt;
+      f.rt -= dt;
+      const z = f.h.sup.zone;
+      if (f.rt <= 0 && z && f.mv > 0.5) {
+        f.rt = 0.27;
+        this.zone_(f, f.x, f.y, z);
+        const n = this.zones.at(-1);
+        n.n = 0.2;
+        n.a = Math.atan2(f.vy, f.vx) + Math.PI;
+      }
+    }
+    if (this.moon && (f.h.form || k) === "eclipse" && f.dz == null) {
+      this.ecl ||= this.qualEcl();
+      f.dz = 1;
+    }
+    if (f.dq && this.deus(f)) f.dq = false;
+    if (this.moon && (k === "lobis" || k === "lobo") && !f.leap) {
+      setForm(f, "lobocheia");
+      f.form = 1e6;
+      f.ammo = 3;
+      f.inv = Math.max(f.inv, 1.6);
+      this.ev.push({ e: "form", id: f.id, k: "lobocheia", x: f.x, y: f.y });
+    }
+    if (f.kazo) {
+      const z = f.kazo;
+      z.t -= dt;
+      z.n -= dt;
+      if (z.n <= 0) {
+        z.n += 1;
+        this.hurt(f, z.d, z.src, { dot: true, sup: true });
+        if (!f.alive) return;
+      }
+      if (z.t <= 0) f.kazo = null;
+    }
+    if (f.h.fly && !f.leap && this.wall(f.x, f.y)) {
+      f.ow = (f.ow || 0) + dt;
+      if (f.ow > 0.9) {
+        f.ow = 0;
+        [f.x, f.y] = this.free(f.x, f.y);
+      }
+    } else f.ow = 0;
+    if (f.h.aura) {
+      f.au = (f.au || 0) + dt;
+      if (f.au > 0.6) {
+        f.au = 0;
+        for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < 3.6) this.heal(g, g.maxHp * f.h.aura, f);
+      }
+    }
+    if (k === "iara" && this.tile(f.x, f.y) === 3) {
+      f.haste = Math.max(f.haste, 0.12);
+    }
+    if (k === "curupira") f.amb = f.bush && f.face <= 0 ? Math.min(1, (f.amb || 0) + dt) : 0;
+    if (f.form > 0) {
+      f.form -= dt;
+      if (f.form <= 0 && !f.h.perm && !f.dash && !f.jet && !f.leap && !(f.whirl > 0)) {
+        clr(f);
+        f.sc = 0.35;
+        if (this.wall(f.x, f.y)) [f.x, f.y] = this.free(f.x, f.y);
+        this.ev.push({ e: "form", id: f.id, k: f.key, x: f.x, y: f.y });
+      } else if (f.form <= 0) f.form = 0.01;
+    }
+    if (f.air) {
+      const a = f.air;
+      a.t += dt;
+      f.vx = f.vy = 0;
+      if (a.t >= a.T) {
+        f.air = null;
+        f.stun = Math.max(f.stun, a.s);
+        f.reveal = Math.max(f.reveal, a.s);
+        this.ev.push({ e: "thud", x: f.x, y: f.y, id: f.id });
+        this.hurt(f, a.d, a.src, { sup: true });
+      }
+    }
+    if (f.spin) {
+      const q = f.spin, s = f.h.sup, m = this.mul(f);
+      q.t -= dt;
+      f.reveal = 0.4;
+      f.combat = 0;
+      if (q.t <= 0 || !f.alive) {
+        f.spin = null;
+        return;
+      }
+      const u = 1 - q.t / s.T, R2 = 1.3 + (s.r - 1.3) * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.5);
+      q.R = R2;
+      for (const p of this.ps) if (p.team !== f.team && !p.sup && !p.dead && hyp(p.x - f.x, p.y - f.y) < R2) {
+        p.dead = true;
+        this.ev.push({ e: "puff", x: p.x, y: p.y, art: p.art });
+      }
+      q.n -= dt;
+      if (q.n <= 0) {
+        q.n += 0.3;
+        for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < R2 + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 1.2, ka: Math.atan2(t.y - f.y, t.x - f.x) + 1.3 });
+        for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < R2 + 0.6) this.heal(g, s.heal * m, f);
+        if (this.ball && hyp(this.ball.x - f.x, this.ball.y - f.y) < R2) this.kick(Math.atan2(this.ball.y - f.y, this.ball.x - f.x), 4, f);
+      }
+    }
+  }
+  flame(f, dt, aim) {
+    const j = f.jet, s = f.h.sup.kind === "caos" ? { range: 6.4, arc: 0.75, dmg: 300, burn: 0 } : f.h.sup, R2 = s.range * (f.boss ? 1.35 : 1);
+    j.t -= dt;
+    if (j.t <= 0) {
+      f.jet = null;
+      return;
+    }
+    f.reveal = Math.max(f.reveal, 0.3);
+    f.combat = 0;
+    let a = aim;
+    if (a == null) {
+      let bd = R2 + 2;
+      for (const t of this.foes(f.team)) {
+        if (t.type === "f" && !this.visible(t, f.team)) continue;
+        const d = hyp(t.x - f.x, t.y - f.y);
+        if (d < bd) {
+          bd = d;
+          a = Math.atan2(t.y - f.y, t.x - f.x);
+        }
+      }
+    }
+    if (a != null) f.ang += clamp(adiff(a, f.ang), -3.6 * dt, 3.6 * dt);
+    j.n -= dt;
+    j.e -= dt;
+    if (j.n <= 0) {
+      j.n += 0.2;
+      const hit = (t) => {
+        const d = hyp(t.x - f.x, t.y - f.y);
+        return d < R2 + t.r && (d < 0.9 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), f.ang)) < s.arc / 2 + 0.1) && this.los(f.x, f.y, t.x, t.y);
+      };
+      for (const t of this.foes(f.team)) if (hit(t)) this.hurt(t, s.dmg * this.mul(f), f, { sup: true, burn: s.burn * this.mul(f) });
+      if (this.ball && hit(this.ball)) this.kick(f.ang, 2.5, f);
+    }
+    if (j.e <= 0) {
+      j.e = 0.55;
+      let d = R2 * 0.7;
+      while (d > 1 && !this.los(f.x, f.y, f.x + Math.cos(f.ang) * d, f.y + Math.sin(f.ang) * d)) d -= 0.5;
+      this.zones.push({ id: UID++, kind: "ember", x: f.x + Math.cos(f.ang) * d, y: f.y + Math.sin(f.ang) * d, r: 1.25, team: f.team, src: f, left: 2.4, t: 2.4, n: 0.3, dmg: 210 * this.mul(f), sup: true });
+    }
+  }
+  projectiles(dt) {
+    for (const p of this.ps) {
+      if (p.dead) continue;
+      if (p.cob != null) {
+        p.trT -= dt;
+        p.ct = (p.ct || 0) + dt;
+        const v = hyp(p.vx, p.vy), a = Math.atan2(p.vy, p.vx) + Math.cos(p.ct * 9) * 2.6 * dt;
+        p.vx = Math.cos(a) * v;
+        p.vy = Math.sin(a) * v;
+        if (p.trT <= 0) {
+          p.trT = 0.11;
+          this.zones.push({ id: UID++, kind: "trail", x: p.x, y: p.y, r: 0.75, team: p.team, src: p.src, left: 2.6, t: 2.6, n: 0.25, dmg: p.tr, sup: true });
+        }
+      }
+      if (p.seek != null && !p.back) {
+        if (this.baile(p, dt)) continue;
+      }
+      if (p.back) {
+        const s = p.src;
+        const d = hyp(s.x - p.x, s.y - p.y);
+        if (d < 0.5 || !s.alive) {
+          p.dead = true;
+          if (s.h?.atk.one && s.alive) {
+            s.ammo = 1;
+            s.haste = Math.max(s.haste, 0.9);
+            this.ev.push({ e: "catch", x: s.x, y: s.y, id: s.id });
+          }
+          continue;
+        }
+        const v = p.src.pat === "cheia" ? 14 : 11.5;
+        p.vx = (s.x - p.x) / d * v;
+        p.vy = (s.y - p.y) / d * v;
+      }
+      const L2 = hyp(p.vx, p.vy) * dt;
+      p.go += L2;
+      p.left -= L2;
+      const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
+      if (p.breaks) this.brk(nx, ny, 0.55);
+      else if (!p.back && this.wall(nx, ny)) {
+        if (p.bounce > 0) {
+          p.bounce--;
+          const bx = this.wall(nx, p.y), by = this.wall(p.x, ny);
+          if (bx || !by) p.vx *= -1;
+          if (by || !bx) p.vy *= -1;
+          p.left = Math.max(p.left, p.cob != null ? 2.5 : 3.5);
+          this.ev.push({ e: "bnc", x: p.x, y: p.y });
+          p.hit.clear();
+          continue;
+        }
+        if (p.boomer) {
+          p.back = true;
+          p.hit.clear();
+          continue;
+        }
+        p.dead = true;
+        this.ev.push({ e: "puff", x: p.x, y: p.y, art: p.art });
+        continue;
+      }
+      p.x = nx;
+      p.y = ny;
+      if (this.ball && !p.hit.has("b") && hyp(this.ball.x - p.x, this.ball.y - p.y) < this.ball.r + p.r) {
+        p.hit.add("b");
+        this.kick(Math.atan2(p.vy, p.vx), p.sup ? 14 : 11 / (p.src.h?.atk.n > 1 && p.src.h.atk.kind !== "shot" ? 1.9 : 1), p.src);
+        if (!p.pierce) {
+          p.dead = true;
+          continue;
+        }
+      }
+      for (const t of this.foes(p.team)) {
+        if (p.hit.has(t.id) || hyp(t.x - p.x, t.y - p.y) > t.r + p.r + 0.05) continue;
+        p.hit.add(t.id);
+        const d = p.dmg * (p.far ? 1 + (p.far - 1) * Math.min(1, p.go / p.range) : 1);
+        this.hurt(t, d, p.src, { pj: true, sup: p.sup, burn: p.burn, ven: p.ven, knock: p.knock, stun: p.stun, ka: Math.atan2(p.vy, p.vx) });
+        if (p.charm && t.type === "f" && t.alive && !(t.inv > 0) && !(t.dodgeT > 0)) {
+          t.charm = { t: p.charm * (t.boss ? 0.3 : 1), src: p.src };
+          t.jet = t.wind = t.boca = null;
+          t.whirl = 0;
+          t.q = [];
+          t.reveal = p.charm;
+          this.ev.push({ e: "song", x: t.x, y: t.y, r: 1.8 });
+        }
+        if (!p.pierce) {
+          p.dead = true;
+          break;
+        }
+      }
+      if (p.heal && !p.dead) {
+        for (const g of this.fs) if (g.alive && g !== p.src && g.team === p.team && !p.hit.has(g.id) && hyp(g.x - p.x, g.y - p.y) < 0.9) {
+          p.hit.add(g.id);
+          this.heal(g, p.heal, p.src);
+        }
+      }
+      if (p.left <= 0 && !p.back && !p.dead) {
+        if (p.boomer) {
+          p.back = true;
+          p.hit.clear();
+        } else {
+          p.dead = true;
+          this.ev.push({ e: "fade", x: p.x, y: p.y, art: p.art });
+        }
+      }
+    }
+    this.ps = this.ps.filter((p) => !p.dead);
+    for (const l of this.lobs) {
+      l.t += dt;
+      if (l.t < l.T) continue;
+      l.dead = true;
+      if (l.zone) {
+        this.zone_(l.src, l.x1, l.y1, l.zone);
+        this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "water" });
+        continue;
+      }
+      this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
+      this.blast(l.x1, l.y1, l.r + 0.4, 9, l.src);
+      for (const t of this.foes(l.team)) {
+        const d = hyp(t.x - l.x1, t.y - l.y1);
+        if (d < l.r + t.r * 0.6 && t.type === "f" && !t.boss && l.art === "jaca") {
+          t.slow = 0.35;
+          t.slowT = 1.5;
+        }
+        if (d < l.r + t.r * 0.6) this.hurt(t, l.dmg, l.src, { pj: true, sup: l.sup, knock: 3, ka: Math.atan2(t.y - l.y1, t.x - l.x1) });
+      }
+    }
+    this.lobs = this.lobs.filter((l) => !l.dead);
+    for (const z of this.zones) {
+      z.left -= dt;
+      z.n -= dt;
+      if (z.follow) {
+        if (!z.src.alive) z.left = 0;
+        z.x = z.src.x;
+        z.y = z.src.y;
+      }
+      if (z.pull) {
+        for (const t of this.foes(z.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0) {
+          const dx = z.x - t.x, dy = z.y - t.y, d = hyp(dx, dy);
+          if (d < z.r + 0.3 && d > 0.2) {
+            t.x += dx / d * z.pull * dt;
+            t.y += dy / d * z.pull * dt;
+            this.push(t, t.h.swim);
+            t.slow = z.slow;
+            t.slowT = 0.2;
+          }
+        }
+      }
+      if (z.slow && !z.pull || z.conf) {
+        for (const t of this.foes(z.team, 1)) if (t.type === "f" && t.inv <= 0 && hyp(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
+          if (z.slow) {
+            t.slow = z.slow;
+            t.slowT = 0.25;
+          }
+          if (z.conf && !t.boss) t.conf = z.conf;
+        }
+      }
+      if (z.n <= 0) {
+        z.n += 0.5;
+        for (const t of this.foes(z.team)) if (hyp(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) this.hurt(t, z.dmg, z.src, { sup: true, dot: z.kind === "trail" || z.kind === "ember" });
+        if (z.heal) {
+          for (const g of this.fs) if (g !== z.src && g.alive && g.team === z.team && hyp(g.x - z.x, g.y - z.y) < z.r) this.heal(g, z.heal, z.src);
+        }
+      }
+    }
+    this.zones = this.zones.filter((z) => z.left > 0);
+    for (const t of this.totems) if (t.mk) {
+      t.cd -= dt;
+      t.life -= dt;
+      if (t.life <= 0 || !t.alive) {
+        t.alive = false;
+        this.ev.push({ e: "fade", x: t.x, y: t.y, art: "lua" });
+        continue;
+      }
+      let b = null, bd = 10;
+      for (const e of this.foes(t.team, 1)) {
+        const d2 = hyp(e.x - t.x, e.y - t.y);
+        if (d2 < bd && this.visible(e, t.team)) {
+          bd = d2;
+          b = e;
+        }
+      }
+      const q = b || t.owner, d = hyp(q.x - t.x, q.y - t.y) || 1;
+      t.ang = Math.atan2(q.y - t.y, q.x - t.x);
+      if (d > (b ? 1.25 : 2.2)) {
+        const v = 4.3 * SPD * dt, nx = t.x + (q.x - t.x) / d * v, ny = t.y + (q.y - t.y) / d * v;
+        if (!this.wall(nx, t.y)) t.x = nx;
+        if (!this.wall(t.x, ny)) t.y = ny;
+      } else if (b && t.cd <= 0) {
+        t.cd = 0.75;
+        this.ev.push({ e: "claw", x: t.x, y: t.y, ang: t.ang, r: 1.6, arc: 1.2 });
+        this.hurt(b, t.dmg, t, { knock: 1, ka: t.ang, sup: true });
+      }
+    }
+    for (const t of this.totems) if (t.cas) {
+      if (!t.pr.alive || t.pr.cas !== t) {
+        t.alive = false;
+        continue;
+      }
+      t.pr.preso = 0.2;
+      t.pr.reveal = Math.max(t.pr.reveal, 0.2);
+      t.hp -= t.g * dt;
+      if (t.hp <= 0) this.estoura(t);
+    }
+    for (const t of this.totems) {
+      if (t.mk || t.cas) continue;
+      t.cd -= dt;
+      t.hp -= t.maxHp * dt / 22;
+      if (t.hp <= 0) t.alive = false;
+      if (t.cd <= 0 && t.alive) {
+        let b = null, bd = t.reach;
+        for (const e of this.foes(t.team, 1)) {
+          const d = hyp(e.x - t.x, e.y - t.y);
+          if (d < bd && this.visible(e, t.team) && this.los(t.x, t.y, e.x, e.y)) {
+            bd = d;
+            b = e;
+          }
+        }
+        if (b) {
+          t.cd = t.rate;
+          t.ang = Math.atan2(b.y - t.y, b.x - t.x);
+          this.shot(t, t.ang, { speed: 13, range: t.reach + 1, dmg: t.dmg, r: 0.2, art: "seed" });
+          this.ev.push({ e: "tot", x: t.x, y: t.y });
+        }
+      }
+    }
+    this.totems = this.totems.filter((t) => t.alive);
+    this.crates = this.crates.filter((c) => c.alive);
+  }
+  // o chapéu do baile escolhe sozinho a próxima pessoa
+  baile(p, dt) {
+    const f = p.src;
+    p.sT -= dt;
+    p.wt -= dt;
+    if (p.seek <= 0 || p.sT <= 0 || !f.alive) {
+      p.seek = null;
+      p.back = true;
+      p.hit.clear();
+      return false;
+    }
+    let b = null, bd = 8.5;
+    const ver = (t, k) => {
+      if (t === p.lt && p.wt > 0) return;
+      const d = hyp(t.x - p.x, t.y - p.y) + k + (t === p.lt ? 4 : 0);
+      if (d < bd) {
+        bd = d;
+        b = t;
+      }
+    };
+    for (const t of this.foes(p.team, 1)) if (!(t.inv > 0)) ver(t, 0);
+    for (const g of this.fs) if (g !== f && g.alive && g.team === p.team && g.hp < g.maxHp * 0.95 && !g.eng) ver(g, g.hp < g.maxHp * 0.5 ? -2 : 1);
+    if (b) {
+      const a = Math.atan2(p.vy, p.vx), q = clamp(adiff(Math.atan2(b.y - p.y, b.x - p.x), a), -11 * dt, 11 * dt);
+      p.vx = Math.cos(a + q) * p.sv;
+      p.vy = Math.sin(a + q) * p.sv;
+    }
+    p.x = clamp(p.x + p.vx * dt, 0.3, this.W - 0.3);
+    p.y = clamp(p.y + p.vy * dt, 0.3, this.H - 0.3);
+    p.go += p.sv * dt;
+    if (!b && p.go > p.range) {
+      p.seek = 0;
+      return true;
+    }
+    if (b && hyp(b.x - p.x, b.y - p.y) < b.r + p.r) {
+      p.lt = b;
+      p.wt = 0.45;
+      p.seek--;
+      if (b.team === p.team) this.heal(b, p.heal, f);
+      else this.hurt(b, p.dmg, f, { pj: true, sup: true, knock: 1.2, ka: Math.atan2(p.vy, p.vx) });
+      this.ev.push({ e: "bnc", x: p.x, y: p.y });
+    }
+    return true;
+  }
+  kick(a, v, f) {
+    const b = this.ball;
+    b.vx = b.vx * 0.4 + Math.cos(a) * v;
+    b.vy = b.vy * 0.4 + Math.sin(a) * v;
+    if (f) b.last = f.owner || f;
+    this.ev.push({ e: "kick", x: b.x, y: b.y, v });
+  }
+  blast(x, y, r, v, f) {
+    const b = this.ball;
+    if (b && hyp(b.x - x, b.y - y) < r + 0.3) this.kick(Math.atan2(b.y - y, b.x - x), v, f);
+  }
+  dumb(f) {
+    const k = Math.sin(this.time * 1.1 + f.i * 2);
+    return f.i % 2 ? { mx: 0, my: k > 0 ? 0.55 : -0.55 } : { mx: 0, my: 0 };
+  }
+  bossy(f, dt) {
+    if (f.stun <= 0 && !f.leap) this.brk(f.x, f.y, 1.05);
+    f.stomp -= dt;
+    if (f.stomp <= 0) {
+      f.stomp = f.hp < f.maxHp * 0.4 ? 4.2 : 6;
+      f.face = 0.5;
+      for (const t of this.fs) if (t.alive && t.team !== f.team) for (let i = 0; i < 2; i++) {
+        const a = this.r() * TAU, d = i ? 1.2 + this.r() * 1.8 : 0;
+        this.lobs.push({ id: UID++, x0: f.x, y0: f.y, x1: clamp(t.x + Math.cos(a) * d, 0.5, this.W - 0.5), y1: clamp(t.y + Math.sin(a) * d, 0.5, this.H - 0.5), t: 0, T: 1.5 + i * 0.3, team: f.team, src: f, r: 1.6, dmg: 1150, art: "rocha" });
+      }
+    }
+  }
+  football(dt) {
+    const b = this.ball;
+    b.px = b.x;
+    b.py = b.y;
+    for (const f of this.fs) if (f.alive && !f.leap) {
+      const dx = b.x - f.x, dy = b.y - f.y, d = hyp(dx, dy) || 1;
+      if (d < f.r + b.r) {
+        const ux = dx / d, uy = dy / d, v2 = f.dash ? 13 : f.whirl > 0 || f.dodgeT > 0 ? 8 : Math.max(1.5, (f.mv || 0) * 1.7), c = b.vx * ux + b.vy * uy;
+        b.x = f.x + ux * (f.r + b.r);
+        b.y = f.y + uy * (f.r + b.r);
+        if (c < v2) {
+          b.vx += ux * (v2 - c);
+          b.vy += uy * (v2 - c);
+        }
+        b.last = f;
+      }
+    }
+    const k = Math.exp(-0.5 * dt);
+    b.vx *= k;
+    b.vy *= k;
+    const v = hyp(b.vx, b.vy);
+    if (v > 16) {
+      b.vx *= 16 / v;
+      b.vy *= 16 / v;
+    }
+    if (b.y < 3.5) b.vy += (3.5 - b.y) * 3 * dt;
+    if (b.y > this.H - 3.5) b.vy -= (b.y - this.H + 3.5) * 3 * dt;
+    {
+      const L2 = b.vx > 1 ? this.W - b.x : b.vx < -1 ? b.x : 99;
+      if (L2 < 9) b.vy += ((this.H / 2 - b.y) * 1.1 - b.vy * 0.5) * dt * 2.2;
+    }
+    const mouth = Math.abs(b.y - this.H / 2) < 3.5;
+    for (const ax of [0, 1]) {
+      const ox = b.x, oy = b.y;
+      if (ax) b.y += b.vy * dt;
+      else b.x += b.vx * dt;
+      let hit = false;
+      for (const [c, s] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.wall(b.x + c * b.r * 0.9, b.y + s * b.r * 0.9) && !(b.x < 1.2 || b.x > this.W - 1.2) && b.y > b.r && b.y < this.H - b.r) hit = true;
+      if (hit) {
+        b.x = ox;
+        b.y = oy;
+        if (ax) b.vy *= -0.75;
+        else b.vx *= -0.75;
+      }
+    }
+    if (b.y < b.r) {
+      b.y = b.r;
+      b.vy = Math.abs(b.vy) * 0.8 + 0.8;
+    }
+    if (b.y > this.H - b.r) {
+      b.y = this.H - b.r;
+      b.vy = -Math.abs(b.vy) * 0.8 - 0.8;
+    }
+    if (!mouth) {
+      if (b.x < b.r) {
+        b.x = b.r;
+        b.vx = Math.abs(b.vx) * 0.8 + 0.8;
+      }
+      if (b.x > this.W - b.r) {
+        b.x = this.W - b.r;
+        b.vx = -Math.abs(b.vx) * 0.8 - 0.8;
+      }
+    } else if (b.x < 0.35 || b.x > this.W - 0.35) {
+      const t = b.x < 1 ? 1 : 0;
+      this.score[t]++;
+      const g = b.last && b.last.team === t ? b.last : null;
+      if (g) g.st.gol = (g.st.gol || 0) + 1;
+      this.ev.push({ e: "gol", team: t, id: g?.id, x: b.x, y: b.y });
+      if (this.score[t] >= this.M.goal) return this.end(t);
+      Object.assign(b, { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, last: null });
+      this.ps = [];
+      this.lobs = [];
+      this.zones = [];
+      for (const f of this.fs) {
+        clr(f);
+        Object.assign(f, { alive: true, hp: f.maxHp, x: f.sx, y: f.sy, px: f.sx, py: f.sy, ammo: 3, inv: 1, charm: null, conf: 0, jet: null, armor: 0, dance: 0, slowT: 0, stun: 0, dash: null, leap: null, whirl: 0, burn: null, ven: null, q: [], wind: null, kx: 0, ky: 0, ix: 0, iy: 0 });
+        f.ai.path = null;
+      }
+      this.count = 2.2;
+    }
+  }
+  world(dt) {
+    if (this.ball) {
+      this.football(dt);
+      if (this.over) return;
+    }
+    if (this.mode === "rabo" || this.mode === "duelo") {
+      for (const t of [0, 1]) if (this.score[t] >= this.M.goal) return this.end(t);
+    }
+    if (this.mode === "chefe") {
+      this.score[0] = this.lives;
+      const b = this.fs.find((f) => f.boss);
+      if (b) this.score[1] = Math.ceil(b.hp / b.maxHp * 100);
+    }
+    if (this.M.team) {
+      this.cj = (this.cj ?? 9) - dt;
+      if (this.cj <= 0) {
+        this.cj = 9;
+        for (const y of [4.5, 18.5]) {
+          if (this.items.some((i) => i.k === "caju" && Math.abs(i.y - y) < 5)) continue;
+          const [X2, Y] = this.free(18.5, y);
+          this.items.push({ id: UID++, k: "caju", x: X2, y: Y, fx: X2, fy: Y, age: 0 });
+        }
+      }
+    }
+    for (const i of this.items) i.age += dt;
+    this.items = this.items.filter((i) => !i.got);
+    if (this.lamp) {
+      this.spawnT -= dt;
+      if (this.spawnT <= 0 && this.items.length < 14) {
+        this.spawnT = this.moon ? 1.35 : 2.1;
+        const a = this.r() * TAU, d = this.r() * 2.2, [x, y] = this.free(18.5 + Math.cos(a) * d, 11.5 + Math.sin(a) * d);
+        this.items.push({ id: UID++, k: "luz", x, y, fx: 18.5, fy: 11.5, age: 0 });
+      }
+      for (const t of [0, 1]) if (this.score[t] >= this.M.goal) return this.end(t);
+    }
+    if (this.zone) {
+      this.zt -= dt;
+      if (this.zt <= 0) {
+        this.zt = 32;
+        this.zi = (this.zi + 1) % 3;
+        [this.zone.x, this.zone.y] = this.spots[this.zi];
+        this.ev.push({ e: "zmove", x: this.zone.x, y: this.zone.y });
+      }
+      const n = [0, 0];
+      for (const f of this.fs) if (f.alive && hyp(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n[f.team]++;
+      this.zone.n = n;
+      this.zone.own = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1;
+      if (this.zone.own >= 0) {
+        const o = this.zone.own;
+        this.score[o] = Math.min(this.M.goal, this.score[o] + dt * (1.15 + 0.45 * Math.abs(n[0] - n[1])));
+        if (this.score[o] >= this.M.goal) return this.end(o);
+      }
+    }
+    if (this.mode === "ultima") {
+      if (this.time > 24) this.fog = Math.max(2, this.W / 2 - (this.time - 24) * 0.165);
+      this.fogT = (this.fogT || 0) + dt;
+      if (this.fogT > 0.6) {
+        this.fogT = 0;
+        const c = this.W / 2;
+        for (const f of this.fs) if (f.alive && Math.max(Math.abs(f.x - c), Math.abs(f.y - c)) > this.fog) {
+          f.inv = 0;
+          this.hurt(f, f.maxHp * (0.07 + this.time * 6e-4), null, { dot: true });
+        }
+      }
+      const al = this.fs.filter((f) => f.alive);
+      if (al.length <= 1) {
+        if (al[0]) al[0].place = 1;
+        else {
+          const l = this.fs.reduce((a, b) => a.place < b.place ? a : b);
+          l.place = 1;
+        }
+        return this.end(al[0]?.team ?? -1);
+      }
+    }
+    if (this.left <= 0) {
+      if (this.mode === "chefe") this.end(1);
+      else if (this.M.team) this.end(this.score[0] === this.score[1] ? -1 : this.score[0] > this.score[1] ? 0 : 1);
+      else {
+        const al = this.fs.filter((f) => f.alive).sort((a, b) => b.hp - a.hp);
+        al.forEach((f, i) => f.place = i + 1);
+        this.end(al[0].team);
+      }
+    }
+  }
+  end(w) {
+    this.over = { w, t: 0 };
+    this.ev.push({ e: "end", w });
+  }
+  // ---------- IA ----------
+  field(gx, gy, sx, sy) {
+    const { W: W2, H, t } = this, D = this._D || (this._D = new Int16Array(W2 * H)), Q = this._Q || (this._Q = new Int32Array(W2 * H));
+    D.fill(-1);
+    gx = clamp(gx | 0, 0, W2 - 1);
+    gy = clamp(gy | 0, 0, H - 1);
+    const s = (sy | 0) * W2 + (sx | 0);
+    let a = 0, b = 0;
+    Q[b++] = gy * W2 + gx;
+    D[gy * W2 + gx] = 0;
+    while (a < b) {
+      const c = Q[a++];
+      if (c === s) break;
+      const x2 = c % W2, y2 = c / W2 | 0;
+      for (let k = 0; k < 4; k++) {
+        const X2 = x2 + (k === 0) - (k === 1), Y = y2 + (k === 2) - (k === 3);
+        if (X2 < 0 || Y < 0 || X2 >= W2 || Y >= H) continue;
+        const d = Y * W2 + X2;
+        if (D[d] >= 0) continue;
+        const q = t[d];
+        if (q === 1 || q === 2 || q === 3) continue;
+        D[d] = D[c] + 1;
+        Q[b++] = d;
+      }
+    }
+    if (D[s] < 0) return null;
+    const path2 = [];
+    let x = sx | 0, y = sy | 0, n = D[s];
+    while (n > 0 && path2.length < 60) {
+      let bx = x, by = y;
+      for (let k = 0; k < 4; k++) {
+        const o = (k + (path2.length & 1 ? 2 : 0)) % 4, X2 = x + (o === 0) - (o === 1), Y = y + (o === 2) - (o === 3);
+        if (X2 < 0 || Y < 0 || X2 >= W2 || Y >= H) continue;
+        const d = D[Y * W2 + X2];
+        if (d >= 0 && d === n - 1) {
+          bx = X2;
+          by = Y;
+          break;
+        }
+      }
+      if (bx === x && by === y) break;
+      x = bx;
+      y = by;
+      n--;
+      path2.push([x + 0.5, y + 0.5]);
+    }
+    return path2;
+  }
+  think(f, dt) {
+    const b = f.ai, out = { mx: 0, my: 0 };
+    b.t -= dt;
+    b.fcd -= dt;
+    const R2 = f.h.atk.range, df = f.df;
+    if (b.t <= 0) {
+      b.t = this.ball ? 0.12 : 0.22 + this.r() * 0.2;
+      if (this.r() < 0.09) b.side *= -1;
+      let best = null, bs = 1e9;
+      for (const t of this.foes(f.team, this.mode !== "ultima")) {
+        if (t.type === "f" && !this.visible(t, f.team)) continue;
+        let d = hyp(t.x - f.x, t.y - f.y);
+        if (d > (this.mode === "ultima" ? 8.5 + this.time * 0.04 : 13)) continue;
+        let s = d + t.hp / t.maxHp * 2 + (this.los(f.x, f.y, t.x, t.y) || f.h.atk.kind === "lob" ? 0 : 3.5);
+        if (t.type === "c") s += d < 4 ? 1.5 : 5;
+        if (t.type === "t") s += 2;
+        if (t.carry) s -= t.carry * 0.6;
+        if (t.human && !f.boss) {
+          let n = 0;
+          for (const g2 of this.fs) if (g2 !== f && g2.alive && g2.ai.tg === t) n++;
+          if (n >= this.dc.lim) s += 9;
+        }
+        if (s < bs) {
+          bs = s;
+          best = t;
+        }
+      }
+      b.tg = best;
+      let near = 0;
+      for (const g2 of this.fs) if (g2.alive && g2 !== f && hyp(g2.x - f.x, g2.y - f.y) < 7) {
+        if (g2.team !== f.team && this.visible(g2, f.team)) near++;
+      }
+      const low = f.hp / f.maxHp < 0.32 && near > 0;
+      b.low = low;
+      let g = null;
+      if (this.mode === "vagalumes") {
+        const l = this.lamp[f.team], want = this.score[f.team] + f.carry >= this.M.goal || this.left < 14 ? 1 : 3 + f.i % 3;
+        if (f.carry && (f.carry >= want || low || b.home)) {
+          b.home = f.carry > 0;
+          g = [l.x, l.y];
+        } else {
+          b.home = false;
+          let bd = 1e9;
+          for (const it of this.items) if (it.k === "luz") {
+            const d = hyp(it.x - f.x, it.y - f.y) + f.i % 3 * (it.id % 3) * 0.8;
+            if (d < bd) {
+              bd = d;
+              g = [it.x, it.y];
+            }
+          }
+          if (!g || bd > 16) g = best ? [best.x, best.y] : [18.5 + (f.i % 3 - 1) * 2, 11.5 + (f.i % 3 - 1) * 3];
+        }
+      } else if (this.mode === "fogueira") {
+        const z = this.zone;
+        if (!b.zp || b.zi !== this.zi || this.r() < 0.08) {
+          b.zi = this.zi;
+          const a = this.r() * TAU, d = this.r() * z.r * 0.8;
+          b.zp = this.free(z.x + Math.cos(a) * d, z.y + Math.sin(a) * d);
+        }
+        g = b.zp;
+      } else if (this.ball) {
+        const B = this.ball, gx2 = f.team ? 0 : this.W, own = this.W - gx2, a = Math.atan2(this.H / 2 - B.y, gx2 - B.x);
+        if (f.i % 3 === 2 && Math.abs(B.x - own) > 15) g = this.free(own + (gx2 - own) * 0.22, clamp(B.y, 8, 15));
+        else {
+          const al = Math.abs(adiff(Math.atan2(B.y - f.y, B.x - f.x), a)) < 0.55, k = al ? 1.6 : -1.15;
+          g = this.free(clamp(B.x + Math.cos(a) * k, 0.5, this.W - 0.5), clamp(B.y + Math.sin(a) * k, 0.5, this.H - 0.5));
+          b.al = al;
+        }
+        b.chase = f.i % 3 !== 2 || Math.abs(B.x - own) < 15;
+      } else if (this.mode !== "ultima") {
+        let bd = 1e9;
+        for (const t of this.fs) if (t.alive && t.team !== f.team) {
+          const d = hyp(t.x - f.x, t.y - f.y);
+          if (d < bd) {
+            bd = d;
+            g = [t.x, t.y];
+          }
+        }
+        if (!g) g = [18.5, 11.5];
+      } else {
+        const c = this.W / 2, out_ = Math.max(Math.abs(f.x - c), Math.abs(f.y - c)) > this.fog - 2.5;
+        if (out_) g = [c, c];
+        else {
+          let bd = 9;
+          for (const it of this.items) {
+            if (it.k === "caju" && f.hp > f.maxHp * 0.8) continue;
+            const d = hyp(it.x - f.x, it.y - f.y);
+            if (d < bd) {
+              bd = d;
+              g = [it.x, it.y];
+            }
+          }
+          if (!g && !best) {
+            let cd = 1e9;
+            for (const k of this.crates) {
+              if (Math.max(Math.abs(k.x - c), Math.abs(k.y - c)) > this.fog - 1) continue;
+              const d = hyp(k.x - f.x, k.y - f.y);
+              if (d < cd) {
+                cd = d;
+                g = [k.x, k.y];
+              }
+            }
+          }
+          if (!g) {
+            if (!b.wp || hyp(b.wp[0] - f.x, b.wp[1] - f.y) < 1.5 || this.r() < 0.03) {
+              const m = Math.max(1, this.fog - 4);
+              b.wp = this.free(c + (this.r() * 2 - 1) * Math.min(m, 18), c + (this.r() * 2 - 1) * Math.min(m, 18));
+            }
+            g = b.wp;
+          }
+        }
+        b.must = out_;
+      }
+      const cj = f.hp < f.maxHp * 0.55 && this.items.find((i) => i.k === "caju" && hyp(i.x - f.x, i.y - f.y) < 11);
+      if (cj && !b.home) g = [cj.x, cj.y];
+      else if (low && this.M.team && !this.ball && !f.boss) {
+        g = b.home ? g : [f.sx, f.sy];
+      }
+      b.g = g;
+      b.path = g ? this.field(g[0], g[1], f.x, f.y) : null;
+    }
+    let tg = b.tg;
+    if (tg && (!tg.alive || tg.type === "f" && !this.visible(tg, f.team))) tg = b.tg = null;
+    let gx = 0, gy = 0;
+    if (b.path && b.path.length) {
+      while (b.path.length > 1 && hyp(b.path[0][0] - f.x, b.path[0][1] - f.y) < 0.45) b.path.shift();
+      let k = Math.min(b.path.length - 1, 5);
+      while (k > 0 && !this.los(f.x, f.y, b.path[k][0], b.path[k][1], true)) k--;
+      const p = b.path[k], d = hyp(p[0] - f.x, p[1] - f.y);
+      if (d > 0.25) {
+        gx = (p[0] - f.x) / d;
+        gy = (p[1] - f.y) / d;
+      }
+    }
+    const free = f.whirl > 0 && tg;
+    if (tg) {
+      const dx = tg.x - f.x, dy = tg.y - f.y, d = hyp(dx, dy) || 1, ux = dx / d, uy = dy / d, ok = f.h.atk.kind === "lob" || this.los(f.x, f.y, tg.x, tg.y);
+      let cx = 0, cy = 0;
+      if (free) {
+        cx = ux;
+        cy = uy;
+      } else if (tg.type === "c") {
+        if (d < R2 * 0.8 && ok) {
+          cx = cy = 0;
+        } else {
+          cx = gx;
+          cy = gy;
+        }
+      } else {
+        const id = f.h.ideal, wantIn = d > id + 0.7 ? 1 : d < id - 0.7 ? -1 : 0, str = 0.75;
+        const lowk = b.low ? -1.4 : wantIn;
+        cx = ux * lowk - uy * b.side * str;
+        cy = uy * lowk + ux * b.side * str;
+        if (!ok && !b.low) {
+          const p = this._cp === this.time ? null : this.field(tg.x, tg.y, f.x, f.y);
+          if (p && p.length) {
+            const q = p[Math.min(1, p.length - 1)], e = hyp(q[0] - f.x, q[1] - f.y) || 1;
+            cx = (q[0] - f.x) / e;
+            cy = (q[1] - f.y) / e;
+          }
+        }
+      }
+      const gw = b.must ? 3 : b.chase && this.ball ? 4 : this.mode === "fogueira" ? hyp(f.x - this.zone.x, f.y - this.zone.y) > this.zone.r * 0.85 ? 1.5 : 0.25 : b.home ? 2.2 : this.mode === "vagalumes" ? 0.8 : d > R2 ? 0.9 : 0.3;
+      if (tg.type === "c" && d < R2 * 0.8 && ok && !b.must) {
+        gx = gy = 0;
+      }
+      out.mx = cx + gx * gw;
+      out.my = cy + gy * gw;
+      const l = hyp(out.mx, out.my);
+      if (l > 0.15) {
+        const a = Math.atan2(out.my, out.mx);
+        if (this.solid(f.x + Math.cos(a) * 0.75, f.y + Math.sin(a) * 0.75)) {
+          b.side *= -1;
+          for (const o of [0.8, -0.8, 1.5, -1.5]) if (!this.solid(f.x + Math.cos(a + o) * 0.8, f.y + Math.sin(a + o) * 0.8)) {
+            out.mx = Math.cos(a + o);
+            out.my = Math.sin(a + o);
+            break;
+          }
+        }
+      }
+      const inR = d < R2 * (f.h.atk.kind === "melee" ? 1.05 : 0.96);
+      const bz = this.ball && b.chase && hyp(this.ball.x - f.x, this.ball.y - f.y) < 6;
+      if (ok && inR && !bz && b.fcd <= 0 && f.ammo >= 1) {
+        const L2 = this.lead(f, tg, 0.35 + df * 0.6), er = (1 - df) * 0.42 * (this.r() - 0.5) * 2;
+        out.fire = { ang: L2.ang + er, dist: L2.dist * (1 + (this.r() - 0.5) * (1 - df) * 0.5) };
+        const fin = tg.hp < f.h.atk.dmg * 1.6 || d < 2.2;
+        b.fcd = (fin || f.h.atk.one ? 0.32 : 0.5 + this.r() * 0.8) + (1 - df) * 0.9 + (f.ammo < 2 && !fin ? 0.5 : 0);
+      }
+      if (f.sc >= 1 && tg.type !== "c" && this.r() < dt * (0.5 + df * 3)) {
+        const s = f.h.sup, a = Math.atan2(dy, dx);
+        let use;
+        if (s.kind === "prende") use = d < s.range * 0.8;
+        else if (s.kind === "uivo") use = d < 4;
+        else if (s.kind === "raiva") use = d < 5 || b.low;
+        else if (s.kind === "truque") use = d < 6;
+        else if (s.kind === "launch") use = d < s.r * 0.85;
+        else if (s.kind === "verso") use = d < 7 && d > 1.6 && ok;
+        else if (s.kind === "cobra") use = d < 7.5 && ok;
+        else if (s.kind === "baile") use = d < 6;
+        else if (s.kind === "rastro") use = d < 4.5 || b.low;
+        else if (s.kind === "dispara") use = d < 5.6 && ok;
+        else if (s.kind === "engole") use = d < 2.9 && ok;
+        else if (s.kind === "form") use = d < 7;
+        else if (s.kind === "caos") {
+          const k = CAOS[f.ux ?? 0][1];
+          use = k === "pull" ? d < 6.5 && d > 2 : k === "roar" ? d < 4 : d < 6 && ok;
+        } else if (s.kind === "charm") use = d < 5.5;
+        else if (s.kind === "jet") use = d < 5.6 && ok;
+        else if (s.kind === "roar") use = d < 4.4;
+        else if (s.kind === "whirl") use = d < 4 || b.low;
+        else if (s.kind === "zone") use = d < 2.8;
+        else if (s.kind === "eclipse") use = d < 6;
+        else if (s.kind === "heal") {
+          use = d < 4.5;
+          for (const g of this.fs) if (g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < s.r && g.hp < g.maxHp * 0.55) use = true;
+        } else if (s.kind === "leap") use = d < s.range && !b.low;
+        else if (s.kind === "dash") use = d < 6 && !b.low;
+        else if (s.kind === "totem") use = d < 7;
+        else use = d < s.range * 0.85 && (ok || s.kind === "lobzone");
+        if (use) out.sup = { ang: s.kind === "form" ? f.hp < f.maxHp * 0.4 ? 0 : d > 4 ? -1.57 : this.r() < 0.5 ? 3.14 : 1.57 : a, dist: s.kind === "totem" ? 1.6 : d };
+      }
+      if (f.dz === 1 && d < 7) out.deus = true;
+      if (f.jet) out.aim = Math.atan2(dy, dx);
+    } else {
+      out.mx = gx;
+      out.my = gy;
+      if (f.key === "curupira" && f.sc >= 1 && f.hp < f.maxHp * 0.4 && this.r() < dt * 2) out.sup = { ang: 0, dist: 0 };
+    }
+    if (this.ball && b.chase && b.fcd <= 0 && f.ammo >= 1) {
+      const B = this.ball, d = hyp(B.x - f.x, B.y - f.y), a = Math.atan2(B.y - f.y, B.x - f.x), w = Math.atan2(this.H / 2 - B.y, (f.team ? 0 : this.W) - B.x);
+      if (d < Math.min(5, R2) && Math.abs(adiff(a, w)) < 0.5) {
+        out.fire = { ang: a, dist: Math.max(0.6, d - 0.5) };
+        b.fcd = 0.6 + (1 - df) * 0.7;
+      }
+    }
+    if (f.dodge <= 0 && this.r() < dt * (0.2 + df * 9)) {
+      for (const p of this.ps) {
+        if (p.team === f.team) continue;
+        const dx = f.x - p.x, dy = f.y - p.y, d = hyp(dx, dy);
+        if (d > 3 || d < 0.5) continue;
+        const v = hyp(p.vx, p.vy), al = (dx * p.vx + dy * p.vy) / (d * v);
+        if (al > 0.94) {
+          const a = Math.atan2(p.vy, p.vx) + b.side * Math.PI / 2;
+          if (!this.solid(f.x + Math.cos(a) * 1.4, f.y + Math.sin(a) * 1.4)) out.dodge = a;
+          break;
+        }
+      }
+    }
+    return out;
+  }
+};
+
+// src/net.js
+var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var code = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => AB[b % AB.length]).join("");
+var clean = (v, n) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n);
+var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra"];
+var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada"];
+var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+var X = (v) => Math.round(v * 100);
+var R = Math.round;
+var num = (v, a, b, d = 0) => {
+  v = +v;
+  return Number.isFinite(v) ? clamp(v, a, b) : d;
+};
+var cap = (m) => MODES[m].per ? 2 : m === "chefe" ? 3 : MODES[m].team ? 6 : 8;
+var okPat = (k) => typeof k === "string" && Object.hasOwn(PAT, k) ? k : null;
+var okArm = (k) => typeof k === "string" && Object.hasOwn(ARM, k) ? k : null;
+var okSkin = (v) => num(v, 0, 4) | 0;
+var okHero = (k, d = "saci") => typeof k === "string" && Object.hasOwn(HEROES, k) && !HEROES[k].form ? k : d;
+var okName = (n) => String(n ?? "").replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 14) || "Jogador";
+function setSlot(G, V2, i, p, full) {
+  const f = G.fs[i];
+  if (!f) return;
+  f.name = p.name;
+  if (p.pat !== void 0) f.pat = p.pat;
+  const ar = p.arm === void 0 ? f.arm : p.arm;
+  if (f.key === p.hero && f.skin === p.skin && f.arm === ar) return;
+  f.arm = ar;
+  const hp = f.hp, mx = f.maxHp, fm = f.h.form === p.hero || HEROES[p.hero].form === f.key;
+  f.key = p.hero;
+  f.skin = p.skin;
+  if (!f.boss) {
+    f.h = armar(HEROES[p.hero], f.arm);
+    f.r = [0, 0.38, 0.42, 0.5][f.h.w];
+    f.gal = 0;
+    f.hpBase = f.maxHp = f.h.hp * f.lm * HPK;
+    if (full) f.hp = f.maxHp * Math.min(1, hp / mx || 1);
+  }
+  f.dash = f.leap = f.wind = null;
+  f.whirl = 0;
+  f.q = [];
+  if (fm) {
+    f.hp = hp;
+    f.maxHp = mx;
+  }
+  V2.refit(f);
+}
+function pack(G, meta, log) {
+  const ix = new Map(G.fs.map((f, i) => [f, i]));
+  const s = {
+    v: 1,
+    m: meta,
+    t: R(G.left * 10),
+    c: R(Math.max(0, G.count) * 10),
+    s: G.score.map(R),
+    o: G.over ? [G.over.w] : 0,
+    mo: G.moon ? 1 + (G.ecl || 0) : 0,
+    f: G.fs.map((f) => [X(f.x), X(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.dodgeT > 0 ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, f.dz || 0]),
+    p: G.ps.slice(-60).map((p) => [p.id, ART.indexOf(p.art), p.team, X(p.x), X(p.y), R(p.vx * 10), R(p.vy * 10), X(p.r), ix.get(p.src) ?? -1]),
+    l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X(l.x0), X(l.y0), X(l.x1), X(l.y1), X(l.t), X(l.T), X(l.r)]),
+    z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X(z.x), X(z.y), X(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
+    w: G.totems.map((t) => [t.id, t.team, X(t.x), X(t.y), R(t.hp / t.maxHp * 100), R(t.ang * 50), t.mk ? 1 : t.cas ? 2 : 0]),
+    i: G.items.map((i) => [i.id, i.k === "luz" ? 0 : i.k === "caju" ? 2 : 1, X(i.x), X(i.y)]),
+    bk: G.broken || ""
+  };
+  if (G.crates.length || G.mode === "ultima") s.k = G.crates.map((c) => [c.n, R(c.hp / c.maxHp * 100)]);
+  if (G.zone) s.zn = [X(G.zone.x), X(G.zone.y), G.zone.own ?? -1];
+  if (G.mode === "ultima") s.fg = X(G.fog);
+  if (G.ball) s.b = [G.ball.x, G.ball.y, G.ball.vx, G.ball.vy].map(X);
+  if (G.over) s.st = G.fs.map((f) => [R(f.st.dmg), f.st.gol || 0, R(f.st.heal), f.st.dep]);
+  s.ev = log.map((x) => x.j);
+  let L2 = JSON.stringify(s).length;
+  const enc = () => L2 = new TextEncoder().encode(JSON.stringify(s)).length;
+  enc();
+  while (L2 > 3900 && s.ev.length > 6) {
+    s.ev.splice(0, 4);
+    enc();
+  }
+  while (L2 > 3900 && s.p.length) {
+    s.p.splice(0, 5);
+    enc();
+  }
+  while (L2 > 3900 && s.i.length) {
+    s.i.splice(0, 4);
+    enc();
+  }
+  if (L2 > 3900) s.z = [];
+  return s;
+}
+var DROP = /* @__PURE__ */ new Set(["fade", "puff", "bnc", "miss", "brk", "count"]);
+function logEvents(G, log, now2, seq) {
+  for (const e of G.ev) {
+    if (e.e === "brk") {
+      const k = e.j * G.W + e.i;
+      G.broken = (G.broken || "") + B64[k >> 6] + B64[k & 63];
+      continue;
+    }
+    if (DROP.has(e.e) || e.e === "hit" && e.dot && e.d < 60) continue;
+    const o = { n: ++seq.n, ...e };
+    for (const k of ["x", "y", "ang", "lx", "ly", "r", "arc", "v"]) if (o[k] != null) o[k] = R(o[k] * 100) / 100;
+    for (const k of ["id", "src", "by"]) if (o[k] != null) {
+      const i = G.fs.findIndex((f) => f.id === o[k]);
+      if (i < 0) delete o[k];
+      else o[k] = i;
+    }
+    log.push({ t: now2, j: o });
+  }
+  while (log.length && now2 - log[0].t > 0.6) log.shift();
+}
+function readInput(f, pr, dt) {
+  const q = Array.isArray(pr?.q) ? pr.q : null;
+  const c = f.rin || (f.rin = { mx: 0, my: 0 });
+  if (!q) return;
+  c.mx = num(q[0], -100, 100) / 100;
+  c.my = num(q[1], -100, 100) / 100;
+  c.aim = q[10] == null || q[10] === 9999 ? null : num(q[10], -1e4, 1e4) / 100;
+  const l = f.sq || (f.sq = [q[2], q[5], q[8], q[11]]);
+  if (q[11] !== l[3]) {
+    l[3] = q[11];
+    c.deus = q[11] ? true : null;
+    f.tz = 0.4;
+  }
+  if ((f.tz -= dt) <= 0) c.deus = null;
+  if (q[2] !== l[0]) {
+    l[0] = q[2];
+    c.fire = { ang: num(q[3], -1e4, 1e4) / 100, dist: num(q[4], 0, 3e3) / 100 };
+    f.tf = 0.3;
+  }
+  if (q[5] !== l[1]) {
+    l[1] = q[5];
+    c.sup = { ang: num(q[6], -1e4, 1e4) / 100, dist: num(q[7], 0, 3e3) / 100 };
+    f.ts = 0.3;
+  }
+  if (q[8] !== l[2]) {
+    l[2] = q[8];
+    c.dodge = num(q[9], -1e4, 1e4) / 100;
+    f.td = 0.2;
+  }
+  if ((f.tf -= dt) <= 0) c.fire = null;
+  if ((f.ts -= dt) <= 0) c.sup = null;
+  if ((f.td -= dt) <= 0) c.dodge = null;
+}
+
+// src/balance.js
+var BF = [["hp", "Vida", 25, 400], ["dm", "Dano do ataque", 25, 400], ["sp", "Velocidade", 50, 200], ["rl", "Rapidez da recarga", 25, 400], ["rg", "Alcance", 50, 200], ["su", "For\xE7a do especial", 25, 400], ["ch", "Carga do especial", 25, 400]];
+var B0 = JSON.parse(JSON.stringify(HEROES));
+var KEYS = [...ORDER, SECRET];
+var FO = Object.keys(HEROES).filter((k) => HEROES[k].form);
+function cleanBal(o) {
+  const r = {};
+  if (o && typeof o === "object") for (const k of KEYS) {
+    const a = Object.hasOwn(o, k) ? o[k] : null;
+    if (!a || typeof a !== "object") continue;
+    for (const [f, , lo, hi] of BF) {
+      const v = Math.round(+a[f]);
+      if (Number.isFinite(v) && v !== 100) (r[k] ??= {})[f] = Math.min(hi, Math.max(lo, v));
+    }
+  }
+  return r;
+}
+function applyBal(o) {
+  const b = cleanBal(o);
+  for (const k of [...KEYS, ...FO]) {
+    const h = HEROES[k], z = B0[k], m = (f) => (b[HEROES[k].form || k]?.[f] ?? 100) / 100;
+    h.hp = z.hp * m("hp");
+    h.speed = +(z.speed * m("sp")).toFixed(2);
+    h.reload = z.reload / m("rl");
+    h.superCost = z.superCost / m("ch");
+    for (const f of ["dmg", "heal", "burn", "ven"]) if (z.atk[f]) h.atk[f] = z.atk[f] * m("dm");
+    h.atk.range = +(z.atk.range * m("rg")).toFixed(1);
+    for (const f of ["dmg", "hp", "fall", "tot"]) if (z.sup[f]) h.sup[f] = z.sup[f] * m("su");
+    if (z.sup.zone) {
+      for (const f of ["dmg", "heal"]) if (z.sup.zone[f]) h.sup.zone[f] = z.sup.zone[f] * m("su");
+    }
+  }
+  return b;
+}
+
+// src/contas.js
+var import_fs = __toESM(require("fs"), 1);
+var import_crypto = require("crypto");
+
+// node_modules/pg/esm/index.mjs
+var import_lib = __toESM(require_lib2(), 1);
+var Client = import_lib.default.Client;
+var Pool = import_lib.default.Pool;
+var Connection = import_lib.default.Connection;
+var types = import_lib.default.types;
+var Query = import_lib.default.Query;
+var DatabaseError = import_lib.default.DatabaseError;
+var escapeIdentifier = import_lib.default.escapeIdentifier;
+var escapeLiteral = import_lib.default.escapeLiteral;
+var Result = import_lib.default.Result;
+var TypeOverrides = import_lib.default.TypeOverrides;
+var defaults = import_lib.default.defaults;
+var esm_default = import_lib.default;
+
+// src/contas.js
+var sc = (p, s) => new Promise((r, j) => (0, import_crypto.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
+var sha = (t) => (0, import_crypto.createHash)("sha256").update(t).digest("hex");
+var nomeOk = (n) => typeof n === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n) && n !== "retsuko" && n !== "__proto__" && n !== "constructor";
+var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
+async function contas(arq) {
+  let get, put, top, tipo = "arquivo";
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    const local = /localhost|127\.0\.0\.1/.test(url) || !/\./.test(new URL(url).hostname);
+    const P = new esm_default.Pool({ connectionString: url, max: 4, ssl: local ? false : { rejectUnauthorized: false }, connectionTimeoutMillis: 1e4 });
+    P.on("error", (e) => console.error("Banco:", e.message));
+    await P.query("create table if not exists flocorios_contas(nome text primary key,c jsonb not null,em timestamptz default now())");
+    get = async (n) => (await P.query("select c from flocorios_contas where nome=$1", [n])).rows[0]?.c || null;
+    put = async (n, c, novo) => (await P.query(novo ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1", [n, JSON.stringify(c)])).rowCount > 0;
+    top = async () => (await P.query("select nome,c->'tr' tr,(c->>'tt')::int tt from flocorios_contas where coalesce((c->>'tt')::int,0)>0 order by 3 desc limit 50")).rows;
+    tipo = "banco de dados";
+  } else {
+    let A = /* @__PURE__ */ Object.create(null), t = null;
+    try {
+      Object.assign(A, JSON.parse(import_fs.default.readFileSync(arq, "utf8")));
+    } catch {
+    }
+    get = async (n) => A[n] ? JSON.parse(JSON.stringify(A[n])) : null;
+    const grava = () => {
+      t = null;
+      try {
+        import_fs.default.writeFileSync(arq + ".tmp", JSON.stringify(A));
+        import_fs.default.renameSync(arq + ".tmp", arq);
+      } catch (e) {
+        console.error("Contas:", e.message);
+      }
+    };
+    put = async (n, c, novo) => {
+      if (novo && A[n]) return false;
+      A[n] = c;
+      t ??= setTimeout(grava, 400);
+      return true;
+    };
+    top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 50).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt }));
+    process.on("exit", () => t && grava());
+    for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
+  }
+  const fila = /* @__PURE__ */ new Map(), uma = (n, f) => {
+    const p = (fila.get(n) || Promise.resolve()).then(f, f);
+    fila.set(n, p);
+    p.finally(() => fila.get(n) === p && fila.delete(n)).catch(() => {
+    });
+    return p;
+  };
+  const novoTok = (c) => {
+    const t = (0, import_crypto.randomBytes)(24).toString("hex");
+    c.tk = [...c.tk || [], sha(t)].slice(-6);
+    return t;
+  };
+  let rk = null, rkT = 0;
+  const lista = async () => {
+    if (!rk || Date.now() - rkT > 8e3) {
+      rk = (await top()).map((x) => {
+        const b = Object.entries(x.tr || {}).sort((a, b2) => b2[1] - a[1])[0] || ["saci", 0];
+        return [x.nome, x.tt, b[0], b[1]];
+      });
+      rkT = Date.now();
+    }
+    return rk;
+  };
+  return {
+    tipo,
+    async dono(n, tok) {
+      n = typeof n === "string" ? n.toLowerCase() : "";
+      if (!nomeOk(n) || typeof tok !== "string") return null;
+      const c = await get(n);
+      return c && (c.tk || []).includes(sha(tok)) ? n : null;
+    },
+    ponto(n, h, win, draw, k) {
+      if (!ORDER.includes(h) && h !== "eclipse") return Promise.resolve(null);
+      return uma(n, async () => {
+        const c = await get(n);
+        if (!c) return null;
+        const tr = c.tr ||= {}, d = rankPts(tr[h] || 0, win, draw, k);
+        tr[h] = Math.max(0, (tr[h] || 0) + d);
+        c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
+        await put(n, c);
+        return { h, d, tr };
+      });
+    },
+    async fazer(m) {
+      if (m.op === "rank") return { ok: 1, l: await lista() };
+      const n = typeof m.n === "string" ? m.n.toLowerCase() : "";
+      if (!nomeOk(n)) return { erro: "nome" };
+      return uma(n, async () => {
+        if (m.op === "novo" || m.op === "entrar") {
+          if (typeof m.p !== "string" || !/^[0-9a-f]{64}$/.test(m.p)) return { erro: "senha" };
+          const c2 = await get(n);
+          if (m.op === "novo") {
+            if (c2) return { erro: "existe" };
+            if (!dadosOk(m.d)) return { erro: "dados" };
+            const s = (0, import_crypto.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, tk: [] }, t2 = novoTok(x);
+            return await put(n, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
+          }
+          if (!c2) {
+            await sc(m.p, "00");
+            return { erro: "nao" };
+          }
+          if (!(0, import_crypto.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
+          const t = novoTok(c2);
+          await put(n, c2);
+          return { ok: 1, tok: t, d: c2.d, tr: c2.tr || {} };
+        }
+        const c = await get(n);
+        if (!c) return { erro: "nao" };
+        if (typeof m.tok !== "string" || !(c.tk || []).includes(sha(m.tok))) return { erro: "tok" };
+        if (m.op === "ver") return { ok: 1, d: c.d, tr: c.tr || {} };
+        if (m.op === "salvar") {
+          if (!dadosOk(m.d)) return { erro: "dados" };
+          if ((+m.d.t || 0) < (+c.d?.t || 0)) return { ok: 1, d: c.d, velho: 1 };
+          c.d = m.d;
+          await put(n, c);
+          return { ok: 1 };
+        }
+        if (m.op === "sair") {
+          c.tk = c.tk.filter((t) => t !== sha(m.tok));
+          await put(n, c);
+          return { ok: 1 };
+        }
+        return { erro: "op" };
+      });
+    }
+  };
+}
+
+// src/server.js
+var PORT = +process.env.PORT || 3e3;
+var DIR = import_path.default.dirname(process.argv[1] || ".");
+var DATA = process.env.DADOS || import_path.default.join(DIR, "dados.json");
+var PUB = "BLlgyKed6vDkK/S0NrWCGNajPfsxqxJud2oCyW5Qw6ppp9ZmmWAESOex5E2IdckxtnB7gE/brPTiWodUr8uqDFI=";
+var LIM = +process.env.MAX_JOGADORES || 200;
+var CT = contas(process.env.CONTAS || import_path.default.join(DIR, "contas.json"));
+CT.then((c) => console.log("Contas guardadas em", c.tipo)).catch((e) => {
+  console.error("Contas fora do ar:", e.message);
+});
+var tries = /* @__PURE__ */ new Map();
+setInterval(() => tries.clear(), 6e4);
+var S = { bal: {}, balT: 0, rev: {}, evt: null };
+try {
+  S = { ...S, ...JSON.parse(import_fs2.default.readFileSync(DATA, "utf8")) };
+  S.bal = cleanBal(S.bal);
+} catch {
+}
+var sv = null;
+var persist = () => {
+  clearTimeout(sv);
+  sv = setTimeout(() => import_fs2.default.writeFile(DATA + ".tmp", JSON.stringify(S), (e) => e ? console.error("N\xE3o deu para salvar:", e.message) : import_fs2.default.rename(DATA + ".tmp", DATA, () => {
+  })), 300);
+};
+var now = () => performance.now() / 1e3;
+var users = /* @__PURE__ */ new Map();
+var rooms = /* @__PURE__ */ new Map();
+var V = { refit() {
+}, event() {
+} };
+var ub = (s) => Buffer.from(s, "base64");
+var key = import_crypto2.webcrypto.subtle.importKey("raw", ub(PUB), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+var check = async (txt, sig) => {
+  try {
+    return await import_crypto2.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
+  } catch {
+    return false;
+  }
+};
+var send = (u, m) => {
+  const w = u.ws;
+  if (w && w.readyState === 1 && w.bufferedAmount < 2e5) w.send(typeof m === "string" ? m : JSON.stringify(m));
+};
+var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => [u.id, okName(u.rp.n), rh(r, u), okSkin(u.rp.k), clean(u.rp.fc, 6)]), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: r.mem.length > 1 ? Math.max(0, Math.ceil(r.t0 - now())) : -1 } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.t0 - now())) } : {} });
+var rh = (r, u) => {
+  const h = okHero(u.rp.h);
+  return h;
+};
+function ponto(r, u, win, draw, k) {
+  const x = r.rkp?.get(u.id);
+  if (!x) return;
+  r.rkp.delete(u.id);
+  CT.then((c) => c.ponto(x.n, x.h, win, draw, k)).then((m) => m && send(u, { t: "rk", ...m })).catch((e) => console.error("Trof\xE9us:", e.message));
+}
+function tell(r, p) {
+  const m = JSON.stringify({ t: "r", p });
+  for (const u of r.mem) send(u, m);
+}
+var lob = (r) => {
+  r.lk = "";
+};
+function bal(r) {
+  const b = r ? r.bl : S.bal;
+  if (bal.last !== b) {
+    applyBal(b);
+    bal.last = b;
+  }
+}
+function begin(r) {
+  r.bl = S.bal;
+  bal(r);
+  const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 8, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = [...ORDER].sort(() => Math.random() - 0.5);
+  let pl = [];
+  for (let i = 0; i < N; i++) pl.push({ hero: pool[i % pool.length], team: M2.per ? i : M2.team ? i < 3 ? 0 : 1 : i, name: nm[i], level: 1, skin: 0, pat: Math.random() < 0.5 ? Object.keys(PAT)[Math.random() * 6 | 0] : null });
+  if (r.mode === "chefe") {
+    pl.length = 3;
+    const k = ["mapinguari", "mula", "boitata"][Math.random() * 3 | 0];
+    pl.push({ hero: k, team: 1, boss: true, name: okName(HEROES[k].name + " Gigante"), level: 1, skin: 1 });
+  }
+  if ((r.nb || r.rap) && !r.rk && r.mem.length > 1) {
+    const n = r.mem.length;
+    if (r.mode === "chefe") pl = [...pl.slice(0, n), pl.at(-1)];
+    else if (M2.team && !M2.per) {
+      pl.length = n + n % 2;
+      pl.forEach((p, i) => p.team = i % 2);
+    } else if (!M2.team) pl.length = n;
+  }
+  const seed = 1 + Math.random() * 1e8 | 0, map = Math.random() * 6 | 0;
+  r.G = new Game({ mode: r.mode, players: pl, dif: 1, net: true, seed, map, count: 4, rank: !!r.rk });
+  r.log = [];
+  r.seq = { n: 1 };
+  r.meta = { id: ++r.mn, mode: r.mode, map, seed, bl: r.bl, pl: [], rk: r.rk ? 1 : 0 };
+  r.next = 0;
+  r.acc = 0;
+  r.st = "play";
+  seats(r);
+  if (r.rk) {
+    r.rkp = /* @__PURE__ */ new Map();
+    for (const u of r.mem) {
+      const f = r.G.fs.find((f2) => f2.ctl === u.id);
+      if (f && u.cta) r.rkp.set(u.id, { n: u.cta, h: f.key, team: f.team });
+    }
+  }
+}
+function seats(r) {
+  const G = r.G;
+  for (const f of G.fs) if (f.ctl && !r.mem.some((u) => u.id === f.ctl)) {
+    f.human = false;
+    f.ctl = null;
+    f.rin = f.sq = null;
+    f.name = okName("Bot " + f.name);
+  }
+  for (const u of r.mem) {
+    if (G.over || G.fs.some((f2) => f2.ctl === u.id)) continue;
+    const c = (t) => G.fs.filter((f2) => f2.human && f2.team === t).length, fr = G.fs.filter((f2) => !f2.human && !f2.boss && (f2.alive || G.mode !== "ultima")).sort((a, b) => G.M.team ? c(a.team) - c(b.team) : 0);
+    let f = fr[0];
+    if (!f && r.rap && G.fs.length < 6) {
+      for (let z = 0; z < 2; z++) {
+        const n = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ORDER[Math.random() * ORDER.length | 0], team: n(0) > n(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
+        q.ctl = null;
+        f ??= q;
+      }
+      r.meta.id = ++r.mn;
+    }
+    if (!f) continue;
+    f.human = true;
+    f.ctl = u.id;
+    f.sq = null;
+    f.rin = { mx: 0, my: 0 };
+    setSlot(G, V, f.i, { hero: rh(r, u), pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), skin: okSkin(u.rp.k), name: okName(u.rp.n) }, true);
+  }
+  r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0]);
+}
+function leave(u, why) {
+  const r = u.room;
+  if (!r) return;
+  if (r.rk && r.st === "play") ponto(r, u, false, false, 0);
+  u.room = null;
+  u.rp = {};
+  r.mem = r.mem.filter((x) => x !== u);
+  if (why) send(u, { t: "bye", why });
+  if (!r.rk && r.own === u.id) r.own = r.mem[0]?.id;
+  if (!r.mem.length) rooms.delete(r.name);
+  else lob(r);
+}
+function cmd(r, u, c) {
+  if (r.own !== u.id || !Array.isArray(c)) return;
+  const [a, v] = c;
+  if (a === "mode" && Object.hasOwn(MODES, v) && v !== "treino" && r.st === "lobby") r.mode = v;
+  else if (a === "go" && r.st === "lobby" && r.mem.length >= (r.rap ? 1 : 2) && r.mem.length <= cap(r.mode)) begin(r);
+  else if (a === "lobby" && r.st === "play") over(r);
+  else if (a === "nb") r.nb = !!v;
+  else if (a === "pv" && !r.rap) r.pv = !!v;
+  else if (a === "kick") {
+    const x = r.mem.find((m) => m.id === v);
+    if (x && x !== u) {
+      r.ban.add(v);
+      leave(x, "kick");
+    }
+  }
+  lob(r);
+}
+function over(r) {
+  if (r.rk) {
+    r.st = "fim";
+    for (const u of [...r.mem]) leave(u, "fim");
+    rooms.delete(r.name);
+    return;
+  }
+  r.G = null;
+  r.st = "lobby";
+  if (r.rap) {
+    r.mode = RAP[++r.rn % RAP.length];
+    r.t0 = now() + 10;
+  }
+  lob(r);
+}
+var RAP = ["rabo", "pelada", "vagalumes", "fogueira"];
+var last = now();
+setInterval(() => {
+  const t = now(), dt = Math.min(0.25, t - last);
+  last = t;
+  for (const r of rooms.values()) try {
+    for (const u of r.mem) if (!u.ws && t - u.off > 20) leave(u);
+    if (!rooms.has(r.name)) continue;
+    if (r.rk && r.st === "lobby" && (t > r.t0 || r.mem.length >= 6)) begin(r);
+    if (r.rap && r.st === "lobby") {
+      if (r.mem.length < 2) r.t0 = t + 10;
+      else if (t > r.t0) begin(r);
+    }
+    if (r.st === "lobby") {
+      const l = L(r), k = JSON.stringify(l);
+      if (k !== r.lk || t - r.lt > 3) {
+        r.lk = k;
+        r.lt = t;
+        tell(r, { L: l, g: null });
+      }
+      continue;
+    }
+    const G = r.G;
+    bal(r);
+    if ((r.seatT = (r.seatT || 0) - dt) <= 0) {
+      r.seatT = 0.3;
+      seats(r);
+    }
+    r.acc = Math.min(0.25, r.acc + dt);
+    while (r.acc >= 1 / 60) {
+      r.acc -= 1 / 60;
+      for (const f of G.fs) if (f.ctl) {
+        const u = r.mem.find((u2) => u2.id === f.ctl);
+        if (u?.ws) readInput(f, u.rp, 1 / 60);
+        else if (f.rin) {
+          f.rin.mx = f.rin.my = 0;
+          f.rin.fire = f.rin.sup = f.rin.dodge = null;
+        }
+      }
+      G.step(1 / 60, {});
+      logEvents(G, r.log, t, r.seq);
+      G.ev.length = 0;
+    }
+    if ((r.snd = (r.snd || 0) - dt) <= 0) {
+      r.snd = 0.048;
+      tell(r, { g: pack(G, r.meta, r.log), own: r.own });
+    }
+    if (G.over && r.rkp?.size) for (const u of [...r.mem]) {
+      const f = G.fs.find((f2) => f2.ctl === u.id), x = r.rkp.get(u.id);
+      if (x) ponto(r, u, G.over.w === x.team, G.over.w < 0, f?.st.k || 0);
+    }
+    if (G.over && (r.next += dt) > 9) over(r);
+  } catch (e) {
+    console.error("Sala", r.name, e);
+    r.err = (r.err || 0) + 1;
+    r.err > 3 ? [...r.mem].forEach((u) => leave(u, "erro")) : over(r);
+  }
+}, 1e3 / 60);
+setInterval(() => {
+  const on = [...users.values()].filter((u) => u.ws), pub = [...rooms.values()].filter((r) => !r.pv && !r.rk).slice(0, 30).map((r) => ["r-" + r.name, { n: okName(r.mem.find((u) => u.id === r.own)?.rp.n), srv: { rm: r.name, mode: r.mode, h: r.mem.length, st: r.st } }]);
+  for (const u of on) {
+    const l = on.filter((x) => x !== u && (u.fr.has(clean(x.p.fc, 6)) || clean(x.p.inv?.to, 6) === u.fc || Array.isArray(x.p.adm) && x.p.adm.some((g) => g?.[0] === u.fc))).slice(0, 40).map((x) => [x.id, x.p]);
+    const m = JSON.stringify({ t: "lob", n: on.length, l: [...pub, ...l] });
+    if (m !== u.lm) {
+      u.lm = m;
+      send(u, m);
+    }
+  }
+  for (const [k, u] of users) if (!u.ws && now() - u.off > 30) {
+    leave(u);
+    users.delete(k);
+  }
+}, 700);
+async function setBal(u, m) {
+  const b = cleanBal(m.b), t = +m.ts;
+  if (!Number.isFinite(t) || t <= S.balT || t > Date.now() + 864e5) return;
+  const txt = "mata-brava-balanco|" + t + "|" + JSON.stringify(b);
+  let ok = typeof m.s === "string" && await check(txt, m.s);
+  if (!ok && Array.isArray(m.g)) {
+    const [gt, gs] = m.g;
+    ok = u.fc && !(S.rev[u.fc] >= gt) && Number.isFinite(gt) && await check("mata-brava-admin|" + u.fc + "|1|" + gt, gs);
+  }
+  if (!ok) return send(u, { t: "balno" });
+  if (t <= S.balT) return;
+  S.bal = b;
+  S.balT = t;
+  persist();
+  const x = JSON.stringify({ t: "bal", b, ts: t, ok: 1 });
+  for (const y of users.values()) send(y, x);
+  console.log("Balanceamento atualizado");
+}
+var evOk = (e) => e && typeof e === "object" && Number.isInteger(e.id) && Number.isInteger(e.n) && e.n >= 0 && e.n <= 100 && ["lenda", "sem", "folhas"].includes(e.p) && Number.isFinite(e.t) && typeof e.s === "string" && e.s.length <= 120;
+var evTxt = (e) => "mata-brava-evento|" + e.id + "|" + e.n + "|" + e.p + "|" + e.t;
+async function setEvt(u, m) {
+  const e = m.e;
+  if (!evOk(e) || S.evt && e.t <= S.evt.t || e.t > Date.now() + 864e5) return;
+  if (!await check(evTxt(e), e.s)) return send(u, { t: "evno" });
+  if (S.evt && e.t <= S.evt.t) return;
+  S.evt = { id: e.id, n: e.n, p: e.p, t: e.t, s: e.s };
+  persist();
+  for (const y of users.values()) send(y, { t: "evt", e: S.evt });
+  console.log("Evento atualizado:", e.n, "fragmentos");
+}
+async function revoke(l) {
+  if (Array.isArray(l)) {
+    for (const g of l.slice(0, 8)) if (Array.isArray(g) && g[1] === 0 && !(S.rev[g[0]] >= g[2]) && clean(g[0], 6) === g[0] && Number.isFinite(g[2]) && await check("mata-brava-admin|" + g[0] + "|0|" + g[2], g[3])) {
+      S.rev[g[0]] = g[2];
+      persist();
+    }
+  }
+}
+var page = () => {
+  for (const f of [import_path.default.join(DIR, "index.html"), import_path.default.join(DIR, "publico", "index.html")]) try {
+    return import_fs2.default.readFileSync(f, "utf8").replace("<head>", "<head><script>window.__MB_SRV=1</script>");
+  } catch {
+  }
+  return "<h1>Servidor do Flocorios ligado</h1>";
+};
+var PAGE = page();
+var PGZ = (0, import_zlib.gzipSync)(PAGE);
+var arqv = (n) => {
+  for (const d of [DIR, import_path.default.join(DIR, "publico")]) try {
+    return import_fs2.default.readFileSync(import_path.default.join(d, n));
+  } catch {
+  }
+  return null;
+};
+var VER = arqv("versao.json");
+var RAW = VER && arqv("index.html");
+var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
+var srv = import_http.default.createServer((q, s) => {
+  const u = q.url.split("?")[0];
+  if (u === "/saude") {
+    s.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
+    return s.end(JSON.stringify({ ok: true, jogadores: [...users.values()].filter((u2) => u2.ws).length, salas: rooms.size }));
+  }
+  if (u === "/versao.json" || u === "/jogo.html") {
+    const a = u === "/jogo.html", f = a ? RAW : VER;
+    if (!f) {
+      s.writeHead(404);
+      return s.end();
+    }
+    const gz2 = a && /\bgzip\b/.test(q.headers["accept-encoding"] || "");
+    s.writeHead(200, { "content-type": a ? "text/html; charset=utf-8" : "application/json", "cache-control": "no-cache", "access-control-allow-origin": "*", ...gz2 ? { "content-encoding": "gzip", vary: "accept-encoding" } : {} });
+    return s.end(gz2 ? RGZ : f);
+  }
+  if (u !== "/" && u !== "/index.html") {
+    s.writeHead(404);
+    return s.end();
+  }
+  const gz = /\bgzip\b/.test(q.headers["accept-encoding"] || "");
+  s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", vary: "accept-encoding", ...gz ? { "content-encoding": "gzip" } : {} });
+  s.end(gz ? PGZ : PAGE);
+});
+var wss = new import_websocket_server.default({ server: srv, path: "/jogo", maxPayload: 24576, perMessageDeflate: false });
+wss.on("connection", (ws, q) => {
+  let u = null, n = 0, nt = now();
+  ws.live = true;
+  const ip = String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0];
+  ws.on("pong", () => ws.live = true);
+  ws.on("error", () => {
+  });
+  const to = setTimeout(() => !u && ws.close(), 8e3);
+  ws.on("message", (d) => {
+    const t = now();
+    if (t - nt > 1) {
+      nt = t;
+      n = 0;
+    }
+    if (++n > 90) return ws.close(1008, "muitas mensagens");
+    let m;
+    try {
+      m = JSON.parse(d);
+    } catch {
+      return;
+    }
+    if (!m || typeof m !== "object") return;
+    const ob = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    if (!u) {
+      if (m.t !== "hi" || typeof m.sid !== "string" || m.sid.length < 16 || m.sid.length > 80) return;
+      if (users.size >= LIM && !users.has(m.sid)) return ws.close(1013, "cheio");
+      u = users.get(m.sid);
+      if (u) {
+        const o = u.ws;
+        u.ws = ws;
+        if (o && o !== ws) o.close(4e3, "outra aba");
+      } else {
+        u = { id: "p" + (0, import_crypto2.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
+        users.set(m.sid, u);
+      }
+      u.lm = "";
+      clearTimeout(to);
+      send(u, { t: "id", id: u.id, rm: u.room?.name || null });
+      send(u, { t: "bal", b: S.bal, ts: S.balT });
+      if (S.evt) send(u, { t: "evt", e: S.evt });
+    }
+    if (m.t === "hi") {
+      u.p = ob(m.p);
+      u.fc = clean(u.p.fc, 6);
+      u.fr = new Set((Array.isArray(m.fr) ? m.fr : []).slice(0, 40).map((x) => clean(x, 6)));
+      revoke(u.p.adm);
+    } else if (m.t === "p" && u.room) {
+      u.rp = ob(m.p);
+      const c = u.rp.cmd;
+      if (Array.isArray(c) && c[0] !== u.cn) {
+        u.cn = c[0];
+        cmd(u.room, u, c[1]);
+      }
+    } else if (m.t === "join" && m.fila) {
+      if (u.fz) return;
+      u.fz = 1;
+      CT.then((x) => x.dono(m.n, m.tok)).then((n2) => {
+        u.fz = 0;
+        if (!n2 || !u.ws) return send(u, { t: "no", c: "conta" });
+        leave(u);
+        for (const r2 of rooms.values()) if (r2.rk && r2.mem.some((x) => x.cta === n2)) return send(u, { t: "no", c: "dupla" });
+        let r = [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length < 6 && r2.t0 - now() > 1.5);
+        if (!r) {
+          if (rooms.size >= 100) return send(u, { t: "no", c: "full" });
+          let c;
+          do
+            c = "s" + code(5).toLowerCase();
+          while (rooms.has(c));
+          r = { name: c, rk: 1, t0: now() + (+process.env.FILA || 14), mode: "rabo", own: "", mem: [], ban: /* @__PURE__ */ new Set(), pv: true, st: "lobby", mn: 0, lt: 0 };
+          rooms.set(c, r);
+        }
+        u.cta = n2;
+        u.rp = ob(m.p);
+        u.cn = u.rp.cmd?.[0];
+        r.mem.push(u);
+        u.room = r;
+        lob(r);
+        send(u, { t: "ok", rm: r.name });
+      }).catch(() => {
+        u.fz = 0;
+        send(u, { t: "no", c: "conta" });
+      });
+    } else if (m.t === "join" && m.rap) {
+      leave(u);
+      const ok = (r2) => r2.rap && !r2.ban.has(u.id) && (r2.st === "lobby" ? r2.mem.length < 6 : r2.G && !r2.G.over && r2.mem.length < 6);
+      let r = [...rooms.values()].filter(ok).sort((a, b) => (a.st === "play") - (b.st === "play") || b.mem.length - a.mem.length)[0];
+      if (!r) {
+        if (rooms.size >= 100) return send(u, { t: "no", c: "full" });
+        let c;
+        do
+          c = "s" + code(5).toLowerCase();
+        while (rooms.has(c));
+        r = { name: c, rap: 1, rn: 0, t0: now() + 10, mode: RAP[0], own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0 };
+        rooms.set(c, r);
+      }
+      u.rp = ob(m.p);
+      u.cn = u.rp.cmd?.[0];
+      r.mem.push(u);
+      u.room = r;
+      if (r.mem.length === 2 && r.st === "lobby") r.t0 = now() + 10;
+      lob(r);
+      send(u, { t: "ok", rm: r.name });
+    } else if (m.t === "join") {
+      const k = String(m.rm || "");
+      if (u.room?.name === k) return send(u, { t: "ok", rm: k });
+      leave(u);
+      let r = rooms.get(k);
+      if (m.new && !r) {
+        if (rooms.size >= 100) return send(u, { t: "no", c: "full" });
+        let c;
+        do
+          c = "s" + code(5).toLowerCase();
+        while (rooms.has(c));
+        r = { name: c, mode: Object.hasOwn(MODES, m.mode) && m.mode !== "treino" ? m.mode : "vagalumes", own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: !!m.pv, st: "lobby", mn: 0, lt: 0 };
+        rooms.set(c, r);
+      }
+      if (!r || r.rk) return send(u, { t: "no", c: "missing" });
+      if (r.ban.has(u.id)) return send(u, { t: "no", c: "ban" });
+      if (r.mem.length >= 8 || r.st === "play" && r.mem.length >= cap(r.mode)) return send(u, { t: "no", c: "full" });
+      u.rp = ob(m.p);
+      u.cn = u.rp.cmd?.[0];
+      r.mem.push(u);
+      u.room = r;
+      lob(r);
+      send(u, { t: "ok", rm: r.name });
+    } else if (m.t === "conta") {
+      const r = +m.r || 0, log = m.op === "novo" || m.op === "entrar", k = ip + (log ? "L" : "S"), c = (tries.get(k) || 0) + 1;
+      tries.set(k, c);
+      if (c > (log ? 12 : 90)) return send(u, { t: "conta", r, erro: "muitas" });
+      CT.then((x) => x.fazer(m)).then((x) => send(u, { t: "conta", r, ...x })).catch((e) => {
+        console.error("Conta:", e.message);
+        send(u, { t: "conta", r, erro: "fora" });
+      });
+    } else if (m.t === "leave") leave(u);
+    else if (m.t === "bal") setBal(u, m);
+    else if (m.t === "evt") setEvt(u, m);
+  });
+  ws.on("close", () => {
+    clearTimeout(to);
+    if (u && u.ws === ws) {
+      u.ws = null;
+      u.off = now();
+    }
+  });
+});
+setInterval(() => {
+  for (const w of wss.clients) {
+    if (!w.live) {
+      w.terminate();
+      continue;
+    }
+    w.live = false;
+    w.ping();
+  }
+}, 12e3);
+process.on("uncaughtException", (e) => console.error("Erro:", e));
+process.on("unhandledRejection", (e) => console.error("Erro:", e));
+srv.listen(PORT, () => console.log("Flocorios no ar: http://localhost:" + PORT));

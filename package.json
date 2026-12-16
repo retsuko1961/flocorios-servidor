@@ -1,0 +1,9 @@
+{
+  "name": "flocorios-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor do jogo Flocorios",
+  "main": "servidor.js",
+  "scripts": { "start": "node servidor.js" },
+  "engines": { "node": ">=18" }
+}
