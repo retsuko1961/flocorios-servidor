@@ -9158,7 +9158,7 @@ var HEROES = {
     superCost: 5e3,
     ideal: 4,
     desc: "Pula numa perna s\xF3 e nunca fica parado. Espeta o inimigo com rajadas e some num redemoinho.",
-    atk: { name: "Rajadas", kind: "seq", n: 3, gap: 0.085, speed: 13.5, range: 6.8, dmg: 525, r: 0.24, art: "gust", txt: "Tr\xEAs rajadas r\xE1pidas em linha." },
+    atk: { name: "Rajadas", kind: "seq", n: 3, gap: 0.085, speed: 13.5, range: 6.8, dmg: 495, r: 0.24, art: "gust", txt: "Tr\xEAs rajadas r\xE1pidas em linha." },
     sup: { name: "Redemoinho", kind: "whirl", T: 3.4, dmg: 430, r: 2.3, steal: 0.4, range: 0, txt: "Vira um redemoinho: suga os rivais, rouba a muni\xE7\xE3o deles e atravessa \xE1gua." },
     pal: { body: "#5a3726", dark: "#2a7d63", light: "#dff5e6", accent: "#dc2a20", eye: "#2a1608" },
     alt: { body: "#5a3726", dark: "#3a2f8f", light: "#e0dcff", accent: "#4a5cf0", eye: "#2a1608" }
@@ -9167,7 +9167,7 @@ var HEROES = {
     name: "Iara",
     title: "Voz do rio",
     role: "Controle",
-    hp: 3350,
+    hp: 3750,
     speed: 3.5,
     reload: 1.6,
     w: 2,
@@ -9178,7 +9178,7 @@ var HEROES = {
     superCost: 5e3,
     ideal: 6,
     desc: "As bolhas dela quicam nas pedras. Quem ouve o canto dela esquece a luta e vai at\xE9 ela.",
-    atk: { name: "Bolha d'\xE1gua", kind: "shot", speed: 10.5, range: 9.5, dmg: 1040, r: 0.36, bounce: 3, art: "bubble", txt: "Bolha que quica at\xE9 tr\xEAs vezes nas paredes." },
+    atk: { name: "Bolha d'\xE1gua", kind: "shot", speed: 10.5, range: 9.5, dmg: 1200, r: 0.36, bounce: 3, art: "bubble", txt: "Bolha que quica at\xE9 tr\xEAs vezes nas paredes." },
     sup: { name: "Verso da Iara", kind: "verso", range: 8.5, speed: 9.5, r: 0.8, T: 2.3, dmg: 700, heal: 420, txt: "Canta um verso para onde voc\xEA mirar. O primeiro rival que ouvir larga tudo e anda at\xE9 ela, sem atacar. Se o verso passar por um aliado, ele recupera um pouco de vida." },
     pal: { body: "#b8764c", dark: "#1b1a26", light: "#7fe3d0", accent: "#f2b632", eye: "#1f6b4a", tail: "#1f9a86" },
     alt: { body: "#b8764c", dark: "#2a1230", light: "#ffb3d9", accent: "#dfe9ff", eye: "#5a2f8f", tail: "#b0468f" }
@@ -9207,7 +9207,7 @@ var HEROES = {
     name: "Curupira",
     title: "P\xE9 virado",
     role: "Atirador",
-    hp: 3200,
+    hp: 3550,
     speed: 3.95,
     reload: 1.8,
     w: 1,
@@ -9217,7 +9217,7 @@ var HEROES = {
     superCost: 4800,
     ideal: 6.5,
     desc: "Quanto mais longe a lan\xE7a voa, mais d\xF3i. Quem segue o rastro dele vai para o lado errado.",
-    atk: { name: "Lan\xE7a de bambu", kind: "shot", speed: 18, range: 10.8, dmg: 800, far: 2.3, r: 0.2, art: "spear", txt: "Tiro longo que fica mais forte com a dist\xE2ncia." },
+    atk: { name: "Lan\xE7a de bambu", kind: "shot", speed: 18, range: 10.8, dmg: 930, far: 2.3, r: 0.2, art: "spear", txt: "Tiro longo que fica mais forte com a dist\xE2ncia." },
     sup: { name: "Rastro trocado", kind: "rastro", range: 0, T: 4.5, haste: 4.5, zone: { kind: "pisada", r: 0.95, t: 4.5, dmg: 210, conf: 0.9, slow: 0.2 }, txt: "Corre deixando pegadas ao contr\xE1rio atr\xE1s dele. Quem pisa na trilha fica confuso e anda para o lado errado." },
     pal: { body: "#a9673f", dark: "#2f6a2c", light: "#8fc24a", accent: "#f0401a", eye: "#2f8f2f" },
     alt: { body: "#a9673f", dark: "#1b4a66", light: "#a6dcf0", accent: "#f5d23b", eye: "#2f6f8f" }
@@ -9245,7 +9245,7 @@ var HEROES = {
     name: "Mapinguari",
     title: "Gigante de um olho",
     role: "Parrudo",
-    hp: 6300,
+    hp: 6900,
     speed: 2.95,
     reload: 2,
     w: 3,
@@ -9294,7 +9294,7 @@ var HEROES = {
     superCost: 8200,
     ideal: 4.5,
     desc: "Joga o chap\xE9u, que vai e volta: bate em rival e cura amigo. Na hora do baile, o chap\xE9u tira todo mundo para dan\xE7ar.",
-    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 14.5, range: 7.6, dmg: 680, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
+    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 14.5, range: 7.6, dmg: 620, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
     sup: { name: "Baile do chap\xE9u", kind: "baile", range: 8, speed: 13, r: 0.75, n: 5, T: 4, dmg: 440, heal: 340, txt: "O chap\xE9u cresce e vai sozinho de pessoa em pessoa, at\xE9 cinco vezes: bate em rival e cura amigo. Depois volta para a cabe\xE7a dele." },
     pal: { body: "#f58fb2", dark: "#c22a5e", light: "#ffdfe9", accent: "#fff8ea", eye: "#5a2440" },
     alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
@@ -9556,12 +9556,14 @@ var SECRET = "eclipse";
 var MODES = {
   vagalumes: { name: "Vagalumes", team: true, time: 300, goal: 50, size: "3 contra 3", desc: "Junte vagalumes e leve at\xE9 a lanterna do seu time. Caiu, derrubou tudo.", win: "Primeiro time com 50 na lanterna" },
   fogueira: { name: "Fogueira Errante", team: true, time: 300, goal: 180, size: "3 contra 3", desc: "Fique no c\xEDrculo da fogueira para pontuar. Ela muda de lugar.", win: "Primeiro time com 180 pontos" },
-  pelada: { name: "Pelada", team: true, time: 300, goal: 5, size: "3 contra 3", desc: "Futebol sem juiz. Empurre a bola com o corpo ou chute com os ataques.", win: "Primeiro time com 5 gols" },
+  pelada: { name: "Futebol", team: true, time: 300, goal: 5, size: "3 contra 3", desc: "Encoste na bola e ela gruda no seu p\xE9. Atacar chuta, e o especial vira uma bomba.", win: "Primeiro time com 5 gols" },
   rabo: { name: "Arranca-Rabo", team: true, time: 300, goal: 20, size: "3 contra 3", desc: "S\xF3 porrada. Cada rival derrubado vale um ponto.", win: "Primeiro time com 20 derrubadas" },
   duelo: { name: "Duelo", team: true, per: 1, time: 180, goal: 4, size: "1 contra 1", desc: "Voc\xEA e um rival, sem ajuda de ningu\xE9m.", win: "Quem derrubar 4 vezes primeiro" },
   chefe: { name: "Chef\xE3o", team: true, time: 180, size: "3 contra o chefe", desc: "Junte o time contra um gigante que quebra paredes. Voc\xEAs t\xEAm 8 vidas.", win: "Derrubem o gigante antes do tempo acabar" },
   treino: { name: "Treino", team: true, time: 99999, size: "Sem press\xE3o", desc: "Alvos que n\xE3o revidam e especial carregando r\xE1pido. Bom para aprender cada um.", win: "Teste \xE0 vontade. Saia pelo bot\xE3o de pausa" },
-  ultima: { name: "\xDAltima Brasa", team: false, time: 200, size: "8, cada um por si", desc: "Abra cestos, pegue amuletos e fuja da n\xE9voa. S\xF3 um fica de p\xE9.", win: "Fique entre os 4 \xFAltimos" }
+  ultima: { name: "\xDAltima Brasa", team: false, sob: 1, time: 215, size: "10 sozinhos", desc: "Quebre caixas, pegue amuletos e fuja do g\xE1s. S\xF3 um fica de p\xE9.", win: "Fique entre os 5 \xFAltimos" },
+  ultima2: { name: "Brasa em Dupla", team: false, sob: 2, time: 225, size: "10 duplas, 20 no mapa", desc: "Caiu? Se a sua dupla aguentar, voc\xEA volta. S\xF3 uma dupla fica de p\xE9.", win: "Fique entre as 5 \xFAltimas duplas" },
+  ultima3: { name: "Brasa em Trio", team: false, sob: 3, time: 235, size: "10 trios, 30 no mapa", desc: "Tr\xEAs amigos contra nove trios. Enquanto um estiver de p\xE9, os outros voltam.", win: "Fique entre os 5 \xFAltimos trios" }
 };
 var M = (name, s) => ({ name, half: s.trim().split("\n").map((r) => r.trim()) });
 var MAPS = {
@@ -9754,7 +9756,7 @@ MAPS.chefe = [MAPS.fogueira[0], MAPS.fogueira[1]];
 MAPS.treino = [MAPS.pelada[0]];
 MAPS.rabo.push(MAPS.fogueira[1], MAPS.simples[0]);
 var DIFF = [{ name: "F\xE1cil", foe: 0.02, ally: 0.45, dmg: 0.5, lim: 1, boss: 125e3 }, { name: "Normal", foe: 0.35, ally: 0.4, dmg: 0.72, lim: 2, boss: 1e5 }, { name: "Dif\xEDcil", foe: 0.85, ally: 0.5, dmg: 1, lim: 3, boss: 95e3 }];
-var BOTNAMES = ["Z\xE9 Trov\xE3o", "Dona On\xE7a", "Tatu Bola", "Capivara", "Quero-Quero", "Mandacaru", "P\xE9 de Moleque", "Jabuti", "Caju\xEDna", "Seu Bento", "Rapadura", "Maritaca", "Tamandu\xE1", "Farofa", "Guar\xE1", "Ticotico", "Pitanga", "Sucuri", "Coruja", "Xaxado", "Caju", "Muri\xE7oca", "Vaga-lume", "Buriti", "Jenipapo", "Tucano"];
+var BOTNAMES = ["Z\xE9 Trov\xE3o", "Dona On\xE7a", "Tatu Bola", "Capivara", "Quero-Quero", "Mandacaru", "P\xE9 de Moleque", "Jabuti", "Caju\xEDna", "Seu Bento", "Rapadura", "Maritaca", "Tamandu\xE1", "Farofa", "Guar\xE1", "Ticotico", "Pitanga", "Sucuri", "Coruja", "Xaxado", "Caju", "Muri\xE7oca", "Vaga-lume", "Buriti", "Jenipapo", "Tucano", "Siriema", "Angico", "Umbu", "Curi\xF3", "Jacar\xE9", "Pa\xE7oca", "Cuscuz", "Sabi\xE1", "Ip\xEA", "Tapioca"];
 var ARM = { ferro: ["Ponta de Ferro", "Ataque 12% mais forte, recarga 10% mais lenta."], cabo: ["Cabo Comprido", "Alcance 12% maior, ataque 7% mais fraco."], leve: ["M\xE3o Leve", "Recarga 14% mais r\xE1pida, ataque 7% mais fraco."], brava: ["Semente Brava", "Especial enche 15% mais r\xE1pido, ataque 6% mais fraco."] };
 var AM = { ferro: { d: 1.12, r: 1.1 }, cabo: { g: 1.12, d: 0.93 }, leve: { r: 0.86, d: 0.93 }, brava: { c: 0.85, d: 0.94 } };
 var armar = (h, a) => {
@@ -9765,6 +9767,18 @@ var armar = (h, a) => {
   if (m.g) k.range *= m.g;
   return { ...h, atk: k, reload: h.reload * (m.r || 1), superCost: h.superCost * (m.c || 1) };
 };
+var RITMO = { saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.95, 0.62], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
+var GOLPE = 0.86;
+for (const k in HEROES) {
+  const h = HEROES[k], r = RITMO[k];
+  if (h.atk) {
+    h.atk = { ...h.atk };
+    for (const f of ["dmg", "heal", "burn", "ven"]) if (h.atk[f]) h.atk[f] = Math.round(h.atk[f] * GOLPE / 5) * 5;
+    h.superCost = Math.round(h.superCost * GOLPE);
+  }
+  if (r) h.reload = r[0];
+  h.cad = r ? r[1] : 0.32;
+}
 
 // src/sim.js
 var TAU = Math.PI * 2;
@@ -9787,6 +9801,12 @@ function rng(s) {
 }
 var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4 };
 function moita(t, W2, H, x0) {
+  const a = cresce(t, W2, H, x0), b = cresce(a, W2, H, x0);
+  let n = 0;
+  for (const c of b) n += c === 4;
+  return n > W2 * H * 0.34 ? a : b;
+}
+function cresce(t, W2, H, x0) {
   const o = t.slice();
   for (let y = 0; y < H; y++) for (let x = x0; x < W2 - x0; x++) {
     if (t[y * W2 + x]) continue;
@@ -9814,8 +9834,8 @@ function teamMap(m) {
   }
   return { W: W2, H, t: moita(t, W2, H, 4), name: m.name };
 }
-function bigMap(r) {
-  const N = 45;
+function bigMap(r, N = 45, sob = 1) {
+  const MZ = N >> 1, lado2 = MZ - 1;
   for (; ; ) {
     const t = new Uint8Array(N * N);
     const put = (x, y, c) => {
@@ -9827,7 +9847,7 @@ function bigMap(r) {
     };
     const blob = (c, n2, s) => {
       for (let i = 0; i < n2; i++) {
-        let x = 2 + r() * 21 | 0, y = 2 + r() * 21 | 0, k = s + r() * s | 0;
+        let x = 2 + r() * lado2 | 0, y = 2 + r() * lado2 | 0, k = s + r() * s | 0;
         for (let j = 0; j < k; j++) {
           put(x, y, c);
           put(x + 1, y, c);
@@ -9835,18 +9855,24 @@ function bigMap(r) {
         }
       }
     };
-    blob(4, 8, 4);
-    blob(3, 2, 4);
-    blob(1, 7, 2);
-    blob(2, 5, 2);
-    for (let y = 19; y < 26; y++) for (let x = 19; x < 26; x++) t[y * N + x] = (x === 19 || x === 25) && (y === 19 || y === 25) ? 1 : 0;
-    const sp = [];
-    for (const [x, y] of [[4, 4], [22, 4]]) for (let k = 0, a = x, b = y; k < 4; k++) {
-      sp.push([a + 0.5, b + 0.5]);
-      for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) t[(b + j) * N + a + i] = 0;
-      [a, b] = [N - 1 - b, a];
+    {
+      const q2 = (N / 45) ** 2;
+      blob(4, Math.round(4 * q2), 4);
+      blob(3, Math.round(2 * q2), 4);
+      blob(1, Math.round(7 * q2), 2);
+      blob(2, Math.round(5 * q2), 2);
     }
-    const seen = new Uint8Array(N * N), q = [22 * N + 22];
+    for (let y = MZ - 3; y < MZ + 4; y++) for (let x = MZ - 3; x < MZ + 4; x++) t[y * N + x] = (x === MZ - 3 || x === MZ + 3) && (y === MZ - 3 || y === MZ + 3) ? 1 : 0;
+    const sp = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (k + 0.5) / 10 * TAU, c = Math.cos(a), s = Math.sin(a), q2 = (MZ - 3.5) / Math.max(Math.abs(c), Math.abs(s)), x = Math.round(MZ + c * q2), y = Math.round(MZ + s * q2);
+      for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) if (x + i >= 0 && y + j >= 0 && x + i < N && y + j < N) t[(y + j) * N + x + i] = 0;
+      for (let i = 0; i < sob; i++) {
+        const o = sob < 2 ? 0 : (i - (sob - 1) / 2) * 1.5;
+        sp.push([x + 0.5 + (Math.abs(c) > Math.abs(s) ? 0 : o), y + 0.5 + (Math.abs(c) > Math.abs(s) ? o : 0)]);
+      }
+    }
+    const seen = new Uint8Array(N * N), q = [MZ * N + MZ];
     seen[q[0]] = 1;
     let n = 0, fr = 0;
     for (let i = 0; i < N * N; i++) if (!t[i] || t[i] === 4) fr++;
@@ -9870,9 +9896,11 @@ function bigMap(r) {
   }
 }
 var UID = 1;
+var CHUTE = 13.5;
+var BATE = 1.15;
 var HPK = 1.35;
-var SPD = 0.8;
-var PSP = 0.82;
+var SPD = 0.68;
+var PSP = 0.76;
 var ACC = [0, 20, 14, 7.5];
 var DCD = [0, 3.2, 5.5, 8];
 var DV = [0, 14.5, 13, 10];
@@ -9894,6 +9922,13 @@ function setForm(f, k) {
   f.ammo = Math.min(f.ammo, 3);
   return a;
 }
+var gxy = (f, b, G) => {
+  if (!b.path?.length) return [0, 0];
+  let k = Math.min(b.path.length - 1, 5);
+  while (k > 0 && !G.los(f.x, f.y, b.path[k][0], b.path[k][1], true)) k--;
+  const p = b.path[k], d = hyp(p[0] - f.x, p[1] - f.y) || 1;
+  return [(p[0] - f.x) / d, (p[1] - f.y) / d];
+};
 var clr = (f) => {
   f.air = f.spin = f.kazo = f.eng = f.boca = null;
   f.rast = 0;
@@ -9915,7 +9950,7 @@ var Game = class {
     this.M = MODES[o.mode];
     this.r = rng(o.seed || Math.random() * 1e9);
     const maps = o.rank ? MAPS.simples : MAPS[o.mode];
-    this.map = maps ? teamMap(maps[(o.map ?? this.r() * maps.length | 0) % maps.length]) : bigMap(this.r);
+    this.map = maps ? teamMap(maps[(o.map ?? this.r() * maps.length | 0) % maps.length]) : bigMap(this.r, [45, 45, 57, 67][this.M.sob], this.M.sob);
     this.W = this.map.W;
     this.H = this.map.H;
     this.t = this.map.t;
@@ -9948,7 +9983,7 @@ var Game = class {
       this.lives = 8;
       this.brk(this.W - 7, 11.5, 2);
     }
-    if (this.mode === "pelada") this.ball = { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, r: 0.5, rot: 0, last: null };
+    if (this.mode === "pelada") this.ball = { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, r: 0.5, rot: 0, last: null, dono: null, nt: 0 };
     if (this.mode === "vagalumes") {
       this.lamp = [{ x: 3.5, y: 11.5 }, { x: this.W - 3.5, y: 11.5 }];
       this.spawnT = 0.5;
@@ -9959,11 +9994,11 @@ var Game = class {
       this.zone = { x: this.spots[0][0], y: this.spots[0][1], r: 3.1 };
       this.zt = 32;
     }
-    if (this.mode === "ultima") {
+    if (this.M.sob) {
       this.fog = this.W / 2 + 1;
       const N = this.W;
       let k = 0;
-      for (let g = 0; g < 900 && k < 22; g++) {
+      for (let g = 0; g < 2500 && k < [0, 24, 36, 48][this.M.sob]; g++) {
         const x = 2 + (this.r() * (N - 4) | 0), y = 2 + (this.r() * (N - 4) | 0);
         if (this.t[y * N + x] !== 0 || this.fs.some((f) => hyp(f.x - x, f.y - y) < 4) || this.crates.some((c) => hyp(c.x - x, c.y - y) < 3.4)) continue;
         this.crates.push({ id: UID++, n: k, type: "c", team: -1, x: x + 0.5, y: y + 0.5, r: 0.48, hp: 3200, maxHp: 3200, alive: true });
@@ -9975,7 +10010,7 @@ var Game = class {
   novo(p, i) {
     const o = this.o, per = this.M.per || 3, tc = this.tc;
     const h = armar(HEROES[p.hero], p.arm), lm = 1 + 0.025 * ((p.level || 1) - 1);
-    let team = this.M.team ? p.team : i, sx, sy;
+    let team = this.M.team ? p.team : this.M.sob ? i / this.M.sob | 0 : i, sx, sy;
     if (this.M.team) {
       const k = tc[team]++;
       sx = 1.5;
@@ -10247,10 +10282,25 @@ var Game = class {
       this.drop("luz", t.x, t.y, t.carry);
       t.carry = 0;
     }
-    if (this.mode === "ultima") {
-      t.place = this.fs.filter((f) => f.alive).length + 1;
+    if (this.M.sob) {
       this.drop("amuleto", t.x, t.y, Math.min(6, 1 + Math.ceil(t.power * 0.6)));
+      if (this.fs.some((f) => f.alive && f.team === t.team)) {
+        t.resp = 12;
+        t.power = Math.floor(t.power / 2);
+        t.maxHp = t.hpBase * (1 + 0.1 * t.power);
+      } else {
+        const p = this.vivos() + 1;
+        for (const f of this.fs) if (f.team === t.team) {
+          f.place = p;
+          f.resp = 999;
+        }
+        this.ev.push({ e: "fora", team: t.team });
+      }
     } else t.resp = t.dummy ? 1.6 : this.mode === "duelo" ? 2.5 : t.human ? 3 : 4.5;
+  }
+  // equipes ainda de pé
+  vivos() {
+    return new Set(this.fs.filter((f) => f.alive).map((f) => f.team)).size;
   }
   drop(k, x, y, n) {
     for (let i = 0; i < n; i++) {
@@ -10278,11 +10328,42 @@ var Game = class {
     const x = f.x + Math.cos(ang) * 0.45, y = f.y + Math.sin(ang) * 0.45;
     this.ps.push({ id: UID++, x: this.wall(x, y) ? f.x : x, y: this.wall(x, y) ? f.y : y, px: f.x, py: f.y, vx: Math.cos(ang) * s.speed * PSP, vy: Math.sin(ang) * s.speed * PSP, r: s.r * (f.boss ? 1.7 : 1), left: s.range, range: s.range, go: 0, team: f.team, src: f, dmg: s.dmg * this.mul(f), art: s.art, bounce: s.bounce || 0, pierce: s.pierce, boomer: s.boomer, back: false, burn: s.burn ? s.burn * this.mul(f) : 0, ven: s.ven ? s.ven * this.mul(f) : 0, far: s.far, heal: s.heal ? s.heal * this.mul(f) : 0, knock: s.knock || 0, sup: o.sup, breaks: o.breaks, stun: s.stun, hit: /* @__PURE__ */ new Set(), ang });
   }
+  // com a bola no pé, atacar chuta (gasta um ataque) e o especial vira bomba (gasta o especial)
+  chuta(f, ang, v) {
+    const b = this.ball;
+    this.solta(f);
+    f.ang = ang;
+    f.face = 0.5;
+    f.reveal = Math.max(f.reveal, 0.7);
+    f.combat = 0;
+    f.inv = 0;
+    f.shootT = 0.35;
+    b.vx = Math.cos(ang) * v;
+    b.vy = Math.sin(ang) * v;
+    b.last = f;
+    b.nt = 0.4;
+    b.ult = f;
+    this.ev.push({ e: "kick", x: b.x, y: b.y, v, id: f.id });
+    return true;
+  }
+  solta(f) {
+    const b = this.ball;
+    if (b?.dono !== f) return;
+    b.dono = null;
+    b.ult = f;
+    b.nt = 0.5;
+    b.vx = (f.vx || 0) * 0.6;
+    b.vy = (f.vy || 0) * 0.6;
+  }
   attack(f, ang, dist) {
     if (f.ammo < 1 || f.shootT > 0 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.wind || f.jet || f.charm || f.air || f.spin || f.eng || f.boca) return false;
+    if (this.ball?.dono === f) {
+      f.ammo -= 1;
+      return this.chuta(f, ang, CHUTE);
+    }
     const a = f.h.atk;
     f.ammo -= 1;
-    f.shootT = a.kind === "seq" ? 0.36 : 0.3;
+    f.shootT = Math.max(f.h.cad || 0.3, a.kind === "seq" ? a.n * a.gap + 0.05 : 0.15);
     f.ang = ang;
     f.face = 0.5;
     f.reveal = Math.max(f.reveal, 0.7);
@@ -10306,6 +10387,11 @@ var Game = class {
   }
   super(f, ang, dist) {
     if (f.sc < 1 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.jet || f.charm || f.air || f.spin || f.wind || f.eng || f.boca) return false;
+    if (this.ball?.dono === f) {
+      f.sc = 0;
+      this.ev.push({ e: "bomba", x: f.x, y: f.y, id: f.id });
+      return this.chuta(f, ang, CHUTE * 1.5);
+    }
     const s = f.h.sup, m = this.mul(f);
     f.sc = 0;
     f.ang = ang;
@@ -10784,7 +10870,20 @@ var Game = class {
   }
   fighter(f, dt, inp) {
     if (!f.alive) {
-      if (this.mode !== "ultima") {
+      if (this.M.sob > 1 && !f.place && !this.over) {
+        f.resp -= dt;
+        if (f.resp <= 0) {
+          const p = this.fs.find((g) => g.alive && g.team === f.team);
+          if (p) {
+            const [x, y] = this.free(p.x, p.y);
+            Object.assign(f, { alive: true, hp: f.maxHp * 0.7, x, y, px: x, py: y, ammo: 3, inv: 2.5, combat: 9, vx: 0, vy: 0 });
+            f.ai.path = null;
+            this.ev.push({ e: "spawn", id: f.id, x, y });
+          }
+        }
+        return;
+      }
+      if (!this.M.sob) {
         f.resp -= dt;
         if (f.resp <= 0) {
           Object.assign(f, { alive: true, hp: f.maxHp, x: f.sx, y: f.sy, px: f.sx, py: f.sy, ammo: 3, inv: 2, combat: 9, vx: 0, vy: 0 });
@@ -11512,6 +11611,7 @@ var Game = class {
   }
   kick(a, v, f) {
     const b = this.ball;
+    if (b.dono) return;
     b.vx = b.vx * 0.4 + Math.cos(a) * v;
     b.vy = b.vy * 0.4 + Math.sin(a) * v;
     if (f) b.last = f.owner || f;
@@ -11541,47 +11641,77 @@ var Game = class {
     const b = this.ball;
     b.px = b.x;
     b.py = b.y;
-    for (const f of this.fs) if (f.alive && !f.leap) {
-      const dx = b.x - f.x, dy = b.y - f.y, d = hyp(dx, dy) || 1;
-      if (d < f.r + b.r) {
-        const ux = dx / d, uy = dy / d, v2 = f.dash ? 13 : f.whirl > 0 || f.dodgeT > 0 ? 8 : Math.max(1.5, (f.mv || 0) * 1.7), c = b.vx * ux + b.vy * uy;
-        b.x = f.x + ux * (f.r + b.r);
-        b.y = f.y + uy * (f.r + b.r);
-        if (c < v2) {
-          b.vx += ux * (v2 - c);
-          b.vy += uy * (v2 - c);
+    b.nt = Math.max(0, b.nt - dt);
+    let o = b.dono;
+    if (o && (!o.alive || o.leap || o.air || o.stun > 0.15 || o.eng || o.cas || o.charm || hyp(o.kx, o.ky) > 3.4)) {
+      const kx = o.kx, ky = o.ky;
+      this.solta(o);
+      b.vx += kx * 0.7;
+      b.vy += ky * 0.7;
+      o = null;
+    }
+    if (!o) {
+      let bd = 99;
+      for (const f of this.fs) if (f.alive && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
+        const d = hyp(b.x - f.x, b.y - f.y);
+        if (d < f.r + b.r + 0.18 && d < bd) {
+          bd = d;
+          o = f;
         }
-        b.last = f;
+      }
+      if (o) {
+        b.dono = o;
+        b.last = o;
+        this.ev.push({ e: "pega", x: b.x, y: b.y, id: o.id });
       }
     }
-    const k = Math.exp(-0.5 * dt);
-    b.vx *= k;
-    b.vy *= k;
-    const v = hyp(b.vx, b.vy);
-    if (v > 16) {
-      b.vx *= 16 / v;
-      b.vy *= 16 / v;
-    }
-    if (b.y < 3.5) b.vy += (3.5 - b.y) * 3 * dt;
-    if (b.y > this.H - 3.5) b.vy -= (b.y - this.H + 3.5) * 3 * dt;
-    {
-      const L2 = b.vx > 1 ? this.W - b.x : b.vx < -1 ? b.x : 99;
-      if (L2 < 9) b.vy += ((this.H / 2 - b.y) * 1.1 - b.vy * 0.5) * dt * 2.2;
+    if (o) {
+      const R2 = o.r + b.r * 0.85;
+      let x = o.x, y = o.y;
+      for (let k = 1; k >= 0; k -= 0.25) {
+        const X2 = o.x + Math.cos(o.ang) * R2 * k, Y = o.y + Math.sin(o.ang) * R2 * k;
+        if (!this.wall(X2 + Math.cos(o.ang) * b.r * 0.6, Y + Math.sin(o.ang) * b.r * 0.6) || X2 < 1 || X2 > this.W - 1) {
+          x = X2;
+          y = Y;
+          break;
+        }
+      }
+      const q = Math.min(1, dt * 26);
+      b.x += (x - b.x) * q;
+      b.y = clamp(b.y + (y - b.y) * q, b.r, this.H - b.r);
+      b.vx = o.vx || 0;
+      b.vy = o.vy || 0;
+      b.last = o;
+    } else {
+      const k = Math.exp(-BATE * dt);
+      b.vx *= k;
+      b.vy *= k;
+      const v = hyp(b.vx, b.vy);
+      if (v > 21) {
+        b.vx *= 21 / v;
+        b.vy *= 21 / v;
+      }
+      if (b.y < 3.5) b.vy += (3.5 - b.y) * 3 * dt;
+      if (b.y > this.H - 3.5) b.vy -= (b.y - this.H + 3.5) * 3 * dt;
+      {
+        const L2 = b.vx > 1 ? this.W - b.x : b.vx < -1 ? b.x : 99;
+        if (L2 < 9) b.vy += ((this.H / 2 - b.y) * 1.1 - b.vy * 0.5) * dt * 2.2;
+      }
+      for (const ax of [0, 1]) {
+        const ox = b.x, oy = b.y;
+        if (ax) b.y += b.vy * dt;
+        else b.x += b.vx * dt;
+        let hit = false;
+        for (const [c, s] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.wall(b.x + c * b.r * 0.9, b.y + s * b.r * 0.9) && !(b.x < 1.2 || b.x > this.W - 1.2) && b.y > b.r && b.y < this.H - b.r) hit = true;
+        if (hit) {
+          b.x = ox;
+          b.y = oy;
+          if (ax) b.vy *= -0.75;
+          else b.vx *= -0.75;
+        }
+      }
     }
     const mouth = Math.abs(b.y - this.H / 2) < 3.5;
-    for (const ax of [0, 1]) {
-      const ox = b.x, oy = b.y;
-      if (ax) b.y += b.vy * dt;
-      else b.x += b.vx * dt;
-      let hit = false;
-      for (const [c, s] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.wall(b.x + c * b.r * 0.9, b.y + s * b.r * 0.9) && !(b.x < 1.2 || b.x > this.W - 1.2) && b.y > b.r && b.y < this.H - b.r) hit = true;
-      if (hit) {
-        b.x = ox;
-        b.y = oy;
-        if (ax) b.vy *= -0.75;
-        else b.vx *= -0.75;
-      }
-    }
     if (b.y < b.r) {
       b.y = b.r;
       b.vy = Math.abs(b.vy) * 0.8 + 0.8;
@@ -11606,7 +11736,7 @@ var Game = class {
       if (g) g.st.gol = (g.st.gol || 0) + 1;
       this.ev.push({ e: "gol", team: t, id: g?.id, x: b.x, y: b.y });
       if (this.score[t] >= this.M.goal) return this.end(t);
-      Object.assign(b, { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, last: null });
+      Object.assign(b, { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, last: null, dono: null, nt: 0 });
       this.ps = [];
       this.lobs = [];
       this.zones = [];
@@ -11671,8 +11801,8 @@ var Game = class {
         if (this.score[o] >= this.M.goal) return this.end(o);
       }
     }
-    if (this.mode === "ultima") {
-      if (this.time > 24) this.fog = Math.max(2, this.W / 2 - (this.time - 24) * 0.165);
+    if (this.M.sob) {
+      if (this.time > 24) this.fog = Math.max(2, this.W / 2 - (this.time - 24) * (this.W / 2 - 2) / [0, 125, 135, 145][this.M.sob]);
       this.fogT = (this.fogT || 0) + dt;
       if (this.fogT > 0.6) {
         this.fogT = 0;
@@ -11682,14 +11812,11 @@ var Game = class {
           this.hurt(f, f.maxHp * (0.07 + this.time * 6e-4), null, { dot: true });
         }
       }
-      const al = this.fs.filter((f) => f.alive);
-      if (al.length <= 1) {
-        if (al[0]) al[0].place = 1;
-        else {
-          const l = this.fs.reduce((a, b) => a.place < b.place ? a : b);
-          l.place = 1;
-        }
-        return this.end(al[0]?.team ?? -1);
+      if (this.vivos() <= 1) {
+        let w = this.fs.find((f) => f.alive)?.team;
+        if (w == null) w = this.fs.reduce((a, b) => (a.place || 99) < (b.place || 99) ? a : b).team;
+        for (const f of this.fs) if (f.team === w) f.place = 1;
+        return this.end(w);
       }
     }
     if (this.left <= 0) {
@@ -11697,7 +11824,10 @@ var Game = class {
       else if (this.M.team) this.end(this.score[0] === this.score[1] ? -1 : this.score[0] > this.score[1] ? 0 : 1);
       else {
         const al = this.fs.filter((f) => f.alive).sort((a, b) => b.hp - a.hp);
-        al.forEach((f, i) => f.place = i + 1);
+        let n = 0;
+        const q = {};
+        for (const f of al) q[f.team] ??= ++n;
+        for (const f of this.fs) if (q[f.team]) f.place = q[f.team];
         this.end(al[0].team);
       }
     }
@@ -11754,6 +11884,12 @@ var Game = class {
     }
     return path2;
   }
+  // na dupla e no trio, os robôs andam junto de quem manda (gente de verdade primeiro)
+  lider(f) {
+    let b = null;
+    for (const g of this.fs) if (g.alive && g.team === f.team && (!b || g.human && !b.human)) b = g;
+    return b || f;
+  }
   think(f, dt) {
     const b = f.ai, out = { mx: 0, my: 0 };
     b.t -= dt;
@@ -11763,15 +11899,15 @@ var Game = class {
       b.t = this.ball ? 0.12 : 0.22 + this.r() * 0.2;
       if (this.r() < 0.09) b.side *= -1;
       let best = null, bs = 1e9;
-      for (const t of this.foes(f.team, this.mode !== "ultima")) {
+      for (const t of this.foes(f.team, !this.M.sob)) {
         if (t.type === "f" && !this.visible(t, f.team)) continue;
         let d = hyp(t.x - f.x, t.y - f.y);
-        if (d > (this.mode === "ultima" ? 8.5 + this.time * 0.04 : 13)) continue;
+        if (d > (this.M.sob ? 8.5 + this.time * 0.04 : 13)) continue;
         let s = d + t.hp / t.maxHp * 2 + (this.los(f.x, f.y, t.x, t.y) || f.h.atk.kind === "lob" ? 0 : 3.5);
         if (t.type === "c") s += d < 4 ? 1.5 : 5;
         if (t.type === "t") s += 2;
         if (t.carry) s -= t.carry * 0.6;
-        if (t.human && !f.boss) {
+        if (t.human && !f.boss && this.dc.lim) {
           let n = 0;
           for (const g2 of this.fs) if (g2 !== f && g2.alive && g2.ai.tg === t) n++;
           if (n >= this.dc.lim) s += 9;
@@ -11815,15 +11951,19 @@ var Game = class {
         }
         g = b.zp;
       } else if (this.ball) {
-        const B = this.ball, gx2 = f.team ? 0 : this.W, own = this.W - gx2, a = Math.atan2(this.H / 2 - B.y, gx2 - B.x);
-        if (f.i % 3 === 2 && Math.abs(B.x - own) > 15) g = this.free(own + (gx2 - own) * 0.22, clamp(B.y, 8, 15));
-        else {
-          const al = Math.abs(adiff(Math.atan2(B.y - f.y, B.x - f.x), a)) < 0.55, k = al ? 1.6 : -1.15;
-          g = this.free(clamp(B.x + Math.cos(a) * k, 0.5, this.W - 0.5), clamp(B.y + Math.sin(a) * k, 0.5, this.H - 0.5));
-          b.al = al;
-        }
-        b.chase = f.i % 3 !== 2 || Math.abs(B.x - own) < 15;
-      } else if (this.mode !== "ultima") {
+        const B = this.ball, gx2 = f.team ? 0 : this.W, own = this.W - gx2, O = B.dono;
+        if (O === f) {
+          g = this.free(gx2 ? gx2 - 0.6 : 0.6, this.H / 2 + (f.i % 3 - 1));
+          b.chase = true;
+        } else if (O && O.team === f.team) {
+          const s = f.i % 3 === 2 && Math.abs(B.x - own) < 22 ? -1 : 1;
+          g = s < 0 ? this.free(own + (gx2 - own) * 0.25, clamp(B.y, 8, 15)) : this.free(clamp(B.x + Math.sign(gx2 - B.x) * 4.5, 1, this.W - 1), clamp(B.y + (B.y > this.H / 2 ? -5 : 5), 1.5, this.H - 1.5));
+          b.chase = false;
+        } else if (f.i % 3 === 2 && Math.abs(B.x - own) > 15) g = this.free(own + (gx2 - own) * 0.22, clamp(B.y, 8, 15));
+        else g = this.free(clamp(B.x + (B.vx || 0) * 0.25, 0.5, this.W - 0.5), clamp(B.y + (B.vy || 0) * 0.25, 0.5, this.H - 0.5));
+        if (!O || O.team !== f.team) b.chase = f.i % 3 !== 2 || Math.abs(B.x - own) < 15;
+      } else if (this.M.sob > 1 && !best && this.lider(f) !== f && hyp(this.lider(f).x - f.x, this.lider(f).y - f.y) > 4.5) g = [this.lider(f).x, this.lider(f).y];
+      else if (!this.M.sob) {
         let bd = 1e9;
         for (const t of this.fs) if (t.alive && t.team !== f.team) {
           const d = hyp(t.x - f.x, t.y - f.y);
@@ -11935,14 +12075,14 @@ var Game = class {
         }
       }
       const inR = d < R2 * (f.h.atk.kind === "melee" ? 1.05 : 0.96);
-      const bz = this.ball && b.chase && hyp(this.ball.x - f.x, this.ball.y - f.y) < 6;
+      const bz = this.ball && (this.ball.dono === f || !this.ball.dono && b.chase && hyp(this.ball.x - f.x, this.ball.y - f.y) < 2.5);
       if (ok && inR && !bz && b.fcd <= 0 && f.ammo >= 1) {
         const L2 = this.lead(f, tg, 0.35 + df * 0.6), er = (1 - df) * 0.42 * (this.r() - 0.5) * 2;
         out.fire = { ang: L2.ang + er, dist: L2.dist * (1 + (this.r() - 0.5) * (1 - df) * 0.5) };
         const fin = tg.hp < f.h.atk.dmg * 1.6 || d < 2.2;
         b.fcd = (fin || f.h.atk.one ? 0.32 : 0.5 + this.r() * 0.8) + (1 - df) * 0.9 + (f.ammo < 2 && !fin ? 0.5 : 0);
       }
-      if (f.sc >= 1 && tg.type !== "c" && this.r() < dt * (0.5 + df * 3)) {
+      if (f.sc >= 1 && this.ball?.dono !== f && tg.type !== "c" && this.r() < dt * (0.5 + df * 3)) {
         const s = f.h.sup, a = Math.atan2(dy, dx);
         let use;
         if (s.kind === "prende") use = d < s.range * 0.8;
@@ -11982,13 +12122,32 @@ var Game = class {
       out.my = gy;
       if (f.key === "curupira" && f.sc >= 1 && f.hp < f.maxHp * 0.4 && this.r() < dt * 2) out.sup = { ang: 0, dist: 0 };
     }
-    if (this.ball && b.chase && b.fcd <= 0 && f.ammo >= 1) {
-      const B = this.ball, d = hyp(B.x - f.x, B.y - f.y), a = Math.atan2(B.y - f.y, B.x - f.x), w = Math.atan2(this.H / 2 - B.y, (f.team ? 0 : this.W) - B.x);
-      if (d < Math.min(5, R2) && Math.abs(adiff(a, w)) < 0.5) {
-        out.fire = { ang: a, dist: Math.max(0.6, d - 0.5) };
-        b.fcd = 0.6 + (1 - df) * 0.7;
+    if (this.ball?.dono === f) {
+      const gx2 = f.team ? 0 : this.W, d = Math.abs(gx2 - f.x);
+      b.com = (b.com || 0) + dt;
+      if (tg) [out.mx, out.my] = gxy(f, b, this);
+      if (b.com > 0.35 && f.ammo >= 1 && f.shootT <= 0) {
+        const a = Math.atan2(this.H / 2 + (this.r() - 0.5) * 4 * (1.3 - df) - f.y, gx2 - f.x);
+        let p = null;
+        if (d < 8.5 && d > 0.8 && this.los(f.x, f.y, clamp(gx2, 1, this.W - 1), this.H / 2)) p = a;
+        else if (tg && hyp(tg.x - f.x, tg.y - f.y) < 3 && this.r() < dt * (1 + df * 2.5)) {
+          let bd = 1e9;
+          for (const m of this.fs) if (m !== f && m.alive && m.team === f.team) {
+            const e = hyp(m.x - f.x, m.y - f.y), av = Math.abs(gx2 - m.x);
+            if (e > 2 && e < 9 && av < d + 1 && av < bd && this.los(f.x, f.y, m.x, m.y)) {
+              bd = av;
+              p = Math.atan2(m.y + (m.vy || 0) * 0.4 - f.y, m.x + (m.vx || 0) * 0.4 - f.x);
+            }
+          }
+          if (p == null && df > 0.3) p = a;
+        }
+        if (p != null && (d < 6 || this.r() < dt * (2 + df * 4))) {
+          if (f.sc >= 1 && d < 14) out.sup = { ang: p, dist: 8 };
+          else out.fire = { ang: p, dist: 8 };
+          b.com = 0;
+        }
       }
-    }
+    } else b.com = 0;
     if (f.dodge <= 0 && this.r() < dt * (0.2 + df * 9)) {
       for (const p of this.ps) {
         if (p.team === f.team) continue;
@@ -12019,7 +12178,7 @@ var num = (v, a, b, d = 0) => {
   v = +v;
   return Number.isFinite(v) ? clamp(v, a, b) : d;
 };
-var cap = (m) => MODES[m].per ? 2 : m === "chefe" ? 3 : MODES[m].team ? 6 : 8;
+var cap = (m) => MODES[m].per ? 2 : m === "chefe" ? 3 : MODES[m].team ? 6 : 10 * (MODES[m].sob || 1);
 var okPat = (k) => typeof k === "string" && Object.hasOwn(PAT, k) ? k : null;
 var okArm = (k) => typeof k === "string" && Object.hasOwn(ARM, k) ? k : null;
 var okSkin = (v) => num(v, 0, 4) | 0;
@@ -12052,7 +12211,7 @@ function setSlot(G, V2, i, p, full) {
   }
   V2.refit(f);
 }
-function pack(G, meta, log) {
+function pack(G, meta, log, LIM2 = 3900) {
   const ix = new Map(G.fs.map((f, i) => [f, i]));
   const s = {
     v: 1,
@@ -12070,28 +12229,28 @@ function pack(G, meta, log) {
     i: G.items.map((i) => [i.id, i.k === "luz" ? 0 : i.k === "caju" ? 2 : 1, X(i.x), X(i.y)]),
     bk: G.broken || ""
   };
-  if (G.crates.length || G.mode === "ultima") s.k = G.crates.map((c) => [c.n, R(c.hp / c.maxHp * 100)]);
+  if (G.crates.length || G.M.sob) s.k = G.crates.map((c) => [c.n, R(c.hp / c.maxHp * 100)]);
   if (G.zone) s.zn = [X(G.zone.x), X(G.zone.y), G.zone.own ?? -1];
-  if (G.mode === "ultima") s.fg = X(G.fog);
-  if (G.ball) s.b = [G.ball.x, G.ball.y, G.ball.vx, G.ball.vy].map(X);
+  if (G.M.sob) s.fg = X(G.fog);
+  if (G.ball) s.b = [...[G.ball.x, G.ball.y, G.ball.vx, G.ball.vy].map(X), G.ball.dono ? G.ball.dono.i + 1 : 0];
   if (G.over) s.st = G.fs.map((f) => [R(f.st.dmg), f.st.gol || 0, R(f.st.heal), f.st.dep]);
   s.ev = log.map((x) => x.j);
   let L2 = JSON.stringify(s).length;
   const enc = () => L2 = new TextEncoder().encode(JSON.stringify(s)).length;
   enc();
-  while (L2 > 3900 && s.ev.length > 6) {
+  while (L2 > LIM2 && s.ev.length > 6) {
     s.ev.splice(0, 4);
     enc();
   }
-  while (L2 > 3900 && s.p.length) {
+  while (L2 > LIM2 && s.p.length) {
     s.p.splice(0, 5);
     enc();
   }
-  while (L2 > 3900 && s.i.length) {
+  while (L2 > LIM2 && s.i.length) {
     s.i.splice(0, 4);
     enc();
   }
-  if (L2 > 3900) s.z = [];
+  if (L2 > LIM2) s.z = [];
   return s;
 }
 var DROP = /* @__PURE__ */ new Set(["fade", "puff", "bnc", "miss", "brk", "count"]);
@@ -12430,7 +12589,7 @@ var send = (u, m) => {
   const w = u.ws;
   if (w && w.readyState === 1 && w.bufferedAmount < 2e5) w.send(typeof m === "string" ? m : JSON.stringify(m));
 };
-var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => [u.id, okName(u.rp.n), rh(r, u), okSkin(u.rp.k), clean(u.rp.fc, 6)]), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: r.mem.length > 1 ? Math.max(0, Math.ceil(r.t0 - now())) : -1 } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.t0 - now())) } : {} });
+var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => [u.id, okName(u.rp.n), rh(r, u), okSkin(u.rp.k), clean(u.rp.fc, 6)]), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.t0 - now())) } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.t0 - now())) } : {} });
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
   return h;
@@ -12458,21 +12617,21 @@ function bal(r) {
 function begin(r) {
   r.bl = S.bal;
   bal(r);
-  const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 8, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = [...ORDER].sort(() => Math.random() - 0.5);
+  const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 10 * M2.sob, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = [...ORDER].sort(() => Math.random() - 0.5);
   let pl = [];
-  for (let i = 0; i < N; i++) pl.push({ hero: pool[i % pool.length], team: M2.per ? i : M2.team ? i < 3 ? 0 : 1 : i, name: nm[i], level: 1, skin: 0, pat: Math.random() < 0.5 ? Object.keys(PAT)[Math.random() * 6 | 0] : null });
+  for (let i = 0; i < N; i++) pl.push({ hero: pool[i % pool.length], team: M2.per ? i : M2.team ? i < 3 ? 0 : 1 : i / M2.sob | 0, name: nm[i % nm.length], level: 1, skin: 0, pat: Math.random() < 0.5 ? Object.keys(PAT)[Math.random() * 6 | 0] : null });
   if (r.mode === "chefe") {
     pl.length = 3;
     const k = ["mapinguari", "mula", "boitata"][Math.random() * 3 | 0];
     pl.push({ hero: k, team: 1, boss: true, name: okName(HEROES[k].name + " Gigante"), level: 1, skin: 1 });
   }
-  if ((r.nb || r.rap) && !r.rk && r.mem.length > 1) {
+  if ((r.nb || r.rap) && !r.rk && !(M2.sob && r.rap) && r.mem.length > 1) {
     const n = r.mem.length;
     if (r.mode === "chefe") pl = [...pl.slice(0, n), pl.at(-1)];
     else if (M2.team && !M2.per) {
       pl.length = n + n % 2;
       pl.forEach((p, i) => p.team = i % 2);
-    } else if (!M2.team) pl.length = n;
+    } else if (!M2.team && !r.rap) pl.length = n;
   }
   const seed = 1 + Math.random() * 1e8 | 0, map = Math.random() * 6 | 0;
   r.G = new Game({ mode: r.mode, players: pl, dif: 1, net: true, seed, map, count: 4, rank: !!r.rk });
@@ -12501,9 +12660,9 @@ function seats(r) {
   }
   for (const u of r.mem) {
     if (G.over || G.fs.some((f2) => f2.ctl === u.id)) continue;
-    const c = (t) => G.fs.filter((f2) => f2.human && f2.team === t).length, fr = G.fs.filter((f2) => !f2.human && !f2.boss && (f2.alive || G.mode !== "ultima")).sort((a, b) => G.M.team ? c(a.team) - c(b.team) : 0);
+    const c = (t) => G.fs.filter((f2) => f2.human && f2.team === t).length, fr = G.fs.filter((f2) => !f2.human && !f2.boss && (f2.alive || !G.M.sob)).sort((a, b) => G.M.team ? c(a.team) - c(b.team) : G.M.sob > 1 ? c(b.team) - c(a.team) : 0);
     let f = fr[0];
-    if (!f && r.rap && G.fs.length < 6) {
+    if (!f && r.rap && G.M.team && !G.M.per && r.mode !== "chefe" && G.fs.length < 6) {
       for (let z = 0; z < 2; z++) {
         const n = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ORDER[Math.random() * ORDER.length | 0], team: n(0) > n(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
         q.ctl = null;
@@ -12537,7 +12696,7 @@ function cmd(r, u, c) {
   const [a, v] = c;
   if (a === "mode" && Object.hasOwn(MODES, v) && v !== "treino" && r.st === "lobby") r.mode = v;
   else if (a === "go" && r.st === "lobby" && r.mem.length >= (r.rap ? 1 : 2) && r.mem.length <= cap(r.mode)) begin(r);
-  else if (a === "lobby" && r.st === "play") over(r);
+  else if (a === "lobby" && r.st === "play" && !r.rap) over(r);
   else if (a === "nb") r.nb = !!v;
   else if (a === "pv" && !r.rap) r.pv = !!v;
   else if (a === "kick") {
@@ -12558,13 +12717,9 @@ function over(r) {
   }
   r.G = null;
   r.st = "lobby";
-  if (r.rap) {
-    r.mode = RAP[++r.rn % RAP.length];
-    r.t0 = now() + 10;
-  }
+  if (r.rap) r.t0 = now() + 10;
   lob(r);
 }
-var RAP = ["rabo", "pelada", "vagalumes", "fogueira"];
 var last = now();
 setInterval(() => {
   const t = now(), dt = Math.min(0.25, t - last);
@@ -12574,8 +12729,7 @@ setInterval(() => {
     if (!rooms.has(r.name)) continue;
     if (r.rk && r.st === "lobby" && (t > r.t0 || r.mem.length >= 6)) begin(r);
     if (r.rap && r.st === "lobby") {
-      if (r.mem.length < 2) r.t0 = t + 10;
-      else if (t > r.t0) begin(r);
+      if (t > r.t0 || r.mem.length >= cap(r.mode)) begin(r);
     }
     if (r.st === "lobby") {
       const l = L(r), k = JSON.stringify(l);
@@ -12608,8 +12762,8 @@ setInterval(() => {
       G.ev.length = 0;
     }
     if ((r.snd = (r.snd || 0) - dt) <= 0) {
-      r.snd = 0.048;
-      tell(r, { g: pack(G, r.meta, r.log), own: r.own });
+      r.snd = G.fs.length > 12 ? 0.066 : 0.048;
+      tell(r, { g: pack(G, r.meta, r.log, 9e3), own: r.own });
     }
     if (G.over && r.rkp?.size) for (const u of [...r.mem]) {
       const f = G.fs.find((f2) => f2.ctl === u.id), x = r.rkp.get(u.id);
@@ -12803,22 +12957,22 @@ wss.on("connection", (ws, q) => {
       });
     } else if (m.t === "join" && m.rap) {
       leave(u);
-      const ok = (r2) => r2.rap && !r2.ban.has(u.id) && (r2.st === "lobby" ? r2.mem.length < 6 : r2.G && !r2.G.over && r2.mem.length < 6);
-      let r = [...rooms.values()].filter(ok).sort((a, b) => (a.st === "play") - (b.st === "play") || b.mem.length - a.mem.length)[0];
+      const md = Object.hasOwn(MODES, m.mode) && m.mode !== "treino" ? m.mode : "rabo", ok = (r2) => r2.rap && !r2.ban.has(u.id) && r2.mem.length < cap(r2.mode) && (r2.st === "lobby" || r2.G && !r2.G.over && (!r2.G.M.sob || r2.G.time < 30));
+      let r = [...rooms.values()].filter(ok).sort((a, b) => (a.st === "play") - (b.st === "play") || (b.mode === md) - (a.mode === md) || b.mem.length - a.mem.length)[0];
       if (!r) {
         if (rooms.size >= 100) return send(u, { t: "no", c: "full" });
         let c;
         do
           c = "s" + code(5).toLowerCase();
         while (rooms.has(c));
-        r = { name: c, rap: 1, rn: 0, t0: now() + 10, mode: RAP[0], own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0 };
+        r = { name: c, rap: 1, rn: 0, t0: now() + (+process.env.ESPERA || 12), mode: md, own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0 };
         rooms.set(c, r);
       }
       u.rp = ob(m.p);
       u.cn = u.rp.cmd?.[0];
       r.mem.push(u);
       u.room = r;
-      if (r.mem.length === 2 && r.st === "lobby") r.t0 = now() + 10;
+      if (r.st === "lobby") r.t0 = Math.max(r.t0, now() + 7);
       lob(r);
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "join") {
@@ -12837,7 +12991,7 @@ wss.on("connection", (ws, q) => {
       }
       if (!r || r.rk) return send(u, { t: "no", c: "missing" });
       if (r.ban.has(u.id)) return send(u, { t: "no", c: "ban" });
-      if (r.mem.length >= 8 || r.st === "play" && r.mem.length >= cap(r.mode)) return send(u, { t: "no", c: "full" });
+      if (r.mem.length >= cap(r.mode) || r.st === "play" && r.mem.length >= cap(r.mode)) return send(u, { t: "no", c: "full" });
       u.rp = ob(m.p);
       u.cn = u.rp.cmd?.[0];
       r.mem.push(u);
