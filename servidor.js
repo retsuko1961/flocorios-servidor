@@ -9160,7 +9160,7 @@ var HEROES = {
     desc: "Saiu de um espelho velho, costurado pela metade. Acertou a bola, ele aparece nas suas costas e deixa um clone na sua frente.",
     atk: { name: "Bola de Espelho", kind: "shot", speed: 15, range: 7.2, dmg: 700, r: 0.27, art: "esp", txt: "Acertou um rival, voc\xEA vai para as costas dele e um clone nasce na frente. O clone s\xF3 some se morrer." },
     sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.2, T: 5.5, txt: "Leva at\xE9 dois rivais de perto para outra dimens\xE3o. L\xE1 ningu\xE9m de fora bate nem apanha: voc\xEA fica mais forte e mais r\xE1pido, e eles ficam lentos." },
-    h2: { name: "Espelho", txt: "O espelho solta uma faca no ch\xE3o. Pegou, voc\xEA bate mais forte e deixa cortes que doem por alguns segundos." },
+    h2: { name: "Espelho", txt: "O espelho solta uma faca no ch\xE3o. Pegou, voc\xEA bate mais forte por 8 segundos. Quem voc\xEA acerta fica lento e sangra: perde metade do golpe, depois metade da metade, at\xE9 acabar." },
     h3: { name: "Sumi\xE7o", txt: "Fica invis\xEDvel por 3 segundos e meio. Atacar mostra voc\xEA." },
     pal: { body: "#7a4fd0", dark: "#1fa99b", light: "#ffe9c4", accent: "#ffc21f", eye: "#ffc21f" },
     alt: { body: "#1fa99b", dark: "#7a4fd0", light: "#ffe9c4", accent: "#ff5a8a", eye: "#ff5a8a" }
@@ -10232,7 +10232,6 @@ var Game = class {
       if (a?.fur > 0) d *= 1.12;
       if (a?.faca > 0 && !o.dot) {
         d *= 1.22;
-        if (t.type === "f") t.corte = { t: 3, n: 0.6, d: 80 * this.mul(a), src: a };
       }
       if (a?.mundo) d *= 1.15;
       if (t.fur > 0) d *= 0.9;
@@ -10247,8 +10246,18 @@ var Game = class {
       if (t.boss && o.sup) d *= 1.25;
       if (w?.godD && w.team !== t.team) d = 999999;
     }
+    if (o.seco) d = o.seco;
     d = Math.round(d);
     t.hp -= d;
+    {
+      const a = src?.owner || src;
+      if (a?.faca > 0 && a !== t && !o.dot && t.type === "f" && d < 99999) {
+        const m = d * 0.5;
+        if (!t.corte || m >= t.corte.d) t.corte = { n: 1, d: m, src: a };
+        t.slow = Math.max(t.slowT > 0 ? t.slow : 0, 0.3);
+        t.slowT = Math.max(t.slowT, 2);
+      }
+    }
     if (t.type === "f") {
       t.combat = 0;
       if (!o.dot) t.reveal = Math.max(t.reveal, 0.9);
@@ -11144,7 +11153,7 @@ var Game = class {
         f.haste = Math.max(f.haste, 6);
         f.armor = Math.max(f.armor, 4);
       } else if (k === "avesso") {
-        f.faca = 9;
+        f.faca = 8;
         f.sc = Math.min(1, f.sc + 0.5);
       } else if (k === "curupira") {
         f.haste = Math.max(f.haste, 6);
@@ -11296,14 +11305,15 @@ var Game = class {
     }
     if (f.corte) {
       const b = f.corte;
-      b.t -= dt;
       b.n -= dt;
       if (b.n <= 0) {
-        b.n += 0.6;
-        this.hurt(f, b.d, b.src, { dot: true });
+        b.n += 1;
+        const v = b.d;
+        b.d /= 2;
+        if (b.d < 20) f.corte = null;
+        this.hurt(f, v, b.src, { dot: true, seco: v });
         if (!f.alive) return;
       }
-      if (b.t <= 0) f.corte = null;
     }
     if (f.ven) {
       const b = f.ven;
@@ -11526,7 +11536,7 @@ var Game = class {
       if (it.k === "faca") {
         if (it.own === f && dm(it.own) === dm(f)) {
           it.got = f;
-          f.faca = 9;
+          f.faca = 8;
           this.ev.push({ e: "pick", k: "faca", x: it.x, y: it.y, id: f.id });
         }
         continue;
