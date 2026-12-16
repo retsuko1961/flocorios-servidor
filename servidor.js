@@ -14033,7 +14033,14 @@ var page = () => {
   }
   return "<h1>Servidor do Flocorios ligado</h1>";
 };
-var PAGE = page();
+var NAV = process.env.NAVEGADOR === "1";
+var PAGE = NAV ? page() : String((() => {
+  for (const d of [DIR, import_path.default.join(DIR, "publico")]) try {
+    return import_fs2.default.readFileSync(import_path.default.join(d, "baixar.html"), "utf8");
+  } catch {
+  }
+  return "<h1>Flocorios: baixe o aplicativo</h1>";
+})());
 var PGZ = (0, import_zlib.gzipSync)(PAGE);
 var arqv = (n) => {
   for (const d of [DIR, import_path.default.join(DIR, "publico")]) try {
@@ -14045,6 +14052,7 @@ var arqv = (n) => {
 var VER = arqv("versao.json");
 var RAW = VER && arqv("index.html");
 var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
+var APK = arqv("flocorios.apk");
 var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 var srv = import_http.default.createServer((q, s) => {
   const u = q.url.split("?")[0];
@@ -14059,8 +14067,12 @@ var srv = import_http.default.createServer((q, s) => {
       return s.end();
     }
     const gz2 = a && /\bgzip\b/.test(q.headers["accept-encoding"] || "");
-    s.writeHead(200, { "content-type": a ? "text/html; charset=utf-8" : "application/json", "cache-control": "no-cache", "access-control-allow-origin": "*", ...gz2 ? { "content-encoding": "gzip", vary: "accept-encoding" } : {} });
+    s.writeHead(200, { "content-type": a ? "application/octet-stream" : "application/json", "x-content-type-options": "nosniff", ...a ? { "content-disposition": "attachment" } : {}, "cache-control": "no-cache", "access-control-allow-origin": "*", ...gz2 ? { "content-encoding": "gzip", vary: "accept-encoding" } : {} });
     return s.end(gz2 ? RGZ : f);
+  }
+  if (u === "/flocorios.apk" && APK) {
+    s.writeHead(200, { "content-type": "application/vnd.android.package-archive", "content-length": APK.length, "content-disposition": 'attachment; filename="flocorios.apk"', "cache-control": "no-cache", "x-content-type-options": "nosniff" });
+    return s.end(APK);
   }
   if (u !== "/" && u !== "/index.html") {
     s.writeHead(404);
@@ -14073,6 +14085,7 @@ var srv = import_http.default.createServer((q, s) => {
 var ipN = /* @__PURE__ */ new Map();
 var wss = new import_websocket_server.default({ server: srv, path: "/jogo", maxPayload: 24576, perMessageDeflate: false });
 wss.on("connection", (ws, q) => {
+  if (!NAV && /^https?:/i.test(q.headers.origin || "")) return ws.close(1008, "app");
   let u = null, n = 0, nt = now();
   ws.live = true;
   const ip = String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0].trim();
