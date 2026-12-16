@@ -9148,20 +9148,19 @@ var HEROES = {
     name: "Avesso",
     title: "O do outro lado",
     role: "Trapaceiro",
-    hp: 3400,
-    speed: 4.1,
-    reload: 1.65,
+    hp: 3650,
+    speed: 4.2,
+    reload: 1.58,
     w: 1,
     mec: ["Sangramento", "Todo golpe dele deixa o rival lento e sangrando: perde metade do golpe, depois metade da metade, at\xE9 acabar."],
-    pro: "Bate em dupla com o clone e faz sangrar.",
+    pro: "Some no espelho e volta com um corte forte, que faz sangrar.",
     con: "S\xF3 bate de perto.",
     superCost: 7500,
     ideal: 1.9,
-    desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e chama o outro lado dele para bater junto.",
-    atk: { name: "Faca de Espelho", kind: "melee", range: 2.6, arc: 1.9, dmg: 900, wind: 0.09, kb: 0.8, art: "claw", txt: "Corta quem est\xE1 na frente, s\xF3 de perto. Todo corte deixa lento e faz sangrar." },
+    desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e entra no vidro quando quer sumir.",
+    atk: { name: "Faca de Espelho", kind: "melee", range: 2.6, arc: 1.9, dmg: 1e3, wind: 0.09, kb: 0.8, art: "claw", txt: "Corta quem est\xE1 na frente, s\xF3 de perto. Todo corte deixa lento e faz sangrar." },
     sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para o mundo de espelho. Eles n\xE3o conseguem sair, ficam lentos, batem mais fraco e perdem vida sem parar. Voc\xEA entra e sai da \xE1rea quando quiser, mais forte e mais r\xE1pido. Quem ficou de fora n\xE3o v\xEA nada." },
-    h2: { name: "Outro Lado", txt: "Chama o clone, que bate logo depois de voc\xEA e s\xF3 some se morrer. Com ele vivo, o mesmo bot\xE3o troca voc\xEAs de lugar e de vida." },
-    h3: { ac: 1, name: "Dimens\xE3o Espelhada", txt: "Acess\xF3rio: 3 usos por partida, um a cada 40 segundos. S\xF3 voc\xEA entra no espelho por 4 segundos e some para todo mundo. Ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada l\xE1 dentro. Aperte de novo para voltar antes. O primeiro corte na volta sai mais forte." },
+    h2: { ac: 1, name: "Dimens\xE3o Espelhada", txt: "Acess\xF3rio: 3 usos por partida, um a cada 40 segundos. S\xF3 voc\xEA entra no espelho por 4 segundos e some para todo mundo. Ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada l\xE1 dentro. Aperte de novo para voltar antes. O primeiro corte na volta sai mais forte." },
     pal: { body: "#3b3848", dark: "#2a2733", light: "#f6ecd2", accent: "#e0302c", eye: "#bff0ff" },
     alt: { body: "#b3292c", dark: "#5a1a20", light: "#dfeaf2", accent: "#2f2c3a", eye: "#ff6a5c" }
   },
@@ -9563,12 +9562,14 @@ var HEROES = {
   }
 };
 var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 20%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 25% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 15% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 15% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 30% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 14% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 15% mais r\xE1pido."] };
+var EXC = [800, 1200, 1800];
 var TQU = 3;
 var TQC = 11;
 var SOT = 4;
 var S3C = 40;
 var S3U = 3;
 var TQD = { adapta: [3, 0], avesso: [3, 0], saci: [8, 0], iara: [5, 1], mula: [3.2, 0], curupira: [14, 0], boitata: [6, 0], mapinguari: [3, 0], caipora: [5, 0], boto: [5, 1], lobis: [5, 0], eclipse: [7, 0] };
+var PATC = 250;
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
 var cheio = (m) => {
@@ -9588,7 +9589,7 @@ var lado = (ang) => {
   });
   return b;
 };
-var EVP = { adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e fica com as tr\xEAs placas."], avesso: ["Espelho quebrado", "O clone aparece na hora, e o especial do Avesso enche pela metade."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "Os queixadas atropelam o mapa inteiro."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
+var EVP = { adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e fica com as tr\xEAs placas."], avesso: ["Espelho quebrado", "O especial do Avesso enche na hora, e ele corre mais por 5 segundos."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "Os queixadas atropelam o mapa inteiro."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
 var LUA = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 0.86 }, saci: { s: 0.92 } };
 var formPick = (f, ang, d) => {
   const m = f.ml || 0;
@@ -9601,6 +9602,8 @@ var formPick = (f, ang, d) => {
 };
 var CAOS = [["Pux\xE3o da noite", "pull"], ["Bote celeste", "dash"], ["Sopro de eclipse", "jet"], ["Chuva de luas", "rain"], ["Rugido do c\xE9u", "roar"]];
 var ORDER = ["saci", "iara", "mula", "curupira", "boitata", "mapinguari", "caipora", "boto", "lobis", "avesso", "adapta"];
+var TROF = { avesso: 1e3, adapta: 1500 };
+var UNLOCK = { saci: 0, iara: 0, mula: 0, curupira: 16, boitata: 40, mapinguari: 75, caipora: 120, boto: 180, lobis: 240, avesso: 1e9, adapta: 1e9, eclipse: 0 };
 var SECRET = "eclipse";
 var MODES = {
   vagalumes: { name: "Vagalumes", team: true, time: 300, goal: 50, size: "3 contra 3", desc: "Junte vagalumes e leve at\xE9 a lanterna do seu time. Caiu, derrubou tudo.", win: "Primeiro time com 50 na lanterna" },
@@ -9816,6 +9819,8 @@ MAPS.rabo.push(MAPS.fogueira[1], MAPS.simples[0]);
 var DIFF = [{ name: "F\xE1cil", foe: 0.02, ally: 0.45, dmg: 0.5, lim: 1, boss: 125e3 }, { name: "Normal", foe: 0.35, ally: 0.4, dmg: 0.72, lim: 2, boss: 1e5 }, { name: "Dif\xEDcil", foe: 0.85, ally: 0.5, dmg: 1, lim: 3, boss: 95e3 }];
 var BOTNAMES = ["Z\xE9 Trov\xE3o", "Dona On\xE7a", "Tatu Bola", "Capivara", "Quero-Quero", "Mandacaru", "P\xE9 de Moleque", "Jabuti", "Caju\xEDna", "Seu Bento", "Rapadura", "Maritaca", "Tamandu\xE1", "Farofa", "Guar\xE1", "Ticotico", "Pitanga", "Sucuri", "Coruja", "Xaxado", "Caju", "Muri\xE7oca", "Vaga-lume", "Buriti", "Jenipapo", "Tucano", "Siriema", "Angico", "Umbu", "Curi\xF3", "Jacar\xE9", "Pa\xE7oca", "Cuscuz", "Sabi\xE1", "Ip\xEA", "Tapioca"];
 var MAXLV = 20;
+var lvCost = (l) => 40 + l * 15;
+var lvPed = (l) => 1 + (l / 3 | 0);
 var AM = { ferro: { d: 1.12, r: 1.1 }, cabo: { g: 1.12, d: 0.93 }, leve: { r: 0.86, d: 0.93 }, brava: { c: 0.85, d: 0.94 } };
 var armar = (h, a) => {
   const m = Object.hasOwn(AM, a || "") ? AM[a] : null;
@@ -10414,6 +10419,7 @@ var Game = class {
   kill(t, by) {
     t.alive = false;
     t.hp = 0;
+    if (t.dim && t.dim !== t.mundo) t.dim = null;
     if (t.cas === 1) {
       this.estoura(t);
       return;
@@ -10422,13 +10428,6 @@ var Game = class {
     if (t.type === "c") {
       this.drop("amuleto", t.x, t.y, 1);
       if (this.r() < 0.4) this.drop("caju", t.x + 0.6, t.y, 1);
-      return;
-    }
-    if (t.av) {
-      if (t.owner.clone === t) {
-        t.owner.clone = null;
-        t.owner.tc = Math.max(t.owner.tc || 0, 9);
-      }
       return;
     }
     if (t.type !== "f") return;
@@ -10607,6 +10606,7 @@ var Game = class {
     this.livra(b);
   }
   attack(f, ang, dist) {
+    if (f.h.atk.one && this.ps.some((p) => p.src === f && p.boomer && !p.dead)) return false;
     if (f.mundo?.so || f.lama || f.ammo < 1 || f.shootT > 0 || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.wind || f.jet || f.charm || f.air || f.spin || f.eng || f.boca) return false;
     if (this.ball?.dono === f) {
       f.ammo -= 1;
@@ -10625,7 +10625,6 @@ var Game = class {
     this.ev.push({ e: "atk", id: f.id, key: f.key, x: f.x, y: f.y, ang });
     const am = f.amb >= 0.7 ? 1.4 : 1;
     f.amb = 0;
-    if (f.clone) f.clone.fila = 0.28;
     if (a.kind === "shot") this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
     else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
@@ -10788,6 +10787,8 @@ var Game = class {
       Object.assign(this.ps.at(-1), { cob: ang, tr: s.tr * m, trT: 0.1 });
       this.ev.push({ e: "flash", x: f.x, y: f.y, r: 1.8 });
     } else if (s.kind === "baile") {
+      this.ps = this.ps.filter((p) => !(p.src === f && p.boomer));
+      f.wind = null;
       this.shot(f, ang, { speed: s.speed, range: s.range, dmg: s.dmg, r: s.r, heal: s.heal, pierce: true, boomer: true, art: "hat" }, { sup: true });
       Object.assign(this.ps.at(-1), { seek: s.n + (fz ? 2 : 0), sT: s.T, sv: s.speed * PSP, lt: null, wt: 0 });
       if (f.h.atk.one) f.ammo = 0;
@@ -10845,7 +10846,6 @@ var Game = class {
         return true;
       }
       const z = { id: UID++, n: 0.5, m, t: s.T * (fz ? 1.4 : 1), l, x: f.x, y: f.y, r: s.r + 0.6 };
-      if (fz && f.clone) f.clone.hp = f.clone.maxHp;
       for (const g of [f, ...l]) {
         g.dim = z;
         if (this.ball?.dono === g) this.solta(g);
@@ -10929,16 +10929,11 @@ var Game = class {
   }
   // truque: botão novo, três vezes por partida, com um descanso no meio
   truque(f, ang, dist) {
+    if (f.key === "avesso") return this.some(f);
     if (f.mundo?.so || !(f.ex & 2) || f.tu <= 0 || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
     const k = f.h.form || f.key, m = this.mul(f), per = (r) => [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !(t.inv > 0) && hyp(t.x - f.x, t.y - f.y) < r + t.r);
     const D = clamp(dist ?? 3, 1, TQD[k][0]);
-    let trocou = 0;
-    if (k === "avesso") {
-      if (f.clone) {
-        if (!this.corpo(f)) return false;
-        trocou = 1;
-      } else this.chama(f, ang, dist);
-    } else if (k === "saci") {
+    if (k === "saci") {
       let b = null, bd = 8.5;
       for (const t of per(8)) if (!t.boss && this.visible(t, f.team) && !t.leap && !t.air && !t.cas) {
         const d = hyp(t.x - f.x, t.y - f.y);
@@ -11006,8 +11001,8 @@ var Game = class {
       f.reveal = 0;
       f.haste = Math.max(f.haste, 3);
     }
-    if (k !== "avesso") f.tu--;
-    f.tc = trocou ? 4 : k === "avesso" ? 1.5 : TQC;
+    f.tu--;
+    f.tc = TQC;
     f.combat = Math.min(f.combat, 2);
     this.ev.push({ e: "tru", id: f.id, x: f.x, y: f.y, k });
     return true;
@@ -11016,16 +11011,16 @@ var Game = class {
   // acessório, 3 usos: só ele entra no espelho e some para todo mundo; apertar de novo volta antes
   some(f) {
     if (f.key === "adapta") return this.devolve(f);
-    if (!f.h.h3 || !f.alive || f.stun > 0 || f.eng || f.cas || f.air) return false;
+    if (f.key !== "avesso" || !f.alive || f.stun > 0 || f.eng || f.cas || f.air) return false;
     const z = f.mundo;
     if (z?.so) {
       if (z.T - z.t < 0.6) return false;
       z.t = 0;
       return true;
     }
-    if (f.dim || f.s3 > 0 || f.nu <= 0 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
-    f.s3 = S3C;
-    f.nu--;
+    if (f.dim || f.tc > 0 || f.tu <= 0 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
+    f.tc = S3C;
+    f.tu--;
     f.dim = f.mundo = { id: UID++, so: 1, t: SOT, T: SOT, l: [], x: f.x, y: f.y, r: 99 };
     f.burn = f.ven = f.corte = null;
     f.slowT = 0;
@@ -11035,45 +11030,8 @@ var Game = class {
     return true;
   }
   // rival ao alcance da faca, na direção do golpe
-  // chama o clone: ele fica até morrer, com a mesma força, e bate logo depois de você
-  chama(f, ang, dist) {
-    const a = dist === 0 && f.mv > 0.6 ? Math.atan2(f.vy, f.vx) : ang;
-    let c = null;
-    for (const o of [0, 0.7, -0.7, 1.5, -1.5, 3.1]) {
-      const x = f.x + Math.cos(a + o) * 1.3, y = f.y + Math.sin(a + o) * 1.3;
-      if (x > 0.6 && y > 0.6 && x < this.W - 0.6 && y < this.H - 0.6 && !this.solid(x, y)) {
-        c = [x, y];
-        break;
-      }
-    }
-    c ||= [f.x, f.y];
-    const mx = f.hpBase * 0.42 * (1 + 0.1 * f.power), k = { id: UID++, type: "t", mk: 1, av: 1, team: f.team, owner: f, x: c[0], y: c[1], r: 0.42, hp: mx, maxHp: mx, alive: true, cd: 0.6, dmg: 0, ang: a, life: 1e9, power: f.power, vx: 0, vy: 0 };
-    this.totems.push(k);
-    f.clone = k;
-    this.ev.push({ e: "troca", x: f.x, y: f.y, lx: k.x, ly: k.y, id: f.id });
-  }
-  corpo(f) {
-    const c = f.clone;
-    if (!c?.alive || f.stun > 0 || f.leap || f.dash || f.eng || f.cas || f.air || f.charm || hyp(c.x - f.x, c.y - f.y) > 9) return false;
-    const x = f.x, y = f.y, q = f.hp / f.maxHp, u = c.hp / c.maxHp, p = f.power;
-    this.ev.push({ e: "troca", x, y, lx: c.x, ly: c.y, id: f.id });
-    f.x = f.px = c.x;
-    f.y = f.py = c.y;
-    c.x = x;
-    c.y = y;
-    f.kx = f.ky = 0;
-    f.ai.path = null;
-    c.power = p;
-    f.hp = Math.max(1, f.maxHp * u);
-    c.maxHp = f.hpBase * 0.42 * (1 + 0.1 * p);
-    c.hp = Math.max(1, c.maxHp * q);
-    f.burn = f.ven = f.corte = f.kazo = null;
-    if (this.ball?.dono === f) this.solta(f);
-    if (ex(f, 1, "avesso")) this.heal(f, f.maxHp * 0.08, f);
-    if (!f.h.swim && this.tile(f.x, f.y) === 3) [f.x, f.y] = this.free(f.x, f.y);
-    return true;
-  }
   mundos(dt) {
+    for (const f of this.fs) if (f.dim && f.dim !== f.mundo && !this.fs.some((g) => g.mundo === f.dim && f.dim.l.includes(f))) f.dim = null;
     for (const f of this.fs) {
       const z = f.mundo;
       if (!z) continue;
@@ -11086,6 +11044,7 @@ var Game = class {
         if (z.so && f.alive) {
           f.forte = 4;
           f.ammo = 3;
+          if (ex(f, 1, "avesso")) f.haste = Math.max(f.haste, 3);
         }
         this.ev.push({ e: "volta", x: f.x, y: f.y, id: f.id, q });
         continue;
@@ -11266,8 +11225,8 @@ var Game = class {
         f.haste = Math.max(f.haste, 6);
         f.armor = Math.max(f.armor, 4);
       } else if (k === "avesso") {
-        if (!f.clone) this.chama(f, f.ang);
-        f.sc = Math.min(1, f.sc + 0.5);
+        f.sc = 1;
+        f.haste = Math.max(f.haste, 5);
       } else if (k === "adapta") {
         this.heal(f, f.maxHp * 0.25, f);
         f.ux = 3;
@@ -11709,57 +11668,6 @@ var Game = class {
       }
     }
   }
-  // o clone pensa sozinho: chega perto, joga a bola e bate junto com o dono
-  clonar(t, dt) {
-    const o = t.owner;
-    this.qd = dm(o);
-    let b = null, bd = 9;
-    for (const e of this.foes(t.team, 1)) {
-      const d2 = hyp(e.x - t.x, e.y - t.y);
-      if (d2 < bd && e.type === "f" && this.visible(e, t.team)) {
-        bd = d2;
-        b = e;
-      }
-    }
-    this.qd = null;
-    const q = b || (o.alive ? o : null);
-    if (!q) return;
-    const d = hyp(q.x - t.x, q.y - t.y) || 1;
-    t.ang = Math.atan2(q.y - t.y, q.x - t.x);
-    const lv = this.los(t.x, t.y, q.x, q.y);
-    t.power = o.power;
-    if (t.fila > 0 && (t.fila -= dt) <= 0) t.cd = 0;
-    if (d > (b ? lv ? 1.7 : 0.9 : 2)) {
-      const v = 4.2 * SPD * dt;
-      let ux = (q.x - t.x) / d, uy = (q.y - t.y) / d;
-      const ok = (x, y) => !this.solid(x + Math.sign(ux) * 0.3, y) && !this.solid(x, y + Math.sign(uy) * 0.3);
-      t.pt = (t.pt || 0) - dt;
-      if (!this.los(t.x, t.y, q.x, q.y, true)) {
-        if (t.pt <= 0) {
-          t.pt = 0.4;
-          t.path = this.field(q.x, q.y, t.x, t.y);
-        }
-        while (t.path?.length > 1 && hyp(t.path[0][0] - t.x, t.path[0][1] - t.y) < 0.4) t.path.shift();
-        const p = t.path?.[0];
-        if (p) {
-          const e = hyp(p[0] - t.x, p[1] - t.y) || 1;
-          ux = (p[0] - t.x) / e;
-          uy = (p[1] - t.y) / e;
-        }
-      }
-      const nx = t.x + ux * v, ny = t.y + uy * v;
-      if (ok(nx, t.y)) t.x = nx;
-      if (ok(t.x, ny)) t.y = ny;
-    }
-    if (b && lv && t.cd <= 0 && !(t.fila > 0)) {
-      const q2 = HEROES.avesso.atk;
-      if (d < q2.range + 0.3) {
-        t.cd = 2.4;
-        this.ev.push({ e: "claw", x: t.x, y: t.y, ang: t.ang, r: q2.range, arc: q2.arc });
-        this.hurt(b, q2.dmg * 0.38 * this.mul(o), o, { knock: 0.5, ka: t.ang });
-      }
-    }
-  }
   // a boca da barriga: mastiga, depois cospe para onde ele está virado
   mastiga(f, dt) {
     const z = f.boca, v = z.v, s = z.s;
@@ -12111,11 +12019,6 @@ var Game = class {
     for (const t of this.totems) if (t.mk) {
       t.cd -= dt;
       t.life -= dt;
-      if (t.av && t.alive && t.owner.place && !t.owner.alive) this.kill(t, null);
-      if (t.av && t.alive) {
-        this.clonar(t, dt);
-        continue;
-      }
       if (t.life <= 0 || !t.alive) {
         t.alive = false;
         this.ev.push({ e: "fade", x: t.x, y: t.y, art: "lua" });
@@ -12771,7 +12674,7 @@ var Game = class {
       }
       if (f.h.h3 && tg.type === "f" && !f.dim && !(f.s3 > 0) && (f.key === "adapta" ? f.nu > 55 && d < 6 : f.nu > 0 && b.low) && this.r() < dt * (0.6 + df)) out.su3 = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
-        const K = f.h.form || f.key, u = { avesso: f.clone ? f.hp < f.maxHp * 0.4 && f.clone.hp > f.clone.maxHp * 0.5 : d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4 }[K];
+        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
       }
       if (f.dz === 1 && d < 7) out.deus = true;
@@ -13154,6 +13057,97 @@ var sc = (p, s) => new Promise((r, j) => (0, import_crypto.scrypt)(p, s, 32, { N
 var sha = (t) => (0, import_crypto.createHash)("sha256").update(t).digest("hex");
 var nomeOk = (n) => typeof n === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n) && n !== "retsuko" && n !== "__proto__" && n !== "constructor";
 var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
+var ob2 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var nn = (v, x = 999999) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
+var chv = (o) => Object.keys(ob2(o)).length;
+var valor = (d) => {
+  let o = nn(d.sem), a = nn(d.ped), g = nn(d.esm), sk = 0;
+  for (const h of ORDER) {
+    const l = nn(ob2(d.lv)[h], MAXLV) || 1;
+    for (let i = 1; i < l; i++) {
+      o += lvCost(i);
+      a += lvPed(i);
+    }
+    const x = nn(ob2(d.ex)[h], 7);
+    for (let i = 0; i < 3; i++) if (x >> i & 1) o += EXC[i];
+    o += PATC * chv(ob2(d.eng)[h]);
+    sk += chv(ob2(d.sk)[h]);
+  }
+  const b = ob2(d.bau);
+  o += 150 * nn(b.m, 999) + 400 * nn(b.a, 999);
+  return { o, a, g: g + 40 * nn(b.s, 999) + 40 * sk, sk };
+};
+var zera = (c) => {
+  if (c.zg1) return;
+  c.zg1 = 1;
+  if (c.d) {
+    c.d.esm = 0;
+    c.d.zg1 = 1;
+    c.d.t = Math.max(Date.now(), (+c.d.t || 0) + 1);
+  }
+};
+function confere(v, d, tt = 0) {
+  const eraAdm = (x) => x && (x.sec === true || nn(x.sem) >= 999990 && nn(x.esm) >= 999990);
+  delete d.pend;
+  delete d.adm;
+  d.sec = false;
+  if (eraAdm(v)) v = null;
+  if (eraAdm(d)) {
+    for (const k of ["sem", "esm", "ped"]) d[k] = 0;
+    for (const k of ["lv", "ex", "sk", "hx", "eng", "eq", "skin"]) d[k] = {};
+    d.bau = { m: 0, a: 0, s: 0 };
+    d.best = d.pen = Math.min(240, nn(d.games) * 8);
+    d.cam = 0;
+    d.tmx = nn(tt);
+  }
+  for (const k of ["lv", "own", "hx", "ex", "sk", "skin", "eng", "eq", "tr"]) if (d[k] && typeof d[k] === "object") delete d[k].eclipse;
+  if (d.hero === "eclipse" || !ORDER.includes(d.hero)) d.hero = "saci";
+  for (const k of ["sem", "esm", "ped", "best", "pen", "tmx", "games", "wins"]) d[k] = nn(d[k]);
+  for (const h of ORDER) {
+    if (ob2(d.lv)[h] != null) d.lv[h] = Math.max(1, nn(d.lv[h], MAXLV));
+    if (ob2(d.ex)[h] != null) d.ex[h] = nn(d.ex[h], 7);
+  }
+  const novo = !v;
+  v = v || { sem: 0, esm: 0, ped: 0, best: 0, tmx: 0, games: 0, bau: {} };
+  const seg = novo ? 0 : Math.max(0, Math.min(604800, (Date.now() - (v.ct || v.t || Date.now())) / 1e3)), jg = Math.max(0, d.games - nn(v.games)), j = novo ? Math.min(jg, 3e3) : Math.min(jg, seg / 25 + 4), A = valor(v), B = valor(d), sus = [];
+  if (B.o > A.o + 9e3 + 2600 * j) {
+    sus.push("ouro");
+    d.sem = Math.min(d.sem, nn(v.sem) + 3e3 + 900 * j);
+    for (const k of ["lv", "ex", "eng"]) d[k] = v[k] || {};
+    d.bau = { ...ob2(d.bau), m: nn(ob2(v.bau).m, 999), a: nn(ob2(v.bau).a, 999) };
+  }
+  if (B.a > A.a + 260 + 90 * j) {
+    sus.push("almas");
+    d.ped = Math.min(d.ped, nn(v.ped) + 60 + 20 * j);
+    d.lv = v.lv || {};
+  }
+  if (B.g > A.g + 420 + 60 * j + 160 * Math.max(0, B.sk - A.sk) || B.sk > A.sk + 6 + j * 0.2) {
+    sus.push("gemas");
+    d.esm = Math.min(d.esm, nn(v.esm) + 60 + 12 * j);
+    d.sk = v.sk || {};
+    d.bau = { ...ob2(d.bau), s: nn(ob2(v.bau).s, 999) };
+  }
+  if (d.best > nn(v.best) + 60 + 30 * j) {
+    sus.push("folhas");
+    d.best = nn(v.best) + Math.floor(20 + 12 * j);
+    d.pen = Math.min(d.pen, d.best);
+  }
+  const mt = Math.max(nn(v.tmx), nn(tt)) + (novo ? 14 * j : 30);
+  if (d.tmx > mt) {
+    sus.push("trof\xE9us");
+    d.tmx = Math.floor(mt);
+  }
+  const hx = {};
+  for (const h of ORDER) {
+    const x = ob2(v.hx)[h];
+    if (x === 1 || x === -1) hx[h] = x;
+    else if (novo && ob2(d.hx)[h] === -1) hx[h] = -1;
+  }
+  d.hx = hx;
+  for (const h in ob2(d.skin)) if (d.skin[h] && !ob2(ob2(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
+  d.ct = Date.now();
+  return sus;
+}
 async function contas(arq) {
   let get, put, top, busca, nomes, geral = null, tipo = "arquivo";
   const cru = process.env.DATABASE_URL || "", url = cru.match(/postgres(?:ql)?:\/\/[^\s'"`]+/)?.[0];
@@ -13257,7 +13251,7 @@ async function contas(arq) {
     async dono_(m) {
       const nu2 = (v, x) => Math.max(0, Math.min(x, Math.floor(+v) || 0)), res = (nome, c) => {
         const d = c.d || {};
-        return { n: nome, nick: String(d.nick || "").slice(0, 14), games: d.games || 0, wins: d.wins || 0, best: d.best || 0, esm: d.v34 ? d.esm || 0 : 0, sem: d.v34 ? d.sem || 0 : 0, ped: d.v34 ? d.ped || 0 : 0, tt: c.tt || 0, hero: d.hero, t: d.t || 0, bl: c.bl ? 1 : 0, ap: (c.tk || []).length };
+        return { sus: c.sus || 0, n: nome, nick: String(d.nick || "").slice(0, 14), games: d.games || 0, wins: d.wins || 0, best: d.best || 0, esm: d.v34 ? d.esm || 0 : 0, sem: d.v34 ? d.sem || 0 : 0, ped: d.v34 ? d.ped || 0 : 0, tt: c.tt || 0, hero: d.hero, t: d.t || 0, bl: c.bl ? 1 : 0, ap: (c.tk || []).length };
       };
       if (m.op === "lista") {
         const r = await busca(String(m.q || "").toLowerCase().slice(0, 14), nu2(m.p, 1e4));
@@ -13316,30 +13310,50 @@ async function contas(arq) {
           if (m.op === "novo") {
             if (c2) return { erro: "existe" };
             if (!dadosOk(m.d)) return { erro: "dados" };
-            const s = (0, import_crypto.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, tk: [] }, t2 = novoTok(x);
+            confere(null, m.d);
+            const s = (0, import_crypto.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
             return await put(n, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
           }
           if (!c2) {
             await sc(m.p, "00");
             return { erro: "nao" };
           }
+          zera(c2);
           if (!(0, import_crypto.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
           if (c2.bl) return { erro: "bloq" };
+          if (c2.d?.sec || nn(c2.d?.sem) >= 999990) {
+            confere(null, c2.d, c2.tt || 0);
+            c2.d.t = Date.now();
+          }
           const t = novoTok(c2);
           await put(n, c2);
           return { ok: 1, tok: t, d: c2.d, tr: c2.tr || {} };
         }
         const c = await get(n);
+        if (c) zera(c);
         if (!c) return { erro: "nao" };
         if (typeof m.tok !== "string" || !(c.tk || []).includes(sha(m.tok))) return { erro: "tok" };
         if (c.bl && m.op !== "sair") return { erro: "bloq" };
-        if (m.op === "ver") return { ok: 1, d: c.d, tr: c.tr || {} };
+        if (m.op === "ver") {
+          if (c.d?.sec || nn(c.d?.sem) >= 999990) {
+            confere(null, c.d, c.tt || 0);
+            c.d.t = Date.now();
+            await put(n, c);
+          }
+          return { ok: 1, d: c.d, tr: c.tr || {} };
+        }
         if (m.op === "salvar") {
           if (!dadosOk(m.d)) return { erro: "dados" };
           if ((+m.d.t || 0) < (+c.d?.t || 0)) return { ok: 1, d: c.d, velho: 1 };
+          const sus = confere(c.d, m.d, c.tt || 0);
+          if (sus.length) {
+            c.sus = (c.sus || 0) + 1;
+            m.d.t = Math.max(Date.now(), (+m.d.t || 0) + 1);
+            console.log("TRAVA", n, sus.join(", "));
+          }
           c.d = m.d;
           await put(n, c);
-          return { ok: 1 };
+          return sus.length ? { ok: 1, d: c.d, velho: 1, g: c.d } : { ok: 1, g: c.d };
         }
         if (m.op === "bot") {
           const l = Array.isArray(m.l) ? m.l.slice(0, 12) : [], ag = Date.now(), tr = c.tr ||= {};
@@ -13375,7 +13389,7 @@ async function contas(arq) {
 var PORT = +process.env.PORT || 3e3;
 var DIR = import_path.default.dirname(process.argv[1] || ".");
 var DATA = process.env.DADOS || import_path.default.join(DIR, "dados.json");
-var PUB = "BLlgyKed6vDkK/S0NrWCGNajPfsxqxJud2oCyW5Qw6ppp9ZmmWAESOex5E2IdckxtnB7gE/brPTiWodUr8uqDFI=";
+var PUB = "BKPNBCwVIwDONc4rQIyQmoKtT4iMd47Ec04M2E/FkD6IXhCtgTl7TY/iOxotY4orFcimQeaTtM9eyqTE3sg8fc4=";
 var LIM = +process.env.MAX_JOGADORES || 200;
 var ctT = "ligando";
 var CT = (async () => {
@@ -13392,7 +13406,7 @@ var CT = (async () => {
 })();
 var tries = /* @__PURE__ */ new Map();
 setInterval(() => tries.clear(), 6e4);
-var S = { bal: {}, balT: 0, rev: {}, evt: null, est: null };
+var S = { bal: {}, balT: 0, evt: null, est: null, adl: null, fcs: {}, cofre: null };
 try {
   S = { ...S, ...JSON.parse(import_fs2.default.readFileSync(DATA, "utf8")) };
   S.bal = cleanBal(S.bal);
@@ -13448,7 +13462,10 @@ CT.then(async (c) => {
       E = S.est = soma(x.est, E);
       m = true;
     }
-    for (const k in x.rev || {}) S.rev[k] = Math.max(S.rev[k] || 0, x.rev[k]);
+    if (x.adl && (!S.adl || x.adl.t > S.adl.t)) S.adl = x.adl;
+    else if (S.adl) m = true;
+    S.fcs = { ...S.fcs, ...x.fcs || {} };
+    if (x.cofre) S.cofre = x.cofre;
     if ((x.balT || 0) > S.balT) {
       S.bal = cleanBal(x.bal);
       S.balT = x.balT;
@@ -13481,12 +13498,28 @@ var send = (u, m) => {
   const w = u.ws;
   if (w && w.readyState === 1 && w.bufferedAmount < 2e5) w.send(typeof m === "string" ? m : JSON.stringify(m));
 };
-var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => [u.id, okName(u.rp.n), rh(r, u), okSkin(u.rp.k), clean(u.rp.fc, 6)]), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.t0 - now())) } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.t0 - now())) } : {} });
+var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => {
+  const h = rh(r, u);
+  return [u.id, okName(u.rp.n), h, temS(u, h, okSkin(u.rp.k)), u.fc];
+}), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.t0 - now())) } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.t0 - now())) } : {} });
+var VMIN = 27;
+var sh = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex").slice(0, 20);
+var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
 var usad = /* @__PURE__ */ new Set();
-var ehAdm = (u) => !!u.eg && u.ec === u.fc && !(S.rev[u.fc] >= u.eg);
+var ehDono = (u) => !!u.dono && u.dono === u.hd;
+var ehAdm = (u) => ehDono(u) || !!u.fc && !!S.adl && S.adl.l.some((g) => g[0] === u.fc && g[1] === u.h);
+var papel = (u) => {
+  const a = ehDono(u) ? 2 : ehAdm(u) ? 1 : 0;
+  if (u.pap !== a) {
+    u.pap = a;
+    u.bar = 0;
+    send(u, { t: "pap", a });
+  }
+};
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
-  if (h !== "eclipse" || ehAdm(u)) return h;
+  if (ehAdm(u)) return h;
+  if (h !== "eclipse") return tem2(u, h) ? h : "saci";
   if (!u.bar) {
     u.bar = 1;
     E.bar++;
@@ -13498,16 +13531,62 @@ var rh = (r, u) => {
   }
   return "saci";
 };
+var tem2 = (u, h) => {
+  const p = u.pos;
+  if (h === "saci") return true;
+  if (!p) return !(gp && TROF[h]);
+  const x = p.hx?.[h];
+  return x === 1 || x !== -1 && (TROF[h] ? (p.tmx || 0) >= TROF[h] : (p.best || 0) >= UNLOCK[h]);
+};
+var temS = (u, h, k) => !k || ehAdm(u) || (u.pos ? !!u.pos.sk?.[h]?.[k] : k < 5 || !gp) ? k : 0;
+var temX = (u, h, x) => ehAdm(u) || !u.pos ? x : x & (u.pos.ex?.[h] | 0);
 async function setAdm(u, g) {
-  if (!Array.isArray(g)) return;
-  const [t, s] = g, fc = u.fc;
-  if (!fc || !Number.isFinite(t) || u.eg === t && u.ec === fc || typeof s !== "string" || S.rev[fc] >= t || (u.ga = (u.ga || 0) + 1) > 40) return;
-  if (await check("mata-brava-admin|" + fc + "|1|" + t, s)) {
-    u.eg = t;
-    u.ec = fc;
-    u.bar = 0;
+  if (!Array.isArray(g) || !u.hd || (u.ga = (u.ga || 0) + 1) > 20) return;
+  const [t, x] = g, d = Date.now();
+  if (!Number.isFinite(t) || d - t > 5184e6 || t > d + 864e5 || typeof x !== "string") return;
+  const hd = u.hd;
+  if (await check("flocorios-ap|" + hd + "|" + t, x)) {
+    u.dono = hd;
+    papel(u);
   }
 }
+async function setAdl(u, a) {
+  if (!a || typeof a !== "object" || (u.ga = (u.ga || 0) + 1) > 20) return;
+  const { t, l, s: x } = a;
+  if (!Number.isFinite(t) || t > Date.now() + 864e5 || S.adl && t <= S.adl.t || typeof x !== "string" || !Array.isArray(l) || l.length > 40 || !l.every((g) => Array.isArray(g) && clean(g[0], 6) === g[0] && /^[0-9a-f]{20}$/.test(g[1]))) return;
+  if (!await check("flocorios-adl|" + t + "|" + JSON.stringify(l), x) || S.adl && t <= S.adl.t) return;
+  S.adl = { t, l, s: x };
+  persist();
+  for (const y of users.values()) papel(y);
+  console.log("Lista de admins:", l.length);
+}
+var SEG = process.env.SEGREDO_DONO || "";
+var hm = (x) => (0, import_crypto2.createHmac)("sha256", SEG).update(x).digest("hex");
+var cofre = () => {
+  const p = String(S.cofre || process.env.COFRE_DONO || "").split(".");
+  return SEG.length >= 32 && p.length === 3 ? p : null;
+};
+var cfN = 0;
+setInterval(() => cfN = 0, 36e5);
+function abre(u, m, ip) {
+  const r = +m.r || 0, no = (e) => send(u, { t: "conta", r, erro: e }), k = "C" + ip, c = (cfT.get(k) || 0) + 1, p = cofre();
+  if (!p) return no("cofre");
+  if (typeof m.a !== "string" || !/^[0-9a-f]{64}$/.test(m.a)) return no("senha");
+  if (c > 6 || cfN >= 40) return no("muitas");
+  cfT.set(k, c);
+  cfN++;
+  const v = Buffer.from(hm("ver|" + m.a)), w = Buffer.from(p[0]);
+  if (v.length !== w.length || !(0, import_crypto2.timingSafeEqual)(v, w)) {
+    console.log("SENHA DE DONO ERRADA", c);
+    return no("senha");
+  }
+  cfT.delete(k);
+  cfN--;
+  console.log("DONO ENTROU");
+  send(u, { t: "conta", r, ok: 1, k: hm("chave|" + m.a), iv: p[1], c: p[2] });
+}
+var cfT = /* @__PURE__ */ new Map();
+setInterval(() => cfT.clear(), 6e5);
 function anota(r) {
   const G = r.G, g = G.fs.filter((f) => f.ctl);
   if (!g.length) return;
@@ -13588,9 +13667,9 @@ var eqCabe = (k) => {
 };
 var eqH = (u) => {
   const h = okHero(u.p.h);
-  return h === "eclipse" && !ehAdm(u) ? "saci" : h;
+  return ehAdm(u) || h !== "eclipse" && tem2(u, h) ? h : "saci";
 };
-var eqM = (u) => [u.id, okName(u.p.n), eqH(u), okSkin(u.p.k), clean(u.p.fc, 6), Math.max(0, Math.min(99999, +u.p.tt || 0)), u.room?.st === "play" ? 1 : 0];
+var eqM = (u) => [u.id, okName(u.p.n), eqH(u), temS(u, eqH(u), okSkin(u.p.k)), u.fc, Math.max(0, Math.min(99999, +u.p.tt || 0)), u.room?.st === "play" ? 1 : 0];
 function eqT(e) {
   const k = { cod: e.cod, own: e.own, mode: e.mode, m: e.m.map(eqM) }, s = JSON.stringify({ t: "eq", e: k });
   if (s === e.l) return;
@@ -13650,7 +13729,7 @@ function eqVai(u) {
   if (!r) return no("full");
   for (const x of e.m) {
     if (x.ve) larga(x);
-    x.rp = { n: x.p.n, h: x.p.h, k: x.p.k, fc: x.p.fc };
+    x.rp = { n: x.p.n, h: x.p.h, k: x.p.k };
     r.mem.push(x);
     x.room = r;
     send(x, { t: "eqgo", rm: r.name });
@@ -13762,7 +13841,8 @@ function seats(r) {
     f.ctl = u.id;
     f.sq = null;
     f.rin = { mx: 0, my: 0 };
-    setSlot(G, V, f.i, { hero: rh(r, u), pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: okEx(u.rp.ex), skin: okSkin(u.rp.k), name: okName(u.rp.n) }, true);
+    const H0 = rh(r, u);
+    setSlot(G, V, f.i, { hero: H0, pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: temX(u, H0, okEx(u.rp.ex)), skin: temS(u, H0, okSkin(u.rp.k)), name: okName(u.rp.n) }, true);
   }
   if (r.rk || r.rap) for (const u of r.mem) {
     const n = r.rk ? u.cta : u.ct, f = G.fs.find((f2) => f2.ctl === u.id);
@@ -13879,7 +13959,10 @@ setInterval(() => {
 setInterval(() => {
   const on = [...users.values()].filter((u) => u.ws), pub = [...rooms.values()].filter((r) => !r.pv && !r.rk).slice(0, 30).map((r) => ["r-" + r.name, { n: okName(r.mem.find((u) => u.id === r.own)?.rp.n), srv: { rm: r.name, mode: r.mode, h: r.mem.length, st: r.st } }]);
   for (const u of on) {
-    const l = on.filter((x) => x !== u && (u.fr.has(clean(x.p.fc, 6)) || u.fc && x.fr.has(u.fc) || clean(x.p.inv?.to, 6) === u.fc || Array.isArray(x.p.adm) && x.p.adm.some((g) => g?.[0] === u.fc))).slice(0, 40).map((x) => [x.id, Array.isArray(x.p.adm) ? { ...x.p, adm: x.p.adm.filter((g) => g?.[0] === u.fc) } : { ...x.p, jg: x.room && podeVer(u, x.room) ? 1 : 0, add: u.fr.has(x.fc) ? 0 : 1 }]);
+    const l = on.filter((x) => x !== u && x.fc && (u.fr.has(x.fc) || u.fc && x.fr.has(u.fc) || u.fc && clean(x.p.inv?.to, 6) === u.fc)).slice(0, 40).map((x) => {
+      const v = x.p.inv, c = v && u.fc && clean(v.to, 6) === u.fc;
+      return [x.id, { n: okName(x.p.n), fc: x.fc, h: eqH(x), k: temS(x, eqH(x), okSkin(x.p.k)), tt: Math.max(0, Math.min(99999, +x.p.tt || 0)), .../^s[a-z0-9]{4,12}$/.test(x.p.at || "") ? { at: x.p.at } : {}, ...c ? { inv: { to: u.fc, k: +v.k || 0, ...v.eq ? { eq: clean(v.eq, 5) } : { rm: String(v.rm || "").slice(0, 14) } } } : {}, jg: x.room && podeVer(u, x.room) ? 1 : 0, add: u.fr.has(x.fc) ? 0 : 1 }];
+    });
     const m = JSON.stringify({ t: "lob", n: on.length, l: [...pub, ...l] });
     if (m !== u.lm) {
       u.lm = m;
@@ -13898,10 +13981,7 @@ async function setBal(u, m) {
   if (!Number.isFinite(t) || t <= S.balT || t > Date.now() + 864e5) return;
   const txt = "mata-brava-balanco|" + t + "|" + JSON.stringify(b);
   let ok = typeof m.s === "string" && await check(txt, m.s);
-  if (!ok && Array.isArray(m.g)) {
-    const [gt, gs] = m.g;
-    ok = u.fc && !(S.rev[u.fc] >= gt) && Number.isFinite(gt) && await check("mata-brava-admin|" + u.fc + "|1|" + gt, gs);
-  }
+  if (!ok && ehAdm(u)) ok = true;
   if (!ok) return send(u, { t: "balno" });
   if (t <= S.balT) return;
   S.bal = b;
@@ -13923,14 +14003,6 @@ async function setEvt(u, m) {
   for (const y of users.values()) send(y, { t: "evt", e: S.evt });
   console.log("Evento atualizado:", e.n, "fragmentos");
 }
-async function revoke(l) {
-  if (Array.isArray(l)) {
-    for (const g of l.slice(0, 8)) if (Array.isArray(g) && g[1] === 0 && !(S.rev[g[0]] >= g[2]) && clean(g[0], 6) === g[0] && Number.isFinite(g[2]) && await check("mata-brava-admin|" + g[0] + "|0|" + g[2], g[3])) {
-      S.rev[g[0]] = g[2];
-      persist();
-    }
-  }
-}
 var page = () => {
   for (const f of [import_path.default.join(DIR, "index.html"), import_path.default.join(DIR, "publico", "index.html")]) try {
     return import_fs2.default.readFileSync(f, "utf8").replace("<head>", "<head><script>window.__MB_SRV=1</script>");
@@ -13950,6 +14022,7 @@ var arqv = (n) => {
 var VER = arqv("versao.json");
 var RAW = VER && arqv("index.html");
 var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
+var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 var srv = import_http.default.createServer((q, s) => {
   const u = q.url.split("?")[0];
   if (u === "/saude") {
@@ -13971,14 +14044,24 @@ var srv = import_http.default.createServer((q, s) => {
     return s.end();
   }
   const gz = /\bgzip\b/.test(q.headers["accept-encoding"] || "");
-  s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", vary: "accept-encoding", ...gz ? { "content-encoding": "gzip" } : {} });
+  s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...CAB, vary: "accept-encoding", ...gz ? { "content-encoding": "gzip" } : {} });
   s.end(gz ? PGZ : PAGE);
 });
+var ipN = /* @__PURE__ */ new Map();
 var wss = new import_websocket_server.default({ server: srv, path: "/jogo", maxPayload: 24576, perMessageDeflate: false });
 wss.on("connection", (ws, q) => {
   let u = null, n = 0, nt = now();
   ws.live = true;
-  const ip = String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0];
+  const ip = String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0].trim();
+  {
+    const c = (ipN.get(ip) || 0) + 1;
+    ipN.set(ip, c);
+    ws.once("close", () => {
+      const k = (ipN.get(ip) || 1) - 1;
+      k ? ipN.set(ip, k) : ipN.delete(ip);
+    });
+    if (c > 24) return ws.close(1013, "muitas conex\xF5es");
+  }
   ws.on("pong", () => ws.live = true);
   ws.on("error", () => {
   });
@@ -13997,7 +14080,7 @@ wss.on("connection", (ws, q) => {
       return;
     }
     if (!m || typeof m !== "object") return;
-    const ob2 = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    const ob3 = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
     if (!u) {
       if (m.t !== "hi" || typeof m.sid !== "string" || m.sid.length < 16 || m.sid.length > 80) return;
       if (users.size >= LIM && !users.has(m.sid)) return ws.close(1013, "cheio");
@@ -14021,9 +14104,39 @@ wss.on("connection", (ws, q) => {
       }
     }
     if (m.t === "hi") {
-      u.p = ob2(m.p);
-      u.fc = clean(u.p.fc, 6);
-      if (u.fc.length === 6 && !u.vi) {
+      u.p = ob3(m.p);
+      u.vs_ = +m.v || 0;
+      if (u.vs_ < VMIN) {
+        u.fc = "";
+        u.fr = /* @__PURE__ */ new Set();
+        if (!u.vl) {
+          u.vl = 1;
+          send(u, { t: "velha" });
+          send(u, { t: "aviso", tx: "Saiu uma vers\xE3o nova e obrigat\xF3ria. Feche e abra o jogo com internet para atualizar." });
+        }
+        return;
+      }
+      if (segOk(m.ds)) u.hd = sh(m.ds);
+      let fc = clean(u.p.fc, 6);
+      if (fc.length === 6 && segOk(m.s)) {
+        const h = sh(m.s), d2 = S.fcs[fc];
+        if (!d2 && Object.keys(S.fcs).length < 3e4) {
+          S.fcs[fc] = h;
+          persist();
+        }
+        if (!d2 || d2 === h) {
+          u.h = h;
+        } else {
+          fc = "";
+          if (now() - (u.fx || -99) > 5) {
+            u.fx = now();
+            send(u, { t: "fcx" });
+          }
+        }
+      } else fc = "";
+      u.fc = fc;
+      papel(u);
+      if (u.fc && !u.vi) {
         u.vi = 1;
         const d2 = disp(u.fc);
         if (!E.ap[d2] && Object.keys(E.ap).length < 5e3) {
@@ -14036,10 +14149,13 @@ wss.on("connection", (ws, q) => {
           persist();
         }
       }
-      u.fr = new Set((Array.isArray(m.fr) ? m.fr : []).slice(0, 40).map((x) => clean(x, 6)));
-      revoke(u.p.adm);
+      u.fr = new Set((Array.isArray(m.fr) ? m.fr : []).slice(0, 40).map((x) => clean(x, 6)).filter((x) => x.length === 6));
+    } else if (!(u.vs_ >= VMIN)) {
+      if (m.t === "join") send(u, { t: "no", c: "velha" });
+      else if (m.r) send(u, { t: "conta", r: +m.r || 0, erro: "fora" });
+      send(u, { t: "aviso", tx: "Esta vers\xE3o \xE9 antiga e n\xE3o entra mais online. Feche e abra o jogo com internet para atualizar." });
     } else if (m.t === "p" && u.room) {
-      u.rp = ob2(m.p);
+      u.rp = ob3(m.p);
       const c = u.rp.cmd;
       if (Array.isArray(c) && c[0] !== u.cn) {
         u.cn = c[0];
@@ -14064,7 +14180,7 @@ wss.on("connection", (ws, q) => {
           rooms.set(c, r);
         }
         u.cta = n2;
-        u.rp = ob2(m.p);
+        u.rp = ob3(m.p);
         u.cn = u.rp.cmd?.[0];
         r.mem.push(u);
         u.room = r;
@@ -14087,7 +14203,7 @@ wss.on("connection", (ws, q) => {
         r = { name: c, rap: 1, rn: 0, t0: now() + (+process.env.ESPERA || 12), mode: md, own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0 };
         rooms.set(c, r);
       }
-      u.rp = ob2(m.p);
+      u.rp = ob3(m.p);
       u.cn = u.rp.cmd?.[0];
       r.mem.push(u);
       u.room = r;
@@ -14097,8 +14213,8 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "join") {
       const k = String(m.rm || "");
       if (u.room?.name === k) {
-        if (m.p && Object.keys(ob2(m.p)).length) {
-          u.rp = ob2(m.p);
+        if (m.p && Object.keys(ob3(m.p)).length) {
+          u.rp = ob3(m.p);
           u.cn = u.rp.cmd?.[0];
           lob(u.room);
         }
@@ -14118,7 +14234,7 @@ wss.on("connection", (ws, q) => {
       if (!r || r.rk) return send(u, { t: "no", c: "missing" });
       if (r.ban.has(u.id)) return send(u, { t: "no", c: "ban" });
       if (r.mem.length >= cap(r.mode) || r.st === "play" && r.mem.length >= cap(r.mode)) return send(u, { t: "no", c: "full" });
-      u.rp = ob2(m.p);
+      u.rp = ob3(m.p);
       u.cn = u.rp.cmd?.[0];
       r.mem.push(u);
       u.room = r;
@@ -14133,8 +14249,12 @@ wss.on("connection", (ws, q) => {
         if (x.ok && m.op !== "rank") {
           const n2 = String(m.n).toLowerCase();
           u.ct = m.op === "sair" ? null : n2;
+          const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
+          if (m.op === "sair") u.pos = null;
+          else if (dd) u.pos = { hx: dd.hx, tmx: dd.tmx, best: dd.best, sk: dd.sk, ex: dd.ex };
+          delete x.g;
           if (m.op === "salvar" && !x.velho) {
-            for (const y of users.values()) if (y !== u && y.ct === n2) send(y, { t: "contaN", n: n2, d: m.d });
+            for (const y of users.values()) if (y !== u && y.ct === n2) send(y, { t: "contaN", n: n2, d: dd });
           }
         }
       }).catch((e) => {
@@ -14142,6 +14262,8 @@ wss.on("connection", (ws, q) => {
         send(u, { t: "conta", r, erro: "fora" });
       });
     } else if (m.t === "adm") setAdm(u, m.g);
+    else if (m.t === "adl") setAdl(u, m.a);
+    else if (m.t === "cofre") abre(u, m, ip);
     else if (m.t === "est") {
       if (!ehAdm(u)) return send(u, { t: "conta", r: +m.r || 0, erro: "adm" });
       const { ap, ...e } = E;
@@ -14164,6 +14286,20 @@ wss.on("connection", (ws, q) => {
           persist();
           console.log("DONO", o, n2);
         };
+        if (j.op === "fch") {
+          const x2 = [...users.values()].find((y) => y.ws && y.fc && y.fc === clean(j.c, 6));
+          return x2 ? send(u, { t: "conta", r, ok: 1, h: x2.h, n: okName(x2.p.n) }) : no("fora");
+        }
+        if (j.op === "novak" || j.op === "cofre") {
+          if (!gp) return no("banco");
+          if (typeof j.a !== "string" || !/^[0-9a-f]{64}$/.test(j.a)) return no("op");
+          if (j.op === "novak") return send(u, { t: "conta", r, ok: 1, k: hm("chave|" + j.a) });
+          if (![j.iv, j.c].every((x2) => typeof x2 === "string" && /^[A-Za-z0-9+/=]{10,600}$/.test(x2))) return no("op");
+          S.cofre = hm("ver|" + j.a) + "." + j.iv + "." + j.c;
+          persist();
+          anot("trocou a senha de dono", "");
+          return send(u, { t: "conta", r, ok: 1 });
+        }
         if (j.op === "reg") return send(u, { t: "conta", r, ok: 1, l: E.reg || [] });
         if (j.op === "aviso") {
           const tx = String(j.tx || "").replace(/[<>&]/g, "").slice(0, 160);
