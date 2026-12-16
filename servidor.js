@@ -9154,14 +9154,14 @@ var HEROES = {
     w: 1,
     mec: ["Sangramento", "Todo golpe dele deixa o rival lento e sangrando: perde metade do golpe, depois metade da metade, at\xE9 acabar."],
     pro: "Bate em dupla com o clone e faz sangrar.",
-    con: "De longe o golpe \xE9 mais fraco.",
+    con: "S\xF3 bate de perto.",
     superCost: 7500,
     ideal: 1.9,
     desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e chama o outro lado dele para bater junto.",
-    atk: { name: "Faca de Espelho", kind: "shot", speed: 15, range: 7, dmg: 720, r: 0.28, art: "esp", perto: { range: 2.5, arc: 1.9, dmg: 900, kb: 0.8 }, txt: "De perto, corta com a faca. De longe, atira um caco de espelho, mais fraco. Os dois fazem sangrar." },
-    sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para outra dimens\xE3o. Ningu\xE9m entra, ningu\xE9m sai, e quem ficou de fora n\xE3o v\xEA nada. L\xE1 dentro eles ficam lentos, batem mais fraco e perdem vida sem parar, e voc\xEA fica mais forte e mais r\xE1pido." },
+    atk: { name: "Faca de Espelho", kind: "melee", range: 2.6, arc: 1.9, dmg: 900, wind: 0.09, kb: 0.8, art: "claw", txt: "Corta quem est\xE1 na frente, s\xF3 de perto. Todo corte deixa lento e faz sangrar." },
+    sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para o mundo de espelho. Eles n\xE3o conseguem sair, ficam lentos, batem mais fraco e perdem vida sem parar. Voc\xEA entra e sai da \xE1rea quando quiser, mais forte e mais r\xE1pido. Quem ficou de fora n\xE3o v\xEA nada." },
     h2: { name: "Outro Lado", txt: "Chama o clone, que bate logo depois de voc\xEA e s\xF3 some se morrer. Com ele vivo, o mesmo bot\xE3o troca voc\xEAs de lugar e de vida." },
-    h3: { name: "Dimens\xE3o Espelhada", txt: "A outra ultimate: gasta a mesma carga do especial. S\xF3 voc\xEA entra no espelho por 5 segundos e some para todo mundo. L\xE1 dentro voc\xEA corre mais, ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada. Aperte de novo para voltar antes. O primeiro golpe na volta sai mais forte." },
+    h3: { ac: 1, name: "Dimens\xE3o Espelhada", txt: "Acess\xF3rio: 3 usos por partida, um a cada 40 segundos. S\xF3 voc\xEA entra no espelho por 4 segundos e some para todo mundo. Ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada l\xE1 dentro. Aperte de novo para voltar antes. O primeiro corte na volta sai mais forte." },
     pal: { body: "#3b3848", dark: "#2a2733", light: "#f6ecd2", accent: "#e0302c", eye: "#bff0ff" },
     alt: { body: "#b3292c", dark: "#5a1a20", light: "#dfeaf2", accent: "#2f2c3a", eye: "#ff6a5c" }
   },
@@ -9543,7 +9543,9 @@ var HEROES = {
 var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 20%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 25% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 15% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 15% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 30% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 14% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 15% mais r\xE1pido."] };
 var TQU = 3;
 var TQC = 11;
-var SOT = 5;
+var SOT = 4;
+var S3C = 40;
+var S3U = 3;
 var TQD = { avesso: [3, 0], saci: [8, 0], iara: [5, 1], mula: [3.2, 0], curupira: [14, 0], boitata: [6, 0], mapinguari: [3, 0], caipora: [5, 0], boto: [5, 1], lobis: [5, 0], eclipse: [7, 0] };
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
@@ -10088,6 +10090,7 @@ var Game = class {
       dim: null,
       faca: 0,
       s3: 0,
+      nu: S3U,
       trc: 0,
       corte: null,
       tu: TQU,
@@ -10533,11 +10536,8 @@ var Game = class {
     this.ev.push({ e: "atk", id: f.id, key: f.key, x: f.x, y: f.y, ang });
     const am = f.amb >= 0.7 ? 1.4 : 1;
     f.amb = 0;
-    if (a.perto) {
-      if (this.perto(f, ang)) f.wind = { t: 0.09, ang, m: bote, a: a.perto };
-      else this.shot(f, ang, bote > 1 ? { ...a, dmg: a.dmg * 1.5 } : a);
-      if (f.clone) f.clone.fila = 0.28;
-    } else if (a.kind === "shot") this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
+    if (f.clone) f.clone.fila = 0.28;
+    if (a.kind === "shot") this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
     else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
     else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote };
@@ -10908,7 +10908,7 @@ var Game = class {
     return true;
   }
   // Avesso: some, duplica, troca de corpo e puxa para a outra dimensão
-  // Dimensão Espelhada: só ele entra e some para todo mundo. Usa a mesma carga do especial; apertar de novo volta antes
+  // acessório, 3 usos: só ele entra no espelho e some para todo mundo; apertar de novo volta antes
   some(f) {
     if (!f.h.h3 || !f.alive || f.stun > 0 || f.eng || f.cas || f.air) return false;
     const z = f.mundo;
@@ -10917,8 +10917,9 @@ var Game = class {
       z.t = 0;
       return true;
     }
-    if (f.dim || f.sc < 1 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
-    f.sc = 0;
+    if (f.dim || f.s3 > 0 || f.nu <= 0 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
+    f.s3 = S3C;
+    f.nu--;
     f.dim = f.mundo = { id: UID++, so: 1, t: SOT, T: SOT, l: [], x: f.x, y: f.y, r: 99 };
     f.burn = f.ven = f.corte = null;
     f.slowT = 0;
@@ -10928,14 +10929,6 @@ var Game = class {
     return true;
   }
   // rival ao alcance da faca, na direção do golpe
-  perto(f, ang) {
-    const q = f.h.atk.perto;
-    for (const t of this.foes(f.team)) {
-      const d = hyp(t.x - f.x, t.y - f.y);
-      if (d < q.range + t.r - 0.1 && (d < 0.8 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), ang)) < q.arc / 2 + 0.1) && this.los(f.x, f.y, t.x, t.y)) return t;
-    }
-    return null;
-  }
   // chama o clone: ele fica até morrer, com a mesma força, e bate logo depois de você
   chama(f, ang, dist) {
     const a = dist === 0 && f.mv > 0.6 ? Math.atan2(f.vy, f.vx) : ang;
@@ -11002,7 +10995,7 @@ var Game = class {
         z.n += 0.5;
         for (const t of [...z.l]) this.hurt(t, f.h.sup.dmg * z.m, f, { dot: true, sup: true });
       }
-      for (const g of [f, ...z.l]) {
+      for (const g of z.l) {
         const dx = g.x - z.x, dy = g.y - z.y, d = hyp(dx, dy);
         if (d > z.r && !g.leap) {
           g.x = z.x + dx / d * z.r;
@@ -11625,15 +11618,12 @@ var Game = class {
       if (ok(nx, t.y)) t.x = nx;
       if (ok(t.x, ny)) t.y = ny;
     }
-    if (b && lv && d < 7 && t.cd <= 0 && !(t.fila > 0)) {
-      t.cd = 2.4;
-      const a = HEROES.avesso.atk, q2 = a.perto;
+    if (b && lv && t.cd <= 0 && !(t.fila > 0)) {
+      const q2 = HEROES.avesso.atk;
       if (d < q2.range + 0.3) {
+        t.cd = 2.4;
         this.ev.push({ e: "claw", x: t.x, y: t.y, ang: t.ang, r: q2.range, arc: q2.arc });
         this.hurt(b, q2.dmg * 0.38 * this.mul(o), o, { knock: 0.5, ka: t.ang });
-      } else {
-        this.shot({ ...o, x: t.x, y: t.y }, t.ang, { ...a, dmg: a.dmg * 0.38 });
-        this.ps.at(-1).src = o;
       }
     }
   }
@@ -12645,7 +12635,7 @@ var Game = class {
         else use = d < s.range * 0.85 && (ok || s.kind === "lobzone");
         if (use) out.sup = { ang: s.kind === "form" ? f.hp < f.maxHp * 0.4 ? 0 : d > 4 ? -1.57 : this.r() < 0.5 ? 3.14 : 1.57 : a, dist: s.kind === "totem" ? 1.6 : d };
       }
-      if (f.h.h3 && tg.type === "f" && !f.dim && f.sc >= 1 && b.low && this.r() < dt * (0.6 + df)) out.su3 = 1;
+      if (f.h.h3 && tg.type === "f" && !f.dim && !(f.s3 > 0) && f.nu > 0 && b.low && this.r() < dt * (0.6 + df)) out.su3 = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
         const K = f.h.form || f.key, u = { avesso: f.clone ? f.hp < f.maxHp * 0.4 && f.clone.hp > f.clone.maxHp * 0.5 : d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, eclipse: b.low || d > 4 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
@@ -12738,7 +12728,8 @@ function poder(G, a, f) {
   else if (a === "cura") {
     if (f.alive) G.heal(f, f.maxHp, f);
   } else if (a === "sc") {
-    f.trc = 0;
+    f.s3 = f.trc = 0;
+    f.nu = S3U;
     f.sc = 1;
     f.fu = 1;
     f.tu = TQU;
@@ -12832,7 +12823,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     s: G.score.map(R),
     o: G.over ? [G.over.w] : 0,
     mo: G.moon ? 1 + (G.ecl || 0) : 0,
-    f: G.fs.map((f) => [X(f.x), X(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.dodgeT > 0 ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10)] : []] : []]),
+    f: G.fs.map((f) => [X(f.x), X(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.dodgeT > 0 ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : []]),
     p: G.ps.slice(-60).map((p) => [p.id, ART.indexOf(p.art), p.team, X(p.x), X(p.y), R(p.vx * 10), R(p.vy * 10), X(p.r), ix.get(p.src) ?? -1]),
     l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X(l.x0), X(l.y0), X(l.x1), X(l.y1), X(l.t), X(l.T), X(l.r)]),
     z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X(z.x), X(z.y), X(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
