@@ -13150,7 +13150,10 @@ function confere(v, d, tt = 0) {
 }
 async function contas(arq) {
   let get, put, top, busca, nomes, geral = null, tipo = "arquivo";
-  const cru = process.env.DATABASE_URL || "", url = cru.match(/postgres(?:ql)?:\/\/[^\s'"`]+/)?.[0];
+  const sb = String(process.env.SENHA_BANCO || "").trim().replace(/^\[(.*)\]$/, "$1"), bc = String(process.env.BANCO || "").trim();
+  let cru = process.env.DATABASE_URL || "";
+  if (sb && bc) cru = bc.replace("@", ":" + encodeURIComponent(sb) + "@");
+  const url = cru.match(/postgres(?:ql)?:\/\/[^\s'"`]+/)?.[0];
   if (cru.trim() && !url) throw Error("DATABASE_URL precisa come\xE7ar com postgresql://");
   if (url) {
     const local = /localhost|127\.0\.0\.1/.test(url) || !/\./.test(new URL(url).hostname);
@@ -13162,6 +13165,8 @@ async function contas(arq) {
       throw e;
     });
     await P.query("create table if not exists flocorios_geral(chave text primary key,v jsonb not null)");
+    for (const t of ["flocorios_contas", "flocorios_geral"]) await P.query("alter table " + t + " enable row level security").catch(() => {
+    });
     geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]) };
     get = async (n) => (await P.query("select c from flocorios_contas where nome=$1", [n])).rows[0]?.c || null;
     put = async (n, c, novo) => (await P.query(novo ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1", [n, JSON.stringify(c)])).rowCount > 0;
