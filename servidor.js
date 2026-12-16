@@ -9294,9 +9294,9 @@ var HEROES = {
     superCost: 8200,
     ideal: 4.5,
     desc: "Joga o chap\xE9u, que vai e volta: bate em rival e cura amigo. Na hora do baile, o chap\xE9u tira todo mundo para dan\xE7ar.",
-    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 14.5, range: 7.6, dmg: 730, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
+    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 14.5, range: 7.6, dmg: 680, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
     sup: { name: "Baile do chap\xE9u", kind: "baile", range: 8, speed: 13, r: 0.75, n: 5, T: 4, dmg: 440, heal: 340, txt: "O chap\xE9u cresce e vai sozinho de pessoa em pessoa, at\xE9 cinco vezes: bate em rival e cura amigo. Depois volta para a cabe\xE7a dele." },
-    pal: { body: "#c98a5f", dark: "#c2407a", light: "#f79abb", accent: "#fff8ea", eye: "#4a2a18" },
+    pal: { body: "#f58fb2", dark: "#c22a5e", light: "#ffdfe9", accent: "#fff8ea", eye: "#5a2440" },
     alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
   },
   lobis: {
