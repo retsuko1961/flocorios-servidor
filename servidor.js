@@ -12208,13 +12208,20 @@ var sha = (t) => (0, import_crypto.createHash)("sha256").update(t).digest("hex")
 var nomeOk = (n) => typeof n === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n) && n !== "retsuko" && n !== "__proto__" && n !== "constructor";
 var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
 async function contas(arq) {
-  let get, put, top, tipo = "arquivo";
-  const url = process.env.DATABASE_URL;
+  let get, put, top, geral = null, tipo = "arquivo";
+  const cru = process.env.DATABASE_URL || "", url = cru.match(/postgres(?:ql)?:\/\/[^\s'"`]+/)?.[0];
+  if (cru.trim() && !url) throw Error("DATABASE_URL precisa come\xE7ar com postgresql://");
   if (url) {
     const local = /localhost|127\.0\.0\.1/.test(url) || !/\./.test(new URL(url).hostname);
     const P = new esm_default.Pool({ connectionString: url, max: 4, ssl: local ? false : { rejectUnauthorized: false }, connectionTimeoutMillis: 1e4 });
     P.on("error", (e) => console.error("Banco:", e.message));
-    await P.query("create table if not exists flocorios_contas(nome text primary key,c jsonb not null,em timestamptz default now())");
+    await P.query("create table if not exists flocorios_contas(nome text primary key,c jsonb not null,em timestamptz default now())").catch((e) => {
+      P.end().catch(() => {
+      });
+      throw e;
+    });
+    await P.query("create table if not exists flocorios_geral(chave text primary key,v jsonb not null)");
+    geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]) };
     get = async (n) => (await P.query("select c from flocorios_contas where nome=$1", [n])).rows[0]?.c || null;
     put = async (n, c, novo) => (await P.query(novo ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1", [n, JSON.stringify(c)])).rowCount > 0;
     top = async () => (await P.query("select nome,c->'tr' tr,(c->>'tt')::int tt from flocorios_contas where coalesce((c->>'tt')::int,0)>0 order by 3 desc limit 50")).rows;
@@ -12226,7 +12233,7 @@ async function contas(arq) {
     } catch {
     }
     get = async (n) => A[n] ? JSON.parse(JSON.stringify(A[n])) : null;
-    const grava = () => {
+    const grava2 = () => {
       t = null;
       try {
         import_fs.default.writeFileSync(arq + ".tmp", JSON.stringify(A));
@@ -12238,11 +12245,11 @@ async function contas(arq) {
     put = async (n, c, novo) => {
       if (novo && A[n]) return false;
       A[n] = c;
-      t ??= setTimeout(grava, 400);
+      t ??= setTimeout(grava2, 400);
       return true;
     };
     top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 50).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt }));
-    process.on("exit", () => t && grava());
+    process.on("exit", () => t && grava2());
     for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
   }
   const fila = /* @__PURE__ */ new Map(), uma = (n, f) => {
@@ -12270,6 +12277,7 @@ async function contas(arq) {
   };
   return {
     tipo,
+    geral,
     async dono(n, tok) {
       n = typeof n === "string" ? n.toLowerCase() : "";
       if (!nomeOk(n) || typeof tok !== "string") return null;
@@ -12339,10 +12347,19 @@ var DIR = import_path.default.dirname(process.argv[1] || ".");
 var DATA = process.env.DADOS || import_path.default.join(DIR, "dados.json");
 var PUB = "BLlgyKed6vDkK/S0NrWCGNajPfsxqxJud2oCyW5Qw6ppp9ZmmWAESOex5E2IdckxtnB7gE/brPTiWodUr8uqDFI=";
 var LIM = +process.env.MAX_JOGADORES || 200;
-var CT = contas(process.env.CONTAS || import_path.default.join(DIR, "contas.json"));
-CT.then((c) => console.log("Contas guardadas em", c.tipo)).catch((e) => {
-  console.error("Contas fora do ar:", e.message);
-});
+var ctT = "ligando";
+var CT = (async () => {
+  for (; ; ) try {
+    const c = await contas(process.env.CONTAS || import_path.default.join(DIR, "contas.json"));
+    ctT = c.tipo;
+    console.log("Contas guardadas em", c.tipo);
+    return c;
+  } catch (e) {
+    ctT = "erro no banco";
+    console.error("Contas fora do ar:", e.message);
+    await new Promise((f) => setTimeout(f, 5e3));
+  }
+})();
 var tries = /* @__PURE__ */ new Map();
 setInterval(() => tries.clear(), 6e4);
 var S = { bal: {}, balT: 0, rev: {}, evt: null };
@@ -12356,7 +12373,44 @@ var persist = () => {
   clearTimeout(sv);
   sv = setTimeout(() => import_fs2.default.writeFile(DATA + ".tmp", JSON.stringify(S), (e) => e ? console.error("N\xE3o deu para salvar:", e.message) : import_fs2.default.rename(DATA + ".tmp", DATA, () => {
   })), 300);
+  grava();
 };
+var gv = null;
+var gp = false;
+var grava = () => {
+  if (!gp) return;
+  clearTimeout(gv);
+  gv = setTimeout(() => CT.then((c) => c.geral?.por(S)).catch((e) => {
+    console.error("Banco:", e.message);
+    gv = setTimeout(grava, 5e3);
+  }), 250);
+};
+CT.then(async (c) => {
+  if (!c.geral) return;
+  let x;
+  for (; ; ) try {
+    x = await c.geral.ler();
+    break;
+  } catch (e) {
+    console.error("Banco:", e.message);
+    await new Promise((f) => setTimeout(f, 5e3));
+  }
+  let m = !x;
+  if (x) {
+    for (const k in x.rev || {}) S.rev[k] = Math.max(S.rev[k] || 0, x.rev[k]);
+    if ((x.balT || 0) > S.balT) {
+      S.bal = cleanBal(x.bal);
+      S.balT = x.balT;
+      for (const y of users.values()) send(y, { t: "bal", b: S.bal, ts: S.balT });
+    } else if (S.balT > (x.balT || 0)) m = true;
+    if (x.evt && (!S.evt || x.evt.t > S.evt.t)) {
+      S.evt = x.evt;
+      for (const y of users.values()) send(y, { t: "evt", e: S.evt });
+    } else if (S.evt && S.evt.t > (x.evt?.t || 0)) m = true;
+  }
+  gp = true;
+  if (m) grava();
+});
 var now = () => performance.now() / 1e3;
 var users = /* @__PURE__ */ new Map();
 var rooms = /* @__PURE__ */ new Map();
@@ -12644,7 +12698,7 @@ var srv = import_http.default.createServer((q, s) => {
   const u = q.url.split("?")[0];
   if (u === "/saude") {
     s.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
-    return s.end(JSON.stringify({ ok: true, jogadores: [...users.values()].filter((u2) => u2.ws).length, salas: rooms.size }));
+    return s.end(JSON.stringify({ ok: true, jogadores: [...users.values()].filter((u2) => u2.ws).length, salas: rooms.size, contas: ctT }));
   }
   if (u === "/versao.json" || u === "/jogo.html") {
     const a = u === "/jogo.html", f = a ? RAW : VER;
@@ -12793,8 +12847,17 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "conta") {
       const r = +m.r || 0, log = m.op === "novo" || m.op === "entrar", k = ip + (log ? "L" : "S"), c = (tries.get(k) || 0) + 1;
       tries.set(k, c);
-      if (c > (log ? 12 : 90)) return send(u, { t: "conta", r, erro: "muitas" });
-      CT.then((x) => x.fazer(m)).then((x) => send(u, { t: "conta", r, ...x })).catch((e) => {
+      if (c > (log ? 12 : 600)) return send(u, { t: "conta", r, erro: "muitas" });
+      CT.then((x) => x.fazer(m)).then((x) => {
+        send(u, { t: "conta", r, ...x });
+        if (x.ok && m.op !== "rank") {
+          const n2 = String(m.n).toLowerCase();
+          u.ct = m.op === "sair" ? null : n2;
+          if (m.op === "salvar" && !x.velho) {
+            for (const y of users.values()) if (y !== u && y.ct === n2) send(y, { t: "contaN", n: n2, d: m.d });
+          }
+        }
+      }).catch((e) => {
         console.error("Conta:", e.message);
         send(u, { t: "conta", r, erro: "fora" });
       });

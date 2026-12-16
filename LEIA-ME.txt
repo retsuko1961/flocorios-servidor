@@ -20,6 +20,8 @@ Para as contas não sumirem, use um banco Postgres e coloque o endereço dele em
 Environment > DATABASE_URL. O servidor cria a tabela sozinho.
 - O Postgres grátis do próprio Render vence em 30 dias.
 - Você também pode usar o Postgres de outro serviço, como Neon ou Supabase.
+Com o banco, os buffs do admin também ficam guardados nele.
+Para conferir, abra /saude no navegador: deve aparecer "contas":"banco de dados".
 Sem DATABASE_URL, as contas ficam no arquivo contas.json (bom para rodar no seu PC).
 Se o servidor perder uma conta, ela volta quando a pessoa entra pelo aparelho que já tinha a conta.
 
