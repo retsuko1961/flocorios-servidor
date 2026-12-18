@@ -12919,10 +12919,19 @@ function logEvents(G, log, now2, seq) {
   }
   while (log.length && now2 - log[0].t > 0.6) log.shift();
 }
-function readInput(f, pr, dt) {
+function readInput(f, pr, dt, G) {
   const q = Array.isArray(pr?.q) ? pr.q : null;
   const c = f.rin || (f.rin = { mx: 0, my: 0 });
   if (!q) return;
+  if (G && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
+    f.qx = q[16];
+    f.qy = q[17];
+    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp(x - f.x, y - f.y), lim = f.h.speed * SPD * 0.32 * (1 + (f.gal || 0)) + 0.45;
+    if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && !G.solid(x, y) && G.los(f.x, f.y, x, y)) {
+      f.x = f.px = x;
+      f.y = f.py = y;
+    }
+  }
   c.mx = num(q[0], -100, 100) / 100;
   c.my = num(q[1], -100, 100) / 100;
   c.aim = q[10] == null || q[10] === 9999 ? null : num(q[10], -1e4, 1e4) / 100;
@@ -13416,7 +13425,7 @@ var CT = (async () => {
 })();
 var tries = /* @__PURE__ */ new Map();
 setInterval(() => tries.clear(), 6e4);
-var S = { man: 0, bal: {}, balT: 0, evt: null, est: null, adl: null, fcs: {}, cofre: null };
+var S = { mail: [], man: 0, bal: {}, balT: 0, evt: null, est: null, adl: null, fcs: {}, cofre: null };
 try {
   S = { ...S, ...JSON.parse(import_fs2.default.readFileSync(DATA, "utf8")) };
   S.bal = cleanBal(S.bal);
@@ -13538,6 +13547,8 @@ var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => {
 var VMIN = 27;
 var sh = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
+var meuMail = (u) => (S.mail || []).filter((x) => x.to === u.fc || u.ct && x.to === u.ct).map((x) => [x.id, x.tx, x.x, x.t]);
+var mailMan = (u) => send(u, { t: "mail", l: meuMail(u) });
 var usad = /* @__PURE__ */ new Set();
 var ehDono = (u) => !!u.dono && u.dono === u.hd;
 var ehAdm = (u) => ehDono(u) || !!u.fc && !!S.adl && S.adl.l.some((g) => g[0] === u.fc && g[1] === u.h);
@@ -13548,6 +13559,7 @@ var papel = (u) => {
     u.bar = 0;
     send(u, { t: "pap", a });
   }
+  mailMan(u);
   const mn = S.man && !a ? 1 : 0;
   if (u.mn !== mn) {
     u.mn = mn;
@@ -13770,7 +13782,14 @@ function eqVai(u) {
     x.rp = { n: x.p.n, h: x.p.h, k: x.p.k };
     r.mem.push(x);
     x.room = r;
+    x.jr = x === u ? r.name : "";
     send(x, { t: "eqgo", rm: r.name });
+    if (x !== u) setTimeout(() => {
+      if (x.room === r && x.jr !== r.name && r.st === "lobby") {
+        leave(x);
+        send(u, { t: "aviso", tx: okName(x.p.n) + " n\xE3o conseguiu entrar junto. Chame de novo." });
+      }
+    }, 12e3);
   }
   r.t0 = Math.max(r.t0, now() + 9);
   lob(r);
@@ -13968,7 +13987,7 @@ setInterval(() => {
       r.acc -= 1 / 60;
       for (const f of G.fs) if (f.ctl) {
         const u = r.mem.find((u2) => u2.id === f.ctl);
-        if (u?.ws) readInput(f, u.rp, 1 / 60);
+        if (u?.ws) readInput(f, u.rp, 1 / 60, G);
         else if (f.rin) {
           f.rin.mx = f.rin.my = 0;
           f.rin.fire = f.rin.sup = f.rin.dodge = null;
@@ -14276,6 +14295,7 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "join") {
       const k = String(m.rm || "");
+      u.jr = k;
       if (u.room?.name === k) {
         if (m.p && Object.keys(ob3(m.p)).length) {
           u.rp = ob3(m.p);
@@ -14313,6 +14333,7 @@ wss.on("connection", (ws, q) => {
         if (x.ok && m.op !== "rank") {
           const n2 = String(m.n).toLowerCase();
           u.ct = m.op === "sair" ? null : n2;
+          mailMan(u);
           const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
           if (m.op === "sair") u.pos = null;
           else if (dd) u.pos = { hx: dd.hx, tmx: dd.tmx, best: dd.best, sk: dd.sk, ex: dd.ex };
@@ -14374,6 +14395,22 @@ wss.on("connection", (ws, q) => {
             if (S.man && !ehAdm(y) && y.room) leave(y);
           }
           return send(u, { t: "conta", r, ok: 1, on: S.man });
+        }
+        if (j.op === "mail") {
+          const to2 = String(j.to || "").trim(), fc = clean(to2, 6), nm = to2.toLowerCase(), alvo = fc.length === 6 && /^[A-Z0-9]{6}$/.test(to2.toUpperCase()) ? fc : nm;
+          if (!alvo || alvo.length > 14) return no("op");
+          const tx = String(j.tx || "").replace(/[<>&]/g, "").slice(0, 200), x2 = j.x && typeof j.x === "object" ? { ...j.x, mais: 1 } : {};
+          if ((S.mail || []).length >= 2e3) return no("full");
+          const id = (0, import_crypto2.randomBytes)(6).toString("hex");
+          (S.mail ||= []).push({ id, to: alvo, tx, x: x2, t: Date.now() });
+          persist();
+          anot("mandou correio para", alvo);
+          let q2 = 0;
+          for (const y of users.values()) if (y.ws && (y.fc === alvo || y.ct === alvo)) {
+            mailMan(y);
+            q2++;
+          }
+          return send(u, { t: "conta", r, ok: 1, q: q2 });
         }
         if (j.op === "reg") return send(u, { t: "conta", r, ok: 1, l: E.reg || [] });
         if (j.op === "aviso") {
@@ -14446,7 +14483,18 @@ wss.on("connection", (ws, q) => {
       (r.vs ||= /* @__PURE__ */ new Set()).add(u);
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "eq") eqMsg(u, m);
-    else if (m.t === "leave") leave(u);
+    else if (m.t === "mailpega") {
+      const i = (S.mail || []).findIndex((x2) => x2.id === m.id && (x2.to === u.fc || u.ct && x2.to === u.ct));
+      if (i < 0) return mailMan(u);
+      const x = S.mail.splice(i, 1)[0];
+      persist();
+      if (u.ct && x.to === u.ct) CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x: x.x })).then((r) => {
+        if (r.ok) send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
+        else send(u, { t: "mailx", x: x.x });
+      }).catch(() => send(u, { t: "mailx", x: x.x }));
+      else send(u, { t: "mailx", x: x.x });
+      mailMan(u);
+    } else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
     else if (m.t === "evt") setEvt(u, m);
   });
