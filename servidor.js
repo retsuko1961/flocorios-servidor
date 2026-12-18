@@ -9148,14 +9148,14 @@ var HEROES = {
     name: "Avesso",
     title: "O do outro lado",
     role: "Trapaceiro",
-    hp: 3650,
+    hp: 3200,
     speed: 4.2,
     reload: 1.58,
     w: 1,
     mec: ["Sangramento", "Todo golpe dele deixa o rival lento e sangrando: perde metade do golpe, depois metade da metade, at\xE9 acabar."],
     pro: "Some no espelho e volta com um corte forte, que faz sangrar.",
     con: "S\xF3 bate de perto.",
-    superCost: 7500,
+    superCost: 9e3,
     ideal: 1.9,
     desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e entra no vidro quando quer sumir.",
     atk: { name: "Faca de Espelho", kind: "melee", range: 2.6, arc: 1.9, dmg: 1e3, wind: 0.09, kb: 0.8, art: "claw", txt: "Corta quem est\xE1 na frente, s\xF3 de perto. Todo corte deixa lento e faz sangrar." },
@@ -9168,18 +9168,18 @@ var HEROES = {
     name: "Saci",
     title: "P\xE9-de-vento",
     role: "Ligeiro",
-    hp: 3500,
+    hp: 3100,
     speed: 4.75,
     reload: 1.2,
     w: 1,
     mec: ["Travessura", "Cada esquiva devolve uma carga de muni\xE7\xE3o."],
     pro: "O mais r\xE1pido. A esquiva volta em metade do tempo.",
     con: "Pouqu\xEDssima vida: dois golpes fortes e ele cai.",
-    superCost: 5e3,
+    superCost: 6e3,
     ideal: 4,
     desc: "Pula numa perna s\xF3 e nunca fica parado. Espeta o inimigo com rajadas e some num redemoinho.",
-    atk: { name: "Rajadas", kind: "seq", n: 3, gap: 0.085, speed: 13.5, range: 6.8, dmg: 495, r: 0.24, art: "gust", txt: "Tr\xEAs rajadas r\xE1pidas em linha." },
-    sup: { name: "Redemoinho", kind: "whirl", T: 3.4, dmg: 430, r: 2.3, steal: 0.4, range: 0, txt: "Vira um redemoinho: suga os rivais, rouba a muni\xE7\xE3o deles e atravessa \xE1gua." },
+    atk: { name: "Rajadas", kind: "seq", n: 3, gap: 0.085, speed: 13.5, range: 6.12, dmg: 560, r: 0.24, art: "gust", txt: "Tr\xEAs rajadas r\xE1pidas em linha." },
+    sup: { name: "Redemoinho", kind: "whirl", T: 2.6, dmg: 300, r: 2.1, steal: 0, range: 0, txt: "Vira um redemoinho por pouco tempo: puxa os rivais de perto e atravessa \xE1gua." },
     pal: { body: "#5a3726", dark: "#2a7d63", light: "#dff5e6", accent: "#dc2a20", eye: "#2a1608" },
     alt: { body: "#5a3726", dark: "#3a2f8f", light: "#e0dcff", accent: "#4a5cf0", eye: "#2a1608" }
   },
@@ -9187,18 +9187,18 @@ var HEROES = {
     name: "Iara",
     title: "Voz do rio",
     role: "Controle",
-    hp: 3750,
-    speed: 3.5,
-    reload: 1.6,
+    hp: 3700,
+    speed: 3.75,
+    reload: 1.45,
     w: 2,
     swim: true,
     mec: ["Filha do rio", "Dentro da \xE1gua ela anda mais r\xE1pido."],
     pro: "Anda por cima da \xE1gua e tira um rival da briga com um verso.",
     con: "Lenta em terra firme e fr\xE1gil quando chegam perto.",
-    superCost: 5e3,
+    superCost: 6e3,
     ideal: 6,
     desc: "As bolhas dela quicam nas pedras. Quem ouve o canto dela esquece a luta e vai at\xE9 ela.",
-    atk: { name: "Bolha d'\xE1gua", kind: "shot", speed: 10.5, range: 9.5, dmg: 1200, r: 0.36, bounce: 3, art: "bubble", txt: "Bolha que quica at\xE9 tr\xEAs vezes nas paredes." },
+    atk: { name: "Bolha d'\xE1gua", kind: "shot", speed: 11, range: 7.74, dmg: 1380, r: 0.4, bounce: 3, art: "bubble", txt: "Bolha que quica at\xE9 tr\xEAs vezes nas paredes." },
     sup: { name: "Verso da Iara", kind: "verso", range: 8.5, speed: 9.5, r: 0.8, T: 2.3, dmg: 700, heal: 420, txt: "Canta um verso para onde voc\xEA mirar. O primeiro rival que ouvir larga tudo e anda at\xE9 ela, sem atacar. Se o verso passar por um aliado, ele recupera um pouco de vida." },
     pal: { body: "#b8764c", dark: "#1b1a26", light: "#7fe3d0", accent: "#f2b632", eye: "#1f6b4a", tail: "#1f9a86" },
     alt: { body: "#b8764c", dark: "#2a1230", light: "#ffb3d9", accent: "#dfe9ff", eye: "#5a2f8f", tail: "#b0468f" }
@@ -9207,7 +9207,7 @@ var HEROES = {
     name: "Mula",
     title: "Fogo no lugar da cabe\xE7a",
     role: "Incendi\xE1ria",
-    hp: 5600,
+    hp: 4950,
     speed: 3.6,
     reload: 1.7,
     w: 3,
@@ -9215,10 +9215,10 @@ var HEROES = {
     mec: ["Embalo", "Correndo em linha reta, ganha velocidade."],
     pro: "Pega embalo correndo reto e derrete quem est\xE1 perto.",
     con: "Arranca devagar, alcance curto e recarga lenta.",
-    superCost: 7200,
+    superCost: 8600,
     ideal: 2.2,
     desc: "No lugar da cabe\xE7a, s\xF3 fogo. Quando dispara, leva quem estiver na frente.",
-    atk: { name: "Cuspe de fogo", kind: "spread", n: 5, arc: 0.52, speed: 12.5, range: 5.6, dmg: 385, r: 0.2, art: "spark", txt: "Cinco bolas de fogo saem do pesco\xE7o, fort\xEDssimas de perto." },
+    atk: { name: "Cuspe de fogo", kind: "spread", n: 5, arc: 0.52, speed: 12.5, range: 5.04, dmg: 385, r: 0.2, art: "spark", txt: "Cinco bolas de fogo saem do pesco\xE7o, fort\xEDssimas de perto." },
     sup: { name: "Disparada", kind: "dispara", range: 7.5, speed: 12.5, dmg: 480, fall: 520, up: 0.7, stun: 1.1, tr: 80, txt: "Dispara em linha reta soltando fogo e arrasta quem estiver na frente. No fim d\xE1 um coice, e quem foi arrastado voa e cai tonto." },
     pal: { body: "#5c3524", dark: "#2c1812", light: "#d9a56b", accent: "#ff6a14", eye: "#ffd84a" },
     alt: { body: "#e9e3d4", dark: "#6d6458", light: "#ffffff", accent: "#34c6ff", eye: "#d4f7ff" }
@@ -9227,17 +9227,17 @@ var HEROES = {
     name: "Curupira",
     title: "P\xE9 virado",
     role: "Atirador",
-    hp: 3700,
+    hp: 3250,
     speed: 3.95,
     reload: 1.8,
     w: 1,
     mec: ["Tocaia", "Depois de um instante parado no capim, a pr\xF3xima lan\xE7a d\xF3i 40% mais."],
     pro: "Quanto mais longe, mais forte. O maior alcance da mata.",
     con: "De perto o dano cai pela metade.",
-    superCost: 4800,
+    superCost: 5800,
     ideal: 6.5,
     desc: "Quanto mais longe a lan\xE7a voa, mais d\xF3i. Quem segue o rastro dele vai para o lado errado.",
-    atk: { name: "Lan\xE7a de bambu", kind: "shot", speed: 18, range: 10.8, dmg: 990, far: 2.3, r: 0.2, art: "spear", txt: "Tiro longo que fica mais forte com a dist\xE2ncia." },
+    atk: { name: "Lan\xE7a de bambu", kind: "shot", speed: 18, range: 9.72, dmg: 990, far: 2.3, r: 0.2, art: "spear", txt: "Tiro longo que fica mais forte com a dist\xE2ncia." },
     sup: { name: "Rastro trocado", kind: "rastro", range: 0, T: 4.5, haste: 4.5, zone: { kind: "pisada", r: 0.95, t: 4.5, dmg: 210, conf: 0.9, slow: 0.2 }, txt: "Corre deixando pegadas ao contr\xE1rio atr\xE1s dele. Quem pisa na trilha fica confuso e anda para o lado errado." },
     pal: { body: "#a9673f", dark: "#2f6a2c", light: "#8fc24a", accent: "#f0401a", eye: "#2f8f2f" },
     alt: { body: "#a9673f", dark: "#1b4a66", light: "#a6dcf0", accent: "#f5d23b", eye: "#2f6f8f" }
@@ -9246,18 +9246,18 @@ var HEROES = {
     name: "Boitat\xE1",
     title: "Cobra de fogo",
     role: "Queimador",
-    hp: 4900,
+    hp: 4300,
     speed: 3.8,
     reload: 1.5,
     w: 2,
     mec: ["Brasa viva", "Acertar quem j\xE1 est\xE1 queimando d\xF3i 25% mais."],
     pro: "Queima v\xE1rios de uma vez, atravessando todo mundo.",
     con: "De perto o bafo \xE9 fraco: ele depende da queimadura.",
-    superCost: 6400,
+    superCost: 7700,
     ideal: 4.6,
     desc: "O bafo atravessa todo mundo e deixa queimando. Guarda a mata contra quem p\xF5e fogo nela.",
-    atk: { name: "Bafo quente", kind: "spread", n: 6, arc: 0.46, speed: 11, range: 6.2, dmg: 200, r: 0.34, pierce: true, burn: 300, art: "flame", txt: "Leque de chamas que atravessa e queima." },
-    sup: { name: "Serpente de fogo", kind: "cobra", range: 10, speed: 8.5, r: 0.62, dmg: 1050, burn: 420, tr: 190, txt: "Solta uma cobra de fogo que corre pelo ch\xE3o para onde voc\xEA mirar. Ela atravessa os rivais, quica nas pedras e deixa o caminho queimando." },
+    atk: { name: "Bafo quente", kind: "spread", n: 6, arc: 0.46, speed: 11, range: 4.8, dmg: 215, r: 0.34, pierce: true, burn: 300, art: "flame", txt: "Leque de chamas que atravessa e queima." },
+    sup: { name: "Serpente de fogo", kind: "cobra", range: 7.5, speed: 8.5, r: 0.62, dmg: 850, burn: 340, tr: 190, txt: "Solta uma cobra de fogo que corre pelo ch\xE3o para onde voc\xEA mirar. Ela atravessa os rivais, quica nas pedras e deixa o caminho queimando." },
     pal: { body: "#f06a16", dark: "#a82a10", light: "#ffd23a", accent: "#ff9a1f", eye: "#fffbe0" },
     alt: { body: "#2f7fe0", dark: "#173a86", light: "#9fe8ff", accent: "#5fd0ff", eye: "#f4ffff" }
   },
@@ -9265,18 +9265,18 @@ var HEROES = {
     name: "Mapinguari",
     title: "Gigante de um olho",
     role: "Parrudo",
-    hp: 6900,
+    hp: 6050,
     speed: 2.95,
     reload: 2,
     w: 3,
     mec: ["Couro grosso", "Quanto menos vida tem, menos dano leva."],
     pro: "A maior vida e a patada mais forte. Quase n\xE3o \xE9 empurrado.",
     con: "Muito lento, ataque demorado e alvo grande.",
-    superCost: 6800,
+    superCost: 8200,
     ideal: 1.4,
     desc: "Enorme, peludo e com uma boca na barriga. Quem chega perto demais vai parar dentro dela.",
     atk: { name: "Patada", kind: "melee", range: 3.1, arc: 2, dmg: 1520, wind: 0.36, art: "claw", txt: "Golpe largo e pesado. Ele arma a patada antes de bater." },
-    sup: { name: "Boca da barriga", kind: "engole", range: 3.5, arc: 1.5, T: 1.5, dmg: 330, fall: 1150, far: 6, r: 2, stun: 1, txt: "A boca da barriga engole um rival, mastiga e cospe longe, para onde ele estiver virado. Quem estiver na queda tamb\xE9m se machuca. Se errar, metade do especial volta." },
+    sup: { name: "Boca da barriga", kind: "engole", range: 3.5, arc: 1.5, T: 1.5, dmg: 330, fall: 1150, far: 6, r: 2, stun: 1, txt: "A boca da barriga engole um rival, mastiga e cospe longe, para onde voc\xEA mirar. Enquanto mastiga, ele anda devagar. Quem estiver na queda tamb\xE9m se machuca. Se errar, metade do especial volta." },
     pal: { body: "#8c3f2b", dark: "#4c1f1a", light: "#e8b98a", accent: "#f7e27a", eye: "#f7fbe0" },
     alt: { body: "#5d6f86", dark: "#2b3647", light: "#c9d8e6", accent: "#ff8a5c", eye: "#fff" }
   },
@@ -9285,14 +9285,14 @@ var HEROES = {
     name: "Adaptador",
     title: "Gigante de barro",
     role: "Parrudo",
-    hp: 5900,
+    hp: 5200,
     speed: 3.2,
     reload: 1.95,
     w: 3,
     mec: ["Adapta\xE7\xE3o", "Cada golpe do mesmo tipo endurece uma placa de barro. Com tr\xEAs placas, aquele golpe quase n\xE3o d\xF3i mais. Outro tipo de golpe quebra as placas."],
     pro: "Fica cada vez mais duro contra quem insiste no mesmo golpe.",
     con: "Lento. Trocar de golpe ou atacar em grupo quebra as placas.",
-    superCost: 7600,
+    superCost: 9100,
     ideal: 1.5,
     desc: "Uma urna de barro que acordou no fundo do rio. Quanto mais batem nele do mesmo jeito, menos ele sente.",
     atk: { name: "Soco de Barro", kind: "melee", range: 2.75, arc: 1.6, dmg: 1300, wind: 0.26, kb: 1.6, art: "claw", txt: "Um soco pesado, de perto, que empurra o rival." },
@@ -9306,14 +9306,14 @@ var HEROES = {
     name: "Caipora",
     title: "A Comadre Florzinha",
     role: "Veneno",
-    hp: 3800,
+    hp: 3350,
     speed: 4,
     reload: 1.05,
     w: 1,
     mec: ["Surra de cip\xF3", "Cada lapada renova o veneno e empilha at\xE9 3 vezes. Quem est\xE1 envenenado anda mais devagar."],
     pro: "Envenena de longe e prende quem tenta fugir.",
     con: "O dano vem aos poucos: rival que bate forte e r\xE1pido ganha a troca.",
-    superCost: 5200,
+    superCost: 6200,
     ideal: 3.6,
     desc: "Dona da mata e amiga dos bichos. Quem ca\xE7a sem pedir licen\xE7a apanha de cip\xF3 e nem v\xEA de onde veio.",
     atk: { name: "Lapada de cip\xF3", kind: "melee", vine: true, range: 4.7, arc: 0.6, dmg: 470, ven: 620, stack: 3, wind: 0.15, kb: 0.6, art: "cipo", txt: "Um tapa comprido de cip\xF3 que envenena. Quanto mais lapadas seguidas, mais forte o veneno." },
@@ -9326,18 +9326,18 @@ var HEROES = {
     title: "Gal\xE3 do rio",
     role: "Curandeiro",
     hp: 3850,
-    speed: 3.8,
-    reload: 1.6,
+    speed: 3.9,
+    reload: 1.5,
     w: 2,
     swim: true,
     mec: ["Vai e volta", "S\xF3 tem um chap\xE9u. Ao pegar de volta, ganha um impulso."],
     pro: "Cura o time, nada na \xE1gua e bate duas vezes com o mesmo chap\xE9u.",
     con: "Sem o chap\xE9u na m\xE3o, n\xE3o ataca.",
-    superCost: 8200,
+    superCost: 9800,
     ideal: 4.5,
     desc: "Joga o chap\xE9u, que vai e volta: bate em rival e cura amigo. Na hora do baile, o chap\xE9u tira todo mundo para dan\xE7ar.",
-    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 14.5, range: 7.6, dmg: 620, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
-    sup: { name: "Baile do chap\xE9u", kind: "baile", range: 8, speed: 13, r: 0.75, n: 5, T: 4, dmg: 440, heal: 340, txt: "O chap\xE9u cresce e vai sozinho de pessoa em pessoa, at\xE9 cinco vezes: bate em rival e cura amigo. Depois volta para a cabe\xE7a dele." },
+    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 15.5, range: 6.48, dmg: 690, heal: 400, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
+    sup: { name: "Baile do chap\xE9u", kind: "baile", range: 8, speed: 13, r: 0.75, n: 5, T: 4, dmg: 540, heal: 380, txt: "O chap\xE9u cresce e vai sozinho de pessoa em pessoa, at\xE9 cinco vezes: bate em rival e cura amigo. Depois volta para a cabe\xE7a dele." },
     pal: { body: "#f58fb2", dark: "#c22a5e", light: "#ffdfe9", accent: "#fff8ea", eye: "#5a2440" },
     alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
   },
@@ -9345,14 +9345,14 @@ var HEROES = {
     name: "Lobisomem",
     title: "O s\xE9timo filho",
     role: "Fera da lua",
-    hp: 6300,
+    hp: 5250,
     speed: 4.7,
     reload: 0.95,
     w: 2,
     mec: ["Maldi\xE7\xE3o da lua", "Na lua cheia vira fera de vez, at\xE9 o fim da partida, mesmo se cair: triplo de for\xE7a, mas tamb\xE9m acerta os amigos."],
     pro: "Na lua cheia \xE9 o mais forte do jogo.",
     con: "Transformado, sofre muito com tiro. E a lua pode demorar.",
-    superCost: 4e3,
+    superCost: 4800,
     ideal: 1.7,
     desc: "De dia \xE9 s\xF3 um homem cansado. Quando a lua enche, nem os amigos ficam por perto.",
     atk: { name: "Unhada", kind: "melee", range: 2.7, arc: 1.7, dmg: 900, wind: 0.12, art: "claw", txt: "Golpe curto e r\xE1pido com as m\xE3os." },
@@ -9375,7 +9375,7 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 4600,
+    superCost: 5500,
     ideal: 1.6,
     desc: "",
     atk: { name: "Garras", kind: "melee", range: 2.6, arc: 1.7, dmg: 1400, wind: 0.1, art: "claw", txt: "" },
@@ -9399,7 +9399,7 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 7500,
+    superCost: 9e3,
     ideal: 1.6,
     desc: "",
     atk: { name: "Garras da lua cheia", kind: "melee", range: 3.1, arc: 1.8, dmg: 2800, wind: 0.12, art: "claw", txt: "" },
@@ -9411,7 +9411,7 @@ var HEROES = {
     name: "Eclipse",
     title: "A noite inteira em um s\xF3 corpo",
     role: "Secreto",
-    hp: 3400,
+    hp: 3e3,
     speed: 4.1,
     reload: 1.65,
     w: 2,
@@ -9419,11 +9419,11 @@ var HEROES = {
     mec: ["Ca\xE7ada do c\xE9u", "Derrubar algu\xE9m transformado aumenta o tempo da forma. Quem usa tr\xEAs bichos diferentes na partida libera o Eclipse Pleno."],
     pro: "Seis corpos em um: escolhe a forma certa para cada briga.",
     con: "Nenhuma.",
-    superCost: 8600,
+    superCost: 10300,
     ideal: 4.5,
     desc: "Ningu\xE9m sabe de onde veio. Quando aparece, a lua some e os bichos do c\xE9u descem no corpo dela.",
     forms: [["Drag\xE3o Celeste", "Para cima. Voa por cima das paredes, cospe fogo e mergulha do c\xE9u."], ["Tatu de Pedra-Lua", "Para a direita. Aguenta muito, cura os aliados por perto e gira como meteoro."], ["On\xE7a Celeste", "Para a esquerda. Garras r\xE1pidas e uma ult sorteada a cada vez."], ["Guariba Rei", "Para baixo. Macaco de borduna com quatro truques \xE0 escolha: ficar gigante, se multiplicar, dar uma pancada do alto ou sumir."], ["Eclipse Pleno", "Depois de tr\xEAs bichos: cinco luas por ataque e as ults da on\xE7a, mais fortes."], ["Divindade do C\xE9u", "Quando a lua enche numa partida com a Eclipse, o sol some e aparece um bot\xE3o novo: virar um deus gigante, uma vez. Com Lobisomem na partida \xE9 o Eclipse Total; sem ele, o Eclipse Solar, um pouco mais fraco."]],
-    atk: { name: "Luas do eclipse", kind: "spread", n: 3, arc: 0.5, speed: 13, range: 7.4, dmg: 320, r: 0.42, pierce: true, boomer: true, burn: 180, ven: 220, art: "lua", txt: "Tr\xEAs luas que se espalham e voltam para ela. Cada uma bate, queima e envenena, na ida e na volta." },
+    atk: { name: "Luas do eclipse", kind: "spread", n: 3, arc: 0.5, speed: 13, range: 6.66, dmg: 320, r: 0.42, pierce: true, boomer: true, burn: 180, ven: 220, art: "lua", txt: "Tr\xEAs luas que se espalham e voltam para ela. Cada uma bate, queima e envenena, na ida e na volta." },
     sup: { name: "C\xE9u em f\xFAria", kind: "form", T: 15, range: 5, r: 3.2, dmg: 450, heal: 0.35, txt: "Explode em luas que v\xE3o e voltam, e ela vira um bicho do c\xE9u. Mire para escolher qual; s\xF3 tocar pega um que ainda n\xE3o usou. Transformada, o especial vira outro." },
     pal: { body: "#2c2056", dark: "#130d2b", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
@@ -9441,7 +9441,7 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 4200,
+    superCost: 5e3,
     ideal: 1.6,
     desc: "",
     atk: { name: "Garras da lua", kind: "melee", range: 2.5, arc: 1.7, dmg: 900, wind: 0.12, art: "claw", txt: "" },
@@ -9463,10 +9463,10 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 4400,
+    superCost: 5300,
     ideal: 5,
     desc: "",
-    atk: { name: "Cuspe de estrela", kind: "seq", n: 3, gap: 0.09, speed: 15, range: 7.6, dmg: 330, r: 0.38, burn: 200, art: "flame", txt: "" },
+    atk: { name: "Cuspe de estrela", kind: "seq", n: 3, gap: 0.09, speed: 15, range: 6.84, dmg: 330, r: 0.38, burn: 200, art: "flame", txt: "" },
     sup: { name: "Mergulho do c\xE9u", kind: "leap", range: 7.5, T: 0.62, r: 2.9, dmg: 1250, stun: 0.8, moons: 8, txt: "" },
     pal: { body: "#3d2fa8", dark: "#1a1354", light: "#f6edff", accent: "#ffc62e", eye: "#5ff0ff" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
@@ -9486,7 +9486,7 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 4400,
+    superCost: 5300,
     ideal: 1.8,
     desc: "",
     atk: { name: "Rabada de pedra", kind: "melee", range: 2.8, arc: 2.4, dmg: 1e3, wind: 0.2, art: "claw", txt: "" },
@@ -9507,7 +9507,7 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 7500,
+    superCost: 9e3,
     ideal: 1.9,
     desc: "",
     atk: { name: "Borduna", kind: "melee", range: 2.9, arc: 1.5, dmg: 930, wind: 0.13, art: "claw", txt: "" },
@@ -9531,10 +9531,10 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 5e3,
+    superCost: 6e3,
     ideal: 4,
     desc: "",
-    atk: { name: "Sete luas", kind: "spread", n: 7, arc: 0.75, speed: 14, range: 8.5, dmg: 330, r: 0.5, pierce: true, boomer: true, burn: 220, ven: 260, art: "lua", txt: "" },
+    atk: { name: "Sete luas", kind: "spread", n: 7, arc: 0.75, speed: 14, range: 7.65, dmg: 330, r: 0.5, pierce: true, boomer: true, burn: 220, ven: 260, art: "lua", txt: "" },
     sup: { name: "Ult do c\xE9u", kind: "caos", range: 7, r: 3, dmg: 2e3, txt: "" },
     pal: { body: "#140b33", dark: "#05030f", light: "#fff3c8", accent: "#ffd23a", eye: "#ff5a1f" },
     alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
@@ -9552,10 +9552,10 @@ var HEROES = {
     mec: ["", ""],
     pro: "",
     con: "",
-    superCost: 4400,
+    superCost: 5300,
     ideal: 4,
     desc: "",
-    atk: { name: "Cinco luas", kind: "spread", n: 5, arc: 0.85, speed: 14, range: 8, dmg: 300, r: 0.45, pierce: true, boomer: true, burn: 200, ven: 240, art: "lua", txt: "" },
+    atk: { name: "Cinco luas", kind: "spread", n: 5, arc: 0.85, speed: 14, range: 7.2, dmg: 300, r: 0.45, pierce: true, boomer: true, burn: 200, ven: 240, art: "lua", txt: "" },
     sup: { name: "Ult do c\xE9u", kind: "caos", range: 7, r: 3, dmg: 1150, txt: "" },
     pal: { body: "#1c1140", dark: "#0b0720", light: "#fff3c8", accent: "#ff8a1f", eye: "#ff3d9a" },
     alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
@@ -9589,7 +9589,7 @@ var lado = (ang) => {
   });
   return b;
 };
-var EVP = { adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e fica com as tr\xEAs placas."], avesso: ["Espelho quebrado", "O especial do Avesso enche na hora, e ele corre mais por 5 segundos."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "Os queixadas atropelam o mapa inteiro."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
+var EVP = { adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e fica com as tr\xEAs placas."], avesso: ["Espelho quebrado", "O especial do Avesso enche na hora, e ele corre mais por 5 segundos."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "A mata se fecha: os rivais da Caipora ficam lentos por 5 segundos e perdem um pouco de vida."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
 var LUA = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 0.86 }, saci: { s: 0.92 } };
 var formPick = (f, ang, d) => {
   const m = f.ml || 0;
@@ -9821,7 +9821,7 @@ var BOTNAMES = ["Z\xE9 Trov\xE3o", "Dona On\xE7a", "Tatu Bola", "Capivara", "Que
 var MAXLV = 20;
 var lvCost = (l) => 40 + l * 15;
 var lvPed = (l) => 1 + (l / 3 | 0);
-var AM = { ferro: { d: 1.12, r: 1.1 }, cabo: { g: 1.12, d: 0.93 }, leve: { r: 0.86, d: 0.93 }, brava: { c: 0.85, d: 0.94 } };
+var AM = { ferro: { d: 1.06, r: 1.08 }, cabo: { g: 1.06, d: 0.94 }, leve: { r: 0.93, d: 0.94 }, brava: { c: 0.93, d: 0.95 } };
 var armar = (h, a) => {
   const m = Object.hasOwn(AM, a || "") ? AM[a] : null;
   if (!m) return h;
@@ -11245,11 +11245,10 @@ var Game = class {
         if (g !== f) this.heal(g, g.maxHp * 0.2, f);
       }
       else if (k === "caipora") {
-        const e = f.team === 1 ? -1 : 1;
-        for (let i = 0; i < 5; i++) {
-          const y = this.H * (i + 0.5) / 5 + (this.r() - 0.5) * 2, g = { ...f, x: e > 0 ? 1.5 : this.W - 1.5, y };
-          this.shot(g, e > 0 ? 0 : Math.PI, { speed: 10, range: this.W - 3, dmg: 1150, r: 0.55, knock: 8, stun: 0.5, pierce: true, art: "boar" }, { sup: true, breaks: true });
-          this.ps.at(-1).src = f;
+        for (const g of this.fs) if (g.alive && g.team !== f.team && !g.boss) {
+          g.slowT = Math.max(g.slowT || 0, 5);
+          g.slow = Math.max(g.slow || 0, 0.3);
+          g.hp = Math.max(1, g.hp - g.maxHp * 0.08);
         }
       }
     }
@@ -11494,7 +11493,7 @@ var Game = class {
     }
     if (f.jet) this.flame(f, dt, aim);
     const ox = f.x, oy = f.y;
-    let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? 0.62 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.15 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1);
+    let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? 0.62 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.15 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1) * (f.boca ? 0.6 : 1);
     if (f.leap) {
       const l = f.leap;
       l.t += dt;
@@ -13417,7 +13416,7 @@ var CT = (async () => {
 })();
 var tries = /* @__PURE__ */ new Map();
 setInterval(() => tries.clear(), 6e4);
-var S = { bal: {}, balT: 0, evt: null, est: null, adl: null, fcs: {}, cofre: null };
+var S = { man: 0, bal: {}, balT: 0, evt: null, est: null, adl: null, fcs: {}, cofre: null };
 try {
   S = { ...S, ...JSON.parse(import_fs2.default.readFileSync(DATA, "utf8")) };
   S.bal = cleanBal(S.bal);
@@ -13548,6 +13547,11 @@ var papel = (u) => {
     u.pap = a;
     u.bar = 0;
     send(u, { t: "pap", a });
+  }
+  const mn = S.man && !a ? 1 : 0;
+  if (u.mn !== mn) {
+    u.mn = mn;
+    send(u, { t: "man", on: mn });
   }
 };
 var rh = (r, u) => {
@@ -14218,6 +14222,9 @@ wss.on("connection", (ws, q) => {
         u.cn = c[0];
         cmd(u.room, u, c[1]);
       }
+    } else if (S.man && m.t === "join" && !ehAdm(u)) {
+      send(u, { t: "man", on: 1 });
+      send(u, { t: "no", c: "man" });
     } else if (m.t === "join" && m.fila) {
       if (u.fz) return;
       u.fz = 1;
@@ -14357,6 +14364,16 @@ wss.on("connection", (ws, q) => {
           persist();
           anot("trocou a senha de dono", "");
           return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "man") {
+          S.man = j.v ? 1 : 0;
+          persist();
+          anot(S.man ? "ligou a manuten\xE7\xE3o" : "desligou a manuten\xE7\xE3o", "");
+          for (const y of users.values()) {
+            send(y, { t: "man", on: S.man && !ehAdm(y) ? 1 : 0 });
+            if (S.man && !ehAdm(y) && y.room) leave(y);
+          }
+          return send(u, { t: "conta", r, ok: 1, on: S.man });
         }
         if (j.op === "reg") return send(u, { t: "conta", r, ok: 1, l: E.reg || [] });
         if (j.op === "aviso") {
