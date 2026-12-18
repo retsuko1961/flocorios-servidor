@@ -14039,13 +14039,15 @@ async function setEvt(u, m) {
 }
 var page = () => {
   for (const f of [import_path.default.join(DIR, "index.html"), import_path.default.join(DIR, "publico", "index.html")]) try {
-    return import_fs2.default.readFileSync(f, "utf8").replace("<head>", "<head><script>window.__MB_SRV=1</script>");
+    return import_fs2.default.readFileSync(f, "utf8").replace("<head>", '<head><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flocorios"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script>window.__MB_SRV=1</script>');
   } catch {
   }
   return "<h1>Servidor do Flocorios ligado</h1>";
 };
 var NAV = process.env.NAVEGADOR === "1";
-var PAGE = NAV ? page() : String((() => {
+var JOGO = page();
+var JGZ = (0, import_zlib.gzipSync)(JOGO);
+var PAGE = NAV ? JOGO : String((() => {
   for (const d of [DIR, import_path.default.join(DIR, "publico")]) try {
     return import_fs2.default.readFileSync(import_path.default.join(d, "baixar.html"), "utf8");
   } catch {
@@ -14081,6 +14083,11 @@ var srv = import_http.default.createServer((q, s) => {
     s.writeHead(200, { "content-type": a ? "application/octet-stream" : "application/json", "x-content-type-options": "nosniff", ...a ? { "content-disposition": "attachment" } : {}, "cache-control": "no-cache", "access-control-allow-origin": "*", ...gz2 ? { "content-encoding": "gzip", vary: "accept-encoding" } : {} });
     return s.end(gz2 ? RGZ : f);
   }
+  if (u === "/jogar") {
+    const gz2 = /\bgzip\b/.test(q.headers["accept-encoding"] || "");
+    s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...CAB, vary: "accept-encoding", ...gz2 ? { "content-encoding": "gzip" } : {} });
+    return s.end(gz2 ? JGZ : JOGO);
+  }
   if (u === "/flocorios.apk" && APK) {
     s.writeHead(200, { "content-type": "application/vnd.android.package-archive", "content-length": APK.length, "content-disposition": 'attachment; filename="flocorios.apk"', "cache-control": "no-cache", "x-content-type-options": "nosniff" });
     return s.end(APK);
@@ -14096,7 +14103,10 @@ var srv = import_http.default.createServer((q, s) => {
 var ipN = /* @__PURE__ */ new Map();
 var wss = new import_websocket_server.default({ server: srv, path: "/jogo", maxPayload: 24576, perMessageDeflate: false });
 wss.on("connection", (ws, q) => {
-  if (!NAV && /^https?:/i.test(q.headers.origin || "")) return ws.close(1008, "app");
+  {
+    const o = q.headers.origin || "", h = /^https?:\/\/([^/]+)$/i.exec(o)?.[1];
+    if (!NAV && /^https?:/i.test(o) && h !== q.headers.host) return ws.close(1008, "app");
+  }
   let u = null, n = 0, nt = now();
   ws.live = true;
   const ip = String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0].trim();
