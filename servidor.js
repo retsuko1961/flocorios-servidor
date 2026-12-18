@@ -13398,8 +13398,14 @@ var PUB0 = "BKPNBCwVIwDONc4rQIyQmoKtT4iMd47Ec04M2E/FkD6IXhCtgTl7TY/iOxotY4orFcim
 var LIM = +process.env.MAX_JOGADORES || 200;
 var ctT = "ligando";
 var CT = (async () => {
-  for (; ; ) try {
+  for (let n = 0; ; n++) try {
+    if (n >= 3) {
+      delete process.env.DATABASE_URL;
+      delete process.env.BANCO;
+      console.log("Banco recusou: usando arquivo por enquanto");
+    }
     const c = await contas(process.env.CONTAS || import_path.default.join(DIR, "contas.json"));
+    if (n >= 3) c.tipo = "arquivo (banco com erro)";
     ctT = c.tipo;
     console.log("Contas guardadas em", c.tipo);
     return c;
