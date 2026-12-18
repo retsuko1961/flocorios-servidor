@@ -9336,7 +9336,7 @@ var HEROES = {
     superCost: 9800,
     ideal: 4.5,
     desc: "Joga o chap\xE9u, que vai e volta: bate em rival e cura amigo. Na hora do baile, o chap\xE9u tira todo mundo para dan\xE7ar.",
-    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 15.5, range: 6.48, dmg: 690, heal: 400, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
+    atk: { name: "Chap\xE9u voador", kind: "shot", one: true, speed: 15.5, range: 6.48, dmg: 630, heal: 380, r: 0.58, pierce: true, boomer: true, art: "hat", txt: "Um chap\xE9u s\xF3. Vai e volta, batendo nas duas viagens e curando aliados." },
     sup: { name: "Baile do chap\xE9u", kind: "baile", range: 8, speed: 13, r: 0.75, n: 5, T: 4, dmg: 540, heal: 380, txt: "O chap\xE9u cresce e vai sozinho de pessoa em pessoa, at\xE9 cinco vezes: bate em rival e cura amigo. Depois volta para a cabe\xE7a dele." },
     pal: { body: "#f58fb2", dark: "#c22a5e", light: "#ffdfe9", accent: "#fff8ea", eye: "#5a2440" },
     alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
@@ -9561,7 +9561,7 @@ var HEROES = {
     alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   }
 };
-var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 20%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 25% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 15% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 15% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 30% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 14% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 15% mais r\xE1pido."] };
+var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 10%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 12% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 8% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 7% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 15% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 7% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 7% mais r\xE1pido."] };
 var EXC = [800, 1200, 1800];
 var TQU = 3;
 var TQC = 11;
@@ -10266,14 +10266,14 @@ var Game = class {
         if (a !== t && a.team === t.team && t.type === "f") d *= 0.5;
       }
     }
-    if (tem(t, "casca") && t.hp > t.maxHp * 0.7) d *= 0.86;
+    if (tem(t, "casca") && t.hp > t.maxHp * 0.7) d *= 0.93;
     {
       const a = src?.owner || src;
       if (a?.fur > 0) d *= 1.12;
       if (a?.mundo) d *= 1.2;
       else if (a?.dim) d *= 0.7;
       if (t.fur > 0) d *= 0.9;
-      if (tem(a, "sangue") && a.hp < a.maxHp * 0.5) d *= 1.2;
+      if (tem(a, "sangue") && a.hp < a.maxHp * 0.5) d *= 1.1;
       if (a?.key === "boitata" && t.burn && !o.dot) d *= 1.25;
     }
     {
@@ -10331,14 +10331,14 @@ var Game = class {
       own.st.dmg += d;
       if (!o.sup) {
         if (own.ex & 4) own.fu = Math.min(1, (own.fu || 0) + 0.4 * d / (own.h.superCost * CARGA * own.lm) * (t.type === "f" ? 1 : 0.4));
-        own.sc = Math.min(1, own.sc + (tem(own, "brava") ? 1.15 : 1) * d / (own.h.superCost * CARGA * own.lm) * (this.moon ? 2 : 1) * (t.type === "f" ? 1 : 0.4));
+        own.sc = Math.min(1, own.sc + (tem(own, "brava") ? 1.07 : 1) * d / (own.h.superCost * CARGA * own.lm) * (this.moon ? 2 : 1) * (t.type === "f" ? 1 : 0.4));
       }
     }
     if (t.type === "f" && t.hp > 0) {
       if (tem(t, "ligeiro")) t.lig = 1.6;
       if (tem(t, "reza") && t.hp < t.maxHp * 0.35 && !(t.rez > 0)) {
         t.rez = 20;
-        this.heal(t, t.maxHp * 0.25, t);
+        this.heal(t, t.maxHp * 0.12, t);
         this.ev.push({ e: "reza", x: t.x, y: t.y, id: t.id });
       }
     }
@@ -10403,7 +10403,7 @@ var Game = class {
   }
   heal(t, d, src) {
     if (!t.alive || t.hp >= t.maxHp) return;
-    if (tem(t, "mel")) d *= 1.3;
+    if (tem(t, "mel")) d *= 1.15;
     {
       const l = src?.h && this.lua(src);
       if (l?.c) d *= l.c;
@@ -11381,7 +11381,7 @@ var Game = class {
     if (f.h.atk.one) {
       if (f.ammo > 1) f.ammo = 1;
       if (f.ammo < 1 && f.shootT <= 0 && !this.ps.some((p) => p.src === f && p.boomer)) f.ammo = 1;
-    } else if (f.ammo < 3 && f.shootT <= 0) f.ammo = Math.min(3, f.ammo + dt * (this.fart > 0 ? 2 : 1) / f.h.reload * (tem(f, "cheia") ? 1.15 : 1) * (f.bush && ex(f, 1, "curupira") ? 1.35 : 1));
+    } else if (f.ammo < 3 && f.shootT <= 0) f.ammo = Math.min(3, f.ammo + dt * (this.fart > 0 ? 2 : 1) / f.h.reload * (tem(f, "cheia") ? 1.07 : 1) * (f.bush && ex(f, 1, "curupira") ? 1.35 : 1));
     this.mech(f, dt);
     if (f.combat > (tem(f, "mel") ? 3 : 4.5) && f.hp < f.maxHp) {
       f.regT = (f.regT || 0) + dt;
@@ -11493,7 +11493,7 @@ var Game = class {
     }
     if (f.jet) this.flame(f, dt, aim);
     const ox = f.x, oy = f.y;
-    let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? 0.62 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.15 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1) * (f.boca ? 0.6 : 1);
+    let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? 0.62 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.08 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1) * (f.boca ? 0.6 : 1);
     if (f.leap) {
       const l = f.leap;
       l.t += dt;
@@ -13979,7 +13979,7 @@ setInterval(() => {
       G.ev.length = 0;
     }
     if ((r.snd = (r.snd || 0) - dt) <= 0) {
-      r.snd = G.fs.length > 12 ? 0.066 : 0.048;
+      r.snd = G.fs.length > 12 ? 0.05 : 0.033;
       tell(r, { g: pack(G, r.meta, r.log, 9e3), own: r.own });
     }
     if (G.over && r.rkp?.size) for (const u of [...r.mem]) ponto(r, u);
