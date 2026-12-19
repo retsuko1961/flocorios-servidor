@@ -9894,7 +9894,7 @@ HEROES.cuca = {
   role: "Lan\xE7adora",
   hp: 2300,
   speed: 3.85,
-  reload: 1.45,
+  reload: 1.3,
   w: 1,
   mec: ["Po\xE7\xF5es elementais", "As po\xE7\xF5es v\xEAm sempre nesta ordem: veneno vai tirando vida, fogo queima e gelo deixa lento. Depois volta para o veneno."],
   pro: "Joga por cima de paredes e do mato: ningu\xE9m se esconde dela atr\xE1s de pedra.",
@@ -9902,8 +9902,8 @@ HEROES.cuca = {
   superCost: 7200,
   ideal: 5.5,
   desc: "A bruxa jacar\xE9 das hist\xF3rias de dormir. Mexe o caldeir\xE3o e joga po\xE7\xF5es por cima de tudo. Quem n\xE3o dorme cedo, a Cuca vem pegar.",
-  atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 7.5, T: 0.8, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato, sempre nesta ordem: veneno, fogo e gelo, que deixa o rival lento." },
-  sup: { name: "Caldeir\xE3o Misturado", kind: "caldeirao", range: 8, r: 2.7, T: 5, dmg: 360, txt: "Joga o caldeir\xE3o com todas as po\xE7\xF5es misturadas. Ele vira uma po\xE7a grande que fica 5 segundos no ch\xE3o: quem pisa leva dano na hora e continua levando enquanto estiver dentro.", old: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
+  atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 7.5, T: 0.65, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato, sempre nesta ordem: veneno, fogo e gelo, que deixa o rival lento." },
+  sup: { name: "Caldeir\xE3o Misturado", kind: "caldeirao", range: 8, r: 2.7, T: 5, dmg: 360, txt: "Joga o caldeir\xE3o com todas as po\xE7\xF5es misturadas. Ele vira uma po\xE7a grande que fica 5 segundos no ch\xE3o: quem pisa leva um dano forte na hora, fica lento e continua levando dano enquanto estiver dentro.", old: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
   pal: { body: "#5f8f3a", dark: "#2e2240", light: "#ffd23a", accent: "#7f3fc8", eye: "#ffd23a" },
   alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
 };
@@ -12095,7 +12095,7 @@ var Game = class {
       if (l.mix) {
         const q = l.mix;
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: q.r, c: "caldeirao" });
-        this.zones.push({ id: UID++, kind: "mistura", x: l.x1, y: l.y1, r: q.r, team: l.team, src: l.src, left: q.T, t: q.T, n: 0.5, dmg: q.d, sup: true, den: /* @__PURE__ */ new Set() });
+        this.zones.push({ id: UID++, kind: "mistura", x: l.x1, y: l.y1, r: q.r, team: l.team, src: l.src, left: q.T, t: q.T, n: 0.5, dmg: q.d, ent: q.d * 1.6, slow: 0.25, sup: true, den: /* @__PURE__ */ new Set() });
         continue;
       }
       if (l.pedra) {
@@ -12172,7 +12172,7 @@ var Game = class {
         const ag = /* @__PURE__ */ new Set();
         for (const t of this.foes(z.team)) if (hyp(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
           ag.add(t.id);
-          if (!z.den.has(t.id) && t.alive) this.hurt(t, z.dmg, z.src, { sup: true });
+          if (!z.den.has(t.id) && t.alive) this.hurt(t, z.ent || z.dmg, z.src, { sup: true });
         }
         z.den = ag;
       }
