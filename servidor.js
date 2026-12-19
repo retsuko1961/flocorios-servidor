@@ -10694,6 +10694,7 @@ var Game = class {
       this.ev.push({ e: "furia", id: f.id, x: f.x, y: f.y });
     }
     f.sc = 0;
+    f.st.sup = (f.st.sup || 0) + 1;
     f.ang = ang;
     f.face = 0.5;
     f.reveal = 1.2;
