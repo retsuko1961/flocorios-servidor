@@ -12172,6 +12172,7 @@ var Game = class {
     return true;
   }
   kick(a, v, f) {
+    return;
     const b = this.ball;
     if (b.dono) return;
     b.vx = b.vx * 0.4 + Math.cos(a) * v;
@@ -12205,7 +12206,7 @@ var Game = class {
     b.py = b.y;
     b.nt = Math.max(0, b.nt - dt);
     let o = b.dono;
-    if (o && (!o.alive || o.leap || o.air || o.stun > 0.15 || o.eng || o.cas || o.charm || hyp(o.kx, o.ky) > 3.4)) {
+    if (o && (!o.alive || o.dim || o.mundo || o.leap || o.air || o.stun > 0.15 || o.eng || o.cas || o.charm || hyp(o.kx, o.ky) > 3.4)) {
       const kx = o.kx, ky = o.ky;
       this.solta(o);
       b.vx += kx * 0.7;
@@ -12214,7 +12215,7 @@ var Game = class {
     }
     if (!o) {
       let bd = 99;
-      for (const f of this.fs) if (f.alive && !f.mundo?.so && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
+      for (const f of this.fs) if (f.alive && !f.dim && !f.mundo && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
         const d = hyp(b.x - f.x, b.y - f.y);
         if (d < f.r + b.r + 0.18 && d < bd) {
           bd = d;
@@ -13628,9 +13629,19 @@ var check = async (txt, sig) => {
     return false;
   }
 };
+var LATv = +process.env.LAT || 0;
+var atr = (o, f) => {
+  const t = Math.max(o._lt || 0, Date.now() + LATv / 2 + Math.random() * LATv * 0.3);
+  o._lt = t;
+  setTimeout(f, t - Date.now());
+};
 var send = (u, m) => {
   const w = u.ws;
-  if (w && w.readyState === 1 && w.bufferedAmount < 2e5) w.send(typeof m === "string" ? m : JSON.stringify(m));
+  if (w && w.readyState === 1 && w.bufferedAmount < 2e5) {
+    const x = typeof m === "string" ? m : JSON.stringify(m);
+    if (LATv) atr(w, () => w.readyState === 1 && w.send(x));
+    else w.send(x);
+  }
 };
 var L = (r) => (vagas(r), { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
   const h = rh(r, u);
@@ -13639,8 +13650,11 @@ var L = (r) => (vagas(r), { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
 var VMIN = 27;
 var sh = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
+var prOk = (p) => typeof p === "string" && (p === "egito" || HEROES[p] && p !== "eclipse" || /^s:[a-z]+$/.test(p) && HEROES[p.slice(2)]);
+var prX = (p) => p === "egito" ? { h: Object.fromEntries([...ORDER, "eclipse"].map((k) => [k, { sk: [6] }])), mais: 1 } : p.startsWith("s:") ? { h: { [p.slice(2)]: { sk: [6] } }, mais: 1 } : { h: { [p]: { on: 1 } }, mais: 1 };
+var prT = (p) => p === "egito" ? "a cole\xE7\xE3o Egito inteira" : p.startsWith("s:") ? "o visual do Egito de " + HEROES[p.slice(2)].name : HEROES[p].name;
 var abT = 0;
-var abInfo = () => ({ t: "ab", n: S.ab?.n || 0, meta: S.ab?.meta || 1e3, pr: S.ab?.pr || "adapta", fim: S.ab?.fim || 0, id: S.ab?.id || 1 });
+var abInfo = () => ({ t: "ab", n: S.ab?.n || 0, meta: S.ab?.meta || 1e3, pr: S.ab?.pr || "egito", fim: S.ab?.fim || 0, id: S.ab?.id || 1, q: (S.abq || []).slice(0, 20) });
 var abManda = () => {
   const x = JSON.stringify(abInfo());
   for (const y of users.values()) if (y.ws) send(y, x);
@@ -13651,8 +13665,14 @@ function abAdd(k) {
   a.n = Math.min(a.meta, a.n + k);
   if (a.n >= a.meta) {
     a.fim = 1;
-    const x = { h: { [a.pr]: { on: 1 } }, mais: 1 };
-    (S.mail ||= []).push({ id: (0, import_crypto2.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Anti-bot completo! Todo mundo ganhou um personagem.", x, t: Date.now(), pg: [] });
+    const pr = prOk(a.pr) ? a.pr : "egito", x = prX(pr);
+    (S.mail ||= []).push({ id: (0, import_crypto2.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [] });
+    const nx = (S.abq || []).shift();
+    if (nx) setTimeout(() => {
+      S.ab = { n: 0, meta: nx.meta, pr: nx.pr, fim: 0, id: (a.id || 1) + 1 };
+      persist();
+      abManda();
+    }, 4e3);
     CT.then((c) => c.dono_({ op: "todos", x })).then((r) => {
       for (const y of users.values()) if (y.ct) send(y, { t: "contaN", n: y.ct, aj: x });
     }).catch(() => {
@@ -14280,7 +14300,7 @@ function painelDados() {
     mem: Math.round(process.memoryUsage().rss / 1048576),
     up: Math.round(process.uptime()),
     an: [...rooms.values()].flatMap((r) => r.G ? r.G.fs.filter((f) => f.ctl && f.an && f.an.v + f.an.p >= 8).map((f) => ({ n: okName(f.name), rm: r.name, v: f.an.v, p: f.an.p, dmg: Math.round(f.st.dmg / Math.max(10, r.G.time)) })) : []).slice(0, 12),
-    livres: us.filter((x) => !x.room || x.room.st !== "play").slice(0, 30).map((x) => [nm(x) || "sem nome", x.fc || ""]),
+    livres: us.filter((x) => !x.room).slice(0, 30).map((x) => [nm(x) || "sem nome", x.fc || ""]),
     rid: [...rooms.values()].slice(0, 30).map((r) => r.name),
     bal: S.bal || null,
     balT: S.balT || 0,
@@ -14510,7 +14530,15 @@ wss.on("connection", (ws, q) => {
   ws.on("error", () => {
   });
   const to = setTimeout(() => !u && ws.close(), 8e3);
-  ws.on("message", (d) => {
+  ws.on("message", function lm(d) {
+    if (LATv && !lm.x) return atr(ws.__in || (ws.__in = {}), () => {
+      lm.x = 1;
+      try {
+        lm(d);
+      } finally {
+        lm.x = 0;
+      }
+    });
     const t = now();
     if (t - nt > 1) {
       nt = t;
@@ -14799,17 +14827,27 @@ wss.on("connection", (ws, q) => {
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "ab") {
-          const a = S.ab || (S.ab = { n: 0, meta: 1e3, pr: "adapta", fim: 0, id: 1 });
+          const a = S.ab || (S.ab = { n: 0, meta: 1e3, pr: "egito", fim: 0, id: 1 });
           if (j.zera) {
             a.n = 0;
             a.fim = 0;
             a.id = (a.id || 1) + 1;
           }
           if (Number.isInteger(+j.meta) && +j.meta >= 10 && +j.meta <= 1e6) a.meta = +j.meta;
-          if (typeof j.pr === "string" && HEROES[j.pr] && j.pr !== "eclipse") a.pr = j.pr;
+          if (prOk(j.pr)) a.pr = j.pr;
+          if (Number.isInteger(+j.n) && +j.n >= 0 && j.n !== "" && j.n != null) {
+            a.n = Math.min(a.meta, +j.n);
+            if (a.n < a.meta) a.fim = 0;
+          }
+          if (Array.isArray(j.q)) S.abq = j.q.slice(0, 20).filter((x2) => x2 && prOk(x2.pr) && Number.isInteger(+x2.meta) && +x2.meta >= 10 && +x2.meta <= 1e6).map((x2) => ({ meta: +x2.meta, pr: x2.pr }));
+          if (j.prox && S.abq?.length) {
+            const nx = S.abq.shift();
+            S.ab = { n: 0, meta: nx.meta, pr: nx.pr, fim: 0, id: (a.id || 1) + 1 };
+          }
           persist();
           abManda();
-          anot2("mudou o evento Anti-bot", a.meta + " " + a.pr);
+          anot2("mudou o evento Ca\xE7a aos Bots", a.meta + " " + a.pr);
+          if (a.n >= a.meta && !a.fim) abAdd(1e-4);
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "man") {
@@ -14965,7 +15003,9 @@ wss.on("connection", (ws, q) => {
         painelTudo();
       } else if (m.a === "empurra") {
         const x = [...users.values()].find((y) => y.ws && y.fc && y.fc === clean(m.fc, 6)), r = rooms.get(String(m.rm || ""));
-        if (!x || !r) return send(u, { t: "aviso", tx: "N\xE3o achei esse jogador ou essa sala." });
+        if (!x || !r || x === u) return send(u, { t: "aviso", tx: "N\xE3o achei esse jogador ou essa sala." });
+        if (x.room) return send(u, { t: "aviso", tx: nm0(x) + " j\xE1 est\xE1 numa sala ou partida." });
+        if (r.st !== "play" || r.mem.length >= cap(r.mode)) return send(u, { t: "aviso", tx: "Essa partida acabou ou est\xE1 cheia." });
         x.vai = r.name;
         send(x, { t: "vai", rm: r.name });
         send(u, { t: "aviso", tx: "Mandei " + nm0(x) + " para a partida." });
