@@ -9594,6 +9594,7 @@ var SOT = 4;
 var S3C = 40;
 var S3U = 3;
 var TQD = { adapta: [3, 0], avesso: [3, 0], saci: [8, 0], iara: [5, 1], mula: [3.2, 0], curupira: [14, 0], boitata: [6, 0], mapinguari: [3, 0], caipora: [5, 0], boto: [5, 1], lobis: [5, 0], eclipse: [7, 0] };
+var VEM = { adapta: ["Barro Cozido", "Com as tr\xEAs placas, o soco d\xF3i 15% mais.", "Volta ao Barro", "Derrete na lama e recupera vida. Este j\xE1 vem com ele.", "Olaria", "A Adapta\xE7\xE3o Total dura mais e enche a Devolu\xE7\xE3o."], avesso: ["Passo de Vidro", "Ao sair do espelho, corre mais por 3 segundos.", "Dimens\xE3o Espelhada", "Entra no espelho e some para todo mundo. Este j\xE1 vem com ele.", "Mundo Maior", "O Mundo do Avesso dura mais."], saci: ["P\xE9 de Vento", "Esquivar deixa um redemoinho que machuca e empurra quem est\xE1 perto.", "Gorro Trocado", "Troca de lugar com o rival mais perto.", "Ventania", "O redemoinho puxa de mais longe."], iara: ["\xC1gua Boa", "Dentro da \xE1gua, ela recupera vida sozinha.", "Po\xE7a Funda", "Cria uma po\xE7a que segura os rivais e cura os amigos.", "Mar\xE9 Cheia", "O verso fica enorme e atravessa todo mundo."], mula: ["Ferradura", "A disparada quebra pedras e mato.", "Coice", "Chuta longe quem est\xE1 em volta.", "Fogo Alto", "O rastro de fogo fica maior e d\xF3i mais."], curupira: ["Dono da Mata", "Escondido no capim, recarrega bem mais r\xE1pido.", "Assobio", "Mostra onde est\xE3o todos os rivais por 5 segundos.", "Mata Fechada", "Um c\xEDrculo de pegadas aparece em volta dele."], boitata: ["Couro de Brasa", "Quem bate de perto se queima.", "Olho de Fogo", "Deixa os rivais de perto sem enxergar por um instante.", "Serpente Grande", "A cobra de fogo fica bem maior."], mapinguari: ["P\xE9 no Ch\xE3o", "Golpe nenhum empurra ele.", "Fedor", "Solta uma nuvem que machuca e deixa lento quem chega perto.", "Fome de Le\xE3o", "Cura 25% da vida quando engole algu\xE9m."], caipora: ["Porco Bravo", "Corre mais quando est\xE1 com pouca vida.", "Fumo de Corda", "Cura 20% da vida dela e dos amigos por perto.", "Dona da Ca\xE7a", "O casulo prende dois rivais."], boto: ["P\xE9 de Valsa", "Pegar o chap\xE9u de volta cura um pouco.", "Mergulho", "Some do ch\xE3o e cai mais \xE0 frente, onde voc\xEA mirar.", "Baile Geral", "O chap\xE9u visita mais duas pessoas."], lobis: ["Faro", "Enxerga de longe quem est\xE1 com pouca vida.", "Rosnado", "Deixa os rivais de perto bem mais lentos.", "Sangue de Lobo", "Fica lobo por mais tempo e cura 20% ao virar."], eclipse: ["Meia Luz", "Trocar de forma cura um pouco.", "Sombra", "Fica invis\xEDvel por 3 segundos.", "Noite Sem Fim", "A forma dura mais e solta luas em volta."] };
 var PATC = 250;
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
@@ -9865,6 +9866,9 @@ var armar = (h, a) => {
   if (m.g) k.range *= m.g;
   return { ...h, atk: k, reload: h.reload * (m.r || 1), superCost: h.superCost * (m.c || 1) };
 };
+var ESK = { saci: ["Saci Noel", 60], boto: ["Boto Presenteiro", 60], curupira: ["Curupira Duende", 60], mapinguari: ["Mapinguari Rena", 60], boitata: ["Boitat\xE1 Pisca-Pisca", 60], iara: ["Iara Estrela", 60], mula: ["Mula de Tren\xF3", 60], caipora: ["Caipora Ajudante", 60], lobis: ["Lobisomem das Neves", 80], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 120] };
+var FAR = { saci: "Saci Fara\xF3", iara: "Iara do Nilo", mula: "Mula de Ouro", curupira: "Curupira R\xE1", boitata: "Boitat\xE1 Naja", mapinguari: "Mapinguari Esfinge", caipora: "Caipora Bastet", boto: "Boto do Nilo", lobis: "Lobisomem An\xFAbis", avesso: "Avesso H\xF3rus", adapta: "Colosso de Areia", eclipse: "Eclipse R\xE1" };
+var CAT = { saci: ["comum", 1], mapinguari: ["comum", 2], boto: ["raro", 2], iara: ["raro", 3], curupira: ["epico", 4], avesso: ["epico", 5], adapta: ["mitico", 3], caipora: ["epico", 4], mula: ["mitico", 3], boitata: ["mitico", 3], lobis: ["lendario", 5], eclipse: ["adm", 5] };
 var RITMO = { adapta: [1.95, 0.6], avesso: [1.7, 0.4], saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.6, 0.48], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
 var GOLPE = 0.86;
 for (const k in HEROES) {
@@ -9884,6 +9888,32 @@ var chcOk = (c) => {
   return !!c && Array.isArray(c.s) && c.s.length === 4 && c.s.every((v) => n(v, 0, 100)) && c.s.some((v) => +v > 0) && Array.isArray(c.m) && c.m.length === 2 && n(c.m[0], 1, 50) && n(c.m[1], c.m[0], 50) && n(c.o, 0, 100) && n(c.g, 0, 100) && n(c.e, 0, 100);
 };
 var MODOS_MAPA = ["rabo", "vagalumes", "fogueira", "pelada"];
+HEROES.cuca = {
+  name: "Cuca",
+  title: "Bruxa do p\xE2ntano",
+  role: "Lan\xE7adora",
+  hp: 2300,
+  speed: 3.85,
+  reload: 1.45,
+  w: 1,
+  mec: ["Po\xE7\xF5es elementais", "As po\xE7\xF5es v\xEAm em ordem: fogo queima, gelo deixa lento e veneno vai tirando vida. Depois volta para o fogo."],
+  pro: "Joga por cima de paredes e do mato: ningu\xE9m se esconde dela atr\xE1s de pedra.",
+  con: "A po\xE7\xE3o demora para cair, e de perto ela \xE9 fr\xE1gil.",
+  superCost: 7200,
+  ideal: 5.5,
+  desc: "A bruxa jacar\xE9 das hist\xF3rias de dormir. Mexe o caldeir\xE3o e joga po\xE7\xF5es por cima de tudo. Quem n\xE3o dorme cedo, a Cuca vem pegar.",
+  atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 7.5, T: 0.8, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato. Fogo, gelo e veneno, um de cada vez." },
+  sup: { name: "Caldeir\xE3o do sono", kind: "caldeirao", range: 8, r: 2.7, T: 4.5, dmg: 240, txt: "Joga o caldeir\xE3o inteiro. Onde cai vira uma po\xE7a encantada por 4,5 segundos: quem est\xE1 dentro fica lento, confuso, com sono e perde vida." },
+  pal: { body: "#5f8f3a", dark: "#2e2240", light: "#ffd23a", accent: "#7f3fc8", eye: "#ffd23a" },
+  alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
+};
+ORDER.splice(ORDER.indexOf("caipora"), 0, "cuca");
+UNLOCK.cuca = 10;
+CAT.cuca = ["comum", 3];
+ESK.cuca = ["Cuca Noel", 60];
+FAR.cuca = "Cuca do Nilo";
+TQD.cuca = [3, 0];
+VEM.cuca = ["Caldo Grosso", "A po\xE7\xE3o de fogo queima por mais tempo.", "Gole de Po\xE7\xE3o", "Bebe uma po\xE7\xE3o: recupera 25% da vida e corre mais por 2 segundos.", "Caldeir\xE3o Fundo", "A po\xE7a do sono dura 1 segundo a mais."];
 
 // src/sim.js
 var TAU = Math.PI * 2;
@@ -10673,7 +10703,16 @@ var Game = class {
     else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
     else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote };
-    else if (a.kind === "lob") this.lob(f, ang, clamp(dist ?? a.range, 1, a.range), { T: a.T, r: a.r, dmg: a.dmg * this.mul(f), art: a.art });
+    else if (a.kind === "lob") {
+      const o = { T: a.T, r: a.r, dmg: a.dmg * this.mul(f), art: a.art };
+      if (a.pocao) {
+        f.pel = ((f.pel ?? -1) + 1) % 3;
+        o.el = f.pel;
+        o.art = "pocao" + f.pel;
+        o.ex = f.ex;
+      }
+      this.lob(f, ang, clamp(dist ?? a.range, 1, a.range), o);
+    }
     return true;
   }
   lob(f, ang, d, o) {
@@ -10898,7 +10937,8 @@ var Game = class {
       f.mundo = z;
       f.ammo = 3;
       this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id, q: [f.i, ...l.map((g) => g.i)] });
-    } else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
+    } else if (s.kind === "caldeirao") this.lob(f, ang, clamp(dist ?? s.range, 1, s.range), { T: 0.95, r: s.r, dmg: 0, art: "caldeirao", sup: true, zone: { kind: "sono", r: s.r, t: s.T + (f.ex & 4 ? 1 : 0), dmg: s.dmg, slow: 0.55, conf: 0.6 } });
+    else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
       const k = formPick(f, ang, dist), T = s.T;
       for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
@@ -10998,6 +11038,11 @@ var Game = class {
       f.ai.path = b.ai.path = null;
       for (const g of [f, b]) if (!g.h.swim && this.tile(g.x, g.y) === 3) [g.x, g.y] = this.free(g.x, g.y);
       this.ev.push({ e: "launch", x, y, r: 1.4, id: f.id });
+    } else if (k === "cuca") {
+      if (f.hp > f.maxHp * 0.97) return false;
+      this.heal(f, f.maxHp * 0.25, f);
+      f.haste = Math.max(f.haste || 0, 2);
+      this.ev.push({ e: "heal", x: f.x, y: f.y, d: Math.round(f.maxHp * 0.25), id: f.id });
     } else if (k === "iara") {
       const [x, y] = this.free(clamp(f.x + Math.cos(ang) * D, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * D, 0.6, this.H - 0.6));
       this.zone_(f, x, y, { kind: "pool", r: 2.1, t: 6, dmg: 90, heal: 150, slow: 0.4 });
@@ -12014,7 +12059,21 @@ var Game = class {
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "water" });
         continue;
       }
-      this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
+      this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.el != null ? "pocao" + l.el : l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
+      if (l.el != null) {
+        for (const t of this.foes(l.team)) {
+          if (hyp(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
+          const op = { pj: true, knock: 1.2, ka: Math.atan2(t.y - l.y1, t.x - l.x1) };
+          if (l.el === 0) op.burn = l.dmg * (l.ex & 1 ? 0.75 : 0.5);
+          if (l.el === 2) op.ven = l.dmg * 0.6;
+          this.hurt(t, l.dmg, l.src, op);
+          if (l.el === 1 && t.type === "f" && !t.boss) {
+            t.slow = 0.45;
+            t.slowT = 1.8;
+          }
+        }
+        continue;
+      }
       this.blast(l.x1, l.y1, l.r + 0.4, 9, l.src);
       for (const t of this.foes(l.team)) {
         const d = hyp(t.x - l.x1, t.y - l.y1);
@@ -12723,7 +12782,7 @@ var Game = class {
       }
       if (f.h.h3 && tg.type === "f" && !f.dim && !(f.s3 > 0) && (f.key === "adapta" ? f.nu > 55 && d < 6 : f.nu > 0 && b.low) && this.r() < dt * (0.6 + df)) out.su3 = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
-        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4 }[K];
+        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, cuca: d < 7.5, mula: d < 2.6, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
       }
       if (f.dz === 1 && d < 7) out.deus = true;
