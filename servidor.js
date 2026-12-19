@@ -12863,7 +12863,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     s: G.score.map(R),
     o: G.over ? [G.over.w] : 0,
     mo: G.moon ? 1 + (G.ecl || 0) : 0,
-    f: G.fs.map((f) => [X(f.x), X(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.dodgeT > 0 ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : []]),
+    f: G.fs.map((f) => [X(f.x), X(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.dodgeT > 0 ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : [], f.tp || 0]),
     p: G.ps.slice(-60).map((p) => [p.id, ART.indexOf(p.art), p.team, X(p.x), X(p.y), R(p.vx * 10), R(p.vy * 10), X(p.r), ix.get(p.src) ?? -1]),
     l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X(l.x0), X(l.y0), X(l.x1), X(l.y1), X(l.t), X(l.T), X(l.r)]),
     z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X(z.x), X(z.y), X(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
@@ -12921,9 +12921,12 @@ function readInput(f, pr, dt, G) {
   const q = Array.isArray(pr?.q) ? pr.q : null;
   const c = f.rin || (f.rin = { mx: 0, my: 0 });
   if (!q) return;
-  if (f.dash || f.leap || f.stun || f.eng || f.air || f.preso || f.whirl || f.spin || f.jet || hyp(f.kx || 0, f.ky || 0) > 0.2) f.qsk = 0.35;
-  else if (f.qsk > 0) f.qsk -= dt;
-  if (G && !(f.qsk > 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
+  {
+    const mv = !!(f.dodgeT > 0 || f.dash || f.leap || f.stun || f.eng || f.air || f.preso || f.whirl || f.spin || f.jet || hyp(f.kx || 0, f.ky || 0) > 0.2);
+    if (mv && !f.mvS) f.tp = ((f.tp || 0) + 1) % 1e6;
+    f.mvS = mv;
+  }
+  if (G && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
     f.qy = q[17];
     const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp(x - f.x, y - f.y), lim = f.h.speed * SPD * 0.32 * (1 + (f.gal || 0)) + 0.45;
