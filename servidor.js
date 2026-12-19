@@ -12885,7 +12885,7 @@ var num = (v, a, b, d = 0) => {
 var cap = (m) => MODES[m].per ? 2 : m === "chefe" ? 3 : MODES[m].team ? 6 : 10 * (MODES[m].sob || 1);
 var okPat = (k) => typeof k === "string" && Object.hasOwn(PAT, k) ? k : null;
 var okArm = okPat;
-var okSkin = (v) => num(v, 0, 5) | 0;
+var okSkin = (v) => num(v, 0, 6) | 0;
 var okEx = (v) => num(v, 0, 7) | 0;
 var okHero = (k, d = "saci") => typeof k === "string" && Object.hasOwn(HEROES, k) && !HEROES[k].form ? k : d;
 var okName = (n) => String(n ?? "").replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 14) || "Jogador";
@@ -13115,7 +13115,7 @@ function poe(d, tr, m) {
       for (const i of Array.isArray(l) ? l.slice(0, 12) : []) if (ok(i)) o[i] = 1;
       t[h] = o;
     };
-    if (x.sk) li("sk", x.sk, (i) => i > 0 && i < 6 && Number.isInteger(i));
+    if (x.sk) li("sk", x.sk, (i) => i > 0 && i < 7 && Number.isInteger(i));
     if (x.eg) li("eng", x.eg, (i) => typeof i === "string" && Object.hasOwn(PAT, i));
   }
   if (typeof m.nick === "string") {
