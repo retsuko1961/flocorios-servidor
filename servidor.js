@@ -10059,7 +10059,7 @@ var Game = class {
       this.lives = 8;
       this.brk(this.W - 7, 11.5, 2);
     }
-    if (this.mode === "pelada") this.ball = { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, r: 0.5, rot: 0, last: null, dono: null, nt: 0 };
+    if (this.mode === "pelada") this.ball = { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, r: 0.38, rot: 0, last: null, dono: null, nt: 0 };
     if (this.mode === "vagalumes") {
       this.lamp = [{ x: 3.5, y: 11.5 }, { x: this.W - 3.5, y: 11.5 }];
       this.spawnT = 0.5;
@@ -10427,7 +10427,7 @@ var Game = class {
     this.ev.push({ e: "ko", x: t.x, y: t.y, id: t.id, by: by?.id, tt: t.type, team: t.team });
     if (t.type === "c") {
       this.drop("amuleto", t.x, t.y, 1);
-      if (this.r() < 0.4) this.drop("caju", t.x + 0.6, t.y, 1);
+      if (this.r() < 0.2) this.drop("caju", t.x + 0.6, t.y, 1);
       return;
     }
     if (t.type !== "f") return;
@@ -11195,7 +11195,7 @@ var Game = class {
       this.fart = 8;
       for (const f of this.fs) f.ammo = 3;
     } else if (k === "raio") this.trov = 6;
-    else for (let i = 0; i < 8; i++) {
+    else for (let i = 0; i < 4; i++) {
       const [x, y] = this.free(3 + this.r() * (this.W - 6), 3 + this.r() * (this.H - 6));
       this.items.push({ id: UID++, k: "caju", x, y, fx: x, fy: y, age: 0 });
     }
@@ -11645,10 +11645,12 @@ var Game = class {
         if (it.k === "luz") f.carry++;
         else if (it.k === "caju") this.heal(f, f.maxHp * 0.4, f);
         else {
-          f.power++;
-          const m = f.hpBase * 0.1;
-          f.maxHp += m;
-          f.hp += m;
+          for (const g of this.M.sob ? this.fs.filter((g2) => g2.alive && g2.team === f.team && g2.type === "f") : [f]) {
+            g.power++;
+            const m = g.hpBase * 0.1;
+            g.maxHp += m;
+            g.hp += m;
+          }
         }
         this.ev.push({ e: "pick", k: it.k, x: it.x, y: it.y, id: f.id });
       }
@@ -11915,11 +11917,7 @@ var Game = class {
       p.y = ny;
       if (this.ball && !p.hit.has("b") && hyp(this.ball.x - p.x, this.ball.y - p.y) < this.ball.r + p.r) {
         p.hit.add("b");
-        this.kick(Math.atan2(p.vy, p.vx), p.sup ? 14 : 11 / (p.src.h?.atk.n > 1 && p.src.h.atk.kind !== "shot" ? 1.9 : 1), p.src);
-        if (!p.pierce) {
-          p.dead = true;
-          continue;
-        }
+        this.kick(Math.atan2(p.vy, p.vx), p.sup ? 14 : 11 / (p.src.h?.atk.n > 1 && p.src.h.atk.kind !== "shot" ? 1.9 : 1) * 0.6, p.src);
       }
       for (const t of this.foes(p.team)) {
         if (p.hit.has(t.id) || hyp(t.x - p.x, t.y - p.y) > t.r + p.r + 0.05 || p.src && dm(p.src) !== dm(t)) continue;
@@ -12923,7 +12921,9 @@ function readInput(f, pr, dt, G) {
   const q = Array.isArray(pr?.q) ? pr.q : null;
   const c = f.rin || (f.rin = { mx: 0, my: 0 });
   if (!q) return;
-  if (G && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
+  if (f.dash || f.leap || f.stun || f.eng || f.air || f.preso || f.whirl || f.spin || f.jet || hyp(f.kx || 0, f.ky || 0) > 0.2) f.qsk = 0.35;
+  else if (f.qsk > 0) f.qsk -= dt;
+  if (G && !(f.qsk > 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
     f.qy = q[17];
     const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp(x - f.x, y - f.y), lim = f.h.speed * SPD * 0.32 * (1 + (f.gal || 0)) + 0.45;
@@ -13547,8 +13547,13 @@ var L = (r) => ({ mode: r.mode, own: r.own, pl: r.mem.map((u) => {
 var VMIN = 27;
 var sh = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
-var meuMail = (u) => (S.mail || []).filter((x) => x.to === u.fc || u.ct && x.to === u.ct).map((x) => [x.id, x.tx, x.x, x.t]);
-var mailMan = (u) => send(u, { t: "mail", l: meuMail(u) });
+var meuMail = (u) => (S.mail || []).filter((x) => x.to === u.fc || u.ct && x.to === u.ct || x.to === "*" && !u.ct && !(x.pg || []).includes(u.fc)).map((x) => [x.id, x.tx, x.x, x.t]);
+var mailMan = (u) => {
+  const l = meuMail(u), k = JSON.stringify(l);
+  if (u.mk === k) return;
+  u.mk = k;
+  send(u, { t: "mail", l });
+};
 var usad = /* @__PURE__ */ new Set();
 var ehDono = (u) => !!u.dono && u.dono === u.hd;
 var ehAdm = (u) => ehDono(u) || !!u.fc && !!S.adl && S.adl.l.some((g) => g[0] === u.fc && g[1] === u.h);
@@ -13956,6 +13961,22 @@ function over(r) {
   if (r.rap) r.t0 = now() + 10;
   lob(r);
 }
+var SAUDE = { lag: 0, lagMax: 0, cpu: 0 };
+{
+  let t0 = now(), c0 = process.cpuUsage(), w0 = now();
+  setInterval(() => {
+    const t = now(), d = t - t0 - 500;
+    t0 = t;
+    SAUDE.lag = Math.round(SAUDE.lag * 0.7 + Math.max(0, d) * 0.3);
+    SAUDE.lagMax = Math.max(Math.round(Math.max(0, d)), Math.round(SAUDE.lagMax * 0.97));
+    if (t - w0 > 5e3) {
+      const c = process.cpuUsage(c0);
+      SAUDE.cpu = Math.round((c.user + c.system) / 1e3 / (t - w0) * 100);
+      c0 = process.cpuUsage();
+      w0 = t;
+    }
+  }, 500).unref?.();
+}
 var last = now();
 setInterval(() => {
   const t = now(), dt = Math.min(0.25, t - last);
@@ -14352,7 +14373,7 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "est") {
       if (!ehAdm(u)) return send(u, { t: "conta", r: +m.r || 0, erro: "adm" });
       const { ap, ...e } = E;
-      send(u, { t: "conta", r: +m.r || 0, ok: 1, on: [...users.values()].filter((u2) => u2.ws).length, ap: Object.keys(ap).length, e });
+      CT.then((c) => c.tipo).catch(() => "erro").then((ct) => send(u, { t: "conta", r: +m.r || 0, ok: 1, on: [...users.values()].filter((u2) => u2.ws).length, ap: Object.keys(ap).length, e, sv: { ...SAUDE, mem: Math.round(process.memoryUsage().rss / 1048576), salas: rooms.size, jogando: [...rooms.values()].filter((r) => r.st === "play").length, ct, up: Math.round(process.uptime()) } }));
     } else if (m.t === "dono") {
       const r = +m.r || 0, no = (e) => send(u, { t: "conta", r, erro: e }), t2 = +m.t2;
       if (typeof m.j !== "string" || m.j.length > 9e3 || typeof m.s !== "string" || !Number.isFinite(t2) || Math.abs(Date.now() - t2) > 18e4 || usad.has(m.s) || (u.dn = (u.dn || 0) + 1) > 400) return no("dono");
@@ -14448,6 +14469,16 @@ wss.on("connection", (ws, q) => {
           return send(u, { t: "conta", r, ok: 1 });
         }
         const x = await (await CT).dono_(j);
+        if (j.op === "todos" && j.x && typeof j.x === "object") {
+          (S.mail ||= []).push({ id: (0, import_crypto2.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [] });
+          if (S.mail.length > 2e3) S.mail.shift();
+          persist();
+          for (const y of users.values()) if (y.ws && !y.ct) mailMan(y);
+          if (!x.ok) {
+            x.ok = 1;
+            x.q = 0;
+          }
+        }
         if (x.ok && j.op === "todos") {
           anot("todas as contas", x.q);
           for (const y of users.values()) if (y.ct) send(y, { t: "contaN", n: y.ct, aj: x.x });
@@ -14484,9 +14515,13 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "eq") eqMsg(u, m);
     else if (m.t === "mailpega") {
-      const i = (S.mail || []).findIndex((x2) => x2.id === m.id && (x2.to === u.fc || u.ct && x2.to === u.ct));
+      const i = (S.mail || []).findIndex((x2) => x2.id === m.id && (x2.to === u.fc || u.ct && x2.to === u.ct || x2.to === "*" && !u.ct && !(x2.pg || []).includes(u.fc)));
       if (i < 0) return mailMan(u);
-      const x = S.mail.splice(i, 1)[0];
+      const x = S.mail[i].to === "*" ? S.mail[i] : S.mail.splice(i, 1)[0];
+      if (x.to === "*") {
+        if (x.pg.length > 5e3) x.pg.shift();
+        x.pg.push(u.fc);
+      }
       persist();
       if (u.ct && x.to === u.ct) CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x: x.x })).then((r) => {
         if (r.ok) send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
