@@ -14067,6 +14067,7 @@ async function setBal(u, m) {
   if (t <= S.balT) return;
   S.bal = b;
   S.balT = t;
+  for (const r of rooms.values()) r.bl = b;
   persist();
   const x = JSON.stringify({ t: "bal", b, ts: t, ok: 1 });
   for (const y of users.values()) send(y, x);
@@ -14532,6 +14533,8 @@ wss.on("connection", (ws, q) => {
       }).catch(() => send(u, { t: "mailx", x: x.x }));
       else send(u, { t: "mailx", x: x.x });
       mailMan(u);
+    } else if (m.t === "pi") {
+      send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
     else if (m.t === "evt") setEvt(u, m);
