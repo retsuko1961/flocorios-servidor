@@ -9882,10 +9882,10 @@ for (const k in HEROES) {
   h.cad = r ? r[1] : 0.32;
 }
 var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && h.every((r) => typeof r === "string" && r.length === 19 && /^[.#T~g]+$/.test(r));
-var CHC0 = { s: [40, 30, 20, 10], m: [4, 8], o: 25, g: 8, e: 8 };
+var CHC0 = { s: [40, 30, 20, 10], m: [4, 8], o: 25, g: 8, e: 8, cu: 4 };
 var chcOk = (c) => {
   const n = (v, a, b) => Number.isFinite(+v) && +v >= a && +v <= b;
-  return !!c && Array.isArray(c.s) && c.s.length === 4 && c.s.every((v) => n(v, 0, 100)) && c.s.some((v) => +v > 0) && Array.isArray(c.m) && c.m.length === 2 && n(c.m[0], 1, 50) && n(c.m[1], c.m[0], 50) && n(c.o, 0, 100) && n(c.g, 0, 100) && n(c.e, 0, 100);
+  return !!c && Array.isArray(c.s) && c.s.length === 4 && c.s.every((v) => n(v, 0, 100)) && c.s.some((v) => +v > 0) && Array.isArray(c.m) && c.m.length === 2 && n(c.m[0], 1, 50) && n(c.m[1], c.m[0], 50) && n(c.o, 0, 100) && n(c.g, 0, 100) && n(c.e, 0, 100) && (c.cu == null || n(c.cu, 0, 100));
 };
 var MODOS_MAPA = ["rabo", "vagalumes", "fogueira", "pelada"];
 HEROES.cuca = {
@@ -9908,7 +9908,7 @@ HEROES.cuca = {
   alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
 };
 ORDER.splice(ORDER.indexOf("caipora"), 0, "cuca");
-UNLOCK.cuca = 10;
+UNLOCK.cuca = 1e9;
 CAT.cuca = ["comum", 3];
 ESK.cuca = ["Cuca Noel", 60];
 FAR.cuca = "Cuca do Nilo";
@@ -14932,7 +14932,7 @@ wss.on("connection", (ws, q) => {
           if (j.zera) S.chc = null;
           else {
             if (!chcOk(j.c)) return no("op");
-            S.chc = { s: j.c.s.map((v) => Math.round(+v)), m: j.c.m.map((v) => Math.round(+v)), o: Math.round(+j.c.o), g: Math.round(+j.c.g), e: Math.round(+j.c.e) };
+            S.chc = { s: j.c.s.map((v) => Math.round(+v)), m: j.c.m.map((v) => Math.round(+v)), o: Math.round(+j.c.o), g: Math.round(+j.c.g), e: Math.round(+j.c.e), cu: Math.round(+(j.c.cu ?? 4)) };
           }
           anot2("mudou chances dos ba\xFAs", "");
           persist();
