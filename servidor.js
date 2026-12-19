@@ -9830,7 +9830,17 @@ var trofs = (t, r) => {
     d = r.p === 1 ? w : q < 0.25 ? Math.round(w * 0.6) : q < 0.5 ? Math.round(w * 0.3) : q < 0.7 ? 0 : Math.ceil(rankPts(t, false, false, 0) * (q > 0.9 ? 1 : 0.5));
   } else d = rankPts(t, r.win, r.draw, r.k);
   if (r.bot) d = d > 0 ? Math.max(1, Math.round(d * 0.4)) : Math.ceil(d * 0.5);
+  if (r.sq > 0 && vitS(r) > 0) d += sqB(r.sq, r.bot);
   return d || 0;
+};
+var vitS = (r) => r.p ? r.p === 1 ? 1 : (r.p - 1) / Math.max(1, r.n - 1) >= 0.5 ? -1 : 0 : r.win ? 1 : r.draw ? 0 : -1;
+var sqB = (sq, bot) => {
+  const b = Math.min(5, sq | 0);
+  return bot ? Math.ceil(b / 2) : b;
+};
+var sqN = (sq, r) => {
+  const v = vitS(r);
+  return v > 0 ? Math.min(99, (sq | 0) + 1) : v < 0 ? 0 : sq | 0;
 };
 var rankPts = (t, win, draw, k) => {
   if (draw) return 1;
@@ -13297,11 +13307,12 @@ async function contas(arq) {
       return uma(n, async () => {
         const c = await get(n);
         if (!c) return null;
-        const tr = c.tr ||= {}, d = trofs(tr[h] || 0, r);
+        const tr = c.tr ||= {}, d = trofs(tr[h] || 0, { ...r, sq: c.sq | 0 });
+        c.sq = sqN(c.sq, r);
         tr[h] = Math.max(0, (tr[h] || 0) + d);
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
         await put(n, c);
-        return { h, d, tr };
+        return { h, d, tr, sq: c.sq };
       });
     },
     // só o dono, com pedido assinado. A senha nunca aparece: só dá para trocar por outra
@@ -13422,14 +13433,15 @@ async function contas(arq) {
             const h = r?.h;
             if (!ORDER.includes(h) && h !== "eclipse") continue;
             cr--;
-            const d = trofs(tr[h] || 0, { win: !!r.win, draw: !!r.draw, k: Math.max(0, Math.min(30, +r.k || 0)), p: r.p ? Math.max(1, Math.min(10, +r.p | 0)) : 0, n: 10, bot: 1 });
+            const rr = { win: !!r.win, draw: !!r.draw, k: Math.max(0, Math.min(30, +r.k || 0)), p: r.p ? Math.max(1, Math.min(10, +r.p | 0)) : 0, n: 10, bot: 1 }, d = trofs(tr[h] || 0, { ...rr, sq: c.sq | 0 });
+            c.sq = sqN(c.sq, rr);
             tr[h] = Math.max(0, (tr[h] || 0) + d);
             ult = { h, d };
           }
           c.bq = cr;
           c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
           await put(n, c);
-          return { ok: 1, tr, ult };
+          return { ok: 1, tr, ult, sq: c.sq | 0 };
         }
         if (m.op === "sair") {
           c.tk = c.tk.filter((t) => t !== sha(m.tok));
