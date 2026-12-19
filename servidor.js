@@ -13869,6 +13869,8 @@ function begin(r) {
   const seed = 1 + Math.random() * 1e8 | 0, map = Math.random() * 6 | 0;
   r.lado = /* @__PURE__ */ new Map();
   if (M2.team && !M2.per && r.mode !== "chefe") lados(r, pl.filter((p) => !p.team).length)?.forEach((l, i) => l.forEach((u) => r.lado.set(u.id, i)));
+  r.bl = S.bal;
+  bal(r);
   r.G = new Game({ mode: r.mode, players: pl, dif: 1, net: true, seed, map, count: 4, rank: !!r.rk });
   r.log = [];
   r.seq = { n: 1 };
@@ -14017,6 +14019,7 @@ setInterval(() => {
           f.rin.fire = f.rin.sup = f.rin.dodge = null;
         }
       }
+      bal(r);
       G.step(1 / 60, {});
       logEvents(G, r.log, t, r.seq);
       G.ev.length = 0;
