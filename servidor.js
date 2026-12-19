@@ -14134,7 +14134,22 @@ function bal(r) {
     bal.last = b;
   }
 }
+function visto(u, jogou) {
+  const fc = u.fc;
+  if (!fc || fc.length !== 6) return;
+  const V2 = S.vis ||= {}, n = okName(u.rp?.n || u.p?.n || "") || "sem nome", v = V2[fc] || (V2[fc] = { n, fc, c0: Date.now(), j: 0 });
+  v.n = n;
+  v.t = Date.now();
+  if (u.ct) v.ct = u.ct;
+  if (jogou) v.j++;
+  const k = Object.keys(V2);
+  if (k.length > 1500) {
+    k.sort((a, b) => V2[a].t - V2[b].t);
+    for (const x of k.slice(0, k.length - 1500)) delete V2[x];
+  }
+}
 function begin(r) {
+  for (const x of r.mem) visto(x, 1);
   r.bl = S.bal;
   bal(r);
   const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 10 * M2.sob, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = [...ORDER].sort(() => Math.random() - 0.5);
@@ -14648,6 +14663,10 @@ wss.on("connection", (ws, q) => {
       } else fc = "";
       u.fc = fc;
       papel(u);
+      if (fc && now() - (u.vT || -99) > 60) {
+        u.vT = now();
+        visto(u, 0);
+      }
       if (u.fc && !u.vi) {
         u.vi = 1;
         const d2 = disp(u.fc);
@@ -14822,6 +14841,10 @@ wss.on("connection", (ws, q) => {
           persist();
           anot2("trocou a senha de dono", "");
           return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "jogs") {
+          const q2 = String(j.q || "").toLowerCase().slice(0, 14), on = new Set([...users.values()].filter((x2) => x2.ws).map((x2) => x2.fc)), l = Object.values(S.vis || {}).filter((v) => !q2 || v.n.toLowerCase().includes(q2) || v.fc.toLowerCase().includes(q2) || (v.ct || "").includes(q2)).sort((a, b) => b.t - a.t), p = Math.max(0, +j.p | 0);
+          return send(u, { t: "conta", r, ok: 1, tot: l.length, sc: l.filter((v) => !v.ct).length, l: l.slice(p * 40, p * 40 + 40).map((v) => ({ ...v, on: on.has(v.fc) ? 1 : 0 })) });
         }
         if (j.op === "chc") {
           if (j.zera) S.chc = null;
