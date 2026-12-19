@@ -13875,11 +13875,24 @@ var rh = (r, u) => {
 var tem2 = (u, h) => {
   const p = u.pos;
   if (h === "saci") return true;
-  if (!p) return !(gp && TROF[h]);
+  if (!p) return true;
   const x = p.hx?.[h];
   return x === 1 || x !== -1 && (TROF[h] ? (p.tmx || 0) >= TROF[h] : (p.best || 0) >= UNLOCK[h]);
 };
-var temS = (u, h, k) => !k || ehAdm(u) || (u.pos ? !!u.pos.sk?.[h]?.[k] : k < 5 || !gp) ? k : 0;
+var temS = (u, h, k) => {
+  if (!k || ehAdm(u) || !u.pos || u.pos.sk?.[h]?.[k]) return k;
+  if (u.ct && (u.skT || 0) < Date.now() - 15e3) {
+    u.skT = Date.now();
+    CT.then((c) => c.pos(u.ct)).then((p) => {
+      if (p) {
+        u.pos = p;
+        if (p.sk?.[h]?.[k] && u.room?.st === "lobby") lob(u.room);
+      }
+    }).catch(() => {
+    });
+  }
+  return 0;
+};
 var temX = (u, h, x) => ehAdm(u) || !u.pos ? x : x & (u.pos.ex?.[h] | 0);
 async function setAdm(u, g) {
   if (!Array.isArray(g) || !u.hd || (u.ga = (u.ga || 0) + 1) > 20) return;
