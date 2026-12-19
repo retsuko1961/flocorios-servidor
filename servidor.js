@@ -9903,7 +9903,7 @@ HEROES.cuca = {
   ideal: 5.5,
   desc: "A bruxa jacar\xE9 das hist\xF3rias de dormir. Mexe o caldeir\xE3o e joga po\xE7\xF5es por cima de tudo. Quem n\xE3o dorme cedo, a Cuca vem pegar.",
   atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 7.5, T: 0.8, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato, sempre nesta ordem: veneno, fogo e gelo, que deixa o rival lento." },
-  sup: { name: "Feiti\xE7o de Pedra", kind: "caldeirao", range: 8, r: 2.5, T: 1.8, dmg: 900, txt: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
+  sup: { name: "Caldeir\xE3o Misturado", kind: "caldeirao", range: 8, r: 2.7, T: 5, dmg: 360, txt: "Joga o caldeir\xE3o com todas as po\xE7\xF5es misturadas. Ele vira uma po\xE7a grande que fica 5 segundos no ch\xE3o: quem pisa leva dano na hora e continua levando enquanto estiver dentro.", old: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
   pal: { body: "#5f8f3a", dark: "#2e2240", light: "#ffd23a", accent: "#7f3fc8", eye: "#ffd23a" },
   alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
 };
@@ -9913,7 +9913,7 @@ CAT.cuca = ["comum", 3];
 ESK.cuca = ["Cuca Noel", 60];
 FAR.cuca = "Cuca do Nilo";
 TQD.cuca = [3, 0];
-VEM.cuca = ["Caldo Grosso", "A po\xE7\xE3o de fogo queima mais forte.", "Gole de Po\xE7\xE3o", "Bebe uma po\xE7\xE3o: recupera 25% da vida e corre mais por 2 segundos.", "Pedra Dura", "O Feiti\xE7o de Pedra dura meio segundo a mais."];
+VEM.cuca = ["Caldo Grosso", "A po\xE7\xE3o de fogo queima mais forte.", "Gole de Po\xE7\xE3o", "Bebe uma po\xE7\xE3o: recupera 25% da vida e corre mais por 2 segundos.", "Caldeir\xE3o Fundo", "A po\xE7a do Caldeir\xE3o Misturado dura 1,5 segundo a mais."];
 EPI.cuca = ["Mestra da Po\xE7\xE3o", { u: 1.04 }, "Veneno e fogo duram 70% mais, e o gelo deixa lento por quase o dobro do tempo."];
 
 // src/sim.js
@@ -10494,6 +10494,18 @@ var Game = class {
   kill(t, by) {
     t.alive = false;
     t.hp = 0;
+    if (t.boca) {
+      const v = t.boca.v;
+      if (v.eng === t.boca) {
+        v.eng = null;
+        v.stun = 0;
+        v.inv = Math.max(v.inv || 0, 0.5);
+        const [x, y] = this.free(t.x, t.y);
+        v.x = v.px = x;
+        v.y = v.py = y;
+      }
+      t.boca = null;
+    }
     if (t.dim && t.dim !== t.mundo) t.dim = null;
     if (t.cas === 1) {
       this.estoura(t);
@@ -10907,7 +10919,7 @@ var Game = class {
         this.hurt(b, (s.dmg * 3 + s.fall) * m, f, { sup: true });
       } else {
         Object.assign(b, { dash: null, jet: null, wind: null, spin: null, charm: null, boca: null, whirl: 0, rast: 0, q: [], kx: 0, ky: 0 });
-        const z = { t: s.T, n: 0.4, v: b, s, m };
+        const z = { t: s.T, n: 0.4, v: b, s, m, f };
         b.eng = z;
         f.boca = z;
         if (fz) this.heal(f, f.maxHp * 0.25, f);
@@ -10938,7 +10950,7 @@ var Game = class {
       f.mundo = z;
       f.ammo = 3;
       this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id, q: [f.i, ...l.map((g) => g.i)] });
-    } else if (s.kind === "caldeirao") this.lob(f, ang, clamp(dist ?? s.range, 1, s.range), { T: 0.95, r: s.r, dmg: s.dmg * m, art: "caldeirao", sup: true, pedra: s.T + (f.ex & 4 ? 0.5 : 0) });
+    } else if (s.kind === "caldeirao") this.lob(f, ang, clamp(dist ?? s.range, 1, s.range), { T: 0.95, r: s.r, dmg: s.dmg * m, art: "caldeirao", sup: true, mix: { T: s.T + (f.ex & 4 ? 1.5 : 0), r: s.r, d: s.dmg * m } });
     else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
       const k = formPick(f, ang, dist), T = s.T;
@@ -11262,7 +11274,7 @@ var Game = class {
     this.mundos(dt);
     for (let i = 0; i < this.fs.length; i++) for (let j = i + 1; j < this.fs.length; j++) {
       const a = this.fs[i], b = this.fs[j];
-      if (!a.alive || !b.alive || a.leap || b.leap || dm(a) !== dm(b)) continue;
+      if (!a.alive || !b.alive || a.leap || b.leap || a.eng || b.eng || dm(a) !== dm(b)) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy);
       if (d < 0.8 && d > 1e-3) {
         const p = (0.8 - d) * 0.25;
@@ -11523,6 +11535,10 @@ var Game = class {
     }
     let c = f.human ? f.ctl ? f.rin : inp : f.dummy ? this.dumb(f) : this.think(f, dt);
     if (f.boss) this.bossy(f, dt);
+    if (f.eng && (!f.eng.f || !f.eng.f.alive || f.eng.f.boca !== f.eng)) {
+      f.eng = null;
+      f.stun = 0;
+    }
     if (f.cas || f.eng || f.gelo > 0) c = null;
     const aim = c?.aim;
     if (f.charm) {
@@ -12061,6 +12077,12 @@ var Game = class {
         continue;
       }
       this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.el != null ? "pocao" + l.el : l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
+      if (l.mix) {
+        const q = l.mix;
+        this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: q.r, c: "caldeirao" });
+        this.zones.push({ id: UID++, kind: "mistura", x: l.x1, y: l.y1, r: q.r, team: l.team, src: l.src, left: q.T, t: q.T, n: 0.5, dmg: q.d, sup: true, den: /* @__PURE__ */ new Set() });
+        continue;
+      }
       if (l.pedra) {
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "quake" });
         for (const t of this.foes(l.team)) {
@@ -12130,6 +12152,14 @@ var Game = class {
           }
           if (z.conf && !t.boss) t.conf = z.conf;
         }
+      }
+      if (z.den) {
+        const ag = /* @__PURE__ */ new Set();
+        for (const t of this.foes(z.team)) if (hyp(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
+          ag.add(t.id);
+          if (!z.den.has(t.id) && t.alive) this.hurt(t, z.dmg, z.src, { sup: true });
+        }
+        z.den = ag;
       }
       if (z.n <= 0) {
         z.n += 0.5;
