@@ -14361,7 +14361,17 @@ function painelDados() {
     on: us.length,
     pl: us.filter((x) => x.room && x.room.st === "play").length,
     sl: us.filter((x) => x.room && x.room.st !== "play").length,
-    rs: [...rooms.values()].slice(0, 30).map((r) => ({ m: r.mode, st: r.st, tp: r.rk ? "rk" : r.rap ? "rap" : "sala", h: r.mem.filter((x) => x.ws).map(nm).slice(0, 10), t: r.G ? Math.round(r.G.time) : 0, b: r.G ? r.G.fs.filter((f) => !f.ctl).length : 0, bl: !!r.bl })),
+    rs: [...rooms.values()].slice(0, 30).map((r) => ({
+      m: r.mode,
+      st: r.st,
+      tp: r.rk ? "rk" : r.rap ? "rap" : "sala",
+      h: r.mem.filter((x) => x.ws).map(nm).slice(0, 10),
+      t: r.G ? Math.round(r.G.time) : 0,
+      b: r.G ? r.G.fs.filter((f) => !f.ctl).length : 0,
+      bl: !!r.bl,
+      sc: r.G?.score || null,
+      j: r.G ? r.G.fs.filter((f) => f.ctl).slice(0, 10).map((f) => [okName(f.name), f.h.form || f.key, f.alive ? Math.round(f.hp / f.maxHp * 100) : 0, f.st?.k | 0, Math.round(f.st?.dmg || 0), f.team, f.an ? f.an.v + f.an.p : 0]) : []
+    })),
     lag: SAUDE.lag,
     lagMax: SAUDE.lagMax,
     cpu: SAUDE.cpu,
