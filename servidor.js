@@ -13404,6 +13404,12 @@ async function contas(arq) {
         return { ok: 1, tr: c.tr || {}, c: { ...res(n, c), lv: d.lv || {}, tr: c.tr || {}, eng: d.eng || {}, sk: d.sk || {}, hx: d.hx || {}, ex: d.ex || {}, bau: d.bau || {}, amigos: d.fr?.l?.length || 0, cod: d.fr?.id || "" }, aj, d: aj ? c.d : null };
       });
     },
+    // o que a conta tem agora (para o servidor saber quais personagens e visuais ela pode usar)
+    async pos(n) {
+      const c = await get(String(n || "").toLowerCase());
+      const d = c?.d;
+      return d ? { hx: d.hx, tmx: d.tmx, best: d.best, sk: d.sk, ex: d.ex } : null;
+    },
     async fazer(m) {
       if (m.op === "rank") return { ok: 1, l: await lista() };
       const n = typeof m.n === "string" ? m.n.toLowerCase() : "";
@@ -13636,6 +13642,16 @@ var atr = (o, f) => {
   setTimeout(f, t - Date.now());
 };
 var send = (u, m) => {
+  if (m && typeof m === "object" && m.t === "contaN" && u.ct && !u.posP) {
+    u.posP = 1;
+    setTimeout(() => {
+      u.posP = 0;
+      CT.then((c) => c.pos(u.ct)).then((p) => {
+        if (p) u.pos = p;
+      }).catch(() => {
+      });
+    }, 800);
+  }
   const w = u.ws;
   if (w && w.readyState === 1 && w.bufferedAmount < 2e5) {
     const x = typeof m === "string" ? m : JSON.stringify(m);
@@ -13674,7 +13690,13 @@ function abAdd(k) {
       abManda();
     }, 4e3);
     CT.then((c) => c.dono_({ op: "todos", x })).then((r) => {
-      for (const y of users.values()) if (y.ct) send(y, { t: "contaN", n: y.ct, aj: x });
+      for (const y of users.values()) if (y.ct) {
+        send(y, { t: "contaN", n: y.ct, aj: x });
+        CT.then((c) => c.pos(y.ct)).then((p) => {
+          if (p) y.pos = p;
+        }).catch(() => {
+        });
+      }
     }).catch(() => {
     });
     for (const y of users.values()) if (y.ws && !y.ct) mailMan(y);
@@ -13817,10 +13839,28 @@ var papel = (u) => {
     send(u, { t: "man", on: mn });
   }
 };
+var semH = (r, u, h) => {
+  const t = Date.now();
+  if ((u.semT?.[h] || 0) > t - 15e3) return;
+  (u.semT ||= {})[h] = t;
+  if (u.ct) CT.then((c) => c.pos(u.ct)).then((p) => {
+    if (!p) return;
+    u.pos = p;
+    if (tem2(u, h)) {
+      if (u.room && u.room.st === "lobby") lob(u.room);
+    } else send(u, { t: "semh", h, c: 1 });
+  }).catch(() => {
+  });
+  else send(u, { t: "semh", h, c: 0 });
+};
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
   if (ehAdm(u)) return h;
-  if (h !== "eclipse") return tem2(u, h) ? h : "saci";
+  if (h !== "eclipse") {
+    if (tem2(u, h)) return h;
+    semH(r, u, h);
+    return "saci";
+  }
   if (!u.bar) {
     u.bar = 1;
     E.bar++;
