@@ -13746,6 +13746,14 @@ var papel = (u) => {
     send(u, abInfo());
     send(u, { t: "mapas", m: S.mapas || {} });
     send(u, { t: "chc", c: S.chc || CHC0 });
+    const vv = (() => {
+      try {
+        return +JSON.parse(String(VER)).v || 0;
+      } catch {
+        return 0;
+      }
+    })();
+    if (vv) send(u, { t: "ver", v: vv });
   }
   const mn = S.man && !a ? 1 : 0;
   if (u.mn !== mn) {
@@ -14221,6 +14229,38 @@ var SAUDE = { lag: 0, lagMax: 0, cpu: 0 };
     }
   }, 500).unref?.();
 }
+function painelDados() {
+  const us = [...users.values()].filter((x) => x.ws), nm = (x) => okName(x.rp?.n || x.p?.n || "");
+  return {
+    t: "pnl",
+    ag: Date.now(),
+    on: us.length,
+    pl: us.filter((x) => x.room && x.room.st === "play").length,
+    sl: us.filter((x) => x.room && x.room.st !== "play").length,
+    rs: [...rooms.values()].slice(0, 30).map((r) => ({ m: r.mode, st: r.st, tp: r.rk ? "rk" : r.rap ? "rap" : "sala", h: r.mem.filter((x) => x.ws).map(nm).slice(0, 10), t: r.G ? Math.round(r.G.time) : 0, b: r.G ? r.G.fs.filter((f) => !f.ctl).length : 0, bl: !!r.bl })),
+    lag: SAUDE.lag,
+    lagMax: SAUDE.lagMax,
+    cpu: SAUDE.cpu,
+    mem: Math.round(process.memoryUsage().rss / 1048576),
+    up: Math.round(process.uptime()),
+    bal: S.bal || null,
+    balT: S.balT || 0,
+    ab: S.ab ? { n: S.ab.n, meta: S.ab.meta } : null,
+    man: !!S.man,
+    mapas: Object.values(S.mapas || {}).reduce((a, l) => a + l.length, 0)
+  };
+}
+function painelTudo() {
+  let x = null;
+  for (const u of users.values()) if (u.pnl && u.ws) {
+    if (!ehAdm(u)) {
+      u.pnl = 0;
+      continue;
+    }
+    send(u, x ||= JSON.stringify(painelDados()));
+  }
+}
+setInterval(painelTudo, 1e3).unref?.();
 var last = now();
 setInterval(() => {
   const t = now(), dt = Math.min(0.25, t - last);
@@ -14317,19 +14357,20 @@ setInterval(() => {
 }, 700);
 async function setBal(u, m) {
   const b = cleanBal(m.b), t = +m.ts;
-  if (!Number.isFinite(t) || t <= S.balT || t > Date.now() + 864e5) return;
+  if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 864e5) return send(u, { t: "balno" });
   const txt = "mata-brava-balanco|" + t + "|" + JSON.stringify(b);
   let ok = typeof m.s === "string" && await check(txt, m.s);
   if (!ok && ehAdm(u)) ok = true;
   if (!ok) return send(u, { t: "balno" });
-  if (t <= S.balT) return;
+  const ts = Math.max(t, (S.balT || 0) + 1);
   S.bal = b;
-  S.balT = t;
+  S.balT = ts;
   for (const r of rooms.values()) r.bl = b;
   persist();
-  const x = JSON.stringify({ t: "bal", b, ts: t, ok: 1 });
+  const x = JSON.stringify({ t: "bal", b, ts, ok: 1 });
   for (const y of users.values()) send(y, x);
   console.log("Balanceamento atualizado");
+  painelTudo?.();
 }
 var evOk = (e) => e && typeof e === "object" && Number.isInteger(e.id) && Number.isInteger(e.n) && e.n >= 0 && e.n <= 100 && ["lenda", "sem", "folhas"].includes(e.p) && Number.isFinite(e.t) && typeof e.s === "string" && e.s.length <= 120;
 var evTxt = (e) => "mata-brava-evento|" + e.id + "|" + e.n + "|" + e.p + "|" + e.t;
@@ -14863,7 +14904,11 @@ wss.on("connection", (ws, q) => {
       }
     } else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
-    else if (m.t === "evt") setEvt(u, m);
+    else if (m.t === "pnl") {
+      u.pnl = !!m.on && ehAdm(u) ? 1 : 0;
+      if (u.pnl) send(u, painelDados());
+      else if (m.on) send(u, { t: "pnlno" });
+    } else if (m.t === "evt") setEvt(u, m);
   });
   ws.on("close", () => {
     clearTimeout(to);
