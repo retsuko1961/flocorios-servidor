@@ -9195,8 +9195,8 @@ var HEROES = {
     speed: 4.75,
     reload: 1.2,
     w: 1,
-    mec: ["Travessura", "Cada esquiva devolve uma carga de muni\xE7\xE3o."],
-    pro: "O mais r\xE1pido. A esquiva volta em metade do tempo.",
+    mec: ["Travessura", "A cada 3 acertos, ganha uma carga de muni\xE7\xE3o de gra\xE7a."],
+    pro: "O mais r\xE1pido do jogo e recarrega muni\xE7\xE3o acertando.",
     con: "Pouqu\xEDssima vida: dois golpes fortes e ele cai.",
     superCost: 6e3,
     ideal: 4,
@@ -9594,7 +9594,7 @@ var SOT = 4;
 var S3C = 40;
 var S3U = 3;
 var TQD = { adapta: [3, 0], avesso: [3, 0], saci: [8, 0], iara: [5, 1], mula: [3.2, 0], curupira: [14, 0], boitata: [6, 0], mapinguari: [3, 0], caipora: [5, 0], boto: [5, 1], lobis: [5, 0], eclipse: [7, 0] };
-var VEM = { adapta: ["Barro Cozido", "Com as tr\xEAs placas, o soco d\xF3i 15% mais.", "Volta ao Barro", "Derrete na lama e recupera vida. Este j\xE1 vem com ele.", "Olaria", "A Adapta\xE7\xE3o Total dura mais e enche a Devolu\xE7\xE3o."], avesso: ["Passo de Vidro", "Ao sair do espelho, corre mais por 3 segundos.", "Dimens\xE3o Espelhada", "Entra no espelho e some para todo mundo. Este j\xE1 vem com ele.", "Mundo Maior", "O Mundo do Avesso dura mais."], saci: ["P\xE9 de Vento", "Esquivar deixa um redemoinho que machuca e empurra quem est\xE1 perto.", "Gorro Trocado", "Troca de lugar com o rival mais perto.", "Ventania", "O redemoinho puxa de mais longe."], iara: ["\xC1gua Boa", "Dentro da \xE1gua, ela recupera vida sozinha.", "Po\xE7a Funda", "Cria uma po\xE7a que segura os rivais e cura os amigos.", "Mar\xE9 Cheia", "O verso fica enorme e atravessa todo mundo."], mula: ["Ferradura", "A disparada quebra pedras e mato.", "Coice", "Chuta longe quem est\xE1 em volta.", "Fogo Alto", "O rastro de fogo fica maior e d\xF3i mais."], curupira: ["Dono da Mata", "Escondido no capim, recarrega bem mais r\xE1pido.", "Assobio", "Mostra onde est\xE3o todos os rivais por 5 segundos.", "Mata Fechada", "Um c\xEDrculo de pegadas aparece em volta dele."], boitata: ["Couro de Brasa", "Quem bate de perto se queima.", "Olho de Fogo", "Deixa os rivais de perto sem enxergar por um instante.", "Serpente Grande", "A cobra de fogo fica bem maior."], mapinguari: ["P\xE9 no Ch\xE3o", "Golpe nenhum empurra ele.", "Fedor", "Solta uma nuvem que machuca e deixa lento quem chega perto.", "Fome de Le\xE3o", "Cura 25% da vida quando engole algu\xE9m."], caipora: ["Porco Bravo", "Corre mais quando est\xE1 com pouca vida.", "Fumo de Corda", "Cura 20% da vida dela e dos amigos por perto.", "Dona da Ca\xE7a", "O casulo prende dois rivais."], boto: ["P\xE9 de Valsa", "Pegar o chap\xE9u de volta cura um pouco.", "Mergulho", "Some do ch\xE3o e cai mais \xE0 frente, onde voc\xEA mirar.", "Baile Geral", "O chap\xE9u visita mais duas pessoas."], lobis: ["Faro", "Enxerga de longe quem est\xE1 com pouca vida.", "Rosnado", "Deixa os rivais de perto bem mais lentos.", "Sangue de Lobo", "Fica lobo por mais tempo e cura 20% ao virar."], eclipse: ["Meia Luz", "Trocar de forma cura um pouco.", "Sombra", "Fica invis\xEDvel por 3 segundos.", "Noite Sem Fim", "A forma dura mais e solta luas em volta."] };
+var VEM = { adapta: ["Barro Cozido", "Com as tr\xEAs placas, o soco d\xF3i 15% mais.", "Volta ao Barro", "Derrete na lama e recupera vida. Este j\xE1 vem com ele.", "Olaria", "A Adapta\xE7\xE3o Total dura mais e enche a Devolu\xE7\xE3o."], avesso: ["Passo de Vidro", "Ao sair do espelho, corre mais por 3 segundos.", "Dimens\xE3o Espelhada", "Entra no espelho e some para todo mundo. Este j\xE1 vem com ele.", "Mundo Maior", "O Mundo do Avesso dura mais."], saci: ["P\xE9 de Vento", "Ao come\xE7ar o Redemoinho, solta uma rajada que machuca e empurra quem est\xE1 perto.", "Gorro Trocado", "Troca de lugar com o rival mais perto.", "Ventania", "O redemoinho puxa de mais longe."], iara: ["\xC1gua Boa", "Dentro da \xE1gua, ela recupera vida sozinha.", "Po\xE7a Funda", "Cria uma po\xE7a que segura os rivais e cura os amigos.", "Mar\xE9 Cheia", "O verso fica enorme e atravessa todo mundo."], mula: ["Ferradura", "A disparada quebra pedras e mato.", "Coice", "Chuta longe quem est\xE1 em volta.", "Fogo Alto", "O rastro de fogo fica maior e d\xF3i mais."], curupira: ["Dono da Mata", "Escondido no capim, recarrega bem mais r\xE1pido.", "Assobio", "Mostra onde est\xE3o todos os rivais por 5 segundos.", "Mata Fechada", "Um c\xEDrculo de pegadas aparece em volta dele."], boitata: ["Couro de Brasa", "Quem bate de perto se queima.", "Olho de Fogo", "Deixa os rivais de perto sem enxergar por um instante.", "Serpente Grande", "A cobra de fogo fica bem maior."], mapinguari: ["P\xE9 no Ch\xE3o", "Golpe nenhum empurra ele.", "Fedor", "Solta uma nuvem que machuca e deixa lento quem chega perto.", "Fome de Le\xE3o", "Cura 25% da vida quando engole algu\xE9m."], caipora: ["Porco Bravo", "Corre mais quando est\xE1 com pouca vida.", "Fumo de Corda", "Cura 20% da vida dela e dos amigos por perto.", "Dona da Ca\xE7a", "O casulo prende dois rivais."], boto: ["P\xE9 de Valsa", "Pegar o chap\xE9u de volta cura um pouco.", "Mergulho", "Some do ch\xE3o e cai mais \xE0 frente, onde voc\xEA mirar.", "Baile Geral", "O chap\xE9u visita mais duas pessoas."], lobis: ["Faro", "Enxerga de longe quem est\xE1 com pouca vida.", "Rosnado", "Deixa os rivais de perto bem mais lentos.", "Sangue de Lobo", "Fica lobo por mais tempo e cura 20% ao virar."], eclipse: ["Meia Luz", "Trocar de forma cura um pouco.", "Sombra", "Fica invis\xEDvel por 3 segundos.", "Noite Sem Fim", "A forma dura mais e solta luas em volta."] };
 var PATC = 250;
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
@@ -10364,6 +10364,16 @@ var Game = class {
     t.hp -= d;
     {
       const a = src?.owner || src;
+      if (a?.key === "saci" && a !== t && !o.dot && !o.sup && t.type === "f") {
+        a.trav = (a.trav || 0) + 1;
+        if (a.trav >= 3) {
+          a.trav = 0;
+          a.ammo = Math.min(3, a.ammo + 1);
+        }
+      }
+    }
+    {
+      const a = src?.owner || src;
       if (a?.key === "avesso" && a !== t && !o.dot && !o.sup && t.type === "f" && d < 99999) {
         const m = d * 0.5;
         if (!t.corte || m >= t.corte.d) t.corte = { n: 1, d: m, src: a };
@@ -10756,6 +10766,10 @@ var Game = class {
     const d = clamp(dist ?? s.range, 1, s.range || 1);
     if (s.kind === "whirl") {
       f.whirl = s.T;
+      if (ex(f, 1, "saci")) {
+        this.ev.push({ e: "launch", x: f.x, y: f.y, r: 1.9, id: f.id });
+        for (const t of this.foes(f.team, 1)) if (hyp(t.x - f.x, t.y - f.y) < 1.9 + t.r) this.hurt(t, 170 * this.mul(f), f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      }
       f.wt = 0;
       f.wr = fz ? 1.45 : 1;
     } else if (s.kind === "dash") f.dash = { t: s.len / s.speed, vx: Math.cos(ang) * s.speed, vy: Math.sin(ang) * s.speed, dmg: s.dmg * m, knock: s.knock, stun: s.stun, breaks: s.breaks, trail: 0, hit: /* @__PURE__ */ new Set(), ang };
@@ -11174,6 +11188,7 @@ var Game = class {
     }
   }
   dodge(f, ang) {
+    return false;
     if (f.dodge > 0 || f.stun > 0 || f.preso > 0 || f.eng || f.charm || f.air || f.dash || f.leap || f.whirl > 0 || !f.alive) return false;
     f.dodge = DCD[f.h.w];
     f.dodgeT = 0.2;
