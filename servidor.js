@@ -9896,14 +9896,14 @@ HEROES.cuca = {
   speed: 3.85,
   reload: 1.45,
   w: 1,
-  mec: ["Po\xE7\xF5es elementais", "As po\xE7\xF5es v\xEAm em ordem: fogo queima, gelo deixa lento e veneno vai tirando vida. Depois volta para o fogo."],
+  mec: ["Po\xE7\xF5es elementais", "As po\xE7\xF5es v\xEAm sempre nesta ordem: veneno vai tirando vida, fogo queima e gelo deixa lento. Depois volta para o veneno."],
   pro: "Joga por cima de paredes e do mato: ningu\xE9m se esconde dela atr\xE1s de pedra.",
   con: "A po\xE7\xE3o demora para cair, e de perto ela \xE9 fr\xE1gil.",
   superCost: 7200,
   ideal: 5.5,
   desc: "A bruxa jacar\xE9 das hist\xF3rias de dormir. Mexe o caldeir\xE3o e joga po\xE7\xF5es por cima de tudo. Quem n\xE3o dorme cedo, a Cuca vem pegar.",
-  atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 7.5, T: 0.8, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato. Fogo, gelo e veneno, um de cada vez." },
-  sup: { name: "Caldeir\xE3o do sono", kind: "caldeirao", range: 8, r: 2.7, T: 4.5, dmg: 240, txt: "Joga o caldeir\xE3o inteiro. Onde cai vira uma po\xE7a encantada por 4,5 segundos: quem est\xE1 dentro fica lento, confuso, com sono e perde vida." },
+  atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 7.5, T: 0.8, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato, sempre nesta ordem: veneno, fogo e gelo, que deixa o rival lento." },
+  sup: { name: "Feiti\xE7o de Pedra", kind: "caldeirao", range: 8, r: 2.5, T: 1.8, dmg: 900, txt: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
   pal: { body: "#5f8f3a", dark: "#2e2240", light: "#ffd23a", accent: "#7f3fc8", eye: "#ffd23a" },
   alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
 };
@@ -9913,7 +9913,8 @@ CAT.cuca = ["comum", 3];
 ESK.cuca = ["Cuca Noel", 60];
 FAR.cuca = "Cuca do Nilo";
 TQD.cuca = [3, 0];
-VEM.cuca = ["Caldo Grosso", "A po\xE7\xE3o de fogo queima por mais tempo.", "Gole de Po\xE7\xE3o", "Bebe uma po\xE7\xE3o: recupera 25% da vida e corre mais por 2 segundos.", "Caldeir\xE3o Fundo", "A po\xE7a do sono dura 1 segundo a mais."];
+VEM.cuca = ["Caldo Grosso", "A po\xE7\xE3o de fogo queima mais forte.", "Gole de Po\xE7\xE3o", "Bebe uma po\xE7\xE3o: recupera 25% da vida e corre mais por 2 segundos.", "Pedra Dura", "O Feiti\xE7o de Pedra dura meio segundo a mais."];
+EPI.cuca = ["Mestra da Po\xE7\xE3o", { u: 1.04 }, "Veneno e fogo duram 70% mais, e o gelo deixa lento por quase o dobro do tempo."];
 
 // src/sim.js
 var TAU = Math.PI * 2;
@@ -10937,7 +10938,7 @@ var Game = class {
       f.mundo = z;
       f.ammo = 3;
       this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id, q: [f.i, ...l.map((g) => g.i)] });
-    } else if (s.kind === "caldeirao") this.lob(f, ang, clamp(dist ?? s.range, 1, s.range), { T: 0.95, r: s.r, dmg: 0, art: "caldeirao", sup: true, zone: { kind: "sono", r: s.r, t: s.T + (f.ex & 4 ? 1 : 0), dmg: s.dmg, slow: 0.55, conf: 0.6 } });
+    } else if (s.kind === "caldeirao") this.lob(f, ang, clamp(dist ?? s.range, 1, s.range), { T: 0.95, r: s.r, dmg: s.dmg * m, art: "caldeirao", sup: true, pedra: s.T + (f.ex & 4 ? 0.5 : 0) });
     else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
       const k = formPick(f, ang, dist), T = s.T;
@@ -12060,16 +12061,32 @@ var Game = class {
         continue;
       }
       this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.el != null ? "pocao" + l.el : l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
+      if (l.pedra) {
+        this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "quake" });
+        for (const t of this.foes(l.team)) {
+          if (hyp(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
+          this.hurt(t, l.dmg, l.src, { sup: true, stun: t.boss ? 0.6 : l.pedra });
+          if (t.type === "f" && !t.boss) {
+            t.pedra = l.pedra;
+            t.dash = t.leap = t.wind = null;
+          }
+        }
+        continue;
+      }
       if (l.el != null) {
         for (const t of this.foes(l.team)) {
           if (hyp(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
-          const op = { pj: true, knock: 1.2, ka: Math.atan2(t.y - l.y1, t.x - l.x1) };
-          if (l.el === 0) op.burn = l.dmg * (l.ex & 1 ? 0.75 : 0.5);
-          if (l.el === 2) op.ven = l.dmg * 0.6;
+          const op = { pj: true, knock: 1.2, ka: Math.atan2(t.y - l.y1, t.x - l.x1) }, mp = l.src && (l.src.pat === "epico" || l.src.arm === "epico");
+          if (l.el === 1) op.burn = l.dmg * (l.ex & 1 ? 0.75 : 0.5);
+          if (l.el === 0) op.ven = l.dmg * 0.6;
           this.hurt(t, l.dmg, l.src, op);
-          if (l.el === 1 && t.type === "f" && !t.boss) {
+          if (mp) {
+            if (l.el === 1 && t.burn) t.burn.t *= 1.7;
+            if (l.el === 0 && t.ven) t.ven.t *= 1.7;
+          }
+          if (l.el === 2 && t.type === "f" && !t.boss) {
             t.slow = 0.45;
-            t.slowT = 1.8;
+            t.slowT = mp ? 3.2 : 1.8;
           }
         }
         continue;
