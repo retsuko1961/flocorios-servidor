@@ -9360,7 +9360,7 @@ var HEROES = {
     ideal: 4,
     desc: "O gal\xE3 do rio. Some na \xE1gua, aparece onde ningu\xE9m espera e leva os rivais com a correnteza.",
     atk: { name: "Rajada de \xE1gua", kind: "agua", range: 5, arc: 0.5, dmg: 200, txt: "Segure para jogar um jato de \xE1gua cont\xEDnuo. Cada gota empurra um pouco e deixa o rival mais lento. Tem uma barra de \xE1gua: solte para ela encher de novo." },
-    sup: { name: "Mergulho do Boto", kind: "mergulho", T: 10, dmg: 80, r: 3.2, wT: 3, wd: 150, txt: "Mergulha no ch\xE3o por at\xE9 10 segundos: ningu\xE9m acerta ele, e ele passa por parede e \xE1gua. Quem estiver em cima \xE9 arrastado junto, levando um pouco de dano. Aperte de novo para subir num redemoinho que puxa todo mundo para o meio. Se n\xE3o apertar, ele s\xF3 sobe e solta os pegos." },
+    sup: { name: "Mergulho do Boto", kind: "mergulho", range: 6, T: 10, dmg: 80, r: 3.2, wT: 3, wd: 150, txt: "Mergulha e dispara por baixo da terra na dire\xE7\xE3o da mira. Quem ele tocar \xE9 arrastado junto e leva dano. Fica at\xE9 10 segundos embaixo da terra: ningu\xE9m acerta ele, e ele passa por parede e \xE1gua. No fim, ou se apertar de novo, sobe numa onda que solta os pegos e puxa todo mundo para o meio de um redemoinho." },
     pal: { body: "#f58fb2", dark: "#c22a5e", light: "#ffdfe9", accent: "#fff8ea", eye: "#5a2440" },
     alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
   },
@@ -9903,7 +9903,7 @@ HEROES.cuca = {
   ideal: 5,
   desc: "A bruxa jacar\xE9 das hist\xF3rias de dormir. Mexe o caldeir\xE3o e joga po\xE7\xF5es por cima de tudo. Quem n\xE3o dorme cedo, a Cuca vem pegar.",
   atk: { name: "Po\xE7\xE3o elemental", kind: "lob", pocao: 1, range: 6, T: 0.65, r: 1.25, dmg: 650, art: "pocao0", txt: "Joga uma po\xE7\xE3o em arco, por cima de paredes e do mato, sempre nesta ordem: veneno, fogo e gelo, que deixa o rival lento." },
-  sup: { name: "Caldeir\xE3o Misturado", kind: "caldeirao", range: 8, r: 2.7, T: 5, dmg: 360, txt: "Joga o caldeir\xE3o com todas as po\xE7\xF5es misturadas. Ele vira uma po\xE7a grande que fica 5 segundos no ch\xE3o: quem pisa leva um dano forte na hora, fica lento e continua levando dano enquanto estiver dentro.", old: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
+  sup: { name: "Chuva de Po\xE7\xF5es", kind: "caldeirao", range: 8, r: 2.7, T: 4, dmg: 130, txt: "Joga o caldeir\xE3o e mais quatro po\xE7\xF5es em volta. Cada uma vira uma po\xE7a que fica 4 segundos no ch\xE3o: quem pisa leva dano na hora, fica um pouco lento e continua levando dano enquanto estiver em cima.", old: "Joga o caldeir\xE3o do feiti\xE7o. Quem estiver onde ele cai vira pedra por quase 2 segundos: n\xE3o anda, n\xE3o ataca e leva dano. Assim como ela fez com a Narizinho no livro O Saci." },
   pal: { body: "#5f8f3a", dark: "#2e2240", light: "#ffd23a", accent: "#7f3fc8", eye: "#ffd23a" },
   alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
 };
@@ -10749,9 +10749,9 @@ var Game = class {
       f.agua ??= 1;
       const j = f.jet;
       if (j?.agua) {
-        j.t = Math.max(j.t, 0.22);
+        j.t = Math.max(j.t, 0.13);
         j.ang = ang;
-      } else f.jet = { t: 0.22, n: 0, e: 99, agua: 1, ang };
+      } else f.jet = { t: 0.13, n: 0, e: 99, agua: 1, ang };
       f.ang = ang;
       f.face = 0.4;
       f.combat = 0;
@@ -10798,7 +10798,7 @@ var Game = class {
   }
   super(f, ang, dist) {
     if (f.merg) {
-      if (f.merg.T - f.merg.t < 0.6) return false;
+      if (f.merg.T - f.merg.t < 0.8) return false;
       this.emerge(f, true);
       return true;
     }
@@ -11024,12 +11024,17 @@ var Game = class {
       f.ammo = 3;
       this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id, q: [f.i, ...l.map((g) => g.i)] });
     } else if (s.kind === "mergulho") {
-      f.merg = { t: s.T, T: s.T, pegos: [], n: 0.5, m };
+      f.merg = { t: s.T, T: s.T, pegos: [], n: 0.5, m, lt: 0.45, lx: Math.cos(ang) * (s.range || 6) / 0.45, ly: Math.sin(ang) * (s.range || 6) / 0.45 };
       f.jet = null;
       f.fan = true;
       this.ev.push({ e: "mergulho", x: f.x, y: f.y, id: f.id });
-    } else if (s.kind === "caldeirao") this.lob(f, ang, clamp(dist ?? s.range, 1, s.range), { T: 0.95, r: s.r, dmg: s.dmg * m, art: "caldeirao", sup: true, mix: { T: s.T + (f.ex & 4 ? 1.5 : 0), r: s.r, d: s.dmg * m } });
-    else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
+    } else if (s.kind === "caldeirao") {
+      const D = clamp(dist ?? s.range, 1, s.range), tx = f.x + Math.cos(ang) * D, ty = f.y + Math.sin(ang) * D, OF = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]];
+      OF.forEach(([ox, oy], i) => {
+        const x = tx + ox, y = ty + oy;
+        this.lob(f, Math.atan2(y - f.y, x - f.x), Math.max(0.5, hyp(x - f.x, y - f.y)), { T: 0.75 + i * 0.09, r: 1.2, dmg: s.dmg * m * 0.8, art: i ? "pocao" + (i - 1) % 3 : "caldeirao", el: null, sup: true, mix: { T: s.T + (f.ex & 4 ? 1.5 : 0), r: i ? 1.25 : 1.3, d: s.dmg * m, c: !i, cor: i } });
+      });
+    } else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
       const k = formPick(f, ang, dist), T = s.T;
       for (const t of this.foes(f.team)) if (hyp(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
@@ -11878,6 +11883,12 @@ var Game = class {
       return;
     }
     z.t -= dt;
+    if (z.lt > 0) {
+      const q = Math.min(dt, z.lt);
+      z.lt -= dt;
+      f.x = clamp(f.x + z.lx * q, 0.6, this.W - 0.6);
+      f.y = clamp(f.y + z.ly * q, 0.6, this.H - 0.6);
+    }
     f.inv = Math.max(f.inv, 0.15);
     f.reveal = 0;
     f.fan = true;
@@ -11901,7 +11912,7 @@ var Game = class {
       z.n += 0.5;
       for (const t of z.pegos) this.hurt(t, s.dmg * z.m, f, { sup: true, dot: true });
     }
-    if (z.t <= 0 || !f.alive) this.emerge(f, false);
+    if (z.t <= 0 || !f.alive) this.emerge(f, f.alive);
   }
   emerge(f, boom) {
     const z = f.merg;
@@ -12246,11 +12257,11 @@ var Game = class {
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "water" });
         continue;
       }
-      this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.el != null ? "pocao" + l.el : l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
+      if (!l.mix) this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: l.el != null ? "pocao" + l.el : l.art === "rocha" ? "quake" : l.art === "raio" ? "raio" : "jaca" });
       if (l.mix) {
         const q = l.mix;
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: q.r, c: "caldeirao" });
-        this.zones.push({ id: UID++, kind: "mistura", x: l.x1, y: l.y1, r: q.r, team: l.team, src: l.src, left: q.T, t: q.T, n: 0.5, dmg: q.d, ent: q.d * 1.6, slow: 0.25, sup: true, den: /* @__PURE__ */ new Set() });
+        this.zones.push({ id: UID++, kind: "mistura", x: l.x1, y: l.y1, r: q.r, team: l.team, src: l.src, left: q.T, t: q.T, n: 0.5, dmg: q.d, ent: q.d * 1.2, slow: 0.2, sup: true, den: /* @__PURE__ */ new Set(), cal: q.c ? 1 : 0, cor: q.cor || 0 });
         continue;
       }
       if (l.pedra) {
