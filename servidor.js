@@ -12742,6 +12742,7 @@ var Game = class {
       if (this.r() < 0.09) b.side *= -1;
       let best = null, bs = 1e9;
       for (const t of this.foes(f.team, !this.M.sob)) {
+        if (dm(t) !== dm(f)) continue;
         if (t.type === "f" && (f.cego > 0 || !this.visible(t, f.team))) continue;
         let d = hyp(t.x - f.x, t.y - f.y);
         if (d > (this.M.sob ? 8.5 + this.time * 0.04 : 13)) continue;
