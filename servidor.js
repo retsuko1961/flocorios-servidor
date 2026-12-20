@@ -12955,7 +12955,7 @@ var Game = class {
       const inR = d < R2 * (f.h.atk.kind === "melee" ? 1.05 : 0.96);
       const bz = this.ball && (this.ball.dono === f || !this.ball.dono && b.chase && hyp(this.ball.x - f.x, this.ball.y - f.y) < 2.5);
       if (ok && inR && !bz && b.fcd <= 0 && f.ammo >= 1) {
-        const L2 = this.lead(f, tg, 0.35 + df * 0.6), er = (1 - df) * 0.42 * (this.r() - 0.5) * 2;
+        const L2 = this.lead(f, tg, this.r() < 0.2 ? 0 : 0.25 + df * 0.5), er = ((1 - df) * 0.42 + 0.16) * (this.r() - 0.5) * 2 * (d > 3 ? 1.25 : 1);
         out.fire = { ang: L2.ang + er, dist: L2.dist * (1 + (this.r() - 0.5) * (1 - df) * 0.5) };
         const fin = tg.hp < f.h.atk.dmg * 1.6 || d < 2.2;
         b.fcd = (fin || f.h.atk.one ? 0.32 : 0.5 + this.r() * 0.8) + (1 - df) * 0.9 + (f.ammo < 2 && !fin ? 0.5 : 0);
@@ -13153,7 +13153,7 @@ function poder(G, a, f) {
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => AB[b % AB.length]).join("");
 var clean = (v, n) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n);
-var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro"];
+var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw"];
 var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 var X = (v) => Math.round(v * 100);
