@@ -11894,7 +11894,7 @@ var Game = class {
     f.fan = true;
     f.combat = 0;
     if (!z.pegos.length) {
-      for (const t of this.foes(f.team, 1)) if (!z.pegos.length && t.type === "f" && t.team !== f.team && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp(t.x - f.x, t.y - f.y) < 1 + t.r) {
+      for (const t of this.foes(f.team, 1)) if (!z.pegos.length && t.type === "f" && t.team !== f.team && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp(t.x - f.x, t.y - f.y) < 0.55 + t.r) {
         t.arr = z;
         z.t = Math.min(z.t, 3.5);
         Object.assign(t, { dash: null, jet: null, wind: null, spin: null, charm: null, boca: null, whirl: 0, q: [], kx: 0, ky: 0 });
