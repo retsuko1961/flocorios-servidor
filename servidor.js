@@ -11893,11 +11893,14 @@ var Game = class {
     f.reveal = 0;
     f.fan = true;
     f.combat = 0;
-    for (const t of this.foes(f.team, 1)) if (t.type === "f" && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp(t.x - f.x, t.y - f.y) < 1 + t.r) {
-      t.arr = z;
-      Object.assign(t, { dash: null, jet: null, wind: null, spin: null, charm: null, boca: null, whirl: 0, q: [], kx: 0, ky: 0 });
-      z.pegos.push(t);
-      this.ev.push({ e: "pega", x: t.x, y: t.y, id: t.id });
+    if (!z.pegos.length) {
+      for (const t of this.foes(f.team, 1)) if (!z.pegos.length && t.type === "f" && t.team !== f.team && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp(t.x - f.x, t.y - f.y) < 1 + t.r) {
+        t.arr = z;
+        z.t = Math.min(z.t, 3.5);
+        Object.assign(t, { dash: null, jet: null, wind: null, spin: null, charm: null, boca: null, whirl: 0, q: [], kx: 0, ky: 0 });
+        z.pegos.push(t);
+        this.ev.push({ e: "pega", x: t.x, y: t.y, id: t.id });
+      }
     }
     z.pegos = z.pegos.filter((t) => t.alive && t.arr === z);
     z.pegos.forEach((t, i) => {
@@ -11939,6 +11942,10 @@ var Game = class {
         t.kx = Math.cos(a) * 5;
         t.ky = Math.sin(a) * 5;
       }
+    }
+    if (f.alive) {
+      for (const t of this.foes(f.team, 1)) if (hyp(t.x - f.x, t.y - f.y) < 2.4 + t.r) this.hurt(t, (s.ed || 520) * z.m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      this.ev.push({ e: "boom", x: f.x, y: f.y, r: 2.4, c: "water" });
     }
     if (boom && f.alive) {
       this.zones.push({ id: UID++, kind: "redemoinho", x: f.x, y: f.y, r: s.r * big, team: f.team, src: f, left: s.wT * big, t: s.wT * big, n: 0.5, dmg: s.wd * z.m, pull: 3.4, slow: 0.35, sup: true });
@@ -12568,6 +12575,12 @@ var Game = class {
       }
     } else if (b.x < 0.35 || b.x > this.W - 0.35) {
       const t = b.x < 1 ? 1 : 0;
+      if (b.last && b.last.team !== t) {
+        b.x = b.x < 1 ? 1.3 : this.W - 1.3;
+        b.vx = -b.vx * 0.6;
+        b.px = b.x;
+        return;
+      }
       this.score[t]++;
       const g = b.last && b.last.team === t ? b.last : null;
       if (g) g.st.gol = (g.st.gol || 0) + 1;
