@@ -9868,6 +9868,17 @@ var armar = (h, a) => {
 };
 var ESK = { saci: ["Saci Noel", 60], boto: ["Boto Presenteiro", 60], curupira: ["Curupira Duende", 60], mapinguari: ["Mapinguari Rena", 60], boitata: ["Boitat\xE1 Pisca-Pisca", 60], iara: ["Iara Estrela", 60], mula: ["Mula de Tren\xF3", 60], caipora: ["Caipora Ajudante", 60], lobis: ["Lobisomem das Neves", 80], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 120] };
 var FAR = { saci: "Saci Fara\xF3", iara: "Iara do Nilo", mula: "Mula de Ouro", curupira: "Curupira R\xE1", boitata: "Boitat\xE1 Naja", mapinguari: "Mapinguari Esfinge", caipora: "Caipora Bastet", boto: "Boto do Nilo", lobis: "Lobisomem An\xFAbis", avesso: "Avesso H\xF3rus", adapta: "Colosso de Areia", eclipse: "Eclipse R\xE1" };
+var CSK = {};
+var HX = /^#[0-9a-f]{6}$/i;
+function cskOk(e) {
+  return e && typeof e === "object" && typeof e.n === "string" && e.c && ["body", "dark", "light", "accent"].every((k) => HX.test(e.c[k]));
+}
+function setCsk(m) {
+  for (const k in CSK) delete CSK[k];
+  if (m && typeof m === "object") {
+    for (const k in m) if (Object.hasOwn(HEROES, k) && Array.isArray(m[k])) CSK[k] = m[k].filter(cskOk).slice(0, 10).map((e) => ({ n: String(e.n).slice(0, 24), c: { body: e.c.body, dark: e.c.dark, light: e.c.light, accent: e.c.accent }, t: +e.t || 0 }));
+  }
+}
 var CAT = { saci: ["comum", 1], mapinguari: ["comum", 2], boto: ["raro", 2], iara: ["raro", 3], curupira: ["epico", 4], avesso: ["epico", 5], adapta: ["mitico", 3], caipora: ["epico", 4], mula: ["mitico", 3], boitata: ["mitico", 3], lobis: ["lendario", 5], eclipse: ["adm", 5] };
 var RITMO = { adapta: [1.95, 0.6], avesso: [1.7, 0.4], saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.6, 0.48], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
 var GOLPE = 0.86;
@@ -10194,6 +10205,18 @@ var Game = class {
     }
   }
   // um lutador novo; também serve para alguém entrar com a partida andando
+  // buff e nerf no meio da partida: refaz os números de quem já está jogando com esse personagem
+  rebal() {
+    for (const f of this.fs) {
+      if (f.type !== "f" || f.boss || !HEROES[f.key]) continue;
+      if (f.h.form) continue;
+      const h = armar(HEROES[f.key], f.arm), r = f.maxHp > 0 ? f.hp / f.maxHp : 1, m = f.maxHp / (f.hb || h.hp);
+      f.h = h;
+      f.maxHp = h.hp * m;
+      f.hb = h.hp;
+      if (f.alive) f.hp = Math.max(1, f.maxHp * r);
+    }
+  }
   novo(p, i) {
     const o = this.o, per = this.M.per || 3, tc = this.tc;
     const h = armar(HEROES[p.hero], p.arm), lm = 1 + 0.025 * ((p.level || 1) - 1);
@@ -10258,6 +10281,7 @@ var Game = class {
       lm,
       hpBase: h.hp * lm * HPK * (p.pat === "epico" || p.arm === "epico" ? EPI_V(p.hero) : 1),
       hp: h.hp * lm * HPK * (p.pat === "epico" || p.arm === "epico" ? EPI_V(p.hero) : 1),
+      hb: h.hp,
       maxHp: h.hp * lm * HPK * (p.pat === "epico" || p.arm === "epico" ? EPI_V(p.hero) : 1),
       ammo: 3,
       sc: 0,
@@ -13194,7 +13218,7 @@ var num = (v, a, b, d = 0) => {
 var cap = (m) => MODES[m].per ? 2 : m === "chefe" ? 3 : MODES[m].team ? 6 : 10 * (MODES[m].sob || 1);
 var okPat = (k) => typeof k === "string" && Object.hasOwn(PAT, k) ? k : null;
 var okArm = okPat;
-var okSkin = (v) => num(v, 0, 6) | 0;
+var okSkin = (v) => num(v, 0, 29) | 0;
 var okEx = (v) => num(v, 0, 7) | 0;
 var okHero = (k, d = "saci") => typeof k === "string" && Object.hasOwn(HEROES, k) && !HEROES[k].form ? k : d;
 var okName = (n) => String(n ?? "").replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 14) || "Jogador";
@@ -14137,6 +14161,7 @@ var papel = (u) => {
     u.abS = 1;
     send(u, abInfo());
     send(u, { t: "mapas", m: S.mapas || {} });
+    send(u, { t: "csk", m: S.csk || {} });
     send(u, { t: "chc", c: S.chc || CHC0 });
     const vv = (() => {
       try {
@@ -14194,6 +14219,7 @@ var tem2 = (u, h) => {
   return x === 1 || x !== -1 && (TROF[h] ? (p.tmx || 0) >= TROF[h] : (p.best || 0) >= UNLOCK[h]);
 };
 var temS = (u, h, k) => {
+  if (k >= 10) return k;
   if (!k || ehAdm(u) || !u.pos || u.pos.sk?.[h]?.[k]) return k;
   if (u.ct && (u.skT || 0) < Date.now() - 15e3) {
     u.skT = Date.now();
@@ -15216,6 +15242,30 @@ wss.on("connection", (ws, q) => {
           for (const y of users.values()) if (y.ws) send(y, x2);
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "skin") {
+          const k = String(j.k);
+          if (!Object.hasOwn(HEROES, k) || HEROES[k].form) return no("op");
+          const l = (S.csk ||= {})[k] || (S.csk[k] = []);
+          if (j.a === "salva") {
+            const e = { n: limpaPapo(j.n).replace(/\*/g, "").trim().slice(0, 24) || "Visual novo", c: j.c, t: Date.now() };
+            if (!cskOk(e)) return no("op");
+            const i = Number.isInteger(j.i) && l[j.i] ? j.i : -1;
+            if (i < 0 && l.length >= 10) return no("full");
+            e.c = { body: e.c.body, dark: e.c.dark, light: e.c.light, accent: e.c.accent };
+            if (i >= 0) l[i] = e;
+            else l.push(e);
+            anot2("criou skin", k + " " + e.n);
+          } else if (j.a === "apaga") {
+            if (!l[j.i]) return no("op");
+            anot2("apagou skin", l[j.i].n);
+            l.splice(j.i, 1);
+          } else return no("op");
+          setCsk(S.csk);
+          persist();
+          const x2 = JSON.stringify({ t: "csk", m: S.csk });
+          for (const y of users.values()) if (y.ws) send(y, x2);
+          return send(u, { t: "conta", r, ok: 1 });
+        }
         if (j.op === "mudo") {
           const fc = clean(j.fc, 6);
           if (fc.length !== 6) return no("op");
@@ -15392,6 +15442,7 @@ wss.on("connection", (ws, q) => {
           r.bl = b;
           if (r.G) try {
             bal(r);
+            r.G.rebal?.();
           } catch {
           }
         }
