@@ -9432,28 +9432,28 @@ var HEROES = {
   },
   eclipse: {
     name: "Eclipse",
-    title: "A noite inteira em um s\xF3 corpo",
+    title: "O guerreiro do sol apagado",
     role: "Dano",
     hp: 3185,
     speed: 4.1,
     reload: 1.65,
     w: 2,
     swim: true,
-    mec: ["Ca\xE7ada do c\xE9u", "Derrubar algu\xE9m transformado aumenta o tempo da forma. Quem usa tr\xEAs bichos diferentes na partida libera o Eclipse Pleno."],
+    mec: ["Ca\xE7ada do c\xE9u", "Derrubar algu\xE9m transformado aumenta o tempo da forma. Quem usa tr\xEAs formas diferentes na partida libera o Le\xE3o do Eclipse."],
     pro: "Seis corpos em um: escolhe a forma certa para cada briga.",
     con: "Nenhuma.",
     superCost: 10300,
     ideal: 4.5,
-    desc: "Ningu\xE9m sabe de onde veio. Quando aparece, a lua some e os bichos do c\xE9u descem no corpo dela.",
+    desc: "Ningu\xE9m sabe de onde veio. Um rapaz de armadura preta e ouro: quando ele aparece, o sol apaga e as formas do eclipse descem no corpo dele.",
     forms: [["Drag\xE3o Celeste", "Para cima. Voa por cima das paredes, cospe fogo e mergulha do c\xE9u."], ["Tatu de Pedra-Lua", "Para a direita. Aguenta muito, cura os aliados por perto e gira como meteoro."], ["On\xE7a Celeste", "Para a esquerda. Garras r\xE1pidas e uma ult sorteada a cada vez."], ["Guariba Rei", "Para baixo. Macaco de borduna com quatro truques \xE0 escolha: ficar gigante, se multiplicar, dar uma pancada do alto ou sumir."], ["Eclipse Pleno", "Depois de tr\xEAs bichos: cinco luas por ataque e as ults da on\xE7a, mais fortes."], ["Divindade do C\xE9u", "Quando a lua enche numa partida com a Eclipse, o sol some e aparece um bot\xE3o novo: virar um deus gigante, uma vez. Com Lobisomem na partida \xE9 o Eclipse Total; sem ele, o Eclipse Solar, um pouco mais fraco."]],
     atk: { name: "Luas do eclipse", kind: "spread", n: 3, arc: 0.5, speed: 13, range: 6.66, dmg: 419, r: 0.42, pierce: true, boomer: true, burn: 180, ven: 220, art: "lua", txt: "Tr\xEAs luas que se espalham e voltam para ela. Cada uma bate, queima e envenena, na ida e na volta." },
     sup: { name: "C\xE9u em f\xFAria", kind: "form", T: 15, range: 5, r: 3.2, dmg: 450, heal: 0.35, txt: "Explode em luas que v\xE3o e voltam, e ela vira um bicho do c\xE9u. Mire para escolher qual; s\xF3 tocar pega um que ainda n\xE3o usou. Transformada, o especial vira outro." },
-    pal: { body: "#2c2056", dark: "#130d2b", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
+    pal: { body: "#1e1a26", dark: "#0e0b14", light: "#efc6a2", accent: "#ffc62e", eye: "#ffd23a" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   },
   onca: {
-    name: "On\xE7a Celeste",
-    title: "A que devora a lua",
+    name: "Cavaleiro do Eclipse",
+    title: "A espada do sol apagado",
     role: "Forma",
     form: "eclipse",
     hp: 4400,
@@ -9469,11 +9469,11 @@ var HEROES = {
     desc: "",
     atk: { name: "Garras da lua", kind: "melee", range: 2.5, arc: 1.7, dmg: 900, wind: 0.12, art: "claw", txt: "" },
     sup: { name: "Ult da on\xE7a", kind: "caos", range: 7, r: 3, dmg: 900, txt: "" },
-    pal: { body: "#2c2056", dark: "#130d2b", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
+    pal: { body: "#1e1a26", dark: "#0e0b14", light: "#f6edff", accent: "#ffc62e", eye: "#ffd23a" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   },
   dragao: {
-    name: "Drag\xE3o Celeste",
+    name: "Drag\xE3o do Eclipse",
     title: "O que puxa a noite",
     role: "Forma",
     form: "eclipse",
@@ -9491,12 +9491,12 @@ var HEROES = {
     desc: "",
     atk: { name: "Cuspe de estrela", kind: "seq", n: 3, gap: 0.09, speed: 15, range: 6.84, dmg: 330, r: 0.38, burn: 200, art: "flame", txt: "" },
     sup: { name: "Mergulho do c\xE9u", kind: "leap", range: 7.5, T: 0.62, r: 2.9, dmg: 1250, stun: 0.8, moons: 8, txt: "" },
-    pal: { body: "#3d2fa8", dark: "#1a1354", light: "#f6edff", accent: "#ffc62e", eye: "#5ff0ff" },
+    pal: { body: "#1a171f", dark: "#0b090e", light: "#3a3340", accent: "#ffc62e", eye: "#ffd23a" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   },
   tatu: {
-    name: "Tatu de Pedra-Lua",
-    title: "O que carrega a lua",
+    name: "Gigante de Pedra",
+    title: "O que carrega o eclipse",
     role: "Forma",
     form: "eclipse",
     hp: 4400,
@@ -9514,12 +9514,12 @@ var HEROES = {
     desc: "",
     atk: { name: "Rabada de pedra", kind: "melee", range: 2.8, arc: 2.4, dmg: 1e3, wind: 0.2, art: "claw", txt: "" },
     sup: { name: "Meteoro", kind: "whirl", T: 2.8, dmg: 430, r: 2.2, steal: 0, range: 0, txt: "" },
-    pal: { body: "#8d88c4", dark: "#3a3470", light: "#f6edff", accent: "#ffc62e", eye: "#ff3d9a" },
+    pal: { body: "#2a2630", dark: "#16131a", light: "#f6edff", accent: "#ffc62e", eye: "#ffd23a" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   },
   macaco: {
-    name: "Guariba Rei",
-    title: "O que ri da lua",
+    name: "Macaco Guerreiro",
+    title: "O que ri do sol",
     role: "Forma",
     form: "eclipse",
     hp: 4400,
@@ -9535,7 +9535,7 @@ var HEROES = {
     desc: "",
     atk: { name: "Borduna", kind: "melee", range: 2.9, arc: 1.5, dmg: 930, wind: 0.13, art: "claw", txt: "" },
     sup: { name: "Truques", kind: "truque", range: 5, r: 3, dmg: 1200, txt: "" },
-    pal: { body: "#8f4a1c", dark: "#3a1d12", light: "#f2c48a", accent: "#ffc62e", eye: "#ff3d9a" },
+    pal: { body: "#1c1a1f", dark: "#0c0a0e", light: "#8a6a50", accent: "#ffc62e", eye: "#ff9a1f" },
     alt: { body: "#f1ecff", dark: "#8a7fc0", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   },
   deus: {
@@ -9563,8 +9563,8 @@ var HEROES = {
     alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   },
   total: {
-    name: "Eclipse Pleno",
-    title: "O c\xE9u inteiro",
+    name: "Le\xE3o do Eclipse",
+    title: "A juba de fogo",
     role: "Forma",
     form: "eclipse",
     hp: 4400,
@@ -9580,7 +9580,7 @@ var HEROES = {
     desc: "",
     atk: { name: "Cinco luas", kind: "spread", n: 5, arc: 0.85, speed: 14, range: 7.2, dmg: 300, r: 0.45, pierce: true, boomer: true, burn: 200, ven: 240, art: "lua", txt: "" },
     sup: { name: "Ult do c\xE9u", kind: "caos", range: 7, r: 3, dmg: 1150, txt: "" },
-    pal: { body: "#1c1140", dark: "#0b0720", light: "#fff3c8", accent: "#ff8a1f", eye: "#ff3d9a" },
+    pal: { body: "#17141c", dark: "#0b0910", light: "#fff3c8", accent: "#ffc62e", eye: "#ffd23a" },
     alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   }
 };
@@ -12347,7 +12347,7 @@ var Game = class {
         z.y = z.src.y;
       }
       if (z.pull) {
-        for (const t of this.foes(z.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0) {
+        for (const t of this.foes(z.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0 && dm(t) === dm(z.src)) {
           const dx = z.x - t.x, dy = z.y - t.y, d = hyp(dx, dy);
           if (d < z.r + 0.3 && d > 0.2) {
             t.x += dx / d * z.pull * dt;
@@ -12359,7 +12359,7 @@ var Game = class {
         }
       }
       if (z.slow && !z.pull || z.conf) {
-        for (const t of this.foes(z.team, 1)) if (t.type === "f" && t.inv <= 0 && hyp(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
+        for (const t of this.foes(z.team, 1)) if (t.type === "f" && t.inv <= 0 && dm(t) === dm(z.src) && hyp(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
           if (z.slow) {
             t.slow = z.slow;
             t.slowT = 0.25;
