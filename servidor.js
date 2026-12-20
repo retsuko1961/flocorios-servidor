@@ -9171,7 +9171,7 @@ var HEROES = {
     name: "Avesso",
     title: "O do outro lado",
     role: "Assassino",
-    hp: 3150,
+    hp: 2960,
     speed: 4.05,
     reload: 1.58,
     w: 1,
@@ -9191,7 +9191,7 @@ var HEROES = {
     name: "Saci",
     title: "P\xE9-de-vento",
     role: "Assassino",
-    hp: 3050,
+    hp: 2815,
     speed: 4.4,
     reload: 1.2,
     w: 1,
@@ -9250,7 +9250,7 @@ var HEROES = {
     name: "Curupira",
     title: "P\xE9 virado",
     role: "Atirador",
-    hp: 2500,
+    hp: 2295,
     speed: 3.95,
     reload: 1.8,
     w: 1,
@@ -9329,7 +9329,7 @@ var HEROES = {
     name: "Caipora",
     title: "A Comadre Florzinha",
     role: "Controle",
-    hp: 3050,
+    hp: 2890,
     speed: 4,
     reload: 1.05,
     w: 1,
@@ -9892,7 +9892,7 @@ HEROES.cuca = {
   name: "Cuca",
   title: "Bruxa do p\xE2ntano",
   role: "Dano em \xE1rea",
-  hp: 2500,
+  hp: 2300,
   speed: 3.85,
   reload: 1.3,
   w: 1,
@@ -11251,7 +11251,7 @@ var Game = class {
     }
   }
   dodge(f, ang) {
-    return false;
+    if (f.merg || f.arr) return false;
     if (f.dodge > 0 || f.stun > 0 || f.preso > 0 || f.eng || f.charm || f.air || f.dash || f.leap || f.whirl > 0 || !f.alive) return false;
     f.dodge = DCD[f.h.w];
     f.dodgeT = 0.2;
