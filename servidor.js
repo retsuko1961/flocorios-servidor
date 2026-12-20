@@ -9353,13 +9353,13 @@ var HEROES = {
     reload: 1.5,
     w: 2,
     swim: true,
-    mec: ["Tanque de \xE1gua", "Segure para jogar \xE1gua sem parar. A \xE1gua acaba em 2,5 segundos e enche de novo em 5, ou na metade do tempo em cima da \xE1gua."],
+    mec: ["Tanque de \xE1gua", "Segure para jogar \xE1gua sem parar. A \xE1gua acaba em 2,5 segundos e enche de novo em 5. Em cima da \xE1gua, enche em pouco mais de 1 segundo."],
     pro: "Controla a \xE1rea: deixa lento, arrasta e puxa todo mundo para o meio.",
     con: "Dano baixo. Sozinho, n\xE3o derruba ningu\xE9m r\xE1pido.",
     superCost: 9800,
     ideal: 4,
     desc: "O gal\xE3 do rio. Some na \xE1gua, aparece onde ningu\xE9m espera e leva os rivais com a correnteza.",
-    atk: { name: "Rajada de \xE1gua", kind: "agua", range: 5, arc: 0.5, dmg: 115, txt: "Segure para jogar um jato de \xE1gua cont\xEDnuo. Cada gota empurra um pouco e deixa o rival mais lento. Tem uma barra de \xE1gua: solte para ela encher de novo." },
+    atk: { name: "Rajada de \xE1gua", kind: "agua", range: 5, arc: 0.5, dmg: 200, txt: "Segure para jogar um jato de \xE1gua cont\xEDnuo. Cada gota empurra um pouco e deixa o rival mais lento. Tem uma barra de \xE1gua: solte para ela encher de novo." },
     sup: { name: "Mergulho do Boto", kind: "mergulho", T: 10, dmg: 80, r: 3.2, wT: 3, wd: 150, txt: "Mergulha no ch\xE3o por at\xE9 10 segundos: ningu\xE9m acerta ele, e ele passa por parede e \xE1gua. Quem estiver em cima \xE9 arrastado junto, levando um pouco de dano. Aperte de novo para subir num redemoinho que puxa todo mundo para o meio. Se n\xE3o apertar, ele s\xF3 sobe e solta os pegos." },
     pal: { body: "#f58fb2", dark: "#c22a5e", light: "#ffdfe9", accent: "#fff8ea", eye: "#5a2440" },
     alt: { body: "#c98a5f", dark: "#e0b23a", light: "#f79abb", accent: "#2c3658", eye: "#3a2418" }
@@ -9594,7 +9594,7 @@ var SOT = 4;
 var S3C = 40;
 var S3U = 3;
 var TQD = { adapta: [3, 0], avesso: [3, 0], saci: [8, 0], iara: [5, 1], mula: [3.2, 0], curupira: [14, 0], boitata: [6, 0], mapinguari: [3, 0], caipora: [5, 0], boto: [5, 1], lobis: [5, 0], eclipse: [7, 0] };
-var VEM = { adapta: ["Barro Cozido", "Com as tr\xEAs placas, o soco d\xF3i 15% mais.", "Volta ao Barro", "Derrete na lama e recupera vida. Este j\xE1 vem com ele.", "Olaria", "A Adapta\xE7\xE3o Total dura mais e enche a Devolu\xE7\xE3o."], avesso: ["Passo de Vidro", "Ao sair do espelho, corre mais por 3 segundos.", "Dimens\xE3o Espelhada", "Entra no espelho e some para todo mundo. Este j\xE1 vem com ele.", "Mundo Maior", "O Mundo do Avesso dura mais."], saci: ["P\xE9 de Vento", "Ao come\xE7ar o Redemoinho, solta uma rajada que machuca e empurra quem est\xE1 perto.", "Gorro Trocado", "Troca de lugar com o rival mais perto.", "Ventania", "O redemoinho puxa de mais longe."], iara: ["\xC1gua Boa", "Dentro da \xE1gua, ela recupera vida sozinha.", "Po\xE7a Funda", "Cria uma po\xE7a que segura os rivais e cura os amigos.", "Mar\xE9 Cheia", "O verso fica enorme e atravessa todo mundo."], mula: ["Ferradura", "A disparada quebra pedras e mato.", "Coice", "Chuta longe quem est\xE1 em volta.", "Fogo Alto", "O rastro de fogo fica maior e d\xF3i mais."], curupira: ["Dono da Mata", "Escondido no capim, recarrega bem mais r\xE1pido.", "Assobio", "Mostra onde est\xE3o todos os rivais por 5 segundos.", "Mata Fechada", "Um c\xEDrculo de pegadas aparece em volta dele."], boitata: ["Couro de Brasa", "Quem bate de perto se queima.", "Olho de Fogo", "Deixa os rivais de perto sem enxergar por um instante.", "Serpente Grande", "A cobra de fogo fica bem maior."], mapinguari: ["P\xE9 no Ch\xE3o", "Golpe nenhum empurra ele.", "Fedor", "Solta uma nuvem que machuca e deixa lento quem chega perto.", "Fome de Le\xE3o", "Cura 25% da vida quando engole algu\xE9m."], caipora: ["Porco Bravo", "Corre mais quando est\xE1 com pouca vida.", "Fumo de Corda", "Cura 20% da vida dela e dos amigos por perto.", "Dona da Ca\xE7a", "O casulo prende dois rivais."], boto: ["\xC1gua Fresca", "A \xE1gua enche 30% mais r\xE1pido.", "Salto do Rio", "Salta e cai mais \xE0 frente, onde voc\xEA mirar.", "Redemoinho Grande", "O redemoinho do fim do mergulho fica maior e dura mais."], lobis: ["Faro", "Enxerga de longe quem est\xE1 com pouca vida.", "Rosnado", "Deixa os rivais de perto bem mais lentos.", "Sangue de Lobo", "Fica lobo por mais tempo e cura 20% ao virar."], eclipse: ["Meia Luz", "Trocar de forma cura um pouco.", "Sombra", "Fica invis\xEDvel por 3 segundos.", "Noite Sem Fim", "A forma dura mais e solta luas em volta."] };
+var VEM = { adapta: ["Barro Cozido", "Com as tr\xEAs placas, o soco d\xF3i 15% mais.", "Volta ao Barro", "Derrete na lama e recupera vida. Este j\xE1 vem com ele.", "Olaria", "A Adapta\xE7\xE3o Total dura mais e enche a Devolu\xE7\xE3o."], avesso: ["Passo de Vidro", "Ao sair do espelho, corre mais por 3 segundos.", "Dimens\xE3o Espelhada", "Entra no espelho e some para todo mundo. Este j\xE1 vem com ele.", "Mundo Maior", "O Mundo do Avesso dura mais."], saci: ["P\xE9 de Vento", "Ao come\xE7ar o Redemoinho, solta uma rajada que machuca e empurra quem est\xE1 perto.", "Gorro Trocado", "Troca de lugar com o rival mais perto.", "Ventania", "O redemoinho puxa de mais longe."], iara: ["\xC1gua Boa", "Dentro da \xE1gua, ela recupera vida sozinha.", "Po\xE7a Funda", "Cria uma po\xE7a que segura os rivais e cura os amigos.", "Mar\xE9 Cheia", "O verso fica enorme e atravessa todo mundo."], mula: ["Ferradura", "A disparada quebra pedras e mato.", "Coice", "Chuta longe quem est\xE1 em volta.", "Fogo Alto", "O rastro de fogo fica maior e d\xF3i mais."], curupira: ["Dono da Mata", "Escondido no capim, recarrega bem mais r\xE1pido.", "Assobio", "Mostra onde est\xE3o todos os rivais por 5 segundos.", "Mata Fechada", "Um c\xEDrculo de pegadas aparece em volta dele."], boitata: ["Couro de Brasa", "Quem bate de perto se queima.", "Olho de Fogo", "Deixa os rivais de perto sem enxergar por um instante.", "Serpente Grande", "A cobra de fogo fica bem maior."], mapinguari: ["P\xE9 no Ch\xE3o", "Golpe nenhum empurra ele.", "Fedor", "Solta uma nuvem que machuca e deixa lento quem chega perto.", "Fome de Le\xE3o", "Cura 25% da vida quando engole algu\xE9m."], caipora: ["Porco Bravo", "Corre mais quando est\xE1 com pouca vida.", "Fumo de Corda", "Cura 20% da vida dela e dos amigos por perto.", "Dona da Ca\xE7a", "O casulo prende dois rivais."], boto: ["\xC1gua Fresca", "A \xE1gua enche 30% mais r\xE1pido.", "Salto do Rio", "Pula at\xE9 onde voc\xEA mirar. Ao cair, molha quem estiver perto (dano e tontura r\xE1pida) e enche toda a barra de \xE1gua.", "Redemoinho Grande", "O redemoinho do fim do mergulho fica maior e dura mais."], lobis: ["Faro", "Enxerga de longe quem est\xE1 com pouca vida.", "Rosnado", "Deixa os rivais de perto bem mais lentos.", "Sangue de Lobo", "Fica lobo por mais tempo e cura 20% ao virar."], eclipse: ["Meia Luz", "Trocar de forma cura um pouco.", "Sombra", "Fica invis\xEDvel por 3 segundos.", "Noite Sem Fim", "A forma dura mais e solta luas em volta."] };
 var PATC = 250;
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
@@ -10744,13 +10744,14 @@ var Game = class {
   }
   attack(f, ang, dist) {
     if (f.h.atk.kind === "agua") {
+      if (this.ball?.dono === f && !(f.shootT > 0)) return this.chuta(f, ang, CHUTE);
       if (f.merg || (f.agua ?? 1) < 0.06 || f.stun > 0 || f.leap || f.dash || f.charm || f.air || f.eng || f.arr || f.mundo?.so) return false;
       f.agua ??= 1;
       const j = f.jet;
       if (j?.agua) {
-        j.t = Math.max(j.t, 0.4);
+        j.t = Math.max(j.t, 0.22);
         j.ang = ang;
-      } else f.jet = { t: 0.4, n: 0, e: 99, agua: 1, ang };
+      } else f.jet = { t: 0.22, n: 0, e: 99, agua: 1, ang };
       f.ang = ang;
       f.face = 0.4;
       f.combat = 0;
@@ -11167,6 +11168,7 @@ var Game = class {
       if (g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < 5) this.heal(g, g.maxHp * 0.2, f);
     }
     else if (k === "boto") {
+      f.agua = 1;
       const [x, y] = this.free(clamp(f.x + Math.cos(ang) * D, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * D, 0.6, this.H - 0.6));
       f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: 0.5, s: { r: 1.7, dmg: 320, stun: 0.2, nb: 1 } };
     } else if (k === "lobis") {
@@ -11976,7 +11978,7 @@ var Game = class {
       if (f.jet?.agua) {
         f.agua = Math.max(0, f.agua - dt / 2.5);
         if (f.agua <= 0) f.jet = null;
-      } else f.agua = Math.min(1, f.agua + dt / (this.tile(f.x, f.y) === 3 ? 2.5 : 5) * (ex(f, 1, "boto") ? 1.3 : 1));
+      } else f.agua = Math.min(1, f.agua + dt / (this.tile(f.x, f.y) === 3 ? 1.2 : 5) * (ex(f, 1, "boto") ? 1.3 : 1));
       f.ammo = f.agua * 3;
     }
     if (f.rast > 0) {
@@ -12108,7 +12110,7 @@ var Game = class {
         }
       }
     }
-    if (a != null) f.ang += clamp(adiff(a, f.ang), -3.6 * dt, 3.6 * dt);
+    if (a != null) f.ang = j.agua ? a : f.ang + clamp(adiff(a, f.ang), -3.6 * dt, 3.6 * dt);
     j.n -= dt;
     j.e -= dt;
     if (j.n <= 0) {
