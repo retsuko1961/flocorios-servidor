@@ -11024,6 +11024,7 @@ var Game = class {
       f.ammo = 3;
       this.ev.push({ e: "mundo", x: f.x, y: f.y, r: z.r, id: f.id, q: [f.i, ...l.map((g) => g.i)] });
     } else if (s.kind === "mergulho") {
+      if (this.ball?.dono === f) this.ball.dono = null;
       f.merg = { t: s.T, T: s.T, pegos: [], n: 0.5, m, lt: 0.45, lx: Math.cos(ang) * (s.range || 6) / 0.45, ly: Math.sin(ang) * (s.range || 6) / 0.45 };
       f.jet = null;
       f.fan = true;
@@ -11897,6 +11898,7 @@ var Game = class {
       for (const t of this.foes(f.team, 1)) if (!z.pegos.length && t.type === "f" && t.team !== f.team && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp(t.x - f.x, t.y - f.y) < 0.55 + t.r) {
         t.arr = z;
         z.t = Math.min(z.t, 3.5);
+        if (this.ball?.dono === t) this.ball.dono = null;
         Object.assign(t, { dash: null, jet: null, wind: null, spin: null, charm: null, boca: null, whirl: 0, q: [], kx: 0, ky: 0 });
         z.pegos.push(t);
         this.ev.push({ e: "pega", x: t.x, y: t.y, id: t.id });
@@ -12509,7 +12511,7 @@ var Game = class {
     }
     if (!o) {
       let bd = 99;
-      for (const f of this.fs) if (f.alive && !f.dim && !f.mundo && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
+      for (const f of this.fs) if (f.alive && !f.dim && !f.mundo && !f.merg && !f.arr && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
         const d = hyp(b.x - f.x, b.y - f.y);
         if (d < f.r + b.r + 0.18 && d < bd) {
           bd = d;
