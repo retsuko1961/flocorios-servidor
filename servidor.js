@@ -13561,6 +13561,11 @@ function confere(v, d, tt = 0) {
     d.best = nn(v.best) + Math.floor(20 + 12 * j);
     d.pen = Math.min(d.pen, d.best);
   }
+  {
+    const tj = Math.max(0, Math.min(9e12, Math.floor(+d.tj) || 0)), tv = Math.max(0, Math.floor(+v.tj) || 0);
+    d.tj = novo ? Math.min(tj, 36e5) : Math.min(tj, tv + seg * 1e3 + 12e4);
+    if (d.tj < tv) d.tj = tv;
+  }
   const mt = Math.max(nn(v.tmx), nn(tt)) + (novo ? 14 * j : 30);
   if (d.tmx > mt) {
     sus.push("trof\xE9us");
@@ -13599,7 +13604,7 @@ async function contas(arq) {
     geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]), pk: (k, v) => P.query("insert into flocorios_geral(chave,v) values($1,$2) on conflict(chave) do update set v=$2", [k, JSON.stringify(v)]), lk: async (k) => (await P.query("select v from flocorios_geral where chave=$1", [k])).rows[0]?.v ?? null, dk: (k) => P.query("delete from flocorios_geral where chave=$1", [k]) };
     get = async (n) => (await P.query("select c from flocorios_contas where nome=$1", [n])).rows[0]?.c || null;
     put = async (n, c, novo) => (await P.query(novo ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1", [n, JSON.stringify(c)])).rowCount > 0;
-    top = async () => (await P.query("select nome,c->'tr' tr,(c->>'tt')::int tt from flocorios_contas where coalesce((c->>'tt')::int,0)>0 order by 3 desc limit 200")).rows;
+    top = async () => (await P.query("select nome,c->'tr' tr,(c->>'tt')::int tt,c->'d'->>'tj' tj,c->'d'->>'nick' nk from flocorios_contas where coalesce((c->>'tt')::int,0)>0 order by 3 desc limit 200")).rows;
     busca = async (q, p) => {
       const L2 = "%" + q.replace(/[%_\\]/g, "") + "%", r = await P.query("select nome,c from flocorios_contas where nome like $1 order by em desc limit 30 offset $2", [L2, p * 30]), t = await P.query("select count(*)::int n from flocorios_contas where nome like $1", [L2]);
       return { l: r.rows, t: t.rows[0].n };
@@ -13628,7 +13633,7 @@ async function contas(arq) {
       t ??= setTimeout(grava2, 400);
       return true;
     };
-    top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt }));
+    top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt, tj: c.d?.tj, nk: c.d?.nick }));
     busca = async (q, p) => {
       const l = Object.entries(A).filter(([n]) => n.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
       return { l: l.slice(p * 30, p * 30 + 30).map(([nome, c]) => ({ nome, c })), t: l.length };
@@ -13656,7 +13661,7 @@ async function contas(arq) {
         const b = Object.entries(x.tr || {}).sort((a, b2) => b2[1] - a[1])[0] || ["saci", 0];
         const tr = {};
         for (const k in x.tr || {}) if (+x.tr[k] > 0) tr[k] = +x.tr[k] | 0;
-        return [x.nome, x.tt, b[0], b[1], tr];
+        return [x.nome, x.tt, b[0], b[1], tr, Math.max(0, +x.tj || 0), typeof x.nk === "string" ? x.nk.slice(0, 14) : ""];
       });
       rkT = Date.now();
     }
