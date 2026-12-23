@@ -14571,6 +14571,7 @@ function visto(u, jogou) {
 function begin(r) {
   r.rec = [];
   r.recN = 0;
+  r.evN = 0;
   if (r.asst) {
     const a = r.mem.find((x) => x.id === r.asst);
     if (a && r.mem.length > 1) {
@@ -15084,7 +15085,9 @@ setInterval(() => {
           r.lms = ms;
           r.lmT = t;
         }
-        tell(r, { g: pack(G, manda ? r.meta : void 0, r.log, 9e3), own: r.own });
+        const lg = todos ? r.log.filter((x) => x.j.n > (r.evN || 0)) : r.log;
+        if (r.log.length) r.evN = r.log[r.log.length - 1].j.n;
+        tell(r, { g: pack(G, manda ? r.meta : void 0, lg, 9e3), own: r.own });
       }
     }
     if (G.over && r.rkp?.size) for (const u of [...r.mem]) ponto(r, u);
