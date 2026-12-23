@@ -10009,7 +10009,7 @@ UNLOCK.domador = 1e9;
 CAT.domador = ["epico", 5];
 SKB.domador = 1;
 TQD.domador = [6.5, 0];
-VEM.domador = ["Faro de Alma", "Puxa para ele as almas do ch\xE3o que estiverem a at\xE9 3 quadrados.", "Grilh\xE3o", "Prende no lugar o rival mais perto por pouco mais de 1 segundo e mostra onde ele est\xE1 por 4 segundos.", "Contrato Selado", "O Pacto das Correntes pega rivais de mais longe, e o totem nasce com 15.000 de vida."];
+VEM.domador = ["Faro de Alma", "Puxa para ele as almas do ch\xE3o que estiverem a at\xE9 3 quadrados.", "Grilh\xE3o", "Prende no lugar o rival mais perto por pouco mais de 1 segundo e mostra onde ele est\xE1 por 4 segundos.", "Contrato Selado", "O Pacto das Correntes pega rivais de mais longe, e o totem nasce com 15.000 de vida. Se ele derrubar algu\xE9m com a F\xFAria ligada, a transforma\xE7\xE3o fica permanente at\xE9 ele cair."];
 EPI.domador = ["Rubi Rachado", { v: 1.05, u: 1.05 }];
 EVP.domador = ["Colheita de Almas", "Cai uma alma do lado de cada rival do Domador, e ele corre mais por 5 segundos."];
 LUA.domador = { d: 1.1, s: 1.05 };
@@ -10336,7 +10336,7 @@ var dim = (o) => {
 };
 var ev2 = (G, e) => G.ev.push(e);
 var ehDom = (f) => !!f && f.type === "f" && DOMK.has(f.key);
-var novo = () => ({ al: 0, fk: "domador", ft: 0, jan: 0, sc0: 0, dg0: 0, u: null, n: 0, cd: 0, fila: [], gr: null, medo: /* @__PURE__ */ new Set(), ds: null, cj: { st: 0, x: 0, y: 0, hit: null, tot: null } });
+var novo = () => ({ al: 0, fk: "domador", ft: 0, pm: "", jan: 0, sc0: 0, dg0: 0, u: null, n: 0, cd: 0, fila: [], gr: null, medo: /* @__PURE__ */ new Set(), ds: null, cj: { st: 0, x: 0, y: 0, hit: null, tot: null } });
 var D = (f) => f.dd || (f.dd = novo());
 var rivais = (G, f, x, y, r) => G.fs.filter((t) => t.alive && t.team !== f.team && hyp2(t.x - x, t.y - y) < r + t.r && dim(t) === dim(f));
 var livre = (t) => !(t.inv > 0) && !(t.dodgeT > 0) && !t.leap && !t.eng && !t.arr && !t.cas && !t.merg && !t.air;
@@ -10492,13 +10492,13 @@ function domPode(G, f) {
     return false;
   };
   if (d.al < 1) return no(0);
-  return presas(G, f, raio(f, f.ex & 4 && f.fu >= 1 && f.key === "domador")).length ? true : no(1);
+  return presas(G, f, raio(f, f.ex & 4 && f.fu >= 1)).length ? true : no(1);
 }
 function domUlt(G, f, fz) {
   const d = D(f), r = raio(f, fz), l = presas(G, f, r), ap = f.key === "domador" || f.key === "domvazio";
   const tot = { id: G.nid(), type: "t", dom: 1, team: f.team, owner: f, x: f.x, y: f.y, r: 0.5, hp: fz ? DOM.TOTF : DOM.TOT, maxHp: fz ? DOM.TOTF : DOM.TOT, alive: true, ang: 0, cd: 0 };
   G.totems.push(tot);
-  const u = d.u = { f, tot, l, t: DOM.T, n: 0.5, mortos: 0, ap, parte: ap && l.length ? Math.max(0, f.hp - 1) / l.length : 0 };
+  const u = d.u = { f, tot, l, t: DOM.T, n: 0.5, mortos: 0, ap, fz: fz ? 1 : 0, parte: ap && l.length ? Math.max(0, f.hp - 1) / l.length : 0 };
   if (ap) f.hp = 1;
   d.jan = 0;
   Object.assign(d.cj, { st: 1, x: f.x, y: f.y, tot });
@@ -10567,12 +10567,21 @@ function acaba(G, u, m) {
     ev2(G, { e: "heal", x: f.x, y: f.y, d: Math.round(f.maxHp * DOM.GANHA), id: f.id });
   }
   voa(G, f, m === 0 ? u.l : []);
-  if (f.key === "domrei") return;
-  if (!u.mortos) forma(G, f, "domvazio", DOM.VAZIA);
-  else if (d.al >= DOM.MAX) {
+  const sela = u.fz && u.mortos > 0;
+  if (f.key === "domrei") {
+    if (sela) fixa(G, f);
+    return;
+  }
+  if (!u.mortos) {
+    if (!d.pm) forma(G, f, "domvazio", DOM.VAZIA);
+  } else if (d.al >= DOM.MAX) {
     d.al -= DOM.MAX;
     forma(G, f, "domrei", DOM.REI);
-  } else forma(G, f, "domcheio", DOM.CHEIA);
+    if (sela) fixa(G, f);
+  } else {
+    forma(G, f, "domcheio", DOM.CHEIA);
+    if (sela || d.pm) fixa(G, f, !sela);
+  }
 }
 function voa(G, f, fora = []) {
   const c = D(f).cj;
@@ -10583,6 +10592,12 @@ function voa(G, f, fora = []) {
   c.st = 3;
   c.hit = new Set(fora.map((t) => t.id));
   ev2(G, { e: "dmvolta", id: f.id, x: c.x, y: c.y });
+}
+function fixa(G, f, quieto) {
+  const d = D(f);
+  d.pm = f.key;
+  d.ft = 0;
+  if (!quieto) ev2(G, { e: "dmforma", id: f.id, k: FORMA.indexOf(f.key), x: f.x, y: f.y, pm: 1 });
 }
 var vida = (f, k) => f.hpBase * (1 + 0.1 * (f.power || 0)) * HEROES[k].hp / HEROES.domador.hp;
 function forma(G, f, k, T = 0) {
@@ -10651,13 +10666,18 @@ function domKill(G, t, by) {
     if (d.u) acaba(G, d.u, 2);
     d.jan = 0;
     d.ft = 0;
+    d.pm = "";
     d.cd = 0;
     d.fila = [];
     d.gr = null;
     d.ds = null;
     if (d.cj.st === 3) d.cj.st = 4;
   }
-  if (by && by !== t && by.team !== t.team && ehDom(by)) ganha(G, by, DOM.MATA);
+  if (by && by !== t && by.team !== t.team && ehDom(by)) {
+    ganha(G, by, DOM.MATA);
+    const b = by.dd;
+    if (by.alive && by.fur > 0 && !b.u && (by.key === "domcheio" || by.key === "domrei") && b.pm !== by.key) fixa(G, by);
+  }
   if (G.fs.some(ehDom)) cai(G, t.x, t.y);
 }
 function domTruque(G, f) {
@@ -10741,6 +10761,7 @@ function passo(G, f, dt) {
     d.fk = f.key;
     d.ft = 0;
     d.jan = 0;
+    d.pm = "";
     f.maxHp = vida(f, f.key);
     f.hp = Math.min(f.hp, f.maxHp);
     if (!f.alive) f.hp = 0;
@@ -10821,7 +10842,11 @@ function passo(G, f, dt) {
   }
   if (d.ft > 0 && !u && !f.dmCabo) {
     d.ft -= dt;
-    if (d.ft <= 0) forma(G, f, "domador");
+    if (d.ft <= 0) {
+      const p = d.pm;
+      forma(G, f, p || "domador");
+      if (p) fixa(G, f, 1);
+    }
   }
   if (!f.human && !f.dummy) robo(G, f, dt);
 }
@@ -11859,7 +11884,7 @@ var Game = class {
       return this.chuta(f, ang, CHUTE * 1.5);
     }
     if (f.h.sup.kind === "pacto" && !domPode(this, f)) return false;
-    const s = f.h.sup, m = this.mul(f), fz = f.ex & 4 && f.fu >= 1 && !["raiva", "uivo", "caos", "truque", "leap"].includes(s.kind) && !(f.key !== (f.h.form || f.key));
+    const s = f.h.sup, m = this.mul(f), fz = f.ex & 4 && f.fu >= 1 && !["raiva", "uivo", "caos", "truque", "leap"].includes(s.kind) && (s.kind === "pacto" || !(f.key !== (f.h.form || f.key)));
     if (fz) {
       f.fu = 0;
       f.fur = 7;
