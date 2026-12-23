@@ -8170,7 +8170,7 @@ var require_pg_pool = __commonJS({
     function throwOnDoubleRelease() {
       throw new Error("Release called on client which has already been released to the pool.");
     }
-    function promisify(Promise2, callback) {
+    function promisify2(Promise2, callback) {
       if (callback) {
         return { callback, result: void 0 };
       }
@@ -8308,7 +8308,7 @@ var require_pg_pool = __commonJS({
           const err = new Error("Cannot use a pool after calling end on the pool");
           return cb ? cb(err) : this.Promise.reject(err);
         }
-        const response = promisify(this.Promise, cb);
+        const response = promisify2(this.Promise, cb);
         const result = response.result;
         if (this._isFull() || this._idle.length) {
           if (this._idle.length) {
@@ -8493,7 +8493,7 @@ var require_pg_pool = __commonJS({
       }
       query(text, values, cb) {
         if (typeof text === "function") {
-          const response2 = promisify(this.Promise, text);
+          const response2 = promisify2(this.Promise, text);
           setImmediate(function() {
             return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
           });
@@ -8503,7 +8503,7 @@ var require_pg_pool = __commonJS({
           cb = values;
           values = void 0;
         }
-        const response = promisify(this.Promise, cb);
+        const response = promisify2(this.Promise, cb);
         cb = response.callback;
         this.connect((err, client) => {
           if (err) {
@@ -8548,7 +8548,7 @@ var require_pg_pool = __commonJS({
           return cb ? cb(err) : this.Promise.reject(err);
         }
         this.ending = true;
-        const promised = promisify(this.Promise, cb);
+        const promised = promisify2(this.Promise, cb);
         this._endCallback = promised.callback;
         this._pulseQueue();
         return promised.result;
@@ -9151,6 +9151,7 @@ function limpaPapo(t) {
 // src/server.js
 var import_http = __toESM(require("http"), 1);
 var import_zlib = require("zlib");
+var import_util = require("util");
 var import_fs2 = __toESM(require("fs"), 1);
 var import_path = __toESM(require("path"), 1);
 var import_crypto2 = require("crypto");
@@ -9940,7 +9941,7 @@ var ordG = () => ORDER.filter((k) => LAN[k] !== "a");
 // src/sim.js
 var TAU = Math.PI * 2;
 var clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-var hyp = Math.hypot;
+var hyp = (x, y) => Math.sqrt(x * x + y * y);
 var adiff = (a, b) => {
   let d = (a - b) % TAU;
   if (d > Math.PI) d -= TAU;
@@ -10403,7 +10404,7 @@ var Game = class {
       bush: false,
       place: 0,
       st: { k: 0, d: 0, dmg: 0, heal: 0, dep: 0, taken: 0 },
-      ai: { t: this.r() * 0.3, path: null, side: this.r() < 0.5 ? 1 : -1, fcd: 0.3, sk: 0.5 + this.r() * 0.5 }
+      ai: { t: this.r() * 0.3, path: null, side: this.r() < 0.5 ? 1 : -1, fcd: 0.3, sk: 0.5 + this.r() * 0.5, acc: 0, ik: this.fs.length % 3, mv: null }
     });
     return this.fs.at(-1);
   }
@@ -11664,7 +11665,34 @@ var Game = class {
       return;
     }
     f.sc = Math.min(1, f.sc + dt * (f.dummy ? 0 : this.mode === "treino" ? 0.2 : f.boss ? 0.07 : 0) * (this.moon ? 2 : 1));
-    for (const k of ["faca", "s3", "trc", "tc", "fur", "cego", "gelo", "preso", "gig", "sumi", "forte", "adc", "tot", "raiva", "dance", "lig", "rez", "armor", "conf", "stun", "slowT", "haste", "reveal", "inv", "dodge", "dodgeT", "shootT", "face"]) if (f[k] > 0) f[k] -= dt;
+    if (f.faca > 0) f.faca -= dt;
+    if (f.s3 > 0) f.s3 -= dt;
+    if (f.trc > 0) f.trc -= dt;
+    if (f.tc > 0) f.tc -= dt;
+    if (f.fur > 0) f.fur -= dt;
+    if (f.cego > 0) f.cego -= dt;
+    if (f.gelo > 0) f.gelo -= dt;
+    if (f.preso > 0) f.preso -= dt;
+    if (f.gig > 0) f.gig -= dt;
+    if (f.sumi > 0) f.sumi -= dt;
+    if (f.forte > 0) f.forte -= dt;
+    if (f.adc > 0) f.adc -= dt;
+    if (f.tot > 0) f.tot -= dt;
+    if (f.raiva > 0) f.raiva -= dt;
+    if (f.dance > 0) f.dance -= dt;
+    if (f.lig > 0) f.lig -= dt;
+    if (f.rez > 0) f.rez -= dt;
+    if (f.armor > 0) f.armor -= dt;
+    if (f.conf > 0) f.conf -= dt;
+    if (f.stun > 0) f.stun -= dt;
+    if (f.slowT > 0) f.slowT -= dt;
+    if (f.haste > 0) f.haste -= dt;
+    if (f.reveal > 0) f.reveal -= dt;
+    if (f.inv > 0) f.inv -= dt;
+    if (f.dodge > 0) f.dodge -= dt;
+    if (f.dodgeT > 0) f.dodgeT -= dt;
+    if (f.shootT > 0) f.shootT -= dt;
+    if (f.face > 0) f.face -= dt;
     if (f.lama) {
       const l = f.lama;
       l.t -= dt;
@@ -11737,7 +11765,7 @@ var Game = class {
       }
       if (b.t <= 0) f.ven = null;
     }
-    let c = f.human ? f.ctl ? f.rin : inp : f.dummy ? this.dumb(f) : this.think(f, dt);
+    let c = f.human ? f.ctl ? f.rin : inp : f.dummy ? this.dumb(f) : this.ia(f, dt);
     if (f.boss) this.bossy(f, dt);
     if (f.eng && (!f.eng.f || !f.eng.f.alive || f.eng.f.boca !== f.eng)) {
       f.eng = null;
@@ -12893,6 +12921,18 @@ var Game = class {
     }
     return m;
   }
+  // IA a 20 Hz: cada bot decide 1 vez a cada 3 passos (em fases diferentes, para espalhar a CPU), com o tempo somado.
+  // Nos passos do meio repete só o andar e a mira; tiro, super, truque e desvio saem só no passo da decisão. Na bola fica a 60 Hz.
+  ia(f, dt) {
+    const b = f.ai;
+    if (this.ball) return this.think(f, dt);
+    b.acc = (b.acc || 0) + dt;
+    if (b.mv && (b.ik = (b.ik + 1) % 3)) return b.mv;
+    const o = this.think(f, b.acc);
+    b.acc = 0;
+    b.mv = { mx: o.mx, my: o.my, aim: o.aim };
+    return o;
+  }
   think(f, dt) {
     const b = f.ai, out = { mx: 0, my: 0 };
     b.t -= dt;
@@ -14046,6 +14086,7 @@ async function contas(arq) {
 }
 
 // src/server.js
+var gunzipP = (0, import_util.promisify)(import_zlib.gunzip);
 var PORT = +process.env.PORT || 3e3;
 var DIR = import_path.default.dirname(process.argv[1] || ".");
 var DATA = process.env.DADOS || import_path.default.join(DIR, "dados.json");
@@ -14097,21 +14138,54 @@ var soma = (a, b) => {
 var disp = (c) => (0, import_crypto2.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
 var evP = () => ({ id: S.evt.id, n: S.evt.n, p: S.evt.p, t: S.evt.t });
 var sv = null;
+var salvaArq = () => {
+  sv = null;
+  import_fs2.default.writeFile(DATA + ".tmp", JSON.stringify(S), (e) => e ? console.error("N\xE3o deu para salvar:", e.message) : import_fs2.default.rename(DATA + ".tmp", DATA, () => {
+  }));
+};
 var persist = () => {
-  clearTimeout(sv);
-  sv = setTimeout(() => import_fs2.default.writeFile(DATA + ".tmp", JSON.stringify(S), (e) => e ? console.error("N\xE3o deu para salvar:", e.message) : import_fs2.default.rename(DATA + ".tmp", DATA, () => {
-  })), 300);
+  if (!sv) sv = setTimeout(salvaArq, 4e3);
   grava();
 };
+process.on("exit", () => {
+  if (!sv) return;
+  clearTimeout(sv);
+  sv = null;
+  try {
+    import_fs2.default.writeFileSync(DATA + ".tmp", JSON.stringify(S));
+    import_fs2.default.renameSync(DATA + ".tmp", DATA);
+  } catch {
+  }
+});
 var gv = null;
 var gp = false;
+var fcsM = true;
+var semFcs = () => {
+  const o = { ...S };
+  delete o.fcs;
+  return o;
+};
+var sobe = (c) => {
+  if (!c.geral) return;
+  const l = [c.geral.por(semFcs())];
+  if (fcsM) {
+    fcsM = false;
+    l.push(Promise.resolve(c.geral.pk("fcs", S.fcs)).catch((e) => {
+      fcsM = true;
+      throw e;
+    }));
+  }
+  return Promise.all(l);
+};
 var grava = () => {
-  if (!gp) return;
-  clearTimeout(gv);
-  gv = setTimeout(() => CT.then((c) => c.geral?.por(S)).catch((e) => {
-    console.error("Banco:", e.message);
-    gv = setTimeout(grava, 5e3);
-  }), 250);
+  if (!gp || gv) return;
+  gv = setTimeout(() => {
+    gv = null;
+    CT.then(sobe).catch((e) => {
+      console.error("Banco:", e.message);
+      setTimeout(grava, 5e3);
+    });
+  }, 1e4);
 };
 CT.then(async (c) => {
   if (!c.geral) return;
@@ -14131,7 +14205,7 @@ CT.then(async (c) => {
     }
     if (x.adl && (!S.adl || x.adl.t > S.adl.t)) S.adl = x.adl;
     else if (S.adl) m = true;
-    S.fcs = { ...S.fcs, ...x.fcs || {} };
+    S.fcs = { ...S.fcs, ...x.fcs || {}, ...await c.geral.lk?.("fcs").catch(() => null) || {} };
     if (x.cofre) S.cofre = x.cofre;
     if ((x.balT || 0) > S.balT) {
       S.bal = cleanBal(x.bal);
@@ -14167,6 +14241,13 @@ CT.then(async (c) => {
   }
   gp = true;
   if (m) grava();
+  for (const g of ["SIGTERM", "SIGINT"]) process.once(g, () => {
+    const fim = () => process.exit(0);
+    if (!gv) return fim();
+    clearTimeout(gv);
+    gv = null;
+    Promise.race([sobe(c), new Promise((f) => setTimeout(f, 4e3))]).then(fim, fim);
+  });
 });
 var now = () => performance.now() / 1e3;
 var users = /* @__PURE__ */ new Map();
@@ -15129,19 +15210,45 @@ try {
   import_fs2.default.mkdirSync(RPD, { recursive: true });
 } catch {
 }
+var gzAos = (q) => new Promise((ok, no) => {
+  const z = (0, import_zlib.createGzip)({ level: 1, chunkSize: 65536 }), out = [];
+  z.on("data", (b) => out.push(b));
+  z.on("error", no);
+  z.on("end", () => ok(Buffer.concat(out).toString("base64")));
+  let i = 0;
+  const vez = () => {
+    let t = i ? "" : "[";
+    while (i < q.length && t.length < 131072) {
+      t += (i ? "," : "") + (JSON.stringify(q[i]) ?? "null");
+      i++;
+    }
+    if (i < q.length) {
+      z.write(t);
+      setTimeout(vez, 75);
+    } else z.end(t + "]");
+  };
+  vez();
+});
 function grava_rp(r) {
   const G = r.G, q = r.rec;
   r.rec = null;
   if (!G || !q || q.length < 20) return null;
-  const id = Date.now().toString(36) + (0, import_crypto2.randomBytes)(2).toString("hex"), gz = (0, import_zlib.gzipSync)(Buffer.from(JSON.stringify(q)), { level: 1 }).toString("base64");
-  RP.set(id, gz);
+  const id = Date.now().toString(36) + (0, import_crypto2.randomBytes)(2).toString("hex"), p = gzAos(q);
+  RP.set(id, p);
   while (RP.size > 12) RP.delete(RP.keys().next().value);
-  try {
-    import_fs2.default.writeFile(import_path.default.join(RPD, id + ".gz64"), gz, () => {
+  p.then((gz) => {
+    if (RP.get(id) === p) RP.set(id, gz);
+    if (!(S.hist || []).some((h) => h.id === id)) return;
+    try {
+      import_fs2.default.writeFile(import_path.default.join(RPD, id + ".gz64"), gz, () => {
+      });
+    } catch {
+    }
+    if (gz.length < 3e6) CT.then((c) => c.geral?.pk?.("rp:" + id, gz)).catch(() => {
     });
-  } catch {
-  }
-  if (gz.length < 3e6) CT.then((c) => c.geral?.pk?.("rp:" + id, gz)).catch(() => {
+  }, (e) => {
+    if (RP.get(id) === p) RP.delete(id);
+    console.error("Replay:", e.message);
   });
   return id;
 }
@@ -15203,6 +15310,7 @@ async function rever(u, id) {
   const h = (S.hist || []).find((x) => x.id && x.id === String(id));
   if (!h || !podeRever(u, h)) return send(u, { t: "no", c: "missing" });
   let gz = RP.get(h.id);
+  if (gz && typeof gz !== "string") gz = await gz.catch(() => null);
   if (!gz) try {
     gz = import_fs2.default.readFileSync(import_path.default.join(RPD, h.id + ".gz64"), "utf8");
   } catch {
@@ -15211,10 +15319,11 @@ async function rever(u, id) {
   if (!gz || !u.ws) return send(u, { t: "no", c: "missing" });
   let q;
   try {
-    q = JSON.parse((0, import_zlib.gunzipSync)(Buffer.from(gz, "base64")).toString());
+    q = JSON.parse((await gunzipP(Buffer.from(gz, "base64"))).toString());
   } catch {
     return send(u, { t: "no", c: "missing" });
   }
+  if (!u.ws) return;
   leave(u);
   larga(u);
   clearTimeout(u.rvT);
@@ -15299,6 +15408,8 @@ setInterval(() => {
       }
     }
     if (r.st === "lobby") {
+      if (t - (r.lc || 0) < 0.2) continue;
+      r.lc = t;
       const l = L(r), k = JSON.stringify(l);
       if (k !== r.lk || t - r.lt > 3) {
         r.lk = k;
@@ -15371,8 +15482,27 @@ setInterval(() => {
 }, 1e3 / 60);
 setInterval(() => {
   const on = [...users.values()].filter((u) => u.ws), pub = [...rooms.values()].filter((r) => !r.pv && !r.rk).slice(0, 30).map((r) => ["r-" + r.name, { n: okName(r.mem.find((u) => u.id === r.own)?.rp.n), srv: { rm: r.name, mode: r.mode, h: r.mem.length, st: r.st } }]);
+  const pos = /* @__PURE__ */ new Map(), porFc = /* @__PURE__ */ new Map(), temMeu = /* @__PURE__ */ new Map(), conv = /* @__PURE__ */ new Map(), pa = (M2, k, x) => {
+    const a = M2.get(k);
+    if (a) a.push(x);
+    else M2.set(k, [x]);
+  };
+  on.forEach((x, i) => {
+    pos.set(x, i);
+    if (!x.fc) return;
+    pa(porFc, x.fc, x);
+    for (const f of x.fr) pa(temMeu, f, x);
+    const to = clean(x.p.inv?.to, 6);
+    if (to) pa(conv, to, x);
+  });
   for (const u of on) {
-    const l = on.filter((x) => x !== u && x.fc && (u.fr.has(x.fc) || u.fc && x.fr.has(u.fc) || u.fc && clean(x.p.inv?.to, 6) === u.fc)).slice(0, 40).map((x) => {
+    const cd = /* @__PURE__ */ new Set();
+    for (const f of u.fr) for (const x of porFc.get(f) || []) cd.add(x);
+    if (u.fc) {
+      for (const x of temMeu.get(u.fc) || []) cd.add(x);
+      for (const x of conv.get(u.fc) || []) cd.add(x);
+    }
+    const l = [...cd].filter((x) => x !== u && x.fc && (u.fr.has(x.fc) || u.fc && x.fr.has(u.fc) || u.fc && clean(x.p.inv?.to, 6) === u.fc)).sort((a, b) => pos.get(a) - pos.get(b)).slice(0, 40).map((x) => {
       const v = x.p.inv, c = v && u.fc && clean(v.to, 6) === u.fc;
       return [x.id, { n: okName(x.p.n), fc: x.fc, h: eqH(x), k: temS(x, eqH(x), okSkin(x.p.k)), tt: Math.max(0, Math.min(99999, +x.p.tt || 0)), .../^s[a-z0-9]{4,12}$/.test(x.p.at || "") ? { at: x.p.at } : {}, ...c ? { inv: { to: u.fc, k: +v.k || 0, ...v.eq ? { eq: clean(v.eq, 5) } : { rm: String(v.rm || "").slice(0, 14) } } } : {}, jg: x.room && podeVer(u, x.room) ? 1 : 0, add: u.fr.has(x.fc) ? 0 : 1 }];
     });
@@ -15581,6 +15711,7 @@ wss.on("connection", (ws, q) => {
         const h = sh(m.s), d2 = S.fcs[fc];
         if (!d2 && Object.keys(S.fcs).length < 3e4) {
           S.fcs[fc] = h;
+          fcsM = true;
           persist();
         }
         if (!d2 || d2 === h) {
