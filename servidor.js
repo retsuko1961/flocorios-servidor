@@ -15078,7 +15078,14 @@ setInterval(() => {
     }
     if ((r.snd = (r.snd || 0) - dt) <= 0) {
       r.snd = G.fs.length > 12 ? 0.05 : 0.033;
-      tell(r, { g: pack(G, r.meta, r.log, 9e3), own: r.own });
+      {
+        const ms = JSON.stringify(r.meta), todos = r.mem.every((x) => x.mm) && [...r.vs || []].every((x) => x.mm), manda = !todos || ms !== r.lms || t - (r.lmT || 0) >= 2;
+        if (manda) {
+          r.lms = ms;
+          r.lmT = t;
+        }
+        tell(r, { g: pack(G, manda ? r.meta : void 0, r.log, 9e3), own: r.own });
+      }
     }
     if (G.over && r.rkp?.size) for (const u of [...r.mem]) ponto(r, u);
     if (G.over && r.an !== G) {
@@ -15285,6 +15292,7 @@ wss.on("connection", (ws, q) => {
       }
     }
     if (m.t === "hi") {
+      u.mm = !!m.mm;
       u.p = ob3(m.p);
       u.vs_ = +m.v || 0;
       if (u.vs_ < VMIN) {
