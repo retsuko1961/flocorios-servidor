@@ -9945,7 +9945,7 @@ HEROES.rei = {
   ideal: 1.5,
   desc: "Inspirado em Baldu\xEDno IV, o rei de Jerusal\xE9m que governou desde menino. Luta com a espada na m\xE3o esquerda, toca o sino do cinto e faz um juramento: quem ele marcar n\xE3o cai sozinho.",
   atk: { name: "Golpe de Esquerda", kind: "melee", range: 2.9, arc: 2.3, dmg: Math.round(1300 * GOLPE / 5) * 5, wind: 0.42, kb: 1.4, art: "claw", txt: "Corte largo e lento com a espada na m\xE3o esquerda. Acerta v\xE1rios rivais de uma vez, s\xF3 de perto." },
-  sup: { name: "Juramento", kind: "rei", self: 1, range: 9, speed: 15, r: 0.5, txt: "S\xF3 funciona em aliado, nunca em rival. Toque r\xE1pido: marca voc\xEA mesmo. Mirando: uma espada de luz atravessa os rivais e marca o primeiro aliado. A espada brilha em cima do marcado por 5 segundos. Se ele cair nesse tempo, a espada estoura e ele volta ali mesmo com metade da vida, ligado ao Rei por um fio de ouro at\xE9 um dos dois cair: o Rei leva metade do dano dele, e o dano que o pr\xF3prio Rei leva vem em dobro. Se ningu\xE9m cair, a ult \xE9 perdida. A volta s\xF3 acontece 1 vez por partida; depois disso a ult vira V\xEDnculo: liga o aliado ao Rei na hora por 6 segundos, sem a volta." },
+  sup: { name: "Juramento", kind: "rei", self: 1, range: 9, speed: 15, r: 0.5, txt: "S\xF3 funciona em aliado, nunca em rival. Toque r\xE1pido: marca voc\xEA mesmo. Mirando: uma espada de luz atravessa os rivais e marca o primeiro aliado. A espada brilha em cima do marcado por 5 segundos. Se ele cair nesse tempo, a espada estoura e ele volta ali mesmo com metade da vida, ligado ao Rei por um fio de ouro at\xE9 um dos dois cair: o Rei leva metade do dano dele, e o dano que o pr\xF3prio Rei leva vem em dobro. Se ningu\xE9m cair, a ult \xE9 perdida. D\xE1 para reviver quantas vezes quiser, \xE9 s\xF3 acertar a ult de novo, e cada aliado revivido fica ligado." },
   h2: { ac: 1, name: "Sino do Rei", txt: "Acess\xF3rio: 3 usos por partida, um a cada 11 segundos. Toca o sino do cinto: os rivais em volta ficam lentos por 2 segundos." },
   pal: { body: "#5e121d", dark: "#262838", light: "#d8ccb4", accent: "#c9973f", eye: "#ffd98a" },
   alt: { body: "#5e121d", dark: "#262838", light: "#d8ccb4", accent: "#c9973f", eye: "#ffd98a" }
@@ -9974,7 +9974,7 @@ LAN0.rei = "a";
 Object.assign(LAN, LAN0);
 {
   const pal = { body: "#121016", dark: "#08070b", light: "#d2a445", accent: "#d0142c", eye: "#ff2a34" }, atk = (n, o, txt) => ({ name: n, kind: "corrente", range: 8.2, speed: 21, r: 0.28, art: "corrente", txt, ...o });
-  const sup = { name: "Pacto das Correntes", kind: "pacto", range: 0, r: 6, txt: "Precisa de 1 alma. O cajado vira um totem com 10.000 de vida e correntes puxam e prendem os rivais em volta: 500 de dano por segundo por 5 segundos e, no fim, 5.000 em cada preso. Voc\xEA fica com 1 de vida e sem atacar. A vida apostada volta a cada preso que cair. Eles escapam com 3 esquivas seguidas ou quebrando o totem, e a\xED voc\xEA volta com metade da vida." };
+  const sup = { name: "Pacto das Correntes", kind: "pacto", range: 0, r: 6, txt: "Precisa de 1 alma. O cajado vira um totem com 10.000 de vida e correntes puxam e prendem os rivais em volta: 500 de dano por segundo por 5 segundos e, no fim, 5.000 em cada preso. Voc\xEA fica com 1 de vida e sem atacar, mas imortal nos 3 primeiros segundos. A vida apostada volta a cada preso que cair. Eles escapam com 3 esquivas seguidas ou quebrando o totem, e a\xED voc\xEA volta com metade da vida." };
   const F = (o, atk2) => ({ role: "Forma", form: "domador", w: 1, mec: ["", ""], pro: "", con: "", superCost: 9900, ideal: 5, desc: "", atk: atk2, sup: { ...sup }, pal, alt: pal, ...o });
   Object.assign(HEROES, {
     domador: {
@@ -10021,14 +10021,13 @@ var dm = (o) => {
   const q = o?.owner || o;
   return q?.dim ? q.dim.id : 0;
 };
-var REI = { M: 5, V: 6, VOLTA: 0.5, REN: 0.9, PERTO: 4.5, B1: 0.5, B2: 0.3, SR: 3.2, ST: 2, SS: 0.4, ER: 4, ES: 1.1, J: 3, AUTO: 0.8 };
+var REI = { M: 5, VOLTA: 0.5, REN: 0.9, PERTO: 4.5, B1: 0.5, B2: 0.3, SR: 3.2, ST: 2, SS: 0.4, ER: 4, ES: 1.1, J: 3, AUTO: 0.8 };
 var ev = (G, e) => G.ev.push(e);
 function reiDano(G, t, d, src, o) {
   if (t.type !== "f") return d;
   const a = src?.owner || src;
   if (a?.key === "rei" && a.type === "f" && a !== t && !o.seco && !o.vinc && a.hp <= a.maxHp * 0.5) d *= 1 + (a.rB ?? REI.B1);
-  const L2 = t.rLig;
-  if (!o.vinc && L2 && L2.alive && L2.rV?.by === t && !L2.rV.fz) d *= 2;
+  if (!o.vinc && t.key === "rei" && G.fs.some((g) => g !== t && g.alive && g.rV?.by === t && !g.rV.fz)) d *= 2;
   const v = t.rV;
   if (v && !o.vinc && v.t > 0 && v.by && v.by !== t && v.by.alive && d > 0) {
     const h = d * 0.5;
@@ -10044,7 +10043,7 @@ function reiQueda(G, t, by) {
   if (m) {
     t.rM = null;
     const R2 = m.by, eu = R2 === t, dom = t.domFimT != null && t.domFimT === G.time;
-    if (R2 && R2.key === "rei" && (eu || R2.alive) && !R2.rUsou && (!dom || eu)) {
+    if (R2 && R2.key === "rei" && (eu || R2.alive) && (!dom || eu)) {
       volta(G, t, R2, m.fz);
       return true;
     }
@@ -10082,7 +10081,6 @@ function reiQueda(G, t, by) {
   return false;
 }
 function volta(G, t, R2, fz) {
-  R2.rUsou = 1;
   R2.rB = REI.B2;
   if (t.cas) {
     t.cas.alive = false;
@@ -10106,7 +10104,7 @@ function volta(G, t, R2, fz) {
   t.rR = REI.REN;
   t.inv = Math.max(t.inv || 0, REI.REN + 0.5);
   t.reveal = Math.max(t.reveal || 0, 1);
-  if (t !== R2) liga(G, R2, t, fz, 1);
+  if (t !== R2) liga(R2, t, fz);
   ev(G, { e: "reiV", id: t.id, by: R2.id, x: t.x, y: t.y, s: t === R2 ? 1 : 0 });
 }
 function reiPasso(G, f, dt) {
@@ -10150,21 +10148,8 @@ function reiPasso(G, f, dt) {
 }
 function reiUlt(G, f, ang, dist2, fz) {
   const s = f.h.sup, eu = dist2 == null || dist2 < REI.AUTO;
-  if (eu && !f.rUsou) {
-    marca(G, f, f, fz);
-    return true;
-  }
   if (eu) {
-    let b = null, bd = s.range;
-    for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && !g.dummy && dm(g) === dm(f)) {
-      const d = hyp(g.x - f.x, g.y - f.y);
-      if (d < bd) {
-        bd = d;
-        b = g;
-      }
-    }
-    if (!b) return devolve(G, f, fz);
-    liga(G, f, b, fz);
+    marca(G, f, f, fz);
     return true;
   }
   G.shot(f, ang, { speed: s.speed, range: s.range, dmg: 0, r: s.r, art: "espada", pierce: true }, { sup: true });
@@ -10192,14 +10177,9 @@ function marca(G, R2, t, fz) {
   t.rM = { t: REI.M, by: R2, fz: fz ? 1 : 0 };
   ev(G, { e: "reiM", id: t.id, by: R2.id, x: t.x, y: t.y });
 }
-function liga(G, R2, t, fz, vt) {
-  for (const g of G.fs) if (g !== t && g.rV?.by === R2) {
-    g.rV = null;
-    ev(G, { e: "reiQ", id: g.id, by: R2.id });
-  }
-  t.rV = { t: vt ? 1e9 : REI.V, by: R2, fz: fz ? 1 : 0 };
+function liga(R2, t, fz) {
+  t.rV = { t: 1e9, by: R2, fz: fz ? 1 : 0 };
   R2.rLig = t;
-  if (!vt) ev(G, { e: "reiL", id: t.id, by: R2.id, x: t.x, y: t.y });
 }
 function reiEspada(G, p, dt) {
   const f = p.src, L2 = hyp(p.vx, p.vy) * dt;
@@ -10220,8 +10200,7 @@ function reiEspada(G, p, dt) {
     p.dead = true;
     ev(G, { e: "puff", x: p.x, y: p.y, art: "espada" });
     if (!f.alive || f.key !== "rei") return;
-    if (f.rUsou) liga(G, f, g, p.fz);
-    else marca(G, f, g, p.fz);
+    marca(G, f, g, p.fz);
     return;
   }
   if (p.left <= 0) {
@@ -10256,14 +10235,14 @@ function reiJura(G, f) {
 }
 function reiIA(G, f, out, dt) {
   if (f.sc < 1 || f.rR > 0 || G.ball?.dono === f) return;
-  const s = f.h.sup, lim = f.rUsou ? 0.55 : 0.4, df = f.df ?? 0.4;
+  const s = f.h.sup, lim = 0.4, df = f.df ?? 0.4;
   const rival = (g, r) => {
     for (const t of G.fs) if (t.alive && t.team !== g.team && hyp(t.x - g.x, t.y - g.y) < r) return true;
     return false;
   };
   let b = null, bv = -9;
   for (const g of G.fs) {
-    if (g === f || !g.alive || g.team !== f.team || g.dummy || g.rM || g.rV || g.rR > 0) continue;
+    if (g === f || !g.alive || g.team !== f.team || g.dummy || g.rM || g.rR > 0) continue;
     const d = hyp(g.x - f.x, g.y - f.y), q = g.hp / g.maxHp;
     if (d > s.range - 0.6 || q > lim || !G.los(f.x, f.y, g.x, g.y) || !rival(g, 5.5)) continue;
     const v = 1 - q - d * 0.03;
@@ -10276,13 +10255,13 @@ function reiIA(G, f, out, dt) {
     if (G.r() < dt * (2 + df * 4)) out.sup = { ang: Math.atan2(b.y - f.y, b.x - f.x), dist: Math.max(1.2, hyp(b.x - f.x, b.y - f.y)) };
     return;
   }
-  if (!f.rUsou && !f.rM && f.hp < f.maxHp * 0.35 && rival(f, 6) && G.r() < dt * (1 + df * 3)) out.sup = { ang: f.ang, dist: 0 };
+  if (!f.rM && f.hp < f.maxHp * 0.35 && rival(f, 6) && G.r() < dt * (1 + df * 3)) out.sup = { ang: f.ang, dist: 0 };
 }
 var T10 = (v) => v > 0 ? Math.min(99, Math.ceil(v * 10)) : 0;
 function reiPack(G, s) {
   const o = [];
   G.fs.forEach((f, i) => {
-    const m = T10(f.rM?.t), v = T10(f.rV?.t), r = T10(f.rR), b = (f.rUsou ? 1 : 0) | (f.rJ > 0 ? 2 : 0) | (f.estd > 0 ? 4 : 0);
+    const m = T10(f.rM?.t), v = T10(f.rV?.t), r = T10(f.rR), b = (f.rJ > 0 ? 2 : 0) | (f.estd > 0 ? 4 : 0);
     if (m || v || r || b) o.push([i, m, v, v ? G.fs.indexOf(f.rV.by) : -1, r, b]);
   });
   if (o.length) s.rei = o;
@@ -10300,6 +10279,7 @@ var DOM = {
   RR: 2.5,
   SOME: 20,
   T: 5,
+  IMO: 3,
   DPS: 500,
   FIM: 5e3,
   TOT: 1e4,
@@ -10503,7 +10483,7 @@ function domUlt(G, f, fz) {
   d.jan = 0;
   Object.assign(d.cj, { st: 1, x: f.x, y: f.y, tot });
   f.wind = f.jet = null;
-  f.inv = 0;
+  f.inv = DOM.IMO;
   ev2(G, { e: "dmult", id: f.id, x: f.x, y: f.y, r });
   for (const t of l) {
     solta(G, t);
