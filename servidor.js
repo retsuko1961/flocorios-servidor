@@ -9919,13 +9919,21 @@ HEROES.cuca = {
   alt: { body: "#3f7f8f", dark: "#1e2a3a", light: "#9fe8ff", accent: "#c8384a", eye: "#ff8a1f" }
 };
 ORDER.splice(ORDER.indexOf("caipora"), 0, "cuca");
-UNLOCK.cuca = 1e9;
+UNLOCK.cuca = 150;
 CAT.cuca = ["comum", 3];
 ESK.cuca = ["Cuca Noel", 60];
 FAR.cuca = "Cuca do Nilo";
 TQD.cuca = [3, 0];
 VEM.cuca = ["Caldo Grosso", "A po\xE7\xE3o de fogo queima mais forte.", "Gole de Po\xE7\xE3o", "Bebe uma po\xE7\xE3o: recupera 25% da vida e corre mais por 2 segundos.", "Caldeir\xE3o Fundo", "A po\xE7a do Caldeir\xE3o Misturado dura 1,5 segundo a mais."];
 EPI.cuca = ["Mestra da Po\xE7\xE3o", { u: 1.02 }, "Veneno e fogo duram 35% mais, e o gelo deixa lento um pouco mais."];
+var LAN = {};
+var setLan = (m) => {
+  for (const k in LAN) delete LAN[k];
+  if (m && typeof m === "object") {
+    for (const k in m) if (Object.hasOwn(HEROES, k) && !HEROES[k].form && (m[k] === "a" || m[k] === "g")) LAN[k] = m[k];
+  }
+};
+var ordG = () => ORDER.filter((k) => LAN[k] !== "a");
 
 // src/sim.js
 var TAU = Math.PI * 2;
@@ -13951,6 +13959,7 @@ CT.then(async (c) => {
       setCsk(S.csk);
     } catch {
     }
+    setLan(S.lan);
     persist();
   }
   gp = true;
@@ -14188,6 +14197,7 @@ var papel = (u) => {
     send(u, abInfo());
     send(u, { t: "mapas", m: S.mapas || {} });
     send(u, { t: "csk", m: S.csk || {} });
+    send(u, { t: "lan", m: S.lan || {} });
     send(u, { t: "chc", c: S.chc || CHC0 });
     const vv = (() => {
       try {
@@ -14221,6 +14231,10 @@ var semH = (r, u, h) => {
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
   if (ehAdm(u)) return h;
+  if (LAN[h] === "a") {
+    semH(r, u, h);
+    return "saci";
+  }
   if (h !== "eclipse") {
     if (tem2(u, h)) return h;
     semH(r, u, h);
@@ -14388,7 +14402,7 @@ var eqCabe = (k) => {
 };
 var eqH = (u) => {
   const h = okHero(u.p.h);
-  return ehAdm(u) || h !== "eclipse" && tem2(u, h) ? h : "saci";
+  return ehAdm(u) || h !== "eclipse" && LAN[h] !== "a" && tem2(u, h) ? h : "saci";
 };
 var eqM = (u) => [u.id, okName(u.p.n), eqH(u), temS(u, eqH(u), okSkin(u.p.k)), u.fc, Math.max(0, Math.min(99999, +u.p.tt || 0)), u.room?.st === "play" ? 1 : 0];
 function eqT(e) {
@@ -14534,7 +14548,7 @@ function begin(r) {
   for (const x of r.mem) visto(x, 1);
   r.bl = S.bal;
   bal(r);
-  const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 10 * M2.sob, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = [...ORDER].sort(() => Math.random() - 0.5);
+  const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 10 * M2.sob, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = ordG().sort(() => Math.random() - 0.5);
   let pl = [];
   for (let i = 0; i < N; i++) pl.push({ hero: pool[i % pool.length], team: M2.per ? i : M2.team ? i < 3 ? 0 : 1 : i / M2.sob | 0, name: nm[i % nm.length], level: 1, skin: 0, pat: Math.random() < 0.5 ? Object.keys(PAT)[Math.random() * 8 | 0] : null, ex: Math.random() < 0.5 ? Math.random() * 8 | 0 : 0 });
   {
@@ -14601,7 +14615,7 @@ function seats(r) {
     let f = fr[0];
     if (!f && r.rap && G.M.team && !G.M.per && r.mode !== "chefe" && G.fs.length < 6) {
       for (let z = 0; z < 2; z++) {
-        const n = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ORDER[Math.random() * ORDER.length | 0], team: n(0) > n(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
+        const n = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ((l) => l[Math.random() * l.length | 0])(ordG()), team: n(0) > n(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
         q.ctl = null;
         f ??= q;
       }
@@ -15458,6 +15472,17 @@ wss.on("connection", (ws, q) => {
           } else return no("op");
           persist();
           const x2 = JSON.stringify({ t: "mapas", m: S.mapas });
+          for (const y of users.values()) if (y.ws) send(y, x2);
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "lan") {
+          const k = String(j.k);
+          if (!Object.hasOwn(HEROES, k) || HEROES[k].form || !["g", "a"].includes(j.s)) return no("op");
+          (S.lan ||= {})[k] = j.s;
+          setLan(S.lan);
+          anot2(j.s === "g" ? "lan\xE7ou global" : "tirou do global", HEROES[k].name);
+          persist();
+          const x2 = JSON.stringify({ t: "lan", m: S.lan });
           for (const y of users.values()) if (y.ws) send(y, x2);
           return send(u, { t: "conta", r, ok: 1 });
         }
