@@ -13398,8 +13398,11 @@ function pack(G, meta, log, LIM2 = 3900) {
   if (G.ball) s.b = [...[G.ball.x, G.ball.y, G.ball.vx, G.ball.vy].map(X), G.ball.dono ? G.ball.dono.i + 1 : 0];
   if (G.over) s.st = G.fs.map((f) => [R(f.st.dmg), f.st.gol || 0, R(f.st.heal), f.st.dep]);
   s.ev = log.map((x) => x.j);
-  let L2 = JSON.stringify(s).length;
-  const enc = () => L2 = new TextEncoder().encode(JSON.stringify(s)).length;
+  let j, L2;
+  const enc = () => {
+    j = JSON.stringify(s);
+    L2 = j.length * 3 > LIM2 ? BLEN(j) : j.length;
+  };
   enc();
   while (L2 > LIM2 && s.ev.length > 6) {
     s.ev.splice(0, 4);
@@ -13413,8 +13416,100 @@ function pack(G, meta, log, LIM2 = 3900) {
     s.i.splice(0, 4);
     enc();
   }
-  if (L2 > LIM2) s.z = [];
+  if (L2 > LIM2) {
+    s.z = [];
+    j = null;
+  }
+  if (j) Object.defineProperty(s, "_j", { value: j });
   return s;
+}
+var BLEN = globalThis.Buffer ? (x) => Buffer.byteLength(x) : (x) => new TextEncoder().encode(x).length;
+var LK = ["f", "p", "l", "z", "w", "i", "k"];
+var NOD = /* @__PURE__ */ new Set(["m", "ev", "d", "q", "tk", "kf", "x", "D", "hs"]);
+var eqv = (a, b) => a === b || a == null && b == null;
+function dRow(o, a, from) {
+  if (!o || o.length !== a.length || a.length > 31 + from) return null;
+  let m = 0;
+  const v = [];
+  for (let j = from; j < a.length; j++) if (!eqv(o[j], a[j])) {
+    m |= 1 << j - from;
+    v.push(a[j]);
+  }
+  return m ? [m, ...v] : 0;
+}
+function dList(P, C, f) {
+  if (f) {
+    if (!P || P.length !== C.length) return null;
+    const o2 = [];
+    for (let i = 0; i < C.length; i++) {
+      const r = dRow(P[i], C[i], 0);
+      if (r === 0) continue;
+      o2.push(r ? [i, ...r] : [i, -1, ...C[i]]);
+    }
+    return o2;
+  }
+  const M2 = /* @__PURE__ */ new Map();
+  for (const r of P || []) M2.set(r[0], r);
+  let ch = !P || P.length !== C.length;
+  const o = C.map((a, i) => {
+    const r = dRow(M2.get(a[0]), a, 1);
+    if (r === 0) {
+      if (!ch && P[i][0] !== a[0]) ch = true;
+      return a[0];
+    }
+    ch = true;
+    return r ? [a[0], ...r] : [a[0], -1, ...a.slice(1)];
+  });
+  return ch ? o : 0;
+}
+function dpack(P, s) {
+  const d = { d: 1 };
+  let x = null;
+  for (const k in s) {
+    if (NOD.has(k)) continue;
+    const a = s[k], b = P[k];
+    if (LK.includes(k) && Array.isArray(a) && Array.isArray(b)) {
+      const r = dList(b, a, k === "f");
+      if (r === 0 || r && !r.length && k === "f") continue;
+      if (r) (d.D ||= {})[k] = r;
+      else d[k] = a;
+      continue;
+    }
+    if (a === b || a !== null && typeof a === "object" && JSON.stringify(a) === JSON.stringify(b)) continue;
+    d[k] = a;
+  }
+  for (const k in P) if (!NOD.has(k) && !(k in s)) (x ||= []).push(k);
+  if (x) d.x = x;
+  if (s.m) d.m = s.m;
+  if (s.ev) d.ev = s.ev;
+  return d;
+}
+function uRow(o, e, from) {
+  if (e[1] === -1) return from ? [e[0], ...e.slice(2)] : e.slice(2);
+  const r = o.slice();
+  let m = e[1], k = 2;
+  for (let j = 0; m; j++, m >>>= 1) if (m & 1) r[j + from] = e[k++];
+  return r;
+}
+function undelta(B, d) {
+  const o = {};
+  for (const k in B) if (!NOD.has(k)) o[k] = B[k];
+  for (const k of d.x || []) delete o[k];
+  for (const k in d) if (!NOD.has(k)) o[k] = d[k];
+  for (const k in d.D || {}) {
+    const e = d.D[k], P = Array.isArray(B[k]) ? B[k] : [];
+    if (!Array.isArray(e)) continue;
+    if (k === "f") {
+      const r = P.slice();
+      for (const q of e) if (Array.isArray(q) && r[q[0]]) r[q[0]] = uRow(r[q[0]], q, 0);
+      o.f = r;
+    } else {
+      const M2 = /* @__PURE__ */ new Map();
+      for (const r of P) if (Array.isArray(r)) M2.set(r[0], r);
+      o[k] = e.map((q) => Array.isArray(q) ? M2.has(q[0]) || q[1] === -1 ? uRow(M2.get(q[0]), q, 1) : [q[0]] : M2.get(q) || [q]);
+    }
+  }
+  return o;
 }
 var DROP = /* @__PURE__ */ new Set(["fade", "puff", "bnc", "miss", "brk", "count"]);
 function logEvents(G, log, now2, seq) {
@@ -14461,9 +14556,40 @@ function ponto(r, u, saiu) {
   const bot = !r.rk && !G.fs.some((g) => g.ctl && g.team !== f.team) && !x.gente;
   CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot })).then((m) => m && send(u, { t: "rk", ...m })).catch((e) => console.error("Trof\xE9us:", e.message));
 }
-function tell(r, p) {
-  const m = JSON.stringify({ t: "r", p });
-  if (r.rec && p.g && r.rec.length < 12e3) r.rec.push([now(), m]);
+function manda_g(r, g, dl, t) {
+  const own = r.own === void 0 ? "" : ',"own":' + JSON.stringify(r.own);
+  if (!dl) {
+    r.dk = null;
+    return tell(r, null, g._j ? '{"t":"r","p":{"g":' + g._j + own + "}}" : JSON.stringify({ t: "r", p: { g, own: r.own } }));
+  }
+  const W2 = r.dkW ||= /* @__PURE__ */ new WeakSet();
+  let nv = false;
+  for (const u of r.mem) if (u.ws && !W2.has(u.ws)) {
+    W2.add(u.ws);
+    nv = true;
+  }
+  for (const u of r.vs || []) if (u.ws && !W2.has(u.ws)) {
+    W2.add(u.ws);
+    nv = true;
+  }
+  const k = r.dk ||= { q: 0, P: null, kt: -9 }, tk = Math.round((t - (r.tk0 ??= t)) * 1e3);
+  k.q++;
+  let j;
+  if (!k.P || nv || t - k.kt >= 1) {
+    k.kt = t;
+    j = '{"q":' + k.q + ',"kf":1,"tk":' + tk + "," + (g._j || JSON.stringify(g)).slice(1);
+  } else {
+    const d = dpack(k.P, g);
+    d.q = k.q;
+    d.tk = tk;
+    j = JSON.stringify(d);
+  }
+  k.P = g;
+  tell(r, { g: 1 }, '{"t":"r","p":{"g":' + j + own + "}}");
+}
+function tell(r, p, pj) {
+  const m = pj || JSON.stringify({ t: "r", p });
+  if (r.rec && (pj || p.g) && r.rec.length < 12e3) r.rec.push([now(), m]);
   for (const u of r.mem) send(u, m);
   if (!r.vs?.size) {
     r.fq = null;
@@ -14653,6 +14779,8 @@ function begin(r) {
   r.rec = [];
   r.recN = 0;
   r.evN = 0;
+  r.dk = null;
+  r.tk0 = now();
   if (r.asst) {
     const a = r.mem.find((x) => x.id === r.asst);
     if (a && r.mem.length > 1) {
@@ -15035,6 +15163,28 @@ function histMsg(u) {
   const l = (S.hist || []).filter((h) => podeRever(u, h)).slice(0, 40);
   send(u, { t: "hist", l });
 }
+function velho(x, st) {
+  if (!x.includes('"q":')) return x;
+  let m;
+  try {
+    m = JSON.parse(x);
+  } catch {
+    return null;
+  }
+  const g = m.p?.g;
+  if (!g || g.q == null) return x;
+  if (g.kf) {
+    const B = { ...g };
+    for (const k of ["q", "kf", "tk", "m", "ev"]) delete B[k];
+    st.B = B;
+  } else if (g.d && st.B) st.B = undelta(st.B, g);
+  else return null;
+  const o = { ...st.B };
+  if (g.m) o.m = g.m;
+  if (g.ev) o.ev = g.ev;
+  m.p.g = o;
+  return JSON.stringify(m);
+}
 async function rever(u, id) {
   const h = (S.hist || []).find((x) => x.id && x.id === String(id));
   if (!h || !podeRever(u, h)) return send(u, { t: "no", c: "missing" });
@@ -15058,11 +15208,15 @@ async function rever(u, id) {
   u.rv = tok;
   send(u, { t: "ok", rm: "rv" + h.id });
   let i = 0;
-  const t0 = q[0][0], w0 = now();
+  const t0 = q[0][0], w0 = now(), st = { B: null };
   const passo = () => {
     if (u.rv !== tok || !u.ws) return;
     const t = now() - w0;
-    while (i < q.length && q[i][0] - t0 <= t) send(u, q[i++][1]);
+    while (i < q.length && q[i][0] - t0 <= t) {
+      const x = u.dl ? q[i][1] : velho(q[i][1], st);
+      i++;
+      if (x) send(u, x);
+    }
     if (i >= q.length) {
       u.rv = null;
       return setTimeout(() => send(u, { t: "bye", why: "fimv" }), 3e3);
@@ -15166,16 +15320,18 @@ setInterval(() => {
       G.ev.length = 0;
     }
     if ((r.snd = (r.snd || 0) - dt) <= 0) {
-      r.snd = G.fs.length > 12 ? 0.05 : 0.033;
+      const vs = [...r.vs || []], dl = r.mem.every((x) => x.dl) && vs.every((x) => x.dl);
+      r.snd = dl ? Math.max(-0.05, r.snd) + 0.05 : G.fs.length > 12 ? 0.05 : 0.033;
       {
-        const ms = JSON.stringify(r.meta), todos = r.mem.every((x) => x.mm) && [...r.vs || []].every((x) => x.mm), manda = !todos || ms !== r.lms || t - (r.lmT || 0) >= 2;
+        const ms = JSON.stringify(r.meta), todos = r.mem.every((x) => x.mm) && vs.every((x) => x.mm), manda = !todos || ms !== r.lms || t - (r.lmT || 0) >= 2;
         if (manda) {
           r.lms = ms;
           r.lmT = t;
         }
         const lg = todos ? r.log.filter((x) => x.j.n > (r.evN || 0)) : r.log;
         if (r.log.length) r.evN = r.log[r.log.length - 1].j.n;
-        tell(r, { g: pack(G, manda ? r.meta : void 0, lg, 9e3), own: r.own });
+        const g = pack(G, manda ? r.meta : void 0, lg, 9e3);
+        manda_g(r, g, dl, t);
       }
     }
     if (G.over && r.rkp?.size) for (const u of [...r.mem]) ponto(r, u);
@@ -15374,7 +15530,7 @@ wss.on("connection", (ws, q) => {
       }
       u.lm = "";
       clearTimeout(to);
-      send(u, { t: "id", id: u.id, rm: u.room?.name || null });
+      send(u, { t: "id", id: u.id, rm: u.room?.name || null, dl: 1 });
       send(u, { t: "bal", b: S.bal, ts: S.balT });
       if (S.evt) send(u, { t: "evt", e: evP() });
       if (u.tm) {
@@ -15384,6 +15540,7 @@ wss.on("connection", (ws, q) => {
     }
     if (m.t === "hi") {
       u.mm = !!m.mm;
+      u.dl = !!m.dl;
       u.p = ob3(m.p);
       u.vs_ = +m.v || 0;
       if (u.vs_ < VMIN) {
@@ -15438,6 +15595,8 @@ wss.on("connection", (ws, q) => {
       if (m.t === "join") send(u, { t: "no", c: "velha" });
       else if (m.r) send(u, { t: "conta", r: +m.r || 0, erro: "fora" });
       send(u, { t: "aviso", tx: "Esta vers\xE3o \xE9 antiga e n\xE3o entra mais online. Feche e abra o jogo com internet para atualizar." });
+    } else if (m.t === "q" && u.room) {
+      if (Array.isArray(m.q) && m.q.length <= 24) u.rp.q = m.q;
     } else if (m.t === "p" && u.room) {
       u.rp = ob3(m.p);
       const c = u.rp.cmd;
