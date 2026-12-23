@@ -14545,6 +14545,16 @@ function visto(u, jogou) {
 function begin(r) {
   r.rec = [];
   r.recN = 0;
+  if (r.asst) {
+    const a = r.mem.find((x) => x.id === r.asst);
+    if (a && r.mem.length > 1) {
+      r.mem = r.mem.filter((x) => x !== a);
+      a.room = null;
+      a.ve = r;
+      (r.vs ||= /* @__PURE__ */ new Set()).add(a);
+      send(a, { t: "virav", rm: r.name });
+    }
+  }
   for (const x of r.mem) visto(x, 1);
   r.bl = S.bal;
   bal(r);
@@ -14703,7 +14713,7 @@ function cmd(r, u, c) {
   if (a === "mode" && Object.hasOwn(MODES, v) && v !== "treino" && r.st === "lobby") {
     r.mode = v;
     for (const x of r.mem) x.vg = null;
-  } else if (a === "go" && r.st === "lobby" && r.mem.length >= (r.rap ? 1 : 2) && r.mem.length <= cap(r.mode)) begin(r);
+  } else if (a === "go" && r.st === "lobby" && r.mem.length >= (r.rap || r.adm ? 1 : 2) && (r.adm || r.mem.length <= cap(r.mode))) begin(r);
   else if (a === "lobby" && r.st === "play" && !r.rap) over(r);
   else if (a === "nb") r.nb = !!v;
   else if (a === "pv" && !r.rap) r.pv = !!v;
@@ -15362,12 +15372,18 @@ wss.on("connection", (ws, q) => {
           c = "s" + code(5).toLowerCase();
         while (rooms.has(c));
         r = { name: c, mode: Object.hasOwn(MODES, m.mode) && m.mode !== "treino" ? m.mode : "vagalumes", own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: !!m.pv, st: "lobby", mn: 0, lt: 0 };
+        if (m.adm && ehAdm(u)) {
+          r.adm = 1;
+          r.pv = true;
+          if (m.asst) r.asst = u.id;
+        }
         rooms.set(c, r);
       }
-      if (!r || r.rk) return send(u, { t: "no", c: "missing" });
-      if (r.ban.has(u.id)) return send(u, { t: "no", c: "ban" });
-      if (r.mem.length >= cap(r.mode) || r.st === "play" && r.mem.length >= cap(r.mode)) return send(u, { t: "no", c: "full" });
-      if (r.st === "play" && u.vai !== r.name && !(u.tm && r.mem.some((x) => x.tm === u.tm))) return send(u, { t: "no", c: "comecou" });
+      if (!r || r.rk && !(m.adm && ehAdm(u))) return send(u, { t: "no", c: "missing" });
+      const livre = m.adm && ehAdm(u) || u.vai === r.name;
+      if (r.ban.has(u.id) && !livre) return send(u, { t: "no", c: "ban" });
+      if (!livre && r.mem.length >= cap(r.mode) || r.mem.length >= cap(r.mode) + 4) return send(u, { t: "no", c: "full" });
+      if (r.st === "play" && !livre && !(u.tm && r.mem.some((x) => x.tm === u.tm))) return send(u, { t: "no", c: "comecou" });
       if (u.vai === r.name) u.vai = null;
       u.rp = ob3(m.p);
       u.cn = u.rp.cmd?.[0];
@@ -15697,6 +15713,19 @@ wss.on("connection", (ws, q) => {
         console.log("Buff for\xE7ado pelo painel");
         painelTudo();
       }
+    } else if (m.t === "admsalas") {
+      if (!ehAdm(u)) return;
+      const rs = [...rooms.values()].map((r) => ({ rm: r.name, mode: r.mode, st: r.st, tp: r.rk ? "rk" : r.rap ? "rap" : r.adm ? "adm" : "sala", pv: !!r.pv, eu: u.room === r || u.ve === r ? 1 : 0, v: r.vs?.size || 0, g: r.mem.map((x) => [okName(x.rp?.n || x.p?.n || ""), okHero(x.rp?.h || x.p?.h), x.id]) })), on = [...users.values()].filter((x) => x.ws && x !== u).map((x) => [x.id, okName(x.rp?.n || x.p?.n || ""), okHero(x.p?.h || x.rp?.h), x.room ? x.room.st === "play" ? 2 : 1 : x.ve ? 3 : 0, x.fc || ""]);
+      send(u, { t: "admsalas", rs, on, meu: (u.room || u.ve)?.name || "" });
+    } else if (m.t === "puxa") {
+      if (!ehAdm(u)) return;
+      const r = u.room || u.ve, y = [...users.values()].find((x) => x.id === m.id);
+      if (!r || !rooms.has(r.name)) return send(u, { t: "aviso", tx: "Crie ou entre numa sala primeiro." });
+      if (!y || !y.ws) return send(u, { t: "aviso", tx: "Esse jogador saiu." });
+      if (y.room === r) return send(u, { t: "aviso", tx: "Ele j\xE1 est\xE1 na sua sala." });
+      y.vai = r.name;
+      send(y, { t: "vai", rm: r.name, f: 1 });
+      send(u, { t: "aviso", tx: okName(y.rp?.n || y.p?.n || "") + " est\xE1 entrando na sua sala." });
     } else if (m.t === "fps") fpsMsg(u, m);
     else if (m.t === "hist") histMsg(u);
     else if (m.t === "rep") denuncia(u, m);
