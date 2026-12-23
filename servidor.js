@@ -13541,8 +13541,8 @@ function readInput(f, pr, dt, G) {
     f.mvS = mv;
   }
   {
-    const v = (f.spd || f.h.speed * SPD) * 0.6;
-    f.qb = Math.min(v * 0.5 + 0.3, (f.qb ?? 0.5) + v * dt);
+    const v = f.spd || f.h.speed * SPD;
+    f.qb = Math.min(v * 0.3 + 0.3, (f.qb ?? 0.5) + v * 0.25 * dt);
   }
   if (G && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
@@ -13551,7 +13551,7 @@ function readInput(f, pr, dt, G) {
     if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y) && (f.h.swim || !G.solid((f.x + x) / 2, (f.y + y) / 2)))) {
       f.x = f.px = x;
       f.y = f.py = y;
-      f.qb = Math.max(0, f.qb - d);
+      f.qb = Math.max(-0.12, f.qb - d);
     } else if (f.alive && d > 0.02 && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp(f.kx || 0, f.ky || 0) < 0.2) {
       const an = f.an || (f.an = { v: 0, p: 0, t: 0 });
       if (d >= lim * 1.6) an.v++;
@@ -13771,6 +13771,7 @@ function confere(v, d, tt = 0) {
     d.best = nn(v.best) + Math.floor(20 + 12 * j);
     d.pen = Math.min(d.pen, d.best);
   }
+  if (!novo && typeof d.nick === "string" && d.nick !== v.nick && v.nick && !["Voc\xEA", "Jogador"].includes(v.nick) && !((+d.esm || 0) <= (+v.esm || 0) - 50)) d.nick = v.nick;
   {
     const tj = Math.max(0, Math.min(9e12, Math.floor(+d.tj) || 0)), tv = Math.max(0, Math.floor(+v.tj) || 0);
     d.tj = novo ? Math.min(tj, 36e5) : Math.min(tj, tv + seg * 1e3 + 12e4);
@@ -14232,7 +14233,7 @@ var L = (r) => (vagas(r), { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
   const h = rh(r, u);
   return [u.id, okName(u.rp.n), h, temS(u, h, okSkin(u.rp.k)), u.fc, u.vg ?? -1];
 }), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {} });
-var VMIN = 27;
+var VMIN = 28;
 var sh = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
 var prOk = (p) => typeof p === "string" && (p === "egito" || HEROES[p] && p !== "eclipse" || /^s:[a-z]+$/.test(p) && HEROES[p.slice(2)]);
@@ -14855,6 +14856,7 @@ function begin(r) {
       u.room = null;
       u.ve = r;
       (r.vs ||= /* @__PURE__ */ new Set()).add(u);
+      u.admV = r;
       send(u, { t: "virav", rm: r.name });
     }
   }
@@ -14994,6 +14996,16 @@ function over(r) {
       larga(a);
       a.room = r;
       r.mem.unshift(a);
+    }
+  }
+  if (r.adm) {
+    for (const x of [...r.vs || []]) if (x.admV === r && x.ws) {
+      x.admV = null;
+      r.vs.delete(x);
+      x.ve = null;
+      larga(x);
+      x.room = r;
+      r.mem.push(x);
     }
   }
   if (r.rap) r.t0 = now() + 10;
@@ -15158,7 +15170,7 @@ function histAnota(r) {
   }
   persist();
 }
-var podeRever = (u, h) => ehAdm(u) || h.ps.some((p) => p[5] && (p[5] === u.fc || u.fr?.has(p[5])));
+var podeRever = (u, h) => ehAdm(u) || h.ps.some((p) => p[5] && (p[5] === u.fc || u.fr?.has(p[5]) && [...users.values()].some((y) => y.fc === p[5] && y.fr?.has(u.fc))));
 function histMsg(u) {
   const l = (S.hist || []).filter((h) => podeRever(u, h)).slice(0, 40);
   send(u, { t: "hist", l });
@@ -15186,6 +15198,8 @@ function velho(x, st) {
   return JSON.stringify(m);
 }
 async function rever(u, id) {
+  if (Date.now() - (u.rvP || 0) < 5e3) return send(u, { t: "no", c: "missing" });
+  u.rvP = Date.now();
   const h = (S.hist || []).find((x) => x.id && x.id === String(id));
   if (!h || !podeRever(u, h)) return send(u, { t: "no", c: "missing" });
   let gz = RP.get(h.id);
@@ -15240,6 +15254,10 @@ function denuncia(u, m) {
   for (const y of users.values()) if (y.ws && y.fc === para) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
 }
+var nmL = (n) => {
+  const o = okName(n), l = limpaPapo(o);
+  return l && l === o ? o : "Jogador";
+};
 function painelTudo() {
   let x = null;
   for (const u of users.values()) if (u.pnl && u.ws) {
@@ -15515,7 +15533,11 @@ wss.on("connection", (ws, q) => {
       return;
     }
     if (!m || typeof m !== "object") return;
-    const ob3 = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    const ob3 = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {}, obN = (o) => {
+      o = ob3(o);
+      if ("n" in o) o.n = nmL(o.n);
+      return o;
+    };
     if (!u) {
       if (m.t !== "hi" || typeof m.sid !== "string" || m.sid.length < 16 || m.sid.length > 80) return;
       if (users.size >= LIM && !users.has(m.sid)) return ws.close(1013, "cheio");
@@ -15541,7 +15563,7 @@ wss.on("connection", (ws, q) => {
     if (m.t === "hi") {
       u.mm = !!m.mm;
       u.dl = !!m.dl;
-      u.p = ob3(m.p);
+      u.p = obN(m.p);
       u.vs_ = +m.v || 0;
       if (u.vs_ < VMIN) {
         u.fc = "";
@@ -15598,7 +15620,7 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "q" && u.room) {
       if (Array.isArray(m.q) && m.q.length <= 24) u.rp.q = m.q;
     } else if (m.t === "p" && u.room) {
-      u.rp = ob3(m.p);
+      u.rp = obN(m.p);
       const c = u.rp.cmd;
       if (Array.isArray(c) && c[0] !== u.cn) {
         u.cn = c[0];
@@ -15629,7 +15651,7 @@ wss.on("connection", (ws, q) => {
           rooms.set(c, r);
         }
         u.cta = n2;
-        u.rp = ob3(m.p);
+        u.rp = obN(m.p);
         u.cn = u.rp.cmd?.[0];
         r.mem.push(u);
         u.room = r;
@@ -15654,7 +15676,7 @@ wss.on("connection", (ws, q) => {
         r = { name: c, rap: 1, rn: 0, c0: now(), t0: now() + (+process.env.ESPERA || 12), mode: md, own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0, mapa: MAPA_ESC(m.mapa) ? m.mapa : "r" };
         rooms.set(c, r);
       }
-      u.rp = ob3(m.p);
+      u.rp = obN(m.p);
       u.cn = u.rp.cmd?.[0];
       r.mem.push(u);
       u.room = r;
@@ -15666,7 +15688,7 @@ wss.on("connection", (ws, q) => {
       u.jr = k;
       if (u.room?.name === k) {
         if (m.p && Object.keys(ob3(m.p)).length) {
-          u.rp = ob3(m.p);
+          u.rp = obN(m.p);
           u.cn = u.rp.cmd?.[0];
           lob(u.room);
         }
@@ -15688,13 +15710,13 @@ wss.on("connection", (ws, q) => {
         }
         rooms.set(c, r);
       }
-      if (!r || r.rk && !(m.adm && ehAdm(u))) return send(u, { t: "no", c: "missing" });
+      if (!r || r.rk) return send(u, { t: "no", c: "missing" });
       const livre = m.adm && ehAdm(u) || u.vai === r.name && Date.now() - (u.vaiT || 0) < 3e4;
       if (r.ban.has(u.id) && !livre) return send(u, { t: "no", c: "ban" });
       if (!livre && r.mem.length >= cap(r.mode) || r.mem.length >= cap(r.mode) + 4) return send(u, { t: "no", c: "full" });
       if (r.st === "play" && !livre && !(u.tm && r.mem.some((x) => x.tm === u.tm))) return send(u, { t: "no", c: "comecou" });
       if (u.vai === r.name) u.vai = null;
-      u.rp = ob3(m.p);
+      u.rp = obN(m.p);
       u.cn = u.rp.cmd?.[0];
       r.mem.push(u);
       u.room = r;
@@ -16039,7 +16061,7 @@ wss.on("connection", (ws, q) => {
       if (!y || !y.ws) return send(u, { t: "aviso", tx: "Esse jogador saiu." });
       if (y.room === r) return send(u, { t: "aviso", tx: "Ele j\xE1 est\xE1 na sua sala." });
       if (r.rk) return send(u, { t: "aviso", tx: "N\xE3o d\xE1 para puxar para uma ranqueada." });
-      if (y.room?.rk && y.room.st === "play") return send(u, { t: "aviso", tx: "Ele est\xE1 numa ranqueada agora." });
+      if ((y.room?.rk || y.room?.rap) && y.room.st === "play" && !y.room.G?.over) return send(u, { t: "aviso", tx: "Ele est\xE1 numa ranqueada agora." });
       y.vai = r.name;
       y.vaiT = Date.now();
       send(y, { t: "vai", rm: r.name, f: 1 });
