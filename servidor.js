@@ -9892,7 +9892,8 @@ for (const k in HEROES) {
   if (r) h.reload = r[0];
   h.cad = r ? r[1] : 0.32;
 }
-var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && typeof h[0] === "string" && (h[0].length === 19 || h[0].length === 23) && h.every((r) => typeof r === "string" && r.length === h[0].length && /^[.#T~g]+$/.test(r));
+var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && typeof h[0] === "string" && (h[0].length === 19 || h[0].length === 23) && h.every((r) => typeof r === "string" && r.length === h[0].length && /^[.#T~gcpAVS]+$/.test(r));
+var MAPA_ESC = (v) => typeof v === "string" && /^(r|b\d|c\d{1,2})$/.test(v);
 var CHC0 = { s: [40, 30, 20, 10], m: [4, 8], o: 25, g: 8, e: 8, cu: 4 };
 var chcOk = (c) => {
   const n = (v, a, b) => Number.isFinite(+v) && +v >= a && +v <= b;
@@ -9955,7 +9956,7 @@ function rng(s) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4 };
+var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4, "p": 5, "c": 6 };
 function moita(t, W2, H, x0) {
   const a = cresce(t, W2, H, x0), b = cresce(a, W2, H, x0);
   let n = 0;
@@ -9976,41 +9977,112 @@ function cresce(t, W2, H, x0) {
   }
   return o;
 }
+function fecha(t, W2) {
+  const pt = [], cx = [];
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === 5) {
+      pt.push(i);
+      t[i] = 0;
+    } else if (t[i] === 6) {
+      cx.push([i % W2 + 0.5, (i / W2 | 0) + 0.5]);
+      t[i] = 0;
+    }
+  }
+  return { pt, cx };
+}
 function teamMap(m) {
-  const H = 23, W2 = 37, t = new Uint8Array(W2 * H);
+  const H = 23, W2 = 37, t = new Uint8Array(W2 * H), sa = [], sv2 = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < 19; x++) {
-    let c = CH[(m.half[y] || "")[x]] || 0;
+    const ch = (m.half[y] || "")[x];
+    let c = CH[ch] || 0;
     if (x === 18 && y > 11) continue;
     t[y * W2 + x] = c;
     t[(H - 1 - y) * W2 + (W2 - 1 - x)] = c;
+    const me = [x + 0.5, y + 0.5], mi = [W2 - 1 - x + 0.5, H - 1 - y + 0.5];
+    if (ch === "A") {
+      sa.push(me);
+      sv2.push(mi);
+    } else if (ch === "V") {
+      sv2.push(me);
+      sa.push(mi);
+    }
   }
-  for (let y = 6; y < 17; y++) for (let x = 0; x < (y > 8 && y < 14 ? 6 : 3); x++) {
+  if (!sa.length) for (let y = 6; y < 17; y++) for (let x = 0; x < (y > 8 && y < 14 ? 6 : 3); x++) {
     const i = y * W2 + x;
     if (t[i] && t[i] < 4) t[i] = t[(H - 1 - y) * W2 + W2 - 1 - x] = 0;
   }
-  return { W: W2, H, t: moita(t, W2, H, 4), name: m.name };
+  const o = (a, b) => a[1] - b[1] || a[0] - b[0];
+  sa.sort(o);
+  sv2.sort(o);
+  const tt = moita(t, W2, H, 4), { pt, cx } = fecha(tt, W2);
+  return { W: W2, H, t: tt, name: m.name, pt, cx, sa, sv: sv2 };
 }
 function quadMap(m, sob = 1) {
-  const N = 45, MZ = 22, t = new Uint8Array(N * N);
+  const N = 45, MZ = 22, t = new Uint8Array(N * N), mk = /* @__PURE__ */ new Set();
   for (let y = 0; y < 23; y++) for (let x = 0; x < 23; x++) {
-    const c = CH[(m.half[y] || "")[x]] || 0;
+    const ch2 = (m.half[y] || "")[x], c = CH[ch2] || 0;
     let X2 = x, Y = y;
     for (let k = 0; k < 4; k++) {
       t[Y * N + X2] = c;
+      if (ch2 === "S") mk.add(Y * N + X2);
       [X2, Y] = [N - 1 - Y, X2];
     }
   }
   for (let y = MZ - 3; y < MZ + 4; y++) for (let x = MZ - 3; x < MZ + 4; x++) t[y * N + x] = 0;
-  const sp = [];
+  const ring = [];
   for (let k = 0; k < 10; k++) {
-    const a = (k + 0.5) / 10 * TAU, c = Math.cos(a), s = Math.sin(a), q2 = (MZ - 3.5) / Math.max(Math.abs(c), Math.abs(s)), x = Math.round(MZ + c * q2), y = Math.round(MZ + s * q2);
-    for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) if (x + i >= 0 && y + j >= 0 && x + i < N && y + j < N) t[(y + j) * N + x + i] = 0;
+    const a = (k + 0.5) / 10 * TAU, c = Math.cos(a), s = Math.sin(a), q2 = (MZ - 3.5) / Math.max(Math.abs(c), Math.abs(s));
+    ring.push({ x: Math.round(MZ + c * q2), y: Math.round(MZ + s * q2), c, s, d: 1 });
+  }
+  const mar = [...mk].map((i) => ({ x: i % N, y: i / N | 0 })).filter((p) => Math.max(Math.abs(p.x - MZ), Math.abs(p.y - MZ)) > 3).map((p) => {
+    const a = Math.atan2(p.y - MZ, p.x - MZ);
+    return { ...p, c: Math.cos(a), s: Math.sin(a) };
+  });
+  const ch = [], far = (l, p) => Math.min(...l.map((q2) => hyp(q2.x - p.x, q2.y - p.y)));
+  if (mar.length) {
+    mar.sort((a, b) => Math.atan2(a.y - MZ, a.x - MZ) - Math.atan2(b.y - MZ, b.x - MZ));
+    ch.push(mar[0]);
+    while (ch.length < 10 && ch.length < mar.length) {
+      let b = null, bd = -1;
+      for (const p of mar) {
+        if (ch.includes(p)) continue;
+        const d = far(ch, p);
+        if (d > bd) {
+          bd = d;
+          b = p;
+        }
+      }
+      ch.push(b);
+    }
+  }
+  while (ch.length < 10) {
+    let b = null, bd = -1;
+    for (const p of ring) {
+      if (ch.includes(p)) continue;
+      const d = ch.length ? far(ch, p) : 1;
+      if (d > bd) {
+        bd = d;
+        b = p;
+      }
+    }
+    ch.push(b);
+  }
+  ch.sort((a, b) => Math.atan2(a.y - MZ, a.x - MZ) - Math.atan2(b.y - MZ, b.x - MZ));
+  const sp = [];
+  for (const { x, y, c, s, d } of ch) {
+    const R2 = d ? 2 : sob > 1 ? 2 : 1;
+    for (let i = -R2; i <= R2; i++) for (let j = -R2; j <= R2; j++) {
+      const X2 = x + i, Y = y + j;
+      if (X2 < 0 || Y < 0 || X2 >= N || Y >= N) continue;
+      const q2 = Y * N + X2;
+      if (d || t[q2] !== 4) t[q2] = 0;
+    }
     for (let i = 0; i < sob; i++) {
       const o = sob < 2 ? 0 : (i - (sob - 1) / 2) * 1.5;
       sp.push([x + 0.5 + (Math.abs(c) > Math.abs(s) ? 0 : o), y + 0.5 + (Math.abs(c) > Math.abs(s) ? o : 0)]);
     }
   }
-  const seen = new Uint8Array(N * N), q = [MZ * N + MZ];
+  const pas = (v) => v === 0 || v === 4 || v === 5 || v === 6, seen = new Uint8Array(N * N), q = [MZ * N + MZ];
   seen[q[0]] = 1;
   while (q.length) {
     const c = q.pop(), x = c % N, y = c / N | 0;
@@ -10018,14 +10090,15 @@ function quadMap(m, sob = 1) {
       const a = x + dx, b = y + dy;
       if (a < 0 || b < 0 || a >= N || b >= N) continue;
       const d = b * N + a;
-      if (!seen[d] && (t[d] === 0 || t[d] === 4)) {
+      if (!seen[d] && pas(t[d])) {
         seen[d] = 1;
         q.push(d);
       }
     }
   }
-  for (let i = 0; i < N * N; i++) if (!seen[i] && (t[i] === 0 || t[i] === 4)) t[i] = 1;
-  return { W: N, H: N, t: moita(t, N, N, 0), name: m.name, sp };
+  for (let i = 0; i < N * N; i++) if (!seen[i] && pas(t[i])) t[i] = 1;
+  const tt = moita(t, N, N, 0), { pt, cx } = fecha(tt, N);
+  return { W: N, H: N, t: tt, name: m.name, sp, pt, cx };
 }
 function bigMap(r, N = 45, sob = 1) {
   const MZ = N >> 1, lado2 = MZ - 1;
@@ -10177,6 +10250,7 @@ var Game = class {
     this.score = [0, 0];
     this.diff = o.diff ?? 0.5;
     this.dc = DIFF[o.dif ?? 1];
+    for (const [x, y] of (this.map.cx || []).slice(0, 150)) this.crates.push({ id: UID++, n: this.crates.length, type: "c", team: -1, x, y, r: 0.48, hp: 2200, maxHp: 2200, alive: true });
     this.tc = [0, 0];
     o.players.forEach((p, i) => this.novo(p, i));
     this.hu = this.fs.find((f) => f.human);
@@ -10204,7 +10278,7 @@ var Game = class {
     if (this.M.sob) {
       this.fog = this.W / 2 + 1;
       const N = this.W;
-      let k = 0;
+      let k = this.crates.length;
       for (let g = 0; g < 2500 && k < [0, 24, 36, 48][this.M.sob]; g++) {
         const x = 2 + (this.r() * (N - 4) | 0), y = 2 + (this.r() * (N - 4) | 0);
         if (this.t[y * N + x] !== 0 || this.fs.some((f) => hyp(f.x - x, f.y - y) < 4) || this.crates.some((c) => hyp(c.x - x, c.y - y) < 3.4)) continue;
@@ -10244,6 +10318,11 @@ var Game = class {
       } else if (team) {
         sx = this.W - sx;
         sy = this.H - sy;
+      }
+      const L2 = this.map[team ? "sv" : "sa"];
+      if (L2?.length && !p.boss && !p.dummy) {
+        const q = per === 1 ? L2[0] : L2[k % L2.length], o2 = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1]][(k / L2.length | 0) % 7];
+        [sx, sy] = this.free(q[0] + o2[0], q[1] + o2[1]);
       }
     } else [sx, sy] = this.map.sp[i];
     this.fs.push({
@@ -10596,8 +10675,10 @@ var Game = class {
     }
     this.ev.push({ e: "ko", x: t.x, y: t.y, id: t.id, by: by?.id, tt: t.type, team: t.team });
     if (t.type === "c") {
-      this.drop("amuleto", t.x, t.y, 1);
-      if (this.r() < 0.2) this.drop("caju", t.x + 0.6, t.y, 1);
+      if (this.M.sob) {
+        this.drop("amuleto", t.x, t.y, 1);
+        if (this.r() < 0.2) this.drop("caju", t.x + 0.6, t.y, 1);
+      } else if (this.r() < 0.5) this.drop("caju", t.x, t.y, 1);
       return;
     }
     if (t.type !== "f") return;
@@ -14410,7 +14491,7 @@ var larga = (u) => {
   u.ve = null;
   r?.vs?.delete(u);
 };
-var fecha = (r) => {
+var fecha2 = (r) => {
   rooms.delete(r.name);
   for (const u of [...r.vs || []]) {
     larga(u);
@@ -14607,7 +14688,8 @@ function begin(r) {
       pl.forEach((p, i) => p.team = i % 2);
     } else if (!M2.team && !r.rap) pl.length = n;
   }
-  const seed = 1 + Math.random() * 1e8 | 0, map = Math.random() * 6 | 0;
+  const seed = 1 + Math.random() * 1e8 | 0;
+  let map = Math.random() * 6 | 0;
   r.lado = /* @__PURE__ */ new Map();
   if (M2.team && !M2.per && r.mode !== "chefe") lados(r, pl.filter((p) => !p.team).length)?.forEach((l, i) => l.forEach((u) => r.lado.set(u.id, i)));
   if (!r.rap && !r.rk) {
@@ -14623,8 +14705,11 @@ function begin(r) {
   r.bl = S.bal;
   bal(r);
   {
-    const cs = r.rk ? [] : (S.mapas?.[r.mode] || []).filter((c) => MAPA_OK(c.h));
-    r.cm = cs.length && Math.random() < cs.length / (cs.length + (MAPS[r.mode]?.length || 1)) ? cs[Math.random() * cs.length | 0] : null;
+    const cs = r.rk ? [] : (S.mapas?.[r.mode] || []).filter((c) => MAPA_OK(c.h)), ms = !r.rk && MAPA_ESC(r.mapa) ? r.mapa : "r", mi = +ms.slice(1);
+    r.cm = null;
+    if (ms[0] === "c" && cs[mi]) r.cm = cs[mi];
+    else if (ms[0] === "b" && MAPS[r.mode] && mi < MAPS[r.mode].length) map = mi;
+    else r.cm = cs.length && Math.random() < cs.length / (cs.length + (MAPS[r.mode]?.length || 1)) ? cs[Math.random() * cs.length | 0] : null;
   }
   r.G = new Game({ mode: r.mode, players: pl, dif: 1, net: true, seed, map, count: 4, rank: !!r.rk, cmap: r.cm?.h, cmn: r.cm?.n });
   r.log = [];
@@ -14703,7 +14788,7 @@ function leave(u, why) {
   r.mem = r.mem.filter((x) => x !== u);
   if (why) send(u, { t: "bye", why });
   if (!r.rk && r.own === u.id) r.own = r.mem[0]?.id;
-  if (!r.mem.length) fecha(r);
+  if (!r.mem.length) fecha2(r);
   else lob(r);
 }
 var vgN = (r) => cap(r.mode);
@@ -14750,7 +14835,10 @@ function cmd(r, u, c) {
   if (a === "mode" && Object.hasOwn(MODES, v) && v !== "treino" && r.st === "lobby") {
     r.mode = v;
     for (const x of r.mem) x.vg = null;
-  } else if (a === "go" && r.st === "lobby" && r.mem.length >= (r.rap || r.adm ? 1 : 2) && (r.adm || r.mem.length <= cap(r.mode))) begin(r);
+  } else if (a === "go" && r.st === "lobby" && r.mem.length >= (r.rap || r.adm ? 1 : 2) && (r.adm || r.mem.length <= cap(r.mode))) {
+    if (MAPA_ESC(v)) r.mapa = v;
+    begin(r);
+  } else if (a === "mapa" && MAPA_ESC(v)) r.mapa = v;
   else if (a === "lobby" && r.st === "play" && !r.rap) over(r);
   else if (a === "nb") r.nb = !!v;
   else if (a === "pv" && !r.rap) r.pv = !!v;
@@ -14767,7 +14855,7 @@ function over(r) {
   if (r.rk) {
     r.st = "fim";
     for (const u of [...r.mem]) leave(u, "fim");
-    fecha(r);
+    fecha2(r);
     return;
   }
   r.G = null;
@@ -15404,7 +15492,7 @@ wss.on("connection", (ws, q) => {
         do
           c = "s" + code(5).toLowerCase();
         while (rooms.has(c));
-        r = { name: c, rap: 1, rn: 0, c0: now(), t0: now() + (+process.env.ESPERA || 12), mode: md, own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0 };
+        r = { name: c, rap: 1, rn: 0, c0: now(), t0: now() + (+process.env.ESPERA || 12), mode: md, own: u.id, mem: [], ban: /* @__PURE__ */ new Set(), pv: false, st: "lobby", mn: 0, lt: 0, mapa: MAPA_ESC(m.mapa) ? m.mapa : "r" };
         rooms.set(c, r);
       }
       u.rp = ob3(m.p);
@@ -15660,7 +15748,7 @@ wss.on("connection", (ws, q) => {
           if (!s) return no("sala");
           if (j.a === "fecha") {
             for (const x2 of [...s.mem]) leave(x2, "dono");
-            rooms.has(s.name) && fecha(s);
+            rooms.has(s.name) && fecha2(s);
             anot2("fechou sala", s.name);
             return send(u, { t: "conta", r, ok: 1 });
           }
