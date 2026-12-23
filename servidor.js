@@ -14382,7 +14382,7 @@ function ponto(r, u, saiu) {
 }
 function tell(r, p) {
   const m = JSON.stringify({ t: "r", p });
-  if (r.rec && p.g && (r.recN = (r.recN || 0) + 1) % 2 === 0 && r.rec.length < 9e3) r.rec.push([now(), m]);
+  if (r.rec && p.g && r.rec.length < 12e3) r.rec.push([now(), m]);
   for (const u of r.mem) send(u, m);
   if (!r.vs?.size) {
     r.fq = null;
@@ -14905,7 +14905,7 @@ function grava_rp(r) {
   const G = r.G, q = r.rec;
   r.rec = null;
   if (!G || !q || q.length < 20) return null;
-  const id = Date.now().toString(36) + (0, import_crypto2.randomBytes)(2).toString("hex"), gz = (0, import_zlib.gzipSync)(Buffer.from(JSON.stringify(q))).toString("base64");
+  const id = Date.now().toString(36) + (0, import_crypto2.randomBytes)(2).toString("hex"), gz = (0, import_zlib.gzipSync)(Buffer.from(JSON.stringify(q)), { level: 1 }).toString("base64");
   RP.set(id, gz);
   while (RP.size > 12) RP.delete(RP.keys().next().value);
   try {
