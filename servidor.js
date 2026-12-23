@@ -9195,7 +9195,7 @@ var HEROES = {
     speed: 4.4,
     reload: 1.2,
     w: 1,
-    mec: ["Travessura", "A cada 3 acertos, ganha uma carga de muni\xE7\xE3o de gra\xE7a."],
+    mec: ["Travessura", "A cada 6 acertos, ganha uma carga de muni\xE7\xE3o de gra\xE7a."],
     pro: "O mais r\xE1pido do jogo e recarrega muni\xE7\xE3o acertando.",
     con: "Pouqu\xEDssima vida: dois golpes fortes e ele cai.",
     superCost: 6e3,
@@ -9315,7 +9315,7 @@ var HEROES = {
     mec: ["Adapta\xE7\xE3o", "Cada golpe do mesmo tipo endurece uma placa de barro. Com tr\xEAs placas, aquele golpe quase n\xE3o d\xF3i mais. Outro tipo de golpe quebra as placas."],
     pro: "Fica cada vez mais duro contra quem insiste no mesmo golpe.",
     con: "Lento. Trocar de golpe ou atacar em grupo quebra as placas.",
-    superCost: 9100,
+    superCost: 1e4,
     ideal: 1.5,
     desc: "Uma urna de barro que acordou no fundo do rio. Quanto mais batem nele do mesmo jeito, menos ele sente.",
     atk: { name: "Soco de Barro", kind: "melee", range: 2.75, arc: 1.6, dmg: 1300, wind: 0.26, kb: 1.6, art: "claw", txt: "Um soco pesado, de perto, que empurra o rival." },
@@ -9336,7 +9336,7 @@ var HEROES = {
     mec: ["Surra de cip\xF3", "Cada lapada renova o veneno e empilha at\xE9 3 vezes. Quem est\xE1 envenenado anda mais devagar."],
     pro: "Envenena de longe e prende quem tenta fugir.",
     con: "O dano vem aos poucos: rival que bate forte e r\xE1pido ganha a troca.",
-    superCost: 6200,
+    superCost: 6900,
     ideal: 3.6,
     desc: "Dona da mata e amiga dos bichos. Quem ca\xE7a sem pedir licen\xE7a apanha de cip\xF3 e nem v\xEA de onde veio.",
     atk: { name: "Lapada de cip\xF3", kind: "melee", vine: true, range: 4.7, arc: 0.6, dmg: 470, ven: 620, stack: 3, wind: 0.15, kb: 0.6, art: "cipo", txt: "Um tapa comprido de cip\xF3 que envenena. Quanto mais lapadas seguidas, mais forte o veneno." },
@@ -9356,7 +9356,7 @@ var HEROES = {
     mec: ["Tanque de \xE1gua", "Segure para jogar \xE1gua sem parar. A \xE1gua acaba em 2,5 segundos e enche de novo em 5. Em cima da \xE1gua, enche em pouco mais de 1 segundo."],
     pro: "Controla a \xE1rea: deixa lento, arrasta e puxa todo mundo para o meio.",
     con: "Dano baixo. Sozinho, n\xE3o derruba ningu\xE9m r\xE1pido.",
-    superCost: 9800,
+    superCost: 7600,
     ideal: 4,
     desc: "O gal\xE3 do rio. Some na \xE1gua, aparece onde ningu\xE9m espera e leva os rivais com a correnteza.",
     atk: { name: "Rajada de \xE1gua", kind: "agua", range: 5, arc: 0.5, dmg: 200, txt: "Segure para jogar um jato de \xE1gua cont\xEDnuo. Cada gota empurra um pouco e deixa o rival mais lento. Tem uma barra de \xE1gua: solte para ela encher de novo." },
@@ -9375,7 +9375,7 @@ var HEROES = {
     mec: ["Maldi\xE7\xE3o da lua", "Na lua cheia vira fera de vez, at\xE9 o fim da partida, mesmo se cair: triplo de for\xE7a, mas tamb\xE9m acerta os amigos."],
     pro: "Na lua cheia \xE9 o mais forte do jogo.",
     con: "Transformado, sofre muito com tiro. E a lua pode demorar.",
-    superCost: 4800,
+    superCost: 5400,
     ideal: 1.7,
     desc: "De dia \xE9 s\xF3 um homem cansado. Quando a lua enche, nem os amigos ficam por perto.",
     atk: { name: "Unhada", kind: "melee", range: 2.7, arc: 1.7, dmg: 900, wind: 0.12, art: "claw", txt: "Golpe curto e r\xE1pido com as m\xE3os." },
@@ -9933,6 +9933,7 @@ var setLan = (m) => {
     for (const k in m) if (Object.hasOwn(HEROES, k) && !HEROES[k].form && (m[k] === "a" || m[k] === "g")) LAN[k] = m[k];
   }
 };
+var soAdm = (k) => k === SECRET || LAN[k] === "a";
 var ordG = () => ORDER.filter((k) => LAN[k] !== "a");
 
 // src/sim.js
@@ -10436,7 +10437,7 @@ var Game = class {
       const a = src?.owner || src;
       if (a?.key === "saci" && a !== t && !o.dot && !o.sup && t.type === "f") {
         a.trav = (a.trav || 0) + 1;
-        if (a.trav >= 3) {
+        if (a.trav >= 6) {
           a.trav = 0;
           a.ammo = Math.min(3, a.ammo + 1);
         }
@@ -10608,7 +10609,7 @@ var Game = class {
       }
     }
     if (by && by !== t && by.h?.fera && by.alive && by.team === t.team) this.heal(by, by.maxHp * 0.4, by);
-    if ((this.mode === "rabo" || this.mode === "duelo") && by) this.score[1 - t.team]++;
+    if ((this.mode === "rabo" || this.mode === "duelo") && by && by.team !== t.team) this.score[1 - t.team]++;
     if (t.boss) {
       t.resp = 999;
       return this.end(0);
@@ -11733,6 +11734,7 @@ var Game = class {
     if (f.jet) this.flame(f, dt, aim);
     const ox = f.x, oy = f.y;
     let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? f.jet.agua ? 0.85 : 0.62 : 1) * (f.merg ? 1.3 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.08 : 1) * epiK(f, "s") * (f.zap ? 1.6 : 1) * (f.lento > 0 ? 0.5 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1) * (f.boca ? 0.6 : 1);
+    f.spd = sp;
     if (f.leap) {
       const l = f.leap;
       l.t += dt;
@@ -12624,6 +12626,24 @@ var Game = class {
       this.ps = [];
       this.lobs = [];
       this.zones = [];
+      this.totems = [];
+      for (const f of this.fs) {
+        if (f.merg) {
+          f.merg = null;
+          f.fan = !!f.voa;
+        }
+        f.arr = null;
+        f.cas = null;
+        f.kazo = null;
+        f.lama = null;
+        f.gelo = 0;
+        f.preso = 0;
+        if (f.mundo) {
+          for (const g2 of f.mundo.l) g2.dim = null;
+          f.mundo = null;
+        }
+        f.dim = null;
+      }
       for (const f of this.fs) {
         clr(f);
         Object.assign(f, { alive: true, hp: f.maxHp, x: f.sx, y: f.sy, px: f.sx, py: f.sy, ammo: 3, inv: 1, charm: null, conf: 0, jet: null, armor: 0, dance: 0, slowT: 0, stun: 0, dash: null, leap: null, whirl: 0, burn: null, ven: null, q: [], wind: null, kx: 0, ky: 0, ix: 0, iy: 0 });
@@ -12987,7 +13007,7 @@ var Game = class {
         cx = ux * lowk - uy * b.side * str;
         cy = uy * lowk + ux * b.side * str;
         if (!ok && !b.low) {
-          const p = this._cp === this.time ? null : this.field(tg.x, tg.y, f.x, f.y);
+          const p = this._cp === this.time ? null : (this._cp = this.time, this.field(tg.x, tg.y, f.x, f.y));
           if (p && p.length) {
             const q = p[Math.min(1, p.length - 1)], e = hyp(q[0] - f.x, q[1] - f.y) || 1;
             cx = (q[0] - f.x) / e;
@@ -13215,7 +13235,7 @@ var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => AB[b % AB.length]).join("");
 var clean = (v, n) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n);
 var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw"];
-var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada"];
+var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 var X = (v) => Math.round(v * 100);
 var R = Math.round;
@@ -13266,9 +13286,10 @@ function setSlot(G, V2, i, p, full) {
   V2.refit(f);
 }
 function semEcl(G, V2, f) {
-  if (f.key !== "eclipse" && f.h.form !== "eclipse") return;
+  if (!soAdm(f.key) && !soAdm(f.h.form)) return;
+  const lg = ordG();
   Object.assign(f, { form: 0, ml: 0, dz: null, dq: false, jet: null, charm: null, spin: null, sc: 0 });
-  setSlot(G, V2, f.i, { hero: ORDER[Math.random() * ORDER.length | 0], skin: 0, arm: null, name: f.name }, true);
+  setSlot(G, V2, f.i, { hero: lg[Math.random() * lg.length | 0], skin: 0, arm: null, name: f.name }, true);
 }
 function pack(G, meta, log, LIM2 = 3900) {
   const ix = new Map(G.fs.map((f, i) => [f, i]));
@@ -13343,13 +13364,18 @@ function readInput(f, pr, dt, G) {
     if (mv && !f.mvS) f.tp = ((f.tp || 0) + 1) % 1e6;
     f.mvS = mv;
   }
+  {
+    const v = (f.spd || f.h.speed * SPD) * 0.6;
+    f.qb = Math.min(v * 0.5 + 0.3, (f.qb ?? 0.5) + v * dt);
+  }
   if (G && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
     f.qy = q[17];
-    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp(x - f.x, y - f.y), lim = (f.h.speed * SPD * 0.32 * (1 + (f.gal || 0)) + 0.45) * (f.zap ? 1.7 : 1);
-    if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y))) {
+    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp(x - f.x, y - f.y), lim = f.qb + 0.12;
+    if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y) && (f.h.swim || !G.solid((f.x + x) / 2, (f.y + y) / 2)))) {
       f.x = f.px = x;
       f.y = f.py = y;
+      f.qb = Math.max(0, f.qb - d);
     } else if (f.alive && d > 0.02 && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp(f.kx || 0, f.ky || 0) < 0.2) {
       const an = f.an || (f.an = { v: 0, p: 0, t: 0 });
       if (d >= lim * 1.6) an.v++;
@@ -14391,7 +14417,7 @@ var fecha = (r) => {
     send(u, { t: "bye", why: "fimv" });
   }
 };
-var podeVer = (u, r) => r.st === "play" && !!r.G && (ehAdm(u) || !r.pv || r.mem.some((x) => u.fr.has(x.fc)));
+var podeVer = (u, r) => r.st === "play" && !!r.G && (ehAdm(u) || !r.pv || r.mem.some((x) => x.fc && u.fr.has(x.fc) && x.fr?.has(u.fc)));
 var lob = (r) => {
   r.lk = "";
 };
@@ -14609,6 +14635,15 @@ function begin(r) {
   r.acc = 0;
   r.st = "play";
   seats(r);
+  if (r.adm && r.G) {
+    for (const u of [...r.mem]) if (!r.G.fs.some((f) => f.ctl === u.id)) {
+      r.mem = r.mem.filter((x) => x !== u);
+      u.room = null;
+      u.ve = r;
+      (r.vs ||= /* @__PURE__ */ new Set()).add(u);
+      send(u, { t: "virav", rm: r.name });
+    }
+  }
 }
 function seats(r) {
   const G = r.G;
@@ -14634,6 +14669,7 @@ function seats(r) {
     if (!f) continue;
     f.human = true;
     f.ctl = u.id;
+    f.st = { k: 0, d: 0, dmg: 0, heal: 0, dep: 0, taken: 0 };
     f.sq = null;
     f.rin = { mx: 0, my: 0 };
     const H0 = rh(r, u);
@@ -14735,6 +14771,14 @@ function over(r) {
   }
   r.G = null;
   r.st = "lobby";
+  if (r.asst) {
+    const a = [...r.vs || []].find((x) => x.id === r.asst);
+    if (a?.ws) {
+      larga(a);
+      a.room = r;
+      r.mem.unshift(a);
+    }
+  }
   if (r.rap) r.t0 = now() + 10;
   lob(r);
 }
@@ -15083,7 +15127,14 @@ async function setBal(u, m) {
   const ts = Math.max(t, (S.balT || 0) + 1);
   S.bal = b;
   S.balT = ts;
-  for (const r of rooms.values()) r.bl = b;
+  for (const r of rooms.values()) {
+    r.bl = b;
+    if (r.G) try {
+      bal(r);
+      r.G.rebal?.();
+    } catch {
+    }
+  }
   persist();
   const x = JSON.stringify({ t: "bal", b, ts, ok: 1 });
   for (const y of users.values()) send(y, x);
@@ -15380,7 +15431,7 @@ wss.on("connection", (ws, q) => {
         rooms.set(c, r);
       }
       if (!r || r.rk && !(m.adm && ehAdm(u))) return send(u, { t: "no", c: "missing" });
-      const livre = m.adm && ehAdm(u) || u.vai === r.name;
+      const livre = m.adm && ehAdm(u) || u.vai === r.name && Date.now() - (u.vaiT || 0) < 3e4;
       if (r.ban.has(u.id) && !livre) return send(u, { t: "no", c: "ban" });
       if (!livre && r.mem.length >= cap(r.mode) || r.mem.length >= cap(r.mode) + 4) return send(u, { t: "no", c: "full" });
       if (r.st === "play" && !livre && !(u.tm && r.mem.some((x) => x.tm === u.tm))) return send(u, { t: "no", c: "comecou" });
@@ -15659,7 +15710,7 @@ wss.on("connection", (ws, q) => {
       }) })) });
     } else if (m.t === "ver" && m.rv) rever(u, m.rv);
     else if (m.t === "ver") {
-      const r = m.fc ? [...rooms.values()].find((r2) => r2.mem.some((x) => x.fc && x.fc === clean(m.fc, 6) && (u.fr.has(x.fc) || ehAdm(u)))) : rooms.get(String(m.rm || ""));
+      const r = m.fc ? [...rooms.values()].find((r2) => r2.mem.some((x) => x.fc && x.fc === clean(m.fc, 6) && (u.fr.has(x.fc) && x.fr?.has(u.fc) || ehAdm(u)))) : rooms.get(String(m.rm || ""));
       if (!r || !podeVer(u, r) || u.room) return send(u, { t: "no", c: "missing" });
       if ((r.vs?.size || 0) >= 12 && !ehAdm(u)) return send(u, { t: "no", c: "full" });
       leave(u);
@@ -15688,9 +15739,15 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "clube") clube(u, m);
     else if (m.t === "abk") {
       const n2 = Math.floor(+m.n) || 0, t2 = Date.now();
-      if (n2 > 0 && t2 - (u.abT || 0) > 4e4) {
-        u.abT = t2;
-        abAdd(Math.min(n2, 25));
+      if (u.ct && n2 > 0 && t2 - (u.abT || 0) > 4e4) {
+        const d2 = (/* @__PURE__ */ new Date()).toDateString();
+        if (S.abd?.d !== d2) S.abd = { d: d2 };
+        const k = S.abd[u.ct] || 0, v = Math.min(n2, 10, 60 - k);
+        if (v > 0) {
+          S.abd[u.ct] = k + v;
+          u.abT = t2;
+          abAdd(v);
+        }
       }
     } else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
@@ -15723,7 +15780,10 @@ wss.on("connection", (ws, q) => {
       if (!r || !rooms.has(r.name)) return send(u, { t: "aviso", tx: "Crie ou entre numa sala primeiro." });
       if (!y || !y.ws) return send(u, { t: "aviso", tx: "Esse jogador saiu." });
       if (y.room === r) return send(u, { t: "aviso", tx: "Ele j\xE1 est\xE1 na sua sala." });
+      if (r.rk) return send(u, { t: "aviso", tx: "N\xE3o d\xE1 para puxar para uma ranqueada." });
+      if (y.room?.rk && y.room.st === "play") return send(u, { t: "aviso", tx: "Ele est\xE1 numa ranqueada agora." });
       y.vai = r.name;
+      y.vaiT = Date.now();
       send(y, { t: "vai", rm: r.name, f: 1 });
       send(u, { t: "aviso", tx: okName(y.rp?.n || y.p?.n || "") + " est\xE1 entrando na sua sala." });
     } else if (m.t === "fps") fpsMsg(u, m);
