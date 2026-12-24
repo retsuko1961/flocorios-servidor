@@ -12893,6 +12893,7 @@ var Game = class {
         }
         if (f.wt <= 0) {
           f.wt = 0.25;
+          f.reveal = Math.max(f.reveal, 1.2);
           for (const t of this.foes(f.team)) if (hyp3(t.x - f.x, t.y - f.y) < s.r * (f.wr || 1) + t.r) {
             if (s.steal && t.type === "f" && !t.boss && t.ammo > 0) {
               const k = Math.min(t.ammo, s.steal);
@@ -16552,6 +16553,7 @@ var VER = arqv("versao.json");
 var RAW = VER && arqv("index.html");
 var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
 var APK = arqv("flocorios.apk");
+var IOS = arqv("flocorios.mobileconfig");
 var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 var srv = import_http.default.createServer((q, s) => {
   const u = q.url.split("?")[0];
@@ -16577,6 +16579,10 @@ var srv = import_http.default.createServer((q, s) => {
   if (u === "/flocorios.apk" && APK) {
     s.writeHead(200, { "content-type": "application/vnd.android.package-archive", "content-length": APK.length, "content-disposition": 'attachment; filename="flocorios.apk"', "cache-control": "no-cache", "x-content-type-options": "nosniff" });
     return s.end(APK);
+  }
+  if (u === "/flocorios.mobileconfig" && IOS) {
+    s.writeHead(200, { "content-type": "application/x-apple-aspen-config", "content-length": IOS.length, "content-disposition": 'attachment; filename="flocorios.mobileconfig"', "cache-control": "no-cache", "x-content-type-options": "nosniff" });
+    return s.end(IOS);
   }
   if (u !== "/" && u !== "/index.html") {
     s.writeHead(404);
