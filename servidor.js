@@ -9992,7 +9992,7 @@ Object.assign(LAN, LAN0);
       superCost: 9900,
       ideal: 5.6,
       desc: "Cartola, casaca e um cajado com um rubi. Ele n\xE3o briga: faz pactos, e sempre cobra. Quanto mais almas junta, pior fica para os outros.",
-      forms: [["Forma vazia", "Ultou e ningu\xE9m preso caiu: 5 segundos fraco e meio transparente."], ["Forma completa", "Algum preso caiu: 10 segundos maior, com mais vida e dano cheio. As correntes atravessam e, a cada dois golpes, pulam para mais dois rivais. Nesse tempo basta 1 alma para ultar de novo, e a ult n\xE3o tira a vida dele."], ["Rei de Todas as Almas", "Com 5 almas no fim da ult, ele gasta todas e vira o rei por 30 segundos: 10.000 de vida e mais r\xE1pido. Quem chega perto sente medo e perde 500 de vida em 5 segundos, uma vez. O golpe vira o Devorador de Alma: se as 4 correntes pegam o mesmo rival, come\xE7a um cabo de guerra de 3 segundos. Quem tiver menos vida (em porcentagem) perde: o rival cai, ou o rei fica 10 segundos sem atacar e levando o dobro de dano."]],
+      forms: [["Forma vazia", "Ultou e ningu\xE9m preso caiu: 5 segundos fraco e meio transparente."], ["Forma completa", "Algum preso caiu: 10 segundos maior, com mais vida e dano cheio. As correntes atravessam e, a cada dois golpes, pulam para mais dois rivais. Nesse tempo basta 1 alma para ultar de novo, e a ult n\xE3o tira a vida dele."], ["Rei de Todas as Almas", "Com 5 almas no fim da ult, ele gasta todas e vira o rei por 30 segundos: 10.000 de vida e mais r\xE1pido. Quem chega perto sente medo e perde 500 de vida em 5 segundos, uma vez. O golpe vira o Devorador de Alma: basta uma das 4 correntes pegar um rival para come\xE7ar um cabo de guerra de 3 segundos, e as outras correntes v\xE3o atr\xE1s de outros rivais. Quem tiver menos vida (em porcentagem) perde: o rival cai, ou o rei fica 10 segundos sem atacar e levando o dobro de dano. A ult dele puxa todos os rivais do mapa, tira 1.000 por segundo e ningu\xE9m preso pode atacar."]],
       atk: atk("Corrente da Alma", { dmg: 780 }, "Bate o cajado no ch\xE3o e solta uma corrente reta, de longe. Pega o primeiro rival."),
       sup,
       pal,
@@ -10009,7 +10009,7 @@ UNLOCK.domador = 1e9;
 CAT.domador = ["epico", 5];
 SKB.domador = 1;
 TQD.domador = [6.5, 0];
-VEM.domador = ["Faro de Alma", "Puxa para ele as almas do ch\xE3o que estiverem a at\xE9 3 quadrados.", "Grilh\xE3o", "Prende no lugar o rival mais perto por pouco mais de 1 segundo e mostra onde ele est\xE1 por 4 segundos.", "Contrato Selado", "O Pacto das Correntes pega rivais de mais longe, e o totem nasce com 15.000 de vida. Se ele derrubar algu\xE9m com a F\xFAria ligada, a transforma\xE7\xE3o fica permanente at\xE9 ele cair."];
+VEM.domador = ["Faro de Alma", "Puxa para ele as almas do ch\xE3o que estiverem a at\xE9 3 quadrados.", "Grilh\xE3o", "Prende no lugar o rival mais perto por pouco mais de 1 segundo e mostra onde ele est\xE1 por 4 segundos.", "Contrato Selado", "O Pacto das Correntes pega rivais de mais longe, e o totem nasce com 15.000 de vida. Se ele derrubar algu\xE9m com a F\xFAria ligada, a transforma\xE7\xE3o fica permanente at\xE9 ele cair, mesmo com gol ou subindo de forma."];
 EPI.domador = ["Rubi Rachado", { v: 1.05, u: 1.05 }];
 EVP.domador = ["Colheita de Almas", "Cai uma alma do lado de cada rival do Domador, e ele corre mais por 5 segundos."];
 LUA.domador = { d: 1.1, s: 1.05 };
@@ -10281,6 +10281,7 @@ var DOM = {
   T: 5,
   IMO: 3,
   DPS: 500,
+  DPSR: 1e3,
   FIM: 5e3,
   TOT: 1e4,
   TOTF: 15e3,
@@ -10376,7 +10377,9 @@ function solto(G, f, ang) {
     for (let i = 0; i < a.n; i++) {
       const o = (i - (a.n - 1) / 2) * 0.2;
       G.shot(f, ang, a);
-      const p = G.ps.at(-1), x = p.x - Math.sin(ang) * o, y = p.y + Math.cos(ang) * o;
+      const p = G.ps.at(-1);
+      if (i === 0) g.nao = d.cd > 0;
+      const x = p.x - Math.sin(ang) * o, y = p.y + Math.cos(ang) * o;
       if (!G.wall(x, y)) {
         p.x = p.px = x;
         p.y = p.py = y;
@@ -10399,7 +10402,7 @@ function domHit(G, p, t) {
   if (t.type !== "f") return;
   const f = p.src;
   if (p.dmG) {
-    if (!(t.dodgeT > 0) && !(t.inv > 0)) p.dmG.al.push(t);
+    devora(G, f, p, t);
     return;
   }
   if (p.dmJ) {
@@ -10416,10 +10419,48 @@ function domHit(G, p, t) {
     }
   }
 }
+function devora(G, f, p, t) {
+  const g = p.dmG, d = D(f);
+  if (t.alive && f.key === "domrei" && !t.boss && !g.nao && !t.dmCabo && !t.dpr && !d.u && livre(t) && dim(t) === dim(f)) {
+    cabo(G, f, t);
+    g.al.push(t);
+  }
+  const ja = new Set(g.al);
+  ja.add(t);
+  const l = G.fs.filter((o) => o.alive && o.team !== f.team && !ja.has(o) && !o.boss && !o.dmCabo && !o.dpr && livre(o) && dim(o) === dim(f) && !g.ps.some((q) => !q.dead && q !== p && q.dmA === o) && G.visible(o, f.team) && dist(o, p) < DOM.PULO + 1 && G.los(p.x, p.y, o.x, o.y)).sort((a, b) => dist(a, p) - dist(b, p));
+  for (const q of g.ps) {
+    if (q === p || q.dead || q.dmA && q.dmA !== t) continue;
+    const o = l.shift();
+    q.hit.add(t.id);
+    if (!o) {
+      q.dmA = null;
+      continue;
+    }
+    const v = hyp2(q.vx, q.vy), L2 = dist(o, q) || 1;
+    q.dmA = o;
+    q.vx = (o.x - q.x) / L2 * v;
+    q.vy = (o.y - q.y) / L2 * v;
+    q.left = Math.max(q.left, L2 + 1.5);
+  }
+}
+function guia(G) {
+  for (const p of G.ps) {
+    const o = p.dmA;
+    if (!o || p.dead) continue;
+    if (!o.alive || p.hit.has(o.id)) {
+      p.dmA = null;
+      continue;
+    }
+    const v = hyp2(p.vx, p.vy), L2 = dist(o, p) || 1;
+    p.vx = (o.x - p.x) / L2 * v;
+    p.vy = (o.y - p.y) / L2 * v;
+  }
+}
 var pct = (f) => f.hp / f.maxHp;
 function cabo(G, f, t) {
   const z = { f, t, k: 0, T: DOM.CT };
-  f.dmCabo = t.dmCabo = z;
+  t.dmCabo = z;
+  f.dmCabo ||= z;
   solta(G, t);
   solta(G, f);
   (G.dmCb || (G.dmCb = [])).push(z);
@@ -10429,6 +10470,10 @@ function cabos(G, dt) {
   if (!G.dmCb?.length) return;
   for (const z of G.dmCb) {
     const { f, t } = z;
+    if (z.fim) {
+      if (t.dmCabo === z) t.dmCabo = null;
+      continue;
+    }
     if (!f.alive || !t.alive || f.key !== "domrei" || dim(f) !== dim(t)) {
       z.fim = 1;
     } else {
@@ -10440,12 +10485,14 @@ function cabos(G, dt) {
       }
       if (z.k >= 1) {
         z.fim = 1;
-        f.dmCabo = t.dmCabo = null;
+        t.dmCabo = null;
         const perde = pct(f) < pct(t);
         ev2(G, { e: "dmfim", id: f.id, src: t.id, x: f.x, y: f.y, g: perde ? 0 : 1 });
         D(f).cd = perde ? DOM.CP : DOM.CV;
-        if (perde) f.dmInst = DOM.CP;
-        else {
+        if (perde) {
+          f.dmInst = DOM.CP;
+          for (const y of G.dmCb) if (y.f === f) y.fim = 1;
+        } else {
           t.inv = t.dodgeT = 0;
           t.leap = null;
           const v = Math.ceil(t.hp) + 1;
@@ -10453,14 +10500,17 @@ function cabos(G, dt) {
         }
       }
     }
-    if (z.fim) {
-      for (const g of [f, t]) if (g.dmCabo === z) g.dmCabo = null;
-    }
+    if (z.fim && t.dmCabo === z) t.dmCabo = null;
+  }
+  for (const z of G.dmCb) if (z.fim) {
+    if (z.t.dmCabo === z) z.t.dmCabo = null;
+    if (z.f.dmCabo === z) z.f.dmCabo = null;
   }
   G.dmCb = G.dmCb.filter((z) => !z.fim);
+  for (const z of G.dmCb) z.f.dmCabo ||= z;
 }
 var presas = (G, f, r) => rivais(G, f, f.x, f.y, r).filter((t) => !t.boss && !t.dpr && !t.dmCabo && livre(t));
-var raio = (f, fz) => f.h.sup.r * (fz ? DOM.RF : 1);
+var raio = (f, fz) => f.key === "domrei" ? 999 : f.h.sup.r * (fz ? DOM.RF : 1);
 function domPode(G, f) {
   const d = D(f);
   if (d.u || d.cj.st || f.dmCabo || d.fila.length) return false;
@@ -10478,13 +10528,13 @@ function domUlt(G, f, fz) {
   const d = D(f), r = raio(f, fz), l = presas(G, f, r), ap = f.key === "domador" || f.key === "domvazio";
   const tot = { id: G.nid(), type: "t", dom: 1, team: f.team, owner: f, x: f.x, y: f.y, r: 0.5, hp: fz ? DOM.TOTF : DOM.TOT, maxHp: fz ? DOM.TOTF : DOM.TOT, alive: true, ang: 0, cd: 0 };
   G.totems.push(tot);
-  const u = d.u = { f, tot, l, t: DOM.T, n: 0.5, mortos: 0, ap, fz: fz ? 1 : 0, parte: ap && l.length ? Math.max(0, f.hp - 1) / l.length : 0 };
+  const u = d.u = { f, tot, l, t: DOM.T, n: 0.5, mortos: 0, ap, rei: f.key === "domrei" ? 1 : 0, fz: fz ? 1 : 0, parte: ap && l.length ? Math.max(0, f.hp - 1) / l.length : 0 };
   if (ap) f.hp = 1;
   d.jan = 0;
   Object.assign(d.cj, { st: 1, x: f.x, y: f.y, tot });
   f.wind = f.jet = null;
   f.inv = DOM.IMO;
-  ev2(G, { e: "dmult", id: f.id, x: f.x, y: f.y, r });
+  ev2(G, { e: "dmult", id: f.id, x: f.x, y: f.y, r: Math.min(r, 14) });
   for (const t of l) {
     solta(G, t);
     t.dpr = { u, f, fug: 0, ft: 0, cd: 0 };
@@ -10494,6 +10544,7 @@ function domUlt(G, f, fz) {
 var FOGE = /* @__PURE__ */ new Set(["mergulho", "leap", "dispara", "whirl", "mundo", "dash", "truque", "caos"]);
 var FOGET = /* @__PURE__ */ new Set(["saci", "boto"]);
 function domPreso(G, t, c) {
+  if (t.dpr.u?.rei) c.fire = c.sup = c.tru = c.su3 = c.deus = null;
   if (c.sup && FOGE.has(t.h.sup.kind)) c.sup = null;
   if (c.tru && FOGET.has(t.h.form || t.key)) c.tru = null;
   if (t.key === "avesso") c.su3 = c.tru = null;
@@ -10514,6 +10565,7 @@ function fuga(G, t) {
 function larga(G, t, fugiu) {
   t.dpr = null;
   t.preso = 0;
+  if (t.alive && !t.h.swim && G.solid(t.x, t.y)) [t.x, t.y] = G.free(t.x, t.y);
   if (fugiu) {
     t.haste = Math.max(t.haste || 0, 1.2);
     t.dodge = 0;
@@ -10556,8 +10608,9 @@ function acaba(G, u, m) {
     if (!d.pm) forma(G, f, "domvazio", DOM.VAZIA);
   } else if (d.al >= DOM.MAX) {
     d.al -= DOM.MAX;
+    const era = d.pm;
     forma(G, f, "domrei", DOM.REI);
-    if (sela) fixa(G, f);
+    if (sela || era) fixa(G, f);
   } else {
     forma(G, f, "domcheio", DOM.CHEIA);
     if (sela || d.pm) fixa(G, f, !sela);
@@ -10712,7 +10765,7 @@ function domStep(G, dt) {
         f.stun = Math.min(f.stun, 0.6);
         const z = p.u.tot, q = dist(f, z);
         if (q > DOM.L) {
-          const v = Math.min(q - DOM.L, 11 * dt);
+          const v = Math.min(q - DOM.L, (p.u.rei ? 20 : 11) * dt);
           f.x += (z.x - f.x) / q * v;
           f.y += (z.y - f.y) / q * v;
           if (q < DOM.L + 1.2) G.push(f, f.h.swim);
@@ -10732,11 +10785,32 @@ function domStep(G, dt) {
       if (m.t <= 0) f.dmMedo = null;
     }
   }
+  guia(G);
   cabos(G, dt);
   G.items = G.items.filter((i) => i.k !== "alma" || i.age < DOM.SOME);
 }
+function firme(G, f) {
+  const d = f.dd, c = d?.cj;
+  if (!d || !ehDom(f) || !d.pm || d.fk === f.key || !f.alive) return;
+  const p = d.pm, s = d.scA || 0;
+  if (d.u) acaba(G, d.u, 3);
+  if (c.tot) {
+    c.tot.alive = false;
+    c.tot = null;
+  }
+  c.st = 0;
+  forma(G, f, p);
+  fixa(G, f, 1);
+  d.jan = 0;
+  f.hp = f.maxHp;
+  f.sc = s;
+}
+var domGol = (G) => {
+  if (G.dmTem) for (const f of G.fs) firme(G, f);
+};
 function passo(G, f, dt) {
   const d = D(f), c = d.cj;
+  firme(G, f);
   if (d.fk !== f.key) {
     d.fk = f.key;
     d.ft = 0;
@@ -10792,11 +10866,7 @@ function passo(G, f, dt) {
     }
   }
   if (d.cd > 0) d.cd -= dt;
-  if (d.gr && d.gr.ps.every((p) => p.dead)) {
-    const a = d.gr.al, t = a[0];
-    d.gr = null;
-    if (f.key === "domrei" && a.length === f.h.atk.n && a.every((x) => x === t) && t.alive && !t.boss && !(d.cd > 0) && !f.dmCabo && !t.dmCabo && !t.dpr && !d.u && livre(t) && dim(t) === dim(f)) cabo(G, f, t);
-  }
+  if (d.gr && d.gr.ps.every((p) => p.dead)) d.gr = null;
   if (f.key === "domrei") {
     for (const t of rivais(G, f, f.x, f.y, DOM.MR)) if (!d.medo.has(t.id) && livre(t)) {
       d.medo.add(t.id);
@@ -10814,7 +10884,7 @@ function passo(G, f, dt) {
       u.n += 0.5;
       for (const t of u.l) if (t.dpr?.u === u && t.alive) {
         t.dodgeT = 0;
-        G.hurt(t, DOM.DPS / 2, f, { sup: true, dot: true, seco: DOM.DPS / 2 });
+        G.hurt(t, (u.rei ? DOM.DPSR : DOM.DPS) / 2, f, { sup: true, dot: true, seco: (u.rei ? DOM.DPSR : DOM.DPS) / 2 });
         if (d.u !== u) return;
       }
     }
@@ -10828,6 +10898,7 @@ function passo(G, f, dt) {
       if (p) fixa(G, f, 1);
     }
   }
+  d.scA = f.sc;
   if (!f.human && !f.dummy) robo(G, f, dt);
 }
 function robo(G, f, dt) {
@@ -11499,7 +11570,7 @@ var Game = class {
     if (own && own.type === "f" && t.type !== "c" && (t.team !== own.team || own === t)) {
       own.st.dmg += d;
       if (!o.sup) {
-        if (own.ex & 4) own.fu = Math.min(1, (own.fu || 0) + 0.4 * d / (own.h.superCost * CARGA * own.lm) * (t.type === "f" ? 1 : 0.4));
+        if (own.ex & 4 && own.sc >= 1) own.fu = Math.min(1, (own.fu || 0) + d / (own.h.superCost * CARGA * own.lm) * (t.type === "f" ? 1 : 0.4));
         own.sc = Math.min(1, own.sc + (tem(own, "brava") ? 1.07 : 1) * epiK(own, "u") * d / (own.h.superCost * CARGA * own.lm) * (this.moon ? 2 : 1) * (t.type === "f" ? 1 : 0.4));
       }
     }
@@ -13721,6 +13792,7 @@ var Game = class {
         Object.assign(f, { alive: true, hp: f.maxHp, x: f.sx, y: f.sy, px: f.sx, py: f.sy, ammo: 3, inv: 1, charm: null, conf: 0, jet: null, armor: 0, dance: 0, slowT: 0, stun: 0, dash: null, leap: null, whirl: 0, burn: null, ven: null, q: [], wind: null, kx: 0, ky: 0, ix: 0, iy: 0 });
         f.ai.path = null;
       }
+      domGol(this);
       this.count = 2.2;
     }
   }
