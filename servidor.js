@@ -9154,6 +9154,10 @@ var PIX_MIN = 1;
 var PIX_MAX = 1e3;
 var PIX_META = 150;
 var DUR = 60 * 6e4;
+var VDK = { esm: "gemas", sem: "de ouro", ped: "almas" };
+var VD_MES = 100;
+var VD0 = () => ({ on: 0, pk: [{ k: "esm", q: 80, p: 5 }, { k: "esm", q: 180, p: 10 }, { k: "esm", q: 400, p: 20 }], l: [], tot: 0, n: 0 });
+var pkOk = (l) => Array.isArray(l) && l.length > 0 && l.length <= 8 && l.every((x) => x && Object.hasOwn(VDK, x.k) && Number.isInteger(x.q) && x.q >= 1 && x.q <= 1e5 && Number.isFinite(x.p) && x.p >= 1 && x.p <= 200);
 var zero = () => ({ meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] });
 var poeRk = (q, k, n, v, pn) => {
   if (!pn || !k) return;
@@ -9171,7 +9175,8 @@ function somaVq(a, b) {
   for (const id of r.ok) delete r.pd[id];
   return r;
 }
-function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "https://api.mercadopago.com", avisa = () => {
+function vaquinha({ vendeu = () => {
+}, S: S2, salvo, persist: persist2, limpa, token, site, api = "https://api.mercadopago.com", avisa = () => {
 }, log = console }) {
   token = String(token || "").trim();
   const Q = () => S2.vq || (S2.vq = zero()), cent = (v) => Math.round(v * 100);
@@ -9198,7 +9203,7 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
   };
   const lim = /* @__PURE__ */ new Map();
   let gl = [];
-  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm }) {
+  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm, it, ct }) {
     const ag = Date.now();
     if (!ativo()) return { erro: "As doa\xE7\xF5es ainda n\xE3o est\xE3o abertas." };
     v = Math.round(Number(v) * 100) / 100;
@@ -9216,14 +9221,14 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
     const ref = "flocorios-" + (0, import_crypto.randomUUID)();
     let d;
     try {
-      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
+      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: it ? `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
     } catch (e) {
       log.error("Pix:", e.message);
       return { erro: "N\xE3o deu para gerar o Pix agora. Tente de novo daqui a pouco." };
     }
     const p = d?.point_of_interaction?.transaction_data, id = String(d?.id || "");
     if (!/^\d{1,24}$/.test(id) || typeof p?.qr_code !== "string") return { erro: "O Mercado Pago n\xE3o devolveu o Pix. Tente de novo." };
-    Q().pd[id] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0 };
+    Q().pd[id] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {} };
     persist2();
     return { ok: 1, id, v, cod: p.qr_code.slice(0, 1200), img: /^[A-Za-z0-9+/=]+$/.test(p.qr_code_base64 || "") ? p.qr_code_base64 : "", ate: ag + DUR };
   }
@@ -9241,6 +9246,16 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
         delete q.pd[id];
         const v = cent(d.transaction_amount);
         q.ok = [id, ...q.ok].slice(0, 3e3);
+        if (x.it) {
+          if (v < x.v) {
+            log.error("Venda com valor menor: " + id);
+            persist2();
+            return "approved";
+          }
+          vendeu(id, x, v / 100);
+          persist2();
+          return "approved";
+        }
         q.tot += v;
         q.n++;
         q.l = [{ id, v: v / 100, tx: x.tx, n: x.n, t: Date.now(), k: x.k, pn: x.pn || 0, pm: x.pm || 0 }, ...q.l].slice(0, 300);
@@ -15458,6 +15473,7 @@ CT.then(async (c) => {
     y.abS = 0;
     papel(y);
     send(y, VQ.pub(ehDono(y)));
+    send(y, vdPub(ehDono(y)));
   }
   if (m) grava();
   for (const g of ["SIGTERM", "SIGINT"]) process.once(g, () => {
@@ -16819,6 +16835,20 @@ var VQ = vaquinha({
   token: process.env.MP_ACCESS_TOKEN,
   site: process.env.RENDER_EXTERNAL_URL,
   api: process.env.MP_API || void 0,
+  // venda paga: o item vai pelo Correio da conta que comprou. Cada Pix só passa aqui uma vez
+  vendeu: (id, x, v) => {
+    const d = S.vd || (S.vd = VD0());
+    d.l = [{ id, ct: x.ct, k: x.it.k, q: x.it.q, v, t: Date.now() }, ...d.l].slice(0, 1e3);
+    d.tot += Math.round(v * 100);
+    d.n++;
+    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${x.it.q} ${VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
+    for (const y of users.values()) if (y.ws) {
+      if (y.ct === x.ct) mailMan(y);
+      if (y.id === x.q) send(y, { t: "pixok", v, it: x.it });
+      if (ehDono(y)) send(y, vdPub(1));
+    }
+    console.log("Venda confirmada: R$ " + v);
+  },
   avisa: (x, r) => {
     cartasVq();
     for (const y of users.values()) if (y.ws) {
@@ -16840,7 +16870,28 @@ function cartasVq() {
     for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   }
 }
+var vdPub = (dono) => {
+  const d = S.vd || VD0();
+  return { t: "vend", on: d.on && VQ.ativo() ? 1 : 0, pk: d.pk, mes: VD_MES, ...dono ? { lig: d.on, tk: process.env.MP_ACCESS_TOKEN ? 1 : 0, tot: d.tot / 100, n: d.n, l: d.l.slice(0, 100) } : {} };
+};
 var pixMsg = async (u, m, ip) => {
+  if (m.a === "vver") return send(u, vdPub(ehDono(u)));
+  if (m.a === "compra") {
+    const d = S.vd, pk = d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
+    if (!d?.on || !pk) return no("A venda est\xE1 desligada.");
+    if (!u.ct) return no("Entre numa conta para comprar.");
+    if (m.ok !== 1) return no("Falta a autoriza\xE7\xE3o de um adulto.");
+    const lim = Date.now() - 30 * 864e5, g = d.l.filter((x) => x.ct === u.ct && x.t > lim).reduce((s, x) => s + x.v, 0) + Object.values(S.vq?.pd || {}).filter((x) => x.it && x.ct === u.ct && Date.now() - x.t < 36e5).reduce((s, x) => s + x.v / 100, 0);
+    if (g + pk.p > VD_MES) return no(`O limite \xE9 de R$ ${VD_MES} por m\xEAs em cada conta.`);
+    if (u.pxi) return;
+    u.pxi = 1;
+    try {
+      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: pk.p, nome: okName(u.p?.n), k: "c:" + u.ct, it: { k: pk.k, q: pk.q }, ct: u.ct }) });
+    } finally {
+      u.pxi = 0;
+    }
+    return;
+  }
   if (m.a === "ver") return send(u, VQ.pub(ehDono(u)));
   if (m.a === "meta") {
     if (ehDono(u) && VQ.meta(m.v)) {
@@ -17008,6 +17059,7 @@ wss.on("connection", (ws, q) => {
       if (!u.vqs) {
         u.vqs = 1;
         send(u, VQ.pub(false));
+        send(u, vdPub(0));
       }
       if (segOk(m.ds)) u.hd = sh(m.ds);
       let fc = clean(u.p.fc, 6);
@@ -17255,6 +17307,17 @@ wss.on("connection", (ws, q) => {
           persist();
           const x2 = JSON.stringify({ t: "mapas", m: S.mapas });
           for (const y of users.values()) if (y.ws) send(y, x2);
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "venda") {
+          const pk = Array.isArray(j.pk) ? j.pk.map((x2) => ({ k: String(x2?.k), q: +x2?.q, p: Math.round(+x2?.p * 100) / 100 })) : null;
+          if (!pkOk(pk)) return no("op");
+          const d2 = S.vd || (S.vd = VD0());
+          d2.pk = pk;
+          d2.on = j.on ? 1 : 0;
+          anot2(d2.on ? "ligou a venda" : "desligou a venda", "");
+          persist();
+          for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "ske") {
