@@ -9746,7 +9746,7 @@ var HEROES = {
     alt: { body: "#fffaf0", dark: "#b9a6ff", light: "#1b1436", accent: "#ff5d8f", eye: "#5ff0ff" }
   }
 };
-var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 10%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 12% na hora. Volta a valer depois de 20 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 8% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 7% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 15% mais, e a vida volta mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 7% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 7% mais r\xE1pido."], epico: ["Engrenagem \xC9pica", "Uma para cada personagem, com dois b\xF4nus de uma vez."] };
+var PAT = { sangue: ["Sangue Quente", "Com menos da metade da vida, seu dano sobe 10%."], reza: ["Reza Forte", "Quando a vida fica baixa, cura 10% aos poucos, em 3 segundos. Volta a valer depois de 40 segundos."], ligeiro: ["P\xE9 Ligeiro", "Levou dano? Corre 8% mais por um instante."], cheia: ["M\xE3o Cheia", "Recarrega 7% mais r\xE1pido."], mel: ["Mel de Jata\xED", "Toda cura que voc\xEA recebe rende 10% mais, e a vida volta um pouco mais cedo."], casca: ["Casca Dura", "Com a vida quase cheia, leva 7% menos dano."], olho: ["Olho de Coruja", "Quem voc\xEA acerta fica \xE0 vista por 3 segundos, mesmo no capim."], brava: ["Semente Brava", "Seu especial enche 7% mais r\xE1pido."], epico: ["Engrenagem \xC9pica", "Uma para cada personagem, com dois b\xF4nus de uma vez."] };
 var EPI = { saci: ["Gorro de Redemoinho", { s: 1.06, r: 1.06 }], curupira: ["Pegada Torta", { s: 1.08, d: 1.04 }], iara: ["Concha Cantora", { u: 1.1, v: 1.04 }], boto: ["Chap\xE9u Branco", { u: 1.1, s: 1.03 }], caipora: ["Fumo de Rolo", { v: 1.08, r: 1.04 }], boitata: ["Olho de Fogo", { d: 1.07, u: 1.05 }], mula: ["Ferradura de Brasa", { s: 1.06, d: 1.05 }], lobis: ["Uivo Velho", { v: 1.06, d: 1.05 }], mapinguari: ["Coura\xE7a de Casco", { v: 1.1 }], avesso: ["Caco de Espelho", { r: 1.08, u: 1.04 }], adapta: ["Barro Vivo", { v: 1.05, r: 1.05 }], eclipse: ["Lasca de Lua", { d: 1.06, u: 1.06 }] };
 var epiK = (f, k) => f && (f.pat === "epico" || f.arm === "epico") && EPI[f.h?.form ? f.key : f.key]?.[1]?.[k] || 1;
 var EXC = [800, 1200, 1800];
@@ -9790,7 +9790,7 @@ var formPick = (f, ang, d) => {
 };
 var CAOS = [["Pux\xE3o da noite", "pull"], ["Bote celeste", "dash"], ["Sopro de eclipse", "jet"], ["Chuva de luas", "rain"], ["Rugido do c\xE9u", "roar"]];
 var ORDER = ["saci", "iara", "mula", "curupira", "boitata", "mapinguari", "caipora", "boto", "lobis", "avesso", "adapta"];
-var TROF = { avesso: 1e3, adapta: 1500 };
+var TROF = { noel: 300, avesso: 1e3, adapta: 1500 };
 var UNLOCK = { saci: 0, iara: 0, mula: 0, curupira: 16, boitata: 40, mapinguari: 75, caipora: 120, boto: 180, lobis: 240, avesso: 1e9, adapta: 1e9, eclipse: 0 };
 var SECRET = "eclipse";
 var MODES = {
@@ -9799,7 +9799,7 @@ var MODES = {
   pelada: { name: "Futebol", team: true, time: 180, goal: 5, size: "3 contra 3", desc: "Encoste na bola e ela gruda no seu p\xE9. Atacar chuta, e o especial vira uma bomba.", win: "Primeiro time com 5 gols" },
   rabo: { name: "Arranca-Rabo", team: true, time: 180, goal: 20, size: "3 contra 3", desc: "S\xF3 porrada. Cada rival derrubado vale um ponto.", win: "Primeiro time com 20 derrubadas" },
   duelo: { name: "Duelo", team: true, per: 1, time: 180, goal: 4, size: "1 contra 1", desc: "Voc\xEA e um rival, sem ajuda de ningu\xE9m.", win: "Quem derrubar 4 vezes primeiro" },
-  chefe: { name: "Chef\xE3o", team: true, time: 180, size: "3 contra o chefe", desc: "Junte o time contra um gigante que quebra paredes. Voc\xEAs t\xEAm 8 vidas.", win: "Derrubem o gigante antes do tempo acabar" },
+  chefe: { name: "Chef\xE3o", team: true, time: 180, size: "3 contra o chefe", desc: "Junte o time contra um gigante que quebra paredes. Especial n\xE3o pega nele, e a cada minuto ele fica mais r\xE1pido e mais forte. Voc\xEAs t\xEAm 12 vidas.", win: "Derrubem o gigante antes do tempo acabar" },
   treino: { name: "Treino", team: true, time: 99999, size: "Sem press\xE3o", desc: "Alvos que n\xE3o revidam e especial carregando r\xE1pido. Bom para aprender cada um.", win: "Teste \xE0 vontade. Saia pelo bot\xE3o de pausa" },
   ultima: { name: "Combate Solo", team: false, sob: 1, time: 215, size: "10 sozinhos", desc: "Quebre caixas, pegue cubos e fuja do g\xE1s. S\xF3 um fica de p\xE9.", win: "Fique entre os 5 \xFAltimos" },
   ultima2: { name: "Combate em Dupla", team: false, sob: 2, time: 225, size: "10 duplas, 20 no mapa", desc: "Caiu? Se a sua dupla aguentar, voc\xEA volta. S\xF3 uma dupla fica de p\xE9.", win: "Fique entre as 5 \xFAltimas duplas" },
@@ -10014,7 +10014,7 @@ MAPS.duelo = [MAPS.rabo[0], MAPS.fogueira[0]];
 MAPS.chefe = [MAPS.fogueira[0], MAPS.fogueira[1]];
 MAPS.treino = [MAPS.pelada[0]];
 MAPS.rabo.push(MAPS.fogueira[1], MAPS.simples[0]);
-var DIFF = [{ name: "F\xE1cil", foe: 0.02, ally: 0.45, dmg: 0.5, lim: 1, boss: 125e3 }, { name: "Normal", foe: 0.35, ally: 0.4, dmg: 0.72, lim: 2, boss: 1e5 }, { name: "Dif\xEDcil", foe: 0.85, ally: 0.5, dmg: 1, lim: 3, boss: 95e3 }];
+var DIFF = [{ name: "F\xE1cil", foe: 0.02, ally: 0.45, dmg: 0.5, lim: 1, boss: 6e4 }, { name: "Normal", foe: 0.35, ally: 0.4, dmg: 0.72, lim: 2, boss: 56e3 }, { name: "Dif\xEDcil", foe: 0.85, ally: 0.5, dmg: 1, lim: 3, boss: 54e3 }];
 var BOTNAMES = ["Z\xE9 Trov\xE3o", "Dona On\xE7a", "Tatu Bola", "Capivara", "Quero-Quero", "Mandacaru", "P\xE9 de Moleque", "Jabuti", "Caju\xEDna", "Seu Bento", "Rapadura", "Maritaca", "Tamandu\xE1", "Farofa", "Guar\xE1", "Ticotico", "Pitanga", "Sucuri", "Coruja", "Xaxado", "Caju", "Muri\xE7oca", "Vaga-lume", "Buriti", "Jenipapo", "Tucano", "Siriema", "Angico", "Umbu", "Curi\xF3", "Jacar\xE9", "Pa\xE7oca", "Cuscuz", "Sabi\xE1", "Ip\xEA", "Tapioca"];
 var MAXLV = 20;
 var lvCost = (l) => 40 + l * 15;
@@ -10134,6 +10134,38 @@ VEM.rei = ["Estandarte Rasgado", "Os aliados perto do Rei andam 10% mais r\xE1pi
 EPI.rei = ["Sino Rachado", { v: 1.02 }, "O Sino do Rei tamb\xE9m interrompe quem est\xE1 armando um golpe. E +2% de vida."];
 EVP.rei = ["\xDAltimo juramento", "Por 3 segundos o Rei n\xE3o cai: a vida dele n\xE3o passa de 1. E a ult dele enche pela metade."];
 LUA.rei = { d: 1.08, s: 1.06 };
+{
+  const pal = { body: "#b8141c", dark: "#191619", light: "#fff8f2", accent: "#e8b93a", eye: "#4f9fe0" };
+  HEROES.noel = {
+    name: "Papai Noel",
+    title: "O velho do saco sem fundo",
+    role: "Suporte",
+    hp: 5185,
+    speed: 2.95,
+    reload: 2.15,
+    cad: 0.7,
+    w: 3,
+    mec: ["Saco sem fundo", "A cada 3 Sacadas que acertam um rival, cai um presente no ch\xE3o. O aliado que pegar recupera 12% da vida (ele mesmo n\xE3o). O rival que pisar estoura o presente e leva dano. Dura 14 segundos, e cabem 4 no ch\xE3o."],
+    pro: "Aguenta muito e mant\xE9m o time de p\xE9 com presentes.",
+    con: "Lento, s\xF3 bate de perto e n\xE3o se cura. O rival pode estourar os presentes antes.",
+    superCost: Math.round(10800 * GOLPE),
+    ideal: 1.4,
+    desc: "Barrigudo, risonho e bem mais forte do que parece. Carrega um saco que nunca esvazia e conhece todas as chamin\xE9s da mata.",
+    atk: { name: "Sacada", kind: "melee", range: 2.6, arc: 2, dmg: Math.round(1180 * GOLPE / 5) * 5, wind: 0.4, kb: 4.2, art: "claw", txt: "Gira o saco com as duas m\xE3os e empurra quem estiver na frente. A cada 3 acertos, solta um presente." },
+    sup: { name: "Tren\xF3", kind: "treno", range: 16, speed: 15, r: 1.5, txt: "Assobia e aponta uma linha. A sombra aparece no ch\xE3o, e quase 1 segundo depois o tren\xF3 passa voando at\xE9 o fim do mapa, jogando presentes: dano e empurr\xE3o nos rivais, 20% de vida para cada aliado que estiver embaixo." },
+    pal,
+    alt: { ...pal }
+  };
+}
+ORDER.push("noel");
+UNLOCK.noel = 1e9;
+CAT.noel = ["lendario", 4];
+TQD.noel = [5.5, 0];
+SKB.noel = 1;
+VEM.noel = ["Presente Caprichado", "Os presentes do ch\xE3o curam 16% em vez de 12%.", "Chamin\xE9", "Entra numa chamin\xE9, some numa nuvem de fuligem e sai de outra perto dali, empurrando quem estiver em volta.", "Noite de Natal", "Dois tren\xF3s se cruzam em X no lugar mirado, e a neve deixa lento quem for atingido."];
+EPI.noel = ["Fivela de Ouro", { v: 1.05, u: 1.04 }];
+EVP.noel = ["Noite feliz", "Cai um presente do lado de cada aliado do Papai Noel, e o especial dele enche um pouco."];
+LUA.noel = { c: 1.15, s: 1.04 };
 var LAN0 = {};
 var LAN = {};
 var setLan = (m) => {
@@ -10146,10 +10178,11 @@ var setLan = (m) => {
 var soAdm = (k) => k === SECRET || LAN[k] === "a";
 var ordG = () => ORDER.filter((k) => LAN[k] !== "a");
 LAN0.rei = "a";
+LAN0.noel = "g";
 Object.assign(LAN, LAN0);
 {
   const pal = { body: "#121016", dark: "#08070b", light: "#d2a445", accent: "#d0142c", eye: "#ff2a34" }, atk = (n, o, txt) => ({ name: n, kind: "corrente", range: 8.2, speed: 21, r: 0.28, art: "corrente", txt, ...o });
-  const sup = { name: "Pacto das Correntes", kind: "pacto", range: 0, r: 6, txt: "Precisa de 1 alma. O cajado vira um totem com 10.000 de vida e correntes puxam e prendem os rivais em volta: 500 de dano por segundo por 5 segundos e, no fim, 5.000 em cada preso. Voc\xEA fica com 1 de vida e sem atacar, mas imortal nos 3 primeiros segundos. A vida apostada volta a cada preso que cair. Eles escapam com 3 esquivas seguidas ou quebrando o totem, e a\xED voc\xEA volta com metade da vida." };
+  const sup = { name: "Pacto das Correntes", kind: "pacto", range: 0, r: 6, txt: "Precisa de 1 alma. O cajado vira um totem com 10.000 de vida e correntes puxam e prendem os rivais em volta: 500 de dano por segundo por 5 segundos e, no fim, 4.000 em cada preso. Voc\xEA fica com 1 de vida e sem atacar, mas imortal nos 3 primeiros segundos. A vida apostada volta a cada preso que cair. Eles escapam com 3 esquivas seguidas ou quebrando o totem, e a\xED voc\xEA volta com metade da vida." };
   const F = (o, atk2) => ({ role: "Forma", form: "domador", w: 1, mec: ["", ""], pro: "", con: "", superCost: 9900, ideal: 5, desc: "", atk: atk2, sup: { ...sup }, pal, alt: pal, ...o });
   Object.assign(HEROES, {
     domador: {
@@ -10157,8 +10190,8 @@ Object.assign(LAN, LAN0);
       title: "O cavalheiro dos pactos",
       role: "Assassino",
       hp: 1926,
-      speed: 3.9,
-      reload: 1.65,
+      speed: 3.8,
+      reload: 1.75,
       cad: 0.5,
       w: 1,
       mec: ["Almas", "Derrubar um rival vale 1 alma. Quem cai deixa uma alma no ch\xE3o, que vale meia. A esquiva sombria rouba um quarto de alma de cada rival perto (at\xE9 1 por rival). Ele guarda at\xE9 5 e n\xE3o perde quando cai."],
@@ -10167,7 +10200,7 @@ Object.assign(LAN, LAN0);
       superCost: 9900,
       ideal: 5.6,
       desc: "Cartola, casaca e um cajado com um rubi. Ele n\xE3o briga: faz pactos, e sempre cobra. Quanto mais almas junta, pior fica para os outros.",
-      forms: [["Forma vazia", "Ultou e ningu\xE9m preso caiu: 5 segundos fraco e meio transparente."], ["Forma completa", "Algum preso caiu: 10 segundos maior, com mais vida e dano cheio. As correntes atravessam e, a cada dois golpes, pulam para mais dois rivais. Nesse tempo basta 1 alma para ultar de novo, e a ult n\xE3o tira a vida dele."], ["Rei de Todas as Almas", "Com 5 almas no fim da ult, ele gasta todas e vira o rei por 30 segundos: 10.000 de vida e mais r\xE1pido. Quem chega perto sente medo e perde 500 de vida em 5 segundos, uma vez. O golpe vira o Devorador de Alma: basta uma das 4 correntes pegar um rival para come\xE7ar um cabo de guerra de 3 segundos, e as outras correntes v\xE3o atr\xE1s de outros rivais. Quem tiver menos vida (em porcentagem) perde: o rival cai, ou o rei fica 10 segundos sem atacar e levando o dobro de dano. A ult dele puxa todos os rivais do mapa, tira 1.000 por segundo e ningu\xE9m preso pode atacar."]],
+      forms: [["Forma vazia", "Ultou e ningu\xE9m preso caiu: 5 segundos fraco e meio transparente."], ["Forma completa", "Algum preso caiu: 10 segundos maior, com mais vida e dano cheio. As correntes atravessam e, a cada dois golpes, pulam para mais dois rivais. Nesse tempo basta 1 alma para ultar de novo, e a ult n\xE3o tira a vida dele."], ["Rei de Todas as Almas", "Com 5 almas no fim da ult, ele gasta todas e vira o rei por 25 segundos: 10.000 de vida e mais r\xE1pido. Quem chega perto sente medo e perde 500 de vida em 5 segundos, uma vez. O golpe vira o Devorador de Alma: basta uma das 4 correntes pegar um rival para come\xE7ar um cabo de guerra de 3 segundos, e as outras correntes v\xE3o atr\xE1s de outros rivais. Quem tiver menos vida (em porcentagem) perde: o rival cai, ou o rei fica 10 segundos sem atacar e levando o dobro de dano. A ult dele puxa todos os rivais do mapa, tira 700 por segundo e ningu\xE9m preso pode atacar."]],
       atk: atk("Corrente da Alma", { dmg: 780 }, "Bate o cajado no ch\xE3o e solta uma corrente reta, de longe. Pega o primeiro rival."),
       sup,
       pal,
@@ -10442,6 +10475,108 @@ function reiPack(G, s) {
   if (o.length) s.rei = o;
 }
 
+// src/noel.js
+var hyp2 = (x, y) => Math.sqrt(x * x + y * y);
+var dm2 = (o) => {
+  const q = o?.owner || o;
+  return q?.dim ? q.dim.id : 0;
+};
+var ev2 = (G, e) => G.ev.push(e);
+var NOEL = { N: 3, MAX: 4, DUR: 14, CURA: 0.12, CURAX: 0.16, DANO: 380, AV: 0.9, V: 15, PASSO: 1.7, R: 1.5, UD: 1150, UC: 0.2, X: 0.62, NEVE: 0.4, NT: 2.2 };
+function noelLarga(G, f, x, y) {
+  const m = G.items.filter((i) => i.k === "pres" && i.own === f);
+  if (m.length >= NOEL.MAX) m[0].got = f;
+  if (G.solid(x, y)) [x, y] = G.free(x, y);
+  G.items.push({ id: G.nid(), k: "pres", own: f, team: f.team, x, y, fx: f.x, fy: f.y, age: 0 });
+  ev2(G, { e: "nlpres", id: f.id, x, y });
+}
+function noelGolpe(G, f, ang) {
+  f.pgn = (f.pgn || 0) + 1;
+  if (f.pgn < NOEL.N) return;
+  f.pgn = 0;
+  noelLarga(G, f, f.x + Math.cos(ang + 0.9) * 1.5, f.y + Math.sin(ang + 0.9) * 1.5);
+}
+function noelPega(G, g, it) {
+  const f = it.own;
+  if (it.team === g.team) {
+    if (g === f || g.boss || g.hp >= g.maxHp) return;
+    it.got = g;
+    ev2(G, { e: "nlcura", id: g.id, x: it.x, y: it.y });
+    G.heal(g, g.maxHp * (f?.ex & 1 ? NOEL.CURAX : NOEL.CURA), f);
+    return;
+  }
+  if (g.inv > 0 || g.dodgeT > 0) return;
+  it.got = g;
+  ev2(G, { e: "nlboom", x: it.x, y: it.y, r: 1.1 });
+  G.hurt(g, NOEL.DANO * G.mul(f), f, { sup: true, knock: 3, ka: Math.atan2(g.y - it.y, g.x - it.x) || 0 });
+}
+var linha = (G, f, x, y, a, L2, fz, m) => {
+  const c = Math.cos(a), s = Math.sin(a);
+  if (c > 1e-6) L2 = Math.min(L2, (G.W - 0.5 - x) / c);
+  else if (c < -1e-6) L2 = Math.min(L2, (x - 0.5) / -c);
+  if (s > 1e-6) L2 = Math.min(L2, (G.H - 0.5 - y) / s);
+  else if (s < -1e-6) L2 = Math.min(L2, (y - 0.5) / -s);
+  L2 = Math.max(1, L2);
+  (G.tren ||= []).push({ f, x, y, c, s, L: L2, t: -NOEL.AV, go: 0.8, n: 0, ...m });
+  ev2(G, { e: "treno", id: f.id, x, y, ang: a, r: L2, z: fz ? 1 : 0 });
+};
+function noelUlt(G, f, ang, dist2, fz) {
+  const m = { m: G.mul(f), fz, hit: /* @__PURE__ */ new Map(), cu: /* @__PURE__ */ new Set() };
+  if (!fz) {
+    linha(G, f, f.x, f.y, ang, 40, 0, m);
+    return;
+  }
+  const d = Math.max(3, Math.min(9, dist2 ?? 6)), px = Math.max(1, Math.min(G.W - 1, f.x + Math.cos(ang) * d)), py = Math.max(1, Math.min(G.H - 1, f.y + Math.sin(ang) * d));
+  for (const k of [-1, 1]) {
+    const a = ang + k * NOEL.X;
+    let b = 0;
+    while (b < 9 && px - Math.cos(a) * (b + 0.5) > 0.6 && px - Math.cos(a) * (b + 0.5) < G.W - 0.6 && py - Math.sin(a) * (b + 0.5) > 0.6 && py - Math.sin(a) * (b + 0.5) < G.H - 0.6) b += 0.5;
+    linha(G, f, px - Math.cos(a) * b, py - Math.sin(a) * b, a, b + 11, 1, m);
+  }
+}
+function noelCai(G, l) {
+  const z = l.nl, f = l.src;
+  ev2(G, { e: "nlcai", x: l.x1, y: l.y1, r: l.r });
+  for (const t of [...G.foes(l.team)]) {
+    if (dm2(t) !== dm2(f) || hyp2(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
+    const n = z.hit.get(t) || 0;
+    if (n > 1) continue;
+    z.hit.set(t, n + 1);
+    G.hurt(t, NOEL.UD * z.m * (n ? 0.5 : 1), f, { sup: true, knock: 2.5, ka: Math.atan2(t.y - l.y1, t.x - l.x1) || 0 });
+    if (z.fz && t.type === "f" && !t.boss) {
+      t.slow = Math.max(t.slowT > 0 ? t.slow : 0, NOEL.NEVE);
+      t.slowT = Math.max(t.slowT, NOEL.NT);
+    }
+  }
+  for (const g of G.fs) if (g.alive && g !== f && g.team === l.team && !z.cu.has(g) && g.hp < g.maxHp && hyp2(g.x - l.x1, g.y - l.y1) < l.r + g.r) {
+    z.cu.add(g);
+    G.heal(g, g.maxHp * NOEL.UC, f);
+    ev2(G, { e: "nlcura", id: g.id, x: g.x, y: g.y });
+  }
+}
+function noelStep(G, dt) {
+  if (G.items.length) {
+    for (const i of G.items) if (i.k === "pres" && (i.age > NOEL.DUR || !G.fs.includes(i.own))) i.got = i.own || 1;
+  }
+  if (!G.tren?.length) return;
+  for (const z of G.tren) {
+    z.t += dt;
+    if (z.t <= 0) continue;
+    const p = z.t * NOEL.V;
+    while (z.go <= Math.min(p, z.L)) {
+      const k = (z.n++ % 3 - 1) * 0.55, x = Math.max(0.5, Math.min(G.W - 0.5, z.x + z.c * z.go - z.s * k)), y = Math.max(0.5, Math.min(G.H - 0.5, z.y + z.s * z.go + z.c * k));
+      G.lobs.push({ id: G.nid(), x0: x, y0: y, x1: x, y1: y, t: 0, T: 0.55, T0: 0.55, team: z.f.team, src: z.f, r: NOEL.R, dmg: 0, art: "presente", nl: z });
+      z.go += NOEL.PASSO;
+    }
+    if (p > z.L) z.fim = 1;
+  }
+  G.tren = G.tren.filter((z) => !z.fim);
+}
+function noelFeliz(G, f) {
+  for (const g of G.fs) if (g.alive && g.team === f.team && g !== f) noelLarga(G, f, g.x + 0.8, g.y);
+  f.sc = Math.min(1, f.sc + 0.4);
+}
+
 // src/domador.js
 var FORMA = ["domador", "domvazio", "domcheio", "domrei"];
 var DOMK = new Set(FORMA);
@@ -10456,8 +10591,8 @@ var DOM = {
   T: 5,
   IMO: 3,
   DPS: 500,
-  DPSR: 1e3,
-  FIM: 5e3,
+  DPSR: 700,
+  FIM: 4e3,
   TOT: 1e4,
   TOTF: 15e3,
   RF: 1.3,
@@ -10471,7 +10606,7 @@ var DOM = {
   BD: 2e3,
   VAZIA: 5,
   CHEIA: 10,
-  REI: 30,
+  REI: 25,
   MR: 2.7,
   MT: 5,
   MD: 100,
@@ -10484,17 +10619,17 @@ var DOM = {
   GD: 300,
   FARO: 3
 };
-var hyp2 = (x, y) => Math.sqrt(x * x + y * y);
-var dist = (a, b) => hyp2(a.x - b.x, a.y - b.y);
+var hyp3 = (x, y) => Math.sqrt(x * x + y * y);
+var dist = (a, b) => hyp3(a.x - b.x, a.y - b.y);
 var dim = (o) => {
   const q = o?.owner || o;
   return q?.dim ? q.dim.id : 0;
 };
-var ev2 = (G, e) => G.ev.push(e);
+var ev3 = (G, e) => G.ev.push(e);
 var ehDom = (f) => !!f && f.type === "f" && DOMK.has(f.key);
 var novo = () => ({ al: 0, fk: "domador", ft: 0, pm: "", jan: 0, sc0: 0, dg0: 0, u: null, n: 0, cd: 0, fila: [], gr: null, medo: /* @__PURE__ */ new Set(), ds: null, cj: { st: 0, x: 0, y: 0, hit: null, tot: null } });
 var D = (f) => f.dd || (f.dd = novo());
-var rivais = (G, f, x, y, r) => G.fs.filter((t) => t.alive && t.team !== f.team && hyp2(t.x - x, t.y - y) < r + t.r && dim(t) === dim(f));
+var rivais = (G, f, x, y, r) => G.fs.filter((t) => t.alive && t.team !== f.team && hyp3(t.x - x, t.y - y) < r + t.r && dim(t) === dim(f));
 var livre = (t) => !(t.inv > 0) && !(t.dodgeT > 0) && !t.leap && !t.eng && !t.arr && !t.cas && !t.merg && !t.air;
 var solta = (G, t) => {
   if (G.ball?.dono === t) G.solta(t);
@@ -10503,7 +10638,7 @@ var solta = (G, t) => {
 function ganha(G, f, v) {
   const d = D(f), a = d.al;
   d.al = Math.min(DOM.MAX, a + v);
-  if (d.al > a) ev2(G, { e: "dmalma", id: f.id, x: f.x, y: f.y, v: d.al - a, al: d.al });
+  if (d.al > a) ev3(G, { e: "dmalma", id: f.id, x: f.x, y: f.y, v: d.al - a, al: d.al });
 }
 var cai = (G, x, y) => {
   if (G.solid(x, y)) [x, y] = G.free(x, y);
@@ -10513,7 +10648,7 @@ function domPega(G, f, it) {
   if (!ehDom(f) || D(f).al >= DOM.MAX) return;
   it.got = f;
   ganha(G, f, DOM.CHAO);
-  ev2(G, { e: "pick", k: "alma", x: it.x, y: it.y, id: f.id });
+  ev3(G, { e: "pick", k: "alma", x: it.x, y: it.y, id: f.id });
 }
 function domDash(G, f, ang) {
   if (!ehDom(f)) return;
@@ -10522,7 +10657,7 @@ function domDash(G, f, ang) {
   f.reveal = 0;
   d.ds = { t: 0.24, ja: /* @__PURE__ */ new Set() };
   rouba(G, f);
-  ev2(G, { e: "dmdash", id: f.id, x: f.x, y: f.y, ang });
+  ev3(G, { e: "dmdash", id: f.id, x: f.x, y: f.y, ang });
 }
 function rouba(G, f) {
   const z = D(f).ds;
@@ -10533,7 +10668,7 @@ function rouba(G, f) {
     if (v >= DOM.RTETO) continue;
     k[f.id] = v + DOM.ROUBA;
     ganha(G, f, DOM.ROUBA);
-    ev2(G, { e: "dmrouba", id: f.id, src: t.id });
+    ev3(G, { e: "dmrouba", id: f.id, src: t.id });
   }
 }
 var domPodeAtk = (G, f) => {
@@ -10545,7 +10680,7 @@ function domAtk(G, f, ang) {
 }
 function solto(G, f, ang) {
   const d = D(f), a = f.h.atk;
-  ev2(G, { e: "dmbate", id: f.id, x: f.x, y: f.y, ang });
+  ev3(G, { e: "dmbate", id: f.id, x: f.x, y: f.y, ang });
   d.n++;
   if (a.n) {
     const g = d.gr = { ps: [], al: [] };
@@ -10589,7 +10724,7 @@ function domHit(G, p, t) {
     }
     for (const o of l) {
       p.hit.add(o.id);
-      ev2(G, { e: "dmsalto", id: t.id, src: o.id });
+      ev3(G, { e: "dmsalto", id: t.id, src: o.id });
       G.hurt(o, p.dmg / l.length, f, { pj: true });
     }
   }
@@ -10611,7 +10746,7 @@ function devora(G, f, p, t) {
       q.dmA = null;
       continue;
     }
-    const v = hyp2(q.vx, q.vy), L2 = dist(o, q) || 1;
+    const v = hyp3(q.vx, q.vy), L2 = dist(o, q) || 1;
     q.dmA = o;
     q.vx = (o.x - q.x) / L2 * v;
     q.vy = (o.y - q.y) / L2 * v;
@@ -10626,7 +10761,7 @@ function guia(G) {
       p.dmA = null;
       continue;
     }
-    const v = hyp2(p.vx, p.vy), L2 = dist(o, p) || 1;
+    const v = hyp3(p.vx, p.vy), L2 = dist(o, p) || 1;
     p.vx = (o.x - p.x) / L2 * v;
     p.vy = (o.y - p.y) / L2 * v;
   }
@@ -10639,7 +10774,7 @@ function cabo(G, f, t) {
   solta(G, t);
   solta(G, f);
   (G.dmCb || (G.dmCb = [])).push(z);
-  ev2(G, { e: "dmcabo", id: f.id, src: t.id, x: f.x, y: f.y });
+  ev3(G, { e: "dmcabo", id: f.id, src: t.id, x: f.x, y: f.y });
 }
 function cabos(G, dt) {
   if (!G.dmCb?.length) return;
@@ -10662,7 +10797,7 @@ function cabos(G, dt) {
         z.fim = 1;
         t.dmCabo = null;
         const perde = pct(f) < pct(t);
-        ev2(G, { e: "dmfim", id: f.id, src: t.id, x: f.x, y: f.y, g: perde ? 0 : 1 });
+        ev3(G, { e: "dmfim", id: f.id, src: t.id, x: f.x, y: f.y, g: perde ? 0 : 1 });
         D(f).cd = perde ? DOM.CP : DOM.CV;
         if (perde) {
           f.dmInst = DOM.CP;
@@ -10692,7 +10827,7 @@ function domPode(G, f) {
   const no = (k) => {
     if (!(d.avT > G.time)) {
       d.avT = G.time + 1.2;
-      ev2(G, { e: "dmno", id: f.id, k });
+      ev3(G, { e: "dmno", id: f.id, k });
     }
     return false;
   };
@@ -10709,11 +10844,11 @@ function domUlt(G, f, fz) {
   Object.assign(d.cj, { st: 1, x: f.x, y: f.y, tot });
   f.wind = f.jet = null;
   f.inv = DOM.IMO;
-  ev2(G, { e: "dmult", id: f.id, x: f.x, y: f.y, r: Math.min(r, 14) });
+  ev3(G, { e: "dmult", id: f.id, x: f.x, y: f.y, r: Math.min(r, 14) });
   for (const t of l) {
     solta(G, t);
     t.dpr = { u, f, fug: 0, ft: 0, cd: 0 };
-    ev2(G, { e: "dmpreso", id: t.id, src: f.id, x: t.x, y: t.y });
+    ev3(G, { e: "dmpreso", id: t.id, src: f.id, x: t.x, y: t.y });
   }
 }
 var FOGE = /* @__PURE__ */ new Set(["mergulho", "leap", "dispara", "whirl", "mundo", "dash", "truque", "caos"]);
@@ -10734,7 +10869,7 @@ function fuga(G, t) {
   p.cd = DOM.ESQC;
   p.fug++;
   p.ft = DOM.ESQT;
-  ev2(G, { e: "dmpuxa", id: t.id, x: t.x, y: t.y, n: p.fug });
+  ev3(G, { e: "dmpuxa", id: t.id, x: t.x, y: t.y, n: p.fug });
   if (p.fug >= DOM.ESQ) larga(G, t, 1);
 }
 function larga(G, t, fugiu) {
@@ -10745,12 +10880,12 @@ function larga(G, t, fugiu) {
     t.haste = Math.max(t.haste || 0, 1.2);
     t.dodge = 0;
   }
-  ev2(G, { e: "dmlivre", id: t.id, x: t.x, y: t.y, g: fugiu ? 1 : 0 });
+  ev3(G, { e: "dmlivre", id: t.id, x: t.x, y: t.y, g: fugiu ? 1 : 0 });
 }
 function acaba(G, u, m) {
   const f = u.f, d = D(f), pr = () => u.l.filter((t) => t.dpr?.u === u);
   if (m === 0) {
-    ev2(G, { e: "dmestouro", id: f.id, x: u.tot.x, y: u.tot.y });
+    ev3(G, { e: "dmestouro", id: f.id, x: u.tot.x, y: u.tot.y });
     for (const t of pr()) {
       if (!t.alive) continue;
       t.inv = t.dodgeT = 0;
@@ -10771,7 +10906,7 @@ function acaba(G, u, m) {
   if (m === 1) f.hp = Math.max(f.hp, f.maxHp * DOM.MEIA);
   if (!u.ap) {
     f.hp = Math.min(f.maxHp, f.hp + f.maxHp * DOM.GANHA);
-    ev2(G, { e: "heal", x: f.x, y: f.y, d: Math.round(f.maxHp * DOM.GANHA), id: f.id });
+    ev3(G, { e: "heal", x: f.x, y: f.y, d: Math.round(f.maxHp * DOM.GANHA), id: f.id });
   }
   voa(G, f, m === 0 ? u.l : []);
   const sela = u.fz && u.mortos > 0;
@@ -10799,13 +10934,13 @@ function voa(G, f, fora = []) {
   }
   c.st = 3;
   c.hit = new Set(fora.map((t) => t.id));
-  ev2(G, { e: "dmvolta", id: f.id, x: c.x, y: c.y });
+  ev3(G, { e: "dmvolta", id: f.id, x: c.x, y: c.y });
 }
 function fixa(G, f, quieto) {
   const d = D(f);
   d.pm = f.key;
   d.ft = 0;
-  if (!quieto) ev2(G, { e: "dmforma", id: f.id, k: FORMA.indexOf(f.key), x: f.x, y: f.y, pm: 1 });
+  if (!quieto) ev3(G, { e: "dmforma", id: f.id, k: FORMA.indexOf(f.key), x: f.x, y: f.y, pm: 1 });
 }
 var vida = (f, k) => f.hpBase * (1 + 0.1 * (f.power || 0)) * HEROES[k].hp / HEROES.domador.hp;
 function forma(G, f, k, T = 0) {
@@ -10839,7 +10974,7 @@ function forma(G, f, k, T = 0) {
     f.ammo = 3;
     f.sc = Math.min(f.sc, 0.99);
   }
-  ev2(G, { e: "dmforma", id: f.id, k: FORMA.indexOf(k), x: f.x, y: f.y });
+  ev3(G, { e: "dmforma", id: f.id, k: FORMA.indexOf(k), x: f.x, y: f.y });
 }
 function domKill(G, t, by) {
   if (t.type === "t") {
@@ -10847,7 +10982,7 @@ function domKill(G, t, by) {
       const f = t.owner, d = f.dd;
       if (!d || d.cj.tot !== t) return;
       d.cj.tot = null;
-      ev2(G, { e: "dmquebra", id: f.id, x: t.x, y: t.y });
+      ev3(G, { e: "dmquebra", id: f.id, x: t.x, y: t.y });
       if (d.u) acaba(G, d.u, 1);
       else d.cj.st = 4;
     }
@@ -10866,7 +11001,7 @@ function domKill(G, t, by) {
     if (f.alive) {
       const v = p.u.ap ? p.u.parte : f.maxHp * 0.1;
       f.hp = Math.min(f.maxHp, f.hp + v);
-      ev2(G, { e: "heal", x: f.x, y: f.y, d: Math.round(v), id: f.id });
+      ev3(G, { e: "heal", x: f.x, y: f.y, d: Math.round(v), id: f.id });
     }
   }
   if (t.dd) {
@@ -10900,7 +11035,7 @@ function domTruque(G, f) {
   }
   if (!b) return false;
   solta(G, b);
-  ev2(G, { e: "dmgril", id: f.id, src: b.id, x: f.x, y: f.y });
+  ev3(G, { e: "dmgril", id: f.id, src: b.id, x: f.x, y: f.y });
   G.hurt(b, DOM.GD * G.mul(f), f, { sup: true });
   if (b.alive) {
     b.preso = Math.max(b.preso || 0, b.boss ? 0.4 : DOM.GT);
@@ -11005,10 +11140,10 @@ function passo(G, f, dt) {
   }
   if (c.st === 2 || c.st === 4) voa(G, f);
   if (c.st === 3) {
-    const q = hyp2(f.x - c.x, f.y - c.y), v = DOM.BV * dt;
+    const q = hyp3(f.x - c.x, f.y - c.y), v = DOM.BV * dt;
     if (q <= v + 0.3) {
       c.st = 0;
-      ev2(G, { e: "dmpegou", id: f.id, x: f.x, y: f.y });
+      ev3(G, { e: "dmpegou", id: f.id, x: f.x, y: f.y });
     } else {
       c.x += (f.x - c.x) / q * v;
       c.y += (f.y - c.y) / q * v;
@@ -11046,7 +11181,7 @@ function passo(G, f, dt) {
     for (const t of rivais(G, f, f.x, f.y, DOM.MR)) if (!d.medo.has(t.id) && livre(t)) {
       d.medo.add(t.id);
       t.dmMedo = { t: DOM.MT + 0.05, n: 1, src: f };
-      ev2(G, { e: "dmmedo", id: t.id, src: f.id });
+      ev3(G, { e: "dmmedo", id: t.id, src: f.id });
     }
   }
   const u = d.u;
@@ -11118,7 +11253,7 @@ function domPack(G, s) {
 // src/sim.js
 var TAU = Math.PI * 2;
 var clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-var hyp3 = (x, y) => Math.sqrt(x * x + y * y);
+var hyp4 = (x, y) => Math.sqrt(x * x + y * y);
 var adiff = (a, b) => {
   let d = (a - b) % TAU;
   if (d > Math.PI) d -= TAU;
@@ -11134,6 +11269,7 @@ function rng(s) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
+var CHF = [null, { d: 1, v: 1, r: 1, i: 0, p: 1 }, { d: 1.2, v: 1.18, r: 1.25, i: 0.25, p: 0.8 }, { d: 1.45, v: 1.36, r: 1.55, i: 0.5, p: 0.62 }];
 var CXS = [0, 10, 15, 20];
 var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4, "p": 5, "c": 6, "Q": 7 };
 function moita(t, W2, H, x0) {
@@ -11220,7 +11356,7 @@ function quadMap(m, sob = 1) {
     const a = Math.atan2(p.y - MZ, p.x - MZ);
     return { ...p, c: Math.cos(a), s: Math.sin(a) };
   });
-  const ch = [], far = (l, p) => Math.min(...l.map((q2) => hyp3(q2.x - p.x, q2.y - p.y)));
+  const ch = [], far = (l, p) => Math.min(...l.map((q2) => hyp4(q2.x - p.x, q2.y - p.y)));
   if (mar.length) {
     mar.sort((a, b) => Math.atan2(a.y - MZ, a.x - MZ) - Math.atan2(b.y - MZ, b.x - MZ));
     ch.push(mar[0]);
@@ -11357,12 +11493,12 @@ var KNK = [0, 1.25, 1, 0.3];
 function gallop(f, mx, my, dt) {
   const g = f.h.gallop;
   if (!g) return;
-  const l = hyp3(mx, my), a = Math.atan2(my, mx), keep = l > 0.8 && f.face <= 0 && !(f.stun > 0) && !(f.slowT > 0) && !f.jet && Math.abs(adiff(a, f.ga ?? a)) < 0.5;
+  const l = hyp4(mx, my), a = Math.atan2(my, mx), keep = l > 0.8 && f.face <= 0 && !(f.stun > 0) && !(f.slowT > 0) && !f.jet && Math.abs(adiff(a, f.ga ?? a)) < 0.5;
   f.ga = f.ga == null || !keep ? a : f.ga + adiff(a, f.ga) * Math.min(1, dt * 4);
   f.gal = keep ? Math.min(g, (f.gal || 0) + g * dt / 1.5) : Math.max(0, (f.gal || 0) - dt * 2);
 }
 var ex = (f, b, k) => !!f && !!((f.ex || 0) & b) && (!k || (f.h?.form || f.key) === k);
-var dm2 = (o) => {
+var dm3 = (o) => {
   const q = o?.owner || o;
   return q?.dim ? q.dim.id : 0;
 };
@@ -11382,7 +11518,7 @@ var gxy = (f, b, G) => {
   if (!b.path?.length) return [0, 0];
   let k = Math.min(b.path.length - 1, 5);
   while (k > 0 && !G.los(f.x, f.y, b.path[k][0], b.path[k][1], true)) k--;
-  const p = b.path[k], d = hyp3(p[0] - f.x, p[1] - f.y) || 1;
+  const p = b.path[k], d = hyp4(p[0] - f.x, p[1] - f.y) || 1;
   return [(p[0] - f.x) / d, (p[1] - f.y) / d];
 };
 var clr = (f) => {
@@ -11443,7 +11579,7 @@ var Game = class {
       f.sx = f.x = f.px = this.W - 7;
     }
     if (this.mode === "chefe") {
-      this.lives = 8;
+      this.lives = 12;
       this.brk(this.W - 7, 11.5, 2);
     }
     if (this.mode === "pelada") this.ball = { x: 18.5, y: 11.5, px: 18.5, py: 11.5, vx: 0, vy: 0, r: 0.38, rot: 0, last: null, dono: null, nt: 0 };
@@ -11465,7 +11601,7 @@ var Game = class {
       for (const [x, y] of qb) this.drop("amuleto", x, y, 1);
       for (let g = 0, meu = k || qb.length; !meu && g < 2500 && k < CXS[this.M.sob]; g++) {
         const x = 2 + (this.r() * (N - 4) | 0), y = 2 + (this.r() * (N - 4) | 0);
-        if (this.t[y * N + x] !== 0 || this.fs.some((f) => hyp3(f.x - x, f.y - y) < 4) || this.crates.some((c) => hyp3(c.x - x, c.y - y) < 3.4)) continue;
+        if (this.t[y * N + x] !== 0 || this.fs.some((f) => hyp4(f.x - x, f.y - y) < 4) || this.crates.some((c) => hyp4(c.x - x, c.y - y) < 3.4)) continue;
         this.crates.push({ id: UID++, n: k, type: "c", team: -1, x: x + 0.5, y: y + 0.5, r: 0.48, hp: 2200, maxHp: 2200, alive: true });
         k++;
       }
@@ -11617,7 +11753,7 @@ var Game = class {
     return t === 1 || t === 2;
   }
   los(x0, y0, x1, y1, walk) {
-    const d = hyp3(x1 - x0, y1 - y0), n = Math.ceil(d / 0.22);
+    const d = hyp4(x1 - x0, y1 - y0), n = Math.ceil(d / 0.22);
     const nx = -(y1 - y0) / (d || 1) * 0.3, ny = (x1 - x0) / (d || 1) * 0.3;
     for (let i = 1; i < n; i++) {
       const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
@@ -11630,17 +11766,17 @@ var Game = class {
   visible(f, team) {
     if (f.merg && f.team !== team) return false;
     if (f.type === "f" && f.sumi > 0 && f.team !== team && !(f.reveal > 0)) {
-      for (const g of this.fs) if (g.alive && g.team === team && hyp3(g.x - f.x, g.y - f.y) < 1.3) return true;
+      for (const g of this.fs) if (g.alive && g.team === team && hyp4(g.x - f.x, g.y - f.y) < 1.3) return true;
       return false;
     }
     if (f.team === team || f.type !== "f" || !f.bush || f.reveal > 0 || f.carry >= 3 || f.whirl > 0) return true;
-    for (const g of this.fs) if (g.alive && g.team === team && hyp3(g.x - f.x, g.y - f.y) < 2.1) return true;
+    for (const g of this.fs) if (g.alive && g.team === team && hyp4(g.x - f.x, g.y - f.y) < 2.1) return true;
     return false;
   }
   *foes(team, noCrate) {
     const q = this.qd;
-    for (const f of this.fs) if (f.alive && f.team !== team && !f.leap && !f.eng && (q == null || dm2(f) === q)) yield f;
-    for (const f of this.totems) if (f.team !== team && (q == null || dm2(f) === q)) yield f;
+    for (const f of this.fs) if (f.alive && f.team !== team && !f.leap && !f.eng && (q == null || dm3(f) === q)) yield f;
+    for (const f of this.totems) if (f.team !== team && (q == null || dm3(f) === q)) yield f;
     if (!noCrate && !q) for (const c of this.crates) yield c;
   }
   mul(f) {
@@ -11648,7 +11784,14 @@ var Game = class {
   }
   // ---------- dano e cura ----------
   hurt(t, d, src, o = {}) {
-    if (!t.alive || this.over || t.god || !o.vinc && src && dm2(src) !== dm2(t)) return;
+    if (!t.alive || this.over || t.god || !o.vinc && src && dm3(src) !== dm3(t)) return;
+    if (t.boss && o.sup) {
+      if (!(t.imT > this.time)) {
+        t.imT = this.time + 0.7;
+        this.ev.push({ e: "imune", id: t.id, x: t.x, y: t.y });
+      }
+      return;
+    }
     if (t.cas === 1 && src && (src.owner || src).type !== "f") return;
     if (t.type === "f" && t.cas && !o.dot) return this.hurt(t.cas, d, src, o);
     if (t.type === "f" && !o.vinc && (t.inv > 0 || t.leap || t.dodgeT > 0)) {
@@ -11724,7 +11867,7 @@ var Game = class {
       if (src && tem(src.owner || src, "olho")) t.reveal = Math.max(t.reveal, 3);
       if (ex(t, 1, "boitata") && !o.dot && !o.pj && !o.sup) {
         const a = src?.owner || src;
-        if (a?.type === "f" && a.team !== t.team && hyp3(a.x - t.x, a.y - t.y) < 2.6) a.burn = { t: 1.6, n: 0.4, d: 95 * this.mul(t), src: t };
+        if (a?.type === "f" && a.team !== t.team && hyp4(a.x - t.x, a.y - t.y) < 2.6) a.burn = { t: 1.6, n: 0.4, d: 95 * this.mul(t), src: t };
       }
       if (o.knock && !t.boss && !(t.tot > 0) && !ex(t, 1, "mapinguari")) {
         const a = o.ka, k = o.knock * KNK[t.h.w];
@@ -11758,8 +11901,8 @@ var Game = class {
     if (t.type === "f" && t.hp > 0) {
       if (tem(t, "ligeiro")) t.lig = 1.6;
       if (tem(t, "reza") && t.hp < t.maxHp * 0.35 && !(t.rez > 0)) {
-        t.rez = 20;
-        this.heal(t, t.maxHp * 0.12, t);
+        t.rez = 40;
+        t.rzT = 3;
         this.ev.push({ e: "reza", x: t.x, y: t.y, id: t.id });
       }
     }
@@ -11804,7 +11947,7 @@ var Game = class {
     if (f.s3 > 0 || f.nu < 20 || !f.alive || f.stun > 0 || f.lama || f.leap || f.dash || f.charm || f.jet || f.wind || f.eng || f.cas || f.air) return false;
     let b = null, bd = 8;
     for (const t of this.foes(f.team, 1)) {
-      const d = hyp3(t.x - f.x, t.y - f.y);
+      const d = hyp4(t.x - f.x, t.y - f.y);
       if (t.type === "f" && d < bd && this.visible(t, f.team)) {
         bd = d;
         b = t;
@@ -11823,8 +11966,8 @@ var Game = class {
     return true;
   }
   heal(t, d, src) {
-    if (!t.alive || t.hp >= t.maxHp) return;
-    if (tem(t, "mel")) d *= 1.15;
+    if (!t.alive || t.hp >= t.maxHp || t.boss) return;
+    if (tem(t, "mel")) d *= 1.1;
     {
       const l = src?.h && this.lua(src);
       if (l?.c) d *= l.c;
@@ -11940,7 +12083,7 @@ var Game = class {
     for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) {
       if (i < 0 || j < 0 || i >= this.W || j >= this.H) continue;
       const k = j * this.W + i, t = this.t[k];
-      if ((t === 1 || t === 2 || t === 4) && hyp3(clamp(x, i, i + 1) - x, clamp(y, j, j + 1) - y) < r) {
+      if ((t === 1 || t === 2 || t === 4) && hyp4(clamp(x, i, i + 1) - x, clamp(y, j, j + 1) - y) < r) {
         this.t[k] = 0;
         this.ev.push({ e: "brk", i, j, t });
       }
@@ -11982,7 +12125,7 @@ var Game = class {
       if (i < 0 || j < 0 || i >= this.W || j >= this.H) continue;
       const t = this.t[j * this.W + i];
       if (t !== 1 && t !== 2) continue;
-      const dx = b.x - clamp(b.x, i, i + 1), dy = b.y - clamp(b.y, j, j + 1), d = hyp3(dx, dy);
+      const dx = b.x - clamp(b.x, i, i + 1), dy = b.y - clamp(b.y, j, j + 1), d = hyp4(dx, dy);
       if (d >= r || d < 1e-6) continue;
       const ux = dx / d, uy = dy / d;
       b.x += ux * (r - d);
@@ -12002,7 +12145,7 @@ var Game = class {
       if (i < 0 || j < 0 || i >= this.W || j >= this.H) continue;
       const t = this.t[j * this.W + i];
       if (t && t !== 4) continue;
-      const d = hyp3(i + 0.5 - x, j + 0.5 - y);
+      const d = hyp4(i + 0.5 - x, j + 0.5 - y);
       if (d < md) {
         md = d;
         m = [i + 0.5, j + 0.5];
@@ -12012,7 +12155,7 @@ var Game = class {
   }
   // a bola inteira passa daqui até ali?
   passa(x0, y0, x1, y1) {
-    const d = hyp3(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d * 0.46, ny = (x1 - x0) / d * 0.46;
+    const d = hyp4(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d * 0.46, ny = (x1 - x0) / d * 0.46;
     for (let k = 0.4; k < d; k += 0.25) {
       const x = x0 + (x1 - x0) * k / d, y = y0 + (y1 - y0) * k / d;
       if (x > 0.6 && x < this.W - 0.6 && (this.wall(x + nx, y + ny) || this.wall(x - nx, y - ny))) return false;
@@ -12135,7 +12278,7 @@ var Game = class {
       f.whirl = s.T;
       if (ex(f, 1, "saci")) {
         this.ev.push({ e: "launch", x: f.x, y: f.y, r: 1.9, id: f.id });
-        for (const t of this.foes(f.team, 1)) if (hyp3(t.x - f.x, t.y - f.y) < 1.9 + t.r) this.hurt(t, 170 * this.mul(f), f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+        for (const t of this.foes(f.team, 1)) if (hyp4(t.x - f.x, t.y - f.y) < 1.9 + t.r) this.hurt(t, 170 * this.mul(f), f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
       }
       f.wt = 0;
       f.wr = fz ? 1.45 : 1;
@@ -12152,12 +12295,12 @@ var Game = class {
     else if (s.kind === "lobzone") this.lob(f, ang, d, { T: s.T, r: s.zone.r, art: s.art || "jar", zone: s.zone }), f.haste = Math.max(f.haste, s.haste || 0);
     else if (s.kind === "zone") {
       if (s.flash) {
-        for (const t of this.foes(f.team, 1)) if (t.type === "f" && hyp3(t.x - f.x, t.y - f.y) < s.flash.r && this.los(f.x, f.y, t.x, t.y)) this.hurt(t, 300 * m, f, { sup: true, stun: s.flash.stun });
+        for (const t of this.foes(f.team, 1)) if (t.type === "f" && hyp4(t.x - f.x, t.y - f.y) < s.flash.r && this.los(f.x, f.y, t.x, t.y)) this.hurt(t, 300 * m, f, { sup: true, stun: s.flash.stun });
         this.ev.push({ e: "flash", x: f.x, y: f.y, r: s.flash.r });
       }
       this.zone_(f, f.x, f.y, s.zone);
     } else if (s.kind === "charm") {
-      for (const t of this.foes(f.team, 1)) if (t.type === "f" && t.inv <= 0 && !t.leap && hyp3(t.x - f.x, t.y - f.y) < s.r) {
+      for (const t of this.foes(f.team, 1)) if (t.type === "f" && t.inv <= 0 && !t.leap && hyp4(t.x - f.x, t.y - f.y) < s.r) {
         t.charm = { t: s.T * (t.boss ? 0.3 : 1), src: f };
         t.jet = t.wind = null;
         t.whirl = 0;
@@ -12169,7 +12312,7 @@ var Game = class {
     } else if (s.kind === "jet") f.jet = { t: s.T, n: 0, e: 0.5 };
     else if (s.kind === "roar") {
       if (s.breaks) this.brk(f.x, f.y, s.r * 0.75);
-      for (const t of this.foes(f.team)) if (hyp3(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, stun: s.stun, knock: 3, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      for (const t of this.foes(f.team)) if (hyp4(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, stun: s.stun, knock: 3, ka: Math.atan2(t.y - f.y, t.x - f.x) });
       this.blast(f.x, f.y, s.r, 10, f);
       f.armor = s.armor;
       this.zone_(f, f.x, f.y, s.zone);
@@ -12184,7 +12327,7 @@ var Game = class {
       this.ev.push({ e: "launch", x: f.x, y: f.y, r: s.r, id: f.id });
       this.blast(f.x, f.y, s.r, 10, f);
       f.shootT = 0.4;
-      for (const t of this.foes(f.team)) if (hyp3(t.x - f.x, t.y - f.y) < s.r + t.r) {
+      for (const t of this.foes(f.team)) if (hyp4(t.x - f.x, t.y - f.y) < s.r + t.r) {
         this.hurt(t, s.dmg * m, f, { sup: true });
         if (t.type === "f" && t.alive && !(t.inv > 0) && !(t.dodgeT > 0)) {
           if (t.boss) t.stun = Math.max(t.stun, 0.5);
@@ -12222,8 +12365,8 @@ var Game = class {
     }
     else if (s.kind === "uivo") {
       this.ev.push({ e: "roar", x: f.x, y: f.y, r: s.r });
-      for (const t of this.foes(f.team, 1)) if (t.type === "f" && hyp3(t.x - f.x, t.y - f.y) < s.r) this.hurt(t, 300 * m, f, { sup: true, stun: s.stun });
-      for (const g of this.fs) if (g.alive && g.team === f.team && hyp3(g.x - f.x, g.y - f.y) < s.r + 1) g.haste = Math.max(g.haste, 4);
+      for (const t of this.foes(f.team, 1)) if (t.type === "f" && hyp4(t.x - f.x, t.y - f.y) < s.r) this.hurt(t, 300 * m, f, { sup: true, stun: s.stun });
+      for (const g of this.fs) if (g.alive && g.team === f.team && hyp4(g.x - f.x, g.y - f.y) < s.r + 1) g.haste = Math.max(g.haste, 4);
     } else if (s.kind === "raiva") {
       const al = this.M.team ? this.fs.filter((g) => g !== f && g.team === f.team) : this.fs.filter((g) => g !== f && !g.alive).slice(0, 3), mo = al.filter((g) => !g.alive).length;
       f.raiva = s.T;
@@ -12247,7 +12390,7 @@ var Game = class {
       else {
         let b = null, bd = 7;
         for (const t of this.foes(f.team, 1)) {
-          const d2 = hyp3(t.x - f.x, t.y - f.y);
+          const d2 = hyp4(t.x - f.x, t.y - f.y);
           if (d2 < bd && this.visible(t, f.team)) {
             bd = d2;
             b = t;
@@ -12288,7 +12431,7 @@ var Game = class {
       let b = null, bd = 99;
       for (const t of this.foes(f.team, 1)) {
         if (t.type !== "f" || t.inv > 0 || t.dodgeT > 0 || t.cas || t.air) continue;
-        const d2 = hyp3(t.x - f.x, t.y - f.y);
+        const d2 = hyp4(t.x - f.x, t.y - f.y);
         if (d2 < L2 + t.r && d2 < bd && (d2 < 1 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), ang)) < s.arc / 2 + 0.15) && this.los(f.x, f.y, t.x, t.y)) {
           b = t;
           bd = d2;
@@ -12318,7 +12461,7 @@ var Game = class {
       }
       this.ev.push({ e: "total", id: f.id, x: f.x, y: f.y });
     } else if (s.kind === "mundo") {
-      const l = [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !t.boss && !t.dim && !(t.inv > 0) && !t.cas && !t.air && hyp3(t.x - f.x, t.y - f.y) < s.r + t.r);
+      const l = [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !t.boss && !t.dim && !(t.inv > 0) && !t.cas && !t.air && hyp4(t.x - f.x, t.y - f.y) < s.r + t.r);
       if (!l.length) {
         f.sc = 0.6;
         return true;
@@ -12342,13 +12485,14 @@ var Game = class {
       const D2 = clamp(dist2 ?? s.range, 1, s.range), tx = f.x + Math.cos(ang) * D2, ty = f.y + Math.sin(ang) * D2, OF = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]];
       OF.forEach(([ox, oy], i) => {
         const x = tx + ox, y = ty + oy;
-        this.lob(f, Math.atan2(y - f.y, x - f.x), Math.max(0.5, hyp3(x - f.x, y - f.y)), { T: 0.75 + i * 0.09, r: 1.2, dmg: s.dmg * m * 0.8, art: i ? "pocao" + (i - 1) % 3 : "caldeirao", el: null, sup: true, mix: { T: s.T + (f.ex & 4 ? 1.5 : 0), r: i ? 1.25 : 1.3, d: s.dmg * m, c: !i, cor: i } });
+        this.lob(f, Math.atan2(y - f.y, x - f.x), Math.max(0.5, hyp4(x - f.x, y - f.y)), { T: 0.75 + i * 0.09, r: 1.2, dmg: s.dmg * m * 0.8, art: i ? "pocao" + (i - 1) % 3 : "caldeirao", el: null, sup: true, mix: { T: s.T + (f.ex & 4 ? 1.5 : 0), r: i ? 1.25 : 1.3, d: s.dmg * m, c: !i, cor: i } });
       });
     } else if (s.kind === "rei") reiUlt(this, f, ang, dist2, fz);
+    else if (s.kind === "treno") noelUlt(this, f, ang, dist2, fz);
     else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
       const k = formPick(f, ang, dist2), T = s.T;
-      for (const t of this.foes(f.team)) if (hyp3(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      for (const t of this.foes(f.team)) if (hyp4(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
       if (!s.to) this.moons(f, k === "total" ? 18 : 12, f.h.atk);
       if (!s.to) f.ml = k === "total" ? 0 : (f.ml || 0) | 1 << FORMAS.indexOf(k);
       setForm(f, k);
@@ -12369,12 +12513,12 @@ var Game = class {
         n = this.r() * CAOS.length | 0;
       while (n === f.ux);
       f.ux = n;
-      const D2 = s.dmg * m, near = (r) => [...this.foes(f.team)].filter((t) => hyp3(t.x - f.x, t.y - f.y) < r + t.r);
+      const D2 = s.dmg * m, near = (r) => [...this.foes(f.team)].filter((t) => hyp4(t.x - f.x, t.y - f.y) < r + t.r);
       if (k === "pull") {
         for (const t of near(7.5)) {
           this.hurt(t, D2 * 0.75, f, { sup: true });
           if (t.type === "f" && !t.boss && t.alive && !(t.inv > 0)) {
-            const a = Math.atan2(f.y - t.y, f.x - t.x), q = Math.max(0, hyp3(t.x - f.x, t.y - f.y) - 1.1);
+            const a = Math.atan2(f.y - t.y, f.x - t.x), q = Math.max(0, hyp4(t.x - f.x, t.y - f.y) - 1.1);
             t.kx = Math.cos(a) * q * 7.2;
             t.ky = Math.sin(a) * q * 7.2;
             t.slow = 0.5;
@@ -12403,6 +12547,7 @@ var Game = class {
   }
   // veneno comprido e lento; o casulo estourado passa para quem está perto
   peste(t, src, tot, T) {
+    if (t.boss) return;
     t.kazo = { t: T, n: 1, d: tot / T, src };
   }
   estoura(c) {
@@ -12413,7 +12558,7 @@ var Game = class {
     if (b.cas === c) b.cas = null;
     b.preso = 0;
     this.ev.push({ e: "estouro", x: c.x, y: c.y, r: c.rr });
-    for (const t of this.fs) if (t.alive && t.team !== o.team && (t === b || !t.cas && hyp3(t.x - c.x, t.y - c.y) < c.rr + t.r)) this.peste(t, o, c.tot, c.kz);
+    for (const t of this.fs) if (t.alive && t.team !== o.team && (t === b || !t.cas && hyp4(t.x - c.x, t.y - c.y) < c.rr + t.r)) this.peste(t, o, c.tot, c.kz);
   }
   zone_(f, x, y, z) {
     const m = this.mul(f);
@@ -12423,12 +12568,12 @@ var Game = class {
   truque(f, ang, dist2) {
     if (f.key === "avesso") return this.some(f);
     if (f.mundo?.so || !(f.ex & 2) || f.tu <= 0 || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
-    const k = f.h.form || f.key, m = this.mul(f), per = (r) => [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !(t.inv > 0) && hyp3(t.x - f.x, t.y - f.y) < r + t.r);
+    const k = f.h.form || f.key, m = this.mul(f), per = (r) => [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !(t.inv > 0) && hyp4(t.x - f.x, t.y - f.y) < r + t.r);
     const D2 = clamp(dist2 ?? 3, 1, TQD[k][0]);
     if (k === "saci") {
       let b = null, bd = 8.5;
       for (const t of per(8)) if (!t.boss && this.visible(t, f.team) && !t.leap && !t.air && !t.cas) {
-        const d = hyp3(t.x - f.x, t.y - f.y);
+        const d = hyp4(t.x - f.x, t.y - f.y);
         if (d < bd) {
           bd = d;
           b = t;
@@ -12461,7 +12606,7 @@ var Game = class {
       this.ev.push({ e: "lama", id: f.id, x: f.x, y: f.y });
     } else if (k === "mula") {
       for (const t of per(2.9)) this.hurt(t, 620 * m, f, { sup: true, stun: 0.35, knock: 11, ka: Math.atan2(t.y - f.y, t.x - f.x) });
-      if (this.ball && hyp3(this.ball.x - f.x, this.ball.y - f.y) < 2.9) {
+      if (this.ball && hyp4(this.ball.x - f.x, this.ball.y - f.y) < 2.9) {
         if (this.ball.dono === f) this.chuta(f, f.ang, CHUTE * 1.2);
         else this.kick(Math.atan2(this.ball.y - f.y, this.ball.x - f.x), 12, f);
       }
@@ -12481,7 +12626,7 @@ var Game = class {
       this.zone_(f, f.x, f.y, { kind: "stench", r: 2.7, t: 4.5, dmg: 190, slow: 0.35 });
       this.zones.at(-1).follow = true;
     } else if (k === "caipora") for (const g of this.fs) {
-      if (g.alive && g.team === f.team && hyp3(g.x - f.x, g.y - f.y) < 5) this.heal(g, g.maxHp * 0.2, f);
+      if (g.alive && g.team === f.team && hyp4(g.x - f.x, g.y - f.y) < 5) this.heal(g, g.maxHp * 0.2, f);
     }
     else if (k === "boto") {
       f.agua = 1;
@@ -12497,7 +12642,11 @@ var Game = class {
       }
       this.ev.push({ e: "roar", x: f.x, y: f.y, r: 5.2 });
     } else if (k === "rei") reiSino(this, f);
-    else {
+    else if (k === "noel") {
+      const [x, y] = this.free(clamp(f.x + Math.cos(ang) * D2, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * D2, 0.6, this.H - 0.6));
+      f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: 0.75, s: { r: 1.6, dmg: 300, stun: 0.2, nb: 1 } };
+      this.ev.push({ e: "nlcha", id: f.id, x: f.x, y: f.y, lx: x, ly: y });
+    } else {
       f.sumi = 3;
       f.reveal = 0;
       f.haste = Math.max(f.haste, 3);
@@ -12562,7 +12711,7 @@ var Game = class {
         for (const t of [...z.l]) this.hurt(t, f.h.sup.dmg * z.m, f, { dot: true, sup: true });
       }
       for (const g of z.l) {
-        const dx = g.x - z.x, dy = g.y - z.y, d = hyp3(dx, dy);
+        const dx = g.x - z.x, dy = g.y - z.y, d = hyp4(dx, dy);
         if (d > z.r && !g.leap) {
           g.x = z.x + dx / d * z.r;
           g.y = z.y + dy / d * z.r;
@@ -12582,7 +12731,7 @@ var Game = class {
     if (f.key === "saci") f.ammo = Math.min(3, f.ammo + 1);
     if (ex(f, 1, "saci")) {
       this.ev.push({ e: "launch", x: f.x, y: f.y, r: 1.9, id: f.id });
-      for (const t of this.foes(f.team, 1)) if (hyp3(t.x - f.x, t.y - f.y) < 1.9 + t.r) this.hurt(t, 170 * this.mul(f), f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      for (const t of this.foes(f.team, 1)) if (hyp4(t.x - f.x, t.y - f.y) < 1.9 + t.r) this.hurt(t, 170 * this.mul(f), f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
     }
     if (f.dd) domDash(this, f, ang);
     this.ev.push({ e: "dodge", id: f.id, x: f.x, y: f.y, ang });
@@ -12592,7 +12741,7 @@ var Game = class {
     let b = null, bd = range + 1.2;
     for (const t of this.foes(f.team)) {
       if (t.type === "f" && !this.visible(t, f.team)) continue;
-      let d = hyp3(t.x - f.x, t.y - f.y);
+      let d = hyp4(t.x - f.x, t.y - f.y);
       if (t.type === "c") d += 3;
       if (!lob2 && !this.los(f.x, f.y, t.x, t.y)) d += 5;
       if (d < bd) {
@@ -12604,10 +12753,10 @@ var Game = class {
     return this.lead(f, b);
   }
   lead(f, b, k = 1) {
-    const a = f.h.atk, d0 = hyp3(b.x - f.x, b.y - f.y);
+    const a = f.h.atk, d0 = hyp4(b.x - f.x, b.y - f.y);
     const tt = a.kind === "lob" ? a.T * (0.65 + 0.35 * d0 / 8) : a.speed ? d0 / (a.speed * PSP) : 0.12;
     const x = b.x + (b.vx || 0) * tt * k, y = b.y + (b.vy || 0) * tt * k;
-    return { ang: Math.atan2(y - f.y, x - f.x), dist: hyp3(x - f.x, y - f.y), t: b };
+    return { ang: Math.atan2(y - f.y, x - f.x), dist: hyp4(x - f.x, y - f.y), t: b };
   }
   // ---------- passo ----------
   step(dt, inp) {
@@ -12667,16 +12816,17 @@ var Game = class {
       }
     }
     for (const f of this.fs) {
-      this.qd = dm2(f);
+      this.qd = dm3(f);
       this.fighter(f, dt, f.human ? inp : null);
     }
     this.qd = null;
     this.mundos(dt);
     domStep(this, dt);
+    noelStep(this, dt);
     for (let i = 0; i < this.fs.length; i++) for (let j = i + 1; j < this.fs.length; j++) {
       const a = this.fs[i], b = this.fs[j];
-      if (!a.alive || !b.alive || a.leap || b.leap || a.eng || b.eng || a.arr || b.arr || a.merg || b.merg || dm2(a) !== dm2(b)) continue;
-      const dx = b.x - a.x, dy = b.y - a.y, d = hyp3(dx, dy);
+      if (!a.alive || !b.alive || a.leap || b.leap || a.eng || b.eng || a.arr || b.arr || a.merg || b.merg || dm3(a) !== dm3(b)) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = hyp4(dx, dy);
       if (d < 0.8 && d > 1e-3) {
         const p = (0.8 - d) * 0.25;
         a.x -= dx / d * p;
@@ -12754,6 +12904,7 @@ var Game = class {
         this.heal(g, g.maxHp * 0.15, f);
       }
       else if (k === "rei") reiJura(this, f);
+      else if (k === "noel") noelFeliz(this, f);
       else if (k === "caipora") {
         for (const g of this.fs) if (g.alive && g.team !== f.team && !g.boss) {
           g.slowT = Math.max(g.slowT || 0, 5);
@@ -12818,7 +12969,7 @@ var Game = class {
     for (let k = 0; k < 2; k++) for (let j = Math.floor(f.y - r); j <= Math.floor(f.y + r); j++) for (let i = Math.floor(f.x - r); i <= Math.floor(f.x + r); i++) {
       const t = this.tile(i, j);
       if (!(t === 1 || t === 2 || t === 3 && !water)) continue;
-      const cx = clamp(f.x, i, i + 1), cy = clamp(f.y, j, j + 1), dx = f.x - cx, dy = f.y - cy, d = hyp3(dx, dy);
+      const cx = clamp(f.x, i, i + 1), cy = clamp(f.y, j, j + 1), dx = f.x - cx, dy = f.y - cy, d = hyp4(dx, dy);
       if (d === 0) {
         const e = [f.x - i, i + 1 - f.x, f.y - j, j + 1 - f.y], m = Math.min(...e);
         if (m === e[0]) f.x = i - r;
@@ -12831,7 +12982,7 @@ var Game = class {
       }
     }
     for (const c of this.crates) {
-      const dx = f.x - c.x, dy = f.y - c.y, d = hyp3(dx, dy);
+      const dx = f.x - c.x, dy = f.y - c.y, d = hyp4(dx, dy);
       if (d < 0.85 && d > 0) {
         f.x += dx / d * (0.85 - d);
         f.y += dy / d * (0.85 - d);
@@ -12926,11 +13077,20 @@ var Game = class {
       if (f.ammo < 1 && f.shootT <= 0 && !this.ps.some((p) => p.src === f && p.boomer)) f.ammo = 1;
     } else if (f.ammo < 3 && f.shootT <= 0) f.ammo = Math.min(3, f.ammo + dt * (this.fart > 0 ? 2 : 1) / f.h.reload * (tem(f, "cheia") ? 1.07 : 1) * epiK(f, "r") * (f.bush && ex(f, 1, "curupira") ? 1.35 : 1));
     this.mech(f, dt);
-    if (f.combat > (tem(f, "mel") ? 3 : 4.5) && f.hp < f.maxHp) {
+    if (f.rzT > 0) {
+      const q = Math.min(dt, f.rzT);
+      f.rzT -= dt;
+      f.rzA = (f.rzA || 0) + q;
+      if (f.rzA >= 0.5 || f.rzT <= 0) {
+        this.heal(f, f.maxHp * 0.1 * f.rzA / 3, f);
+        f.rzA = 0;
+      }
+    }
+    if (f.combat > (tem(f, "mel") ? 4 : 4.5) && f.hp < f.maxHp) {
       f.regT = (f.regT || 0) + dt;
-      if (f.regT > 0.9) {
+      if (f.regT > 1) {
         f.regT = 0;
-        this.heal(f, f.maxHp * 0.09);
+        this.heal(f, f.maxHp * 0.06);
       }
     }
     if (f.burn) {
@@ -12986,7 +13146,7 @@ var Game = class {
       q.t -= dt;
       if (q.t <= 0 || !q.src.alive) f.charm = null;
       else {
-        const dx = q.src.x - f.x, dy = q.src.y - f.y, d = hyp3(dx, dy) || 1;
+        const dx = q.src.x - f.x, dy = q.src.y - f.y, d = hyp4(dx, dy) || 1;
         c = d > 1.2 ? { mx: dx / d * 0.85, my: dy / d * 0.85 } : { mx: 0, my: 0 };
       }
     }
@@ -12996,7 +13156,7 @@ var Game = class {
       my = -my;
     }
     {
-      const l = hyp3(mx, my);
+      const l = hyp4(mx, my);
       if (l > 1) {
         mx /= l;
         my /= l;
@@ -13008,7 +13168,7 @@ var Game = class {
       mx = f.ix;
       my = f.iy;
     }
-    const ml = hyp3(mx, my);
+    const ml = hyp4(mx, my);
     if (c?.deus) {
       if (f.dz === 1) f.dq = true;
       if (f.ctl) c.deus = null;
@@ -13035,18 +13195,23 @@ var Game = class {
         f.wind = null;
         this.ev.push({ e: "claw", x: f.x, y: f.y, ang: g, r: a.range * al, arc: a.arc, id: f.id });
         if (this.ball) {
-          const B = this.ball, d = hyp3(B.x - f.x, B.y - f.y);
+          const B = this.ball, d = hyp4(B.x - f.x, B.y - f.y);
           if (d < a.range + 0.5 && Math.abs(adiff(Math.atan2(B.y - f.y, B.x - f.x), g)) < a.arc / 2 + 0.2) this.kick(g, 9, f);
         }
+        let ac = 0;
         for (const t of [...this.alvos(f)]) {
-          const d = hyp3(t.x - f.x, t.y - f.y);
-          if (d < a.range * al * (f.boss ? 1.5 : 1) + t.r && (d < 0.7 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), g)) < a.arc / 2 + 0.15) && this.los(f.x, f.y, t.x, t.y)) this.hurt(t, a.dmg * bt * this.mul(f), f, { knock: a.kb ?? 2.5, ka: g, ven: a.ven ? a.ven * this.mul(f) : 0, stack: a.stack });
+          const d = hyp4(t.x - f.x, t.y - f.y);
+          if (d < a.range * al * (f.boss ? 1.5 : 1) + t.r && (d < 0.7 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), g)) < a.arc / 2 + 0.15) && this.los(f.x, f.y, t.x, t.y)) {
+            if (t.type === "f" && t.team !== f.team) ac = 1;
+            this.hurt(t, a.dmg * bt * this.mul(f), f, { knock: a.kb ?? 2.5, ka: g, ven: a.ven ? a.ven * this.mul(f) : 0, stack: a.stack });
+          }
         }
+        if (ac && f.key === "noel") noelGolpe(this, f, g);
       }
     }
     if (f.jet) this.flame(f, dt, aim);
     const ox = f.x, oy = f.y;
-    let sp = f.h.speed * SPD * (f.boss ? 0.72 : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? f.jet.agua ? 0.85 : 0.62 : 1) * (f.merg ? 1.3 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.08 : 1) * epiK(f, "s") * (f.zap ? 1.6 : 1) * (f.lento > 0 ? 0.5 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1) * (f.boca ? 0.6 : 1) * (f.estd > 0 ? REI.ES : 1) * (f.rR > 0 ? 0 : 1);
+    let sp = f.h.speed * SPD * (f.boss ? 0.72 * CHF[f.bn || 1].v : 1) * (f.slowT > 0 ? 1 - f.slow : 1) * (f.haste > 0 ? 1.28 : 1) * (f.carry >= 6 ? 0.93 : 1) * (f.jet ? f.jet.agua ? 0.85 : 0.62 : 1) * (f.merg ? 1.3 : 1) * (1 + (f.gal || 0)) * (f.wind ? 0.45 : 1) * (f.spin ? 1.15 : 1) * (f.lig > 0 ? 1.08 : 1) * epiK(f, "s") * (f.zap ? 1.6 : 1) * (f.lento > 0 ? 0.5 : 1) * (f.fur > 0 ? 1.1 : 1) * (f.mundo ? 1.2 : 1) * (f.lama ? 0.4 : 1) * (f.tot > 0 ? 1.15 : 1) * (ex(f, 1, "caipora") && f.hp < f.maxHp * 0.4 ? 1.22 : 1) * (this.lua(f)?.s || 1) * (f.preso > 0 ? 0 : 1) * (f.boca ? 0.6 : 1) * (f.estd > 0 ? REI.ES : 1) * (f.rR > 0 ? 0 : 1);
     f.spd = sp;
     if (f.leap) {
       const l = f.leap;
@@ -13059,7 +13224,7 @@ var Game = class {
         f.leap = null;
         this.ev.push({ e: "boom", x: f.x, y: f.y, r: s.r, c: "quake" });
         this.push(f);
-        for (const t of [...this.foes(l.by.team)]) if (t === f || hyp3(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.fall * l.m * (t === f ? 1 : 0.75), l.by, { sup: true, stun: t === f ? s.stun : 0.3 });
+        for (const t of [...this.foes(l.by.team)]) if (t === f || hyp4(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.fall * l.m * (t === f ? 1 : 0.75), l.by, { sup: true, stun: t === f ? s.stun : 0.3 });
       } else if (k >= 1) {
         const s = f.leap.s || f.h.sup;
         f.leap = null;
@@ -13067,7 +13232,7 @@ var Game = class {
         if (!s.nb) this.brk(f.x, f.y, s.r * 0.8);
         this.ev.push({ e: "boom", x: f.x, y: f.y, r: s.r, c: "quake" });
         for (const t of this.foes(f.team)) {
-          const d = hyp3(t.x - f.x, t.y - f.y);
+          const d = hyp4(t.x - f.x, t.y - f.y);
           if (d < s.r + t.r) this.hurt(t, s.dmg * this.mul(f), f, { sup: true, stun: s.stun, knock: 4, ka: Math.atan2(t.y - f.y, t.x - f.x) });
         }
         this.push(f);
@@ -13084,7 +13249,7 @@ var Game = class {
         d.trail = 0.07;
         this.zones.push({ id: UID++, kind: "trail", x: f.x, y: f.y, r: d.tz || 0.7, team: f.team, src: f, left: 1.8, t: 1.8, n: 0.3, dmg: (d.tr || 330) * this.mul(f), sup: true });
       }
-      for (const t of this.foes(f.team)) if (!d.hit.has(t.id) && hyp3(t.x - f.x, t.y - f.y) < 1.05) {
+      for (const t of this.foes(f.team)) if (!d.hit.has(t.id) && hyp4(t.x - f.x, t.y - f.y) < 1.05) {
         d.hit.add(t.id);
         this.hurt(t, d.dmg, f, { sup: true, knock: d.knock, stun: d.stun, ka: d.ang + (this.r() < 0.5 ? 0.5 : -0.5) });
       }
@@ -13094,7 +13259,7 @@ var Game = class {
         for (const t of d.car) if (t.alive && !t.leap && !t.eng) {
           const px = t.x, py = t.y;
           let dx = f.x + cx * 0.95 - t.x, dy = f.y + cy * 0.95 - t.y;
-          const q = hyp3(dx, dy);
+          const q = hyp4(dx, dy);
           if (q > 0.5) {
             dx *= 0.5 / q;
             dy *= 0.5 / q;
@@ -13108,7 +13273,7 @@ var Game = class {
             t.y = py;
           }
         }
-        if (hyp3(f.x - ox, f.y - oy) < hyp3(d.vx, d.vy) * dt * 0.35 && d.t > 0.03) {
+        if (hyp4(f.x - ox, f.y - oy) < hyp4(d.vx, d.vy) * dt * 0.35 && d.t > 0.03) {
           d.t = 0;
           d.bateu = 1;
           this.ev.push({ e: "thud", x: f.x, y: f.y, id: f.id });
@@ -13136,7 +13301,7 @@ var Game = class {
         f.wt -= dt;
         const s = f.h.sup;
         for (const t of this.foes(f.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0) {
-          const dx = f.x - t.x, dy = f.y - t.y, d = hyp3(dx, dy);
+          const dx = f.x - t.x, dy = f.y - t.y, d = hyp4(dx, dy);
           if (d < s.r * (f.wr || 1) + 1 && d > 0.6) {
             t.x += dx / d * 2.4 * dt;
             t.y += dy / d * 2.4 * dt;
@@ -13146,7 +13311,7 @@ var Game = class {
         if (f.wt <= 0) {
           f.wt = 0.25;
           f.reveal = Math.max(f.reveal, 1.2);
-          for (const t of this.foes(f.team)) if (hyp3(t.x - f.x, t.y - f.y) < s.r * (f.wr || 1) + t.r) {
+          for (const t of this.foes(f.team)) if (hyp4(t.x - f.x, t.y - f.y) < s.r * (f.wr || 1) + t.r) {
             if (s.steal && t.type === "f" && !t.boss && t.ammo > 0) {
               const k = Math.min(t.ammo, s.steal);
               t.ammo -= k;
@@ -13167,11 +13332,11 @@ var Game = class {
       const k = Math.exp(-7 * dt);
       f.kx *= k;
       f.ky *= k;
-      if (hyp3(f.kx, f.ky) < 0.1) f.kx = f.ky = 0;
+      if (hyp4(f.kx, f.ky) < 0.1) f.kx = f.ky = 0;
     }
     if (!f.leap && !f.eng) {
-      if (hyp3(f.x - ox, f.y - oy) > 0.35) {
-        const m = hyp3(f.x - ox, f.y - oy);
+      if (hyp4(f.x - ox, f.y - oy) > 0.35) {
+        const m = hyp4(f.x - ox, f.y - oy);
         f.x = ox + (f.x - ox) / m * 0.35;
         f.y = oy + (f.y - oy) / m * 0.35;
       }
@@ -13179,27 +13344,31 @@ var Game = class {
     }
     f.vx = (f.x - ox) / dt;
     f.vy = (f.y - oy) / dt;
-    f.mv = hyp3(f.vx, f.vy);
+    f.mv = hyp4(f.vx, f.vy);
     if (f.gal > 0 && f.mv < f.h.speed * SPD * 0.8 && !f.dash) {
       f.gal = 0;
       f.ga = null;
     }
     f.bush = this.tile(f.x, f.y) === 4 && !f.leap && !f.h.fly;
     if (!f.mundo?.so) {
-      for (const it of this.items) if (it.age > 0.45 && !it.got && !f.leap && hyp3(it.x - f.x, it.y - f.y) < 0.95) {
+      for (const it of this.items) if (it.age > 0.45 && !it.got && !f.leap && hyp4(it.x - f.x, it.y - f.y) < 0.95) {
         if (it.k === "alma") {
           domPega(this, f, it);
           continue;
         }
+        if (it.k === "pres") {
+          noelPega(this, f, it);
+          continue;
+        }
         if (it.k === "faca") {
-          if (it.own === f && dm2(it.own) === dm2(f)) {
+          if (it.own === f && dm3(it.own) === dm3(f)) {
             it.got = f;
             f.faca = 8;
             this.ev.push({ e: "pick", k: "faca", x: it.x, y: it.y, id: f.id });
           }
           continue;
         }
-        if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && f.hp >= f.maxHp) continue;
+        if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && (f.hp >= f.maxHp || f.boss)) continue;
         it.got = f;
         if (it.k === "luz") f.carry++;
         else if (it.k === "caju") this.heal(f, f.maxHp * 0.4, f);
@@ -13216,7 +13385,7 @@ var Game = class {
     }
     if (this.lamp && f.carry && !f.mundo?.so) {
       const l = this.lamp[f.team];
-      if (hyp3(l.x - f.x, l.y - f.y) < 2.1) {
+      if (hyp4(l.x - f.x, l.y - f.y) < 2.1) {
         f.depT -= dt;
         if (f.depT <= 0) {
           f.depT = 0.16;
@@ -13247,7 +13416,7 @@ var Game = class {
     f.fan = true;
     f.combat = 0;
     if (!z.pegos.length) {
-      for (const t of this.foes(f.team, 1)) if (!z.pegos.length && t.type === "f" && t.team !== f.team && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp3(t.x - f.x, t.y - f.y) < 0.55 + t.r) {
+      for (const t of this.foes(f.team, 1)) if (!z.pegos.length && t.type === "f" && t.team !== f.team && !t.boss && !t.arr && !(t.inv > 0) && !t.merg && hyp4(t.x - f.x, t.y - f.y) < 0.55 + t.r) {
         t.arr = z;
         z.t = Math.min(z.t, 3.5);
         if (this.ball?.dono === t) this.ball.dono = null;
@@ -13298,7 +13467,7 @@ var Game = class {
       }
     }
     if (f.alive) {
-      for (const t of this.foes(f.team, 1)) if (hyp3(t.x - f.x, t.y - f.y) < 2.4 + t.r) this.hurt(t, (s.ed || 520) * z.m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      for (const t of this.foes(f.team, 1)) if (hyp4(t.x - f.x, t.y - f.y) < 2.4 + t.r) this.hurt(t, (s.ed || 520) * z.m, f, { sup: true, knock: 7, ka: Math.atan2(t.y - f.y, t.x - f.x) });
       this.ev.push({ e: "boom", x: f.x, y: f.y, r: 2.4, c: "water" });
     }
     if (boom && f.alive) {
@@ -13400,16 +13569,16 @@ var Game = class {
       f.au = (f.au || 0) + dt;
       if (f.au > 0.6) {
         f.au = 0;
-        for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && hyp3(g.x - f.x, g.y - f.y) < 3.6) this.heal(g, g.maxHp * f.h.aura, f);
+        for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && hyp4(g.x - f.x, g.y - f.y) < 3.6) this.heal(g, g.maxHp * f.h.aura, f);
       }
     }
     if (f.ex & 1) {
       f.dm = (f.dm || 0) - dt;
       if (f.dm <= 0) {
         f.dm = 0.6;
-        if (k === "iara" && (this.tile(f.x, f.y) === 3 || this.zones.some((z) => z.kind === "pool" && z.team === f.team && hyp3(z.x - f.x, z.y - f.y) < z.r))) this.heal(f, f.maxHp * 0.025, f);
+        if (k === "iara" && (this.tile(f.x, f.y) === 3 || this.zones.some((z) => z.kind === "pool" && z.team === f.team && hyp4(z.x - f.x, z.y - f.y) < z.r))) this.heal(f, f.maxHp * 0.025, f);
         if ((f.h.form || k) === "lobis") {
-          for (const t of this.foes(f.team, 1)) if (t.type === "f" && t.hp < t.maxHp * 0.35 && hyp3(t.x - f.x, t.y - f.y) < 9) t.reveal = Math.max(t.reveal, 0.8);
+          for (const t of this.foes(f.team, 1)) if (t.type === "f" && t.hp < t.maxHp * 0.35 && hyp4(t.x - f.x, t.y - f.y) < 9) t.reveal = Math.max(t.reveal, 0.8);
         }
       }
     }
@@ -13449,16 +13618,16 @@ var Game = class {
       }
       const u = 1 - q.t / s.T, R2 = 1.3 + (s.r - 1.3) * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.5);
       q.R = R2;
-      for (const p of this.ps) if (p.team !== f.team && !p.sup && !p.dead && hyp3(p.x - f.x, p.y - f.y) < R2) {
+      for (const p of this.ps) if (p.team !== f.team && !p.sup && !p.dead && hyp4(p.x - f.x, p.y - f.y) < R2) {
         p.dead = true;
         this.ev.push({ e: "puff", x: p.x, y: p.y, art: p.art });
       }
       q.n -= dt;
       if (q.n <= 0) {
         q.n += 0.3;
-        for (const t of this.foes(f.team)) if (hyp3(t.x - f.x, t.y - f.y) < R2 + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 1.2, ka: Math.atan2(t.y - f.y, t.x - f.x) + 1.3 });
-        for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && hyp3(g.x - f.x, g.y - f.y) < R2 + 0.6) this.heal(g, s.heal * m, f);
-        if (this.ball && hyp3(this.ball.x - f.x, this.ball.y - f.y) < R2) this.kick(Math.atan2(this.ball.y - f.y, this.ball.x - f.x), 4, f);
+        for (const t of this.foes(f.team)) if (hyp4(t.x - f.x, t.y - f.y) < R2 + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 1.2, ka: Math.atan2(t.y - f.y, t.x - f.x) + 1.3 });
+        for (const g of this.fs) if (g !== f && g.alive && g.team === f.team && hyp4(g.x - f.x, g.y - f.y) < R2 + 0.6) this.heal(g, s.heal * m, f);
+        if (this.ball && hyp4(this.ball.x - f.x, this.ball.y - f.y) < R2) this.kick(Math.atan2(this.ball.y - f.y, this.ball.x - f.x), 4, f);
       }
     }
   }
@@ -13476,7 +13645,7 @@ var Game = class {
       let bd = R2 + 2;
       for (const t of this.foes(f.team)) {
         if (t.type === "f" && !this.visible(t, f.team)) continue;
-        const d = hyp3(t.x - f.x, t.y - f.y);
+        const d = hyp4(t.x - f.x, t.y - f.y);
         if (d < bd) {
           bd = d;
           a = Math.atan2(t.y - f.y, t.x - f.x);
@@ -13489,7 +13658,7 @@ var Game = class {
     if (j.n <= 0) {
       j.n += 0.2;
       const hit = (t) => {
-        const d = hyp3(t.x - f.x, t.y - f.y);
+        const d = hyp4(t.x - f.x, t.y - f.y);
         return d < R2 + t.r && (d < 0.9 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), f.ang)) < s.arc / 2 + 0.1) && this.los(f.x, f.y, t.x, t.y);
       };
       for (const t of this.foes(f.team)) if (hit(t)) {
@@ -13520,7 +13689,7 @@ var Game = class {
       if (p.cob != null) {
         p.trT -= dt;
         p.ct = (p.ct || 0) + dt;
-        const v = hyp3(p.vx, p.vy), a = Math.atan2(p.vy, p.vx) + Math.cos(p.ct * 9) * 2.6 * dt;
+        const v = hyp4(p.vx, p.vy), a = Math.atan2(p.vy, p.vx) + Math.cos(p.ct * 9) * 2.6 * dt;
         p.vx = Math.cos(a) * v;
         p.vy = Math.sin(a) * v;
         if (p.trT <= 0) {
@@ -13533,7 +13702,7 @@ var Game = class {
       }
       if (p.back) {
         const s = p.src;
-        const d = hyp3(s.x - p.x, s.y - p.y);
+        const d = hyp4(s.x - p.x, s.y - p.y);
         if (d < 0.5 || !s.alive) {
           p.dead = true;
           if (s.h?.atk.one && s.alive) {
@@ -13548,7 +13717,7 @@ var Game = class {
         p.vx = (s.x - p.x) / d * v;
         p.vy = (s.y - p.y) / d * v;
       }
-      const L2 = hyp3(p.vx, p.vy) * dt;
+      const L2 = hyp4(p.vx, p.vy) * dt;
       p.go += L2;
       p.left -= L2;
       const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
@@ -13575,12 +13744,12 @@ var Game = class {
       }
       p.x = nx;
       p.y = ny;
-      if (this.ball && !p.hit.has("b") && hyp3(this.ball.x - p.x, this.ball.y - p.y) < this.ball.r + p.r) {
+      if (this.ball && !p.hit.has("b") && hyp4(this.ball.x - p.x, this.ball.y - p.y) < this.ball.r + p.r) {
         p.hit.add("b");
         this.kick(Math.atan2(p.vy, p.vx), p.sup ? 14 : 11 / (p.src.h?.atk.n > 1 && p.src.h.atk.kind !== "shot" ? 1.9 : 1) * 0.6, p.src);
       }
       for (const t of this.foes(p.team)) {
-        if (p.hit.has(t.id) || hyp3(t.x - p.x, t.y - p.y) > t.r + p.r + 0.05 || p.src && dm2(p.src) !== dm2(t)) continue;
+        if (p.hit.has(t.id) || hyp4(t.x - p.x, t.y - p.y) > t.r + p.r + 0.05 || p.src && dm3(p.src) !== dm3(t)) continue;
         p.hit.add(t.id);
         const d = p.dmg * (p.far ? 1 + (p.far - 1) * Math.min(1, p.go / p.range) : 1);
         this.hurt(t, d, p.src, { pj: true, sup: p.sup, burn: p.burn, ven: p.ven, knock: p.knock, stun: p.stun, ka: Math.atan2(p.vy, p.vx) });
@@ -13599,7 +13768,7 @@ var Game = class {
         }
       }
       if (p.heal && !p.dead) {
-        for (const g of this.fs) if (g.alive && g !== p.src && g.team === p.team && !p.hit.has(g.id) && hyp3(g.x - p.x, g.y - p.y) < 0.9) {
+        for (const g of this.fs) if (g.alive && g !== p.src && g.team === p.team && !p.hit.has(g.id) && hyp4(g.x - p.x, g.y - p.y) < 0.9) {
           p.hit.add(g.id);
           this.heal(g, p.heal, p.src);
         }
@@ -13619,6 +13788,10 @@ var Game = class {
       l.t += dt;
       if (l.t < l.T) continue;
       l.dead = true;
+      if (l.nl) {
+        noelCai(this, l);
+        continue;
+      }
       if (l.zone) {
         this.zone_(l.src, l.x1, l.y1, l.zone);
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "water" });
@@ -13634,7 +13807,7 @@ var Game = class {
       if (l.pedra) {
         this.ev.push({ e: "boom", x: l.x1, y: l.y1, r: l.r, c: "quake" });
         for (const t of this.foes(l.team)) {
-          if (hyp3(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
+          if (hyp4(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
           this.hurt(t, l.dmg, l.src, { sup: true, stun: t.boss ? 0.6 : l.pedra });
           if (t.type === "f" && !t.boss) {
             t.pedra = l.pedra;
@@ -13645,7 +13818,7 @@ var Game = class {
       }
       if (l.el != null) {
         for (const t of this.foes(l.team)) {
-          if (hyp3(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
+          if (hyp4(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
           const op = { pj: true, knock: 1.2, ka: Math.atan2(t.y - l.y1, t.x - l.x1) }, mp = l.src && (l.src.pat === "epico" || l.src.arm === "epico");
           if (l.el === 1) op.burn = l.dmg * (l.ex & 1 ? 0.75 : 0.5);
           if (l.el === 0) op.ven = l.dmg * 0.38;
@@ -13663,7 +13836,7 @@ var Game = class {
       }
       this.blast(l.x1, l.y1, l.r + 0.4, 9, l.src);
       for (const t of this.foes(l.team)) {
-        const d = hyp3(t.x - l.x1, t.y - l.y1);
+        const d = hyp4(t.x - l.x1, t.y - l.y1);
         if (d < l.r + t.r * 0.6 && t.type === "f" && !t.boss && l.art === "jaca") {
           t.slow = 0.35;
           t.slowT = 1.5;
@@ -13681,8 +13854,8 @@ var Game = class {
         z.y = z.src.y;
       }
       if (z.pull) {
-        for (const t of this.foes(z.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0 && dm2(t) === dm2(z.src)) {
-          const dx = z.x - t.x, dy = z.y - t.y, d = hyp3(dx, dy);
+        for (const t of this.foes(z.team, 1)) if (t.type === "f" && !t.boss && t.inv <= 0 && dm3(t) === dm3(z.src)) {
+          const dx = z.x - t.x, dy = z.y - t.y, d = hyp4(dx, dy);
           if (d < z.r + 0.3 && d > 0.2) {
             t.x += dx / d * z.pull * dt;
             t.y += dy / d * z.pull * dt;
@@ -13693,7 +13866,7 @@ var Game = class {
         }
       }
       if (z.slow && !z.pull || z.conf) {
-        for (const t of this.foes(z.team, 1)) if (t.type === "f" && t.inv <= 0 && dm2(t) === dm2(z.src) && hyp3(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
+        for (const t of this.foes(z.team, 1)) if (t.type === "f" && t.inv <= 0 && dm3(t) === dm3(z.src) && hyp4(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
           if (z.slow) {
             t.slow = z.slow;
             t.slowT = 0.25;
@@ -13703,7 +13876,7 @@ var Game = class {
       }
       if (z.den) {
         const ag = /* @__PURE__ */ new Set();
-        for (const t of this.foes(z.team)) if (hyp3(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
+        for (const t of this.foes(z.team)) if (hyp4(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
           ag.add(t.id);
           if (!z.den.has(t.id) && t.alive) this.hurt(t, z.ent || z.dmg, z.src, { sup: true });
         }
@@ -13711,9 +13884,9 @@ var Game = class {
       }
       if (z.n <= 0) {
         z.n += 0.5;
-        for (const t of this.foes(z.team)) if (hyp3(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) this.hurt(t, z.dmg, z.src, { sup: true, dot: z.kind === "trail" || z.kind === "ember" });
+        for (const t of this.foes(z.team)) if (hyp4(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) this.hurt(t, z.dmg, z.src, { sup: true, dot: z.kind === "trail" || z.kind === "ember" });
         if (z.heal) {
-          for (const g of this.fs) if (g !== z.src && g.alive && g.team === z.team && hyp3(g.x - z.x, g.y - z.y) < z.r) this.heal(g, z.heal, z.src);
+          for (const g of this.fs) if (g !== z.src && g.alive && g.team === z.team && hyp4(g.x - z.x, g.y - z.y) < z.r) this.heal(g, z.heal, z.src);
         }
       }
     }
@@ -13728,13 +13901,13 @@ var Game = class {
       }
       let b = null, bd = 10;
       for (const e of this.foes(t.team, 1)) {
-        const d2 = hyp3(e.x - t.x, e.y - t.y);
+        const d2 = hyp4(e.x - t.x, e.y - t.y);
         if (d2 < bd && this.visible(e, t.team)) {
           bd = d2;
           b = e;
         }
       }
-      const q = b || t.owner, d = hyp3(q.x - t.x, q.y - t.y) || 1;
+      const q = b || t.owner, d = hyp4(q.x - t.x, q.y - t.y) || 1;
       t.ang = Math.atan2(q.y - t.y, q.x - t.x);
       if (d > (b ? 1.25 : 2.2)) {
         const v = 4.3 * SPD * dt, nx = t.x + (q.x - t.x) / d * v, ny = t.y + (q.y - t.y) / d * v;
@@ -13764,7 +13937,7 @@ var Game = class {
       if (t.cd <= 0 && t.alive) {
         let b = null, bd = t.reach;
         for (const e of this.foes(t.team, 1)) {
-          const d = hyp3(e.x - t.x, e.y - t.y);
+          const d = hyp4(e.x - t.x, e.y - t.y);
           if (d < bd && this.visible(e, t.team) && this.los(t.x, t.y, e.x, e.y)) {
             bd = d;
             b = e;
@@ -13795,7 +13968,7 @@ var Game = class {
     let b = null, bd = 8.5;
     const ver = (t, k) => {
       if (t === p.lt && p.wt > 0) return;
-      const d = hyp3(t.x - p.x, t.y - p.y) + k + (t === p.lt ? 4 : 0);
+      const d = hyp4(t.x - p.x, t.y - p.y) + k + (t === p.lt ? 4 : 0);
       if (d < bd) {
         bd = d;
         b = t;
@@ -13815,7 +13988,7 @@ var Game = class {
       p.seek = 0;
       return true;
     }
-    if (b && hyp3(b.x - p.x, b.y - p.y) < b.r + p.r) {
+    if (b && hyp4(b.x - p.x, b.y - p.y) < b.r + p.r) {
       p.lt = b;
       p.wt = 0.45;
       p.seek--;
@@ -13836,20 +14009,43 @@ var Game = class {
   }
   blast(x, y, r, v, f) {
     const b = this.ball;
-    if (b && hyp3(b.x - x, b.y - y) < r + 0.3) this.kick(Math.atan2(b.y - y, b.x - x), v, f);
+    if (b && hyp4(b.x - x, b.y - y) < r + 0.3) this.kick(Math.atan2(b.y - y, b.x - x), v, f);
   }
   dumb(f) {
     const k = Math.sin(this.time * 1.1 + f.i * 2);
     return f.i % 2 ? { mx: 0, my: k > 0 ? 0.55 : -0.55 } : { mx: 0, my: 0 };
   }
+  // o chefão sobe de nível a cada minuto: mais rápido, mais forte, mais esperto e mais bravo
   bossy(f, dt) {
+    const nv = Math.min(3, 1 + (this.time / 60 | 0));
+    if (nv !== (f.bn || 1)) {
+      f.bn = nv;
+      const q = CHF[nv];
+      f.lm = (f.lm0 ??= f.lm) * q.d;
+      f.df = Math.min(0.95, (f.df0 ??= f.df) + q.i);
+      f.ammo = 3;
+      f.stomp = 1.2;
+      f.inv = Math.max(f.inv || 0, 1);
+      f.face = 1;
+      this.ev.push({ e: "chefe", id: f.id, x: f.x, y: f.y, n: nv });
+      for (const t of this.fs) if (t.alive && t.team !== f.team && hyp4(t.x - f.x, t.y - f.y) < 4.5) {
+        const a = Math.atan2(t.y - f.y, t.x - f.x);
+        t.kx += Math.cos(a) * 9;
+        t.ky += Math.sin(a) * 9;
+      }
+    }
+    if (f.charm || f.air || f.cas || f.arr || f.eng || f.gelo > 0 || f.preso > 0 || f.pedra || f.cego > 0 || f.kazo) {
+      f.charm = f.air = f.arr = f.kazo = null;
+      f.gelo = f.preso = f.pedra = f.cego = 0;
+    }
+    if (f.ammo < 3) f.ammo = Math.min(3, f.ammo + dt / f.h.reload * (CHF[nv].r - 1));
     if (f.stun <= 0 && !f.leap) this.brk(f.x, f.y, 1.05);
     f.stomp -= dt;
     if (f.stomp <= 0) {
-      f.stomp = f.hp < f.maxHp * 0.4 ? 4.2 : 6;
+      f.stomp = (f.hp < f.maxHp * 0.4 ? 4.2 : 6) * CHF[f.bn || 1].p;
       f.face = 0.5;
-      for (const t of this.fs) if (t.alive && t.team !== f.team) for (let i = 0; i < 2; i++) {
-        const a = this.r() * TAU, d = i ? 1.2 + this.r() * 1.8 : 0;
+      for (const t of this.fs) if (t.alive && t.team !== f.team) for (let i = 0; i < (f.bn > 2 ? 3 : 2); i++) {
+        const a = i ? this.r() * TAU : Math.atan2(t.my || 0, t.mx || 0), d = i ? 1.2 + this.r() * 1.8 : f.bn > 1 && t.mv > 0.5 ? 1.4 : 0;
         this.lobs.push({ id: UID++, x0: f.x, y0: f.y, x1: clamp(t.x + Math.cos(a) * d, 0.5, this.W - 0.5), y1: clamp(t.y + Math.sin(a) * d, 0.5, this.H - 0.5), t: 0, T: 1.5 + i * 0.3, team: f.team, src: f, r: 1.6, dmg: 1150, art: "rocha" });
       }
     }
@@ -13860,7 +14056,7 @@ var Game = class {
     b.py = b.y;
     b.nt = Math.max(0, b.nt - dt);
     let o = b.dono;
-    if (o && (!o.alive || o.dim || o.mundo || o.leap || o.air || o.stun > 0.15 || o.eng || o.cas || o.charm || hyp3(o.kx, o.ky) > 3.4)) {
+    if (o && (!o.alive || o.dim || o.mundo || o.leap || o.air || o.stun > 0.15 || o.eng || o.cas || o.charm || hyp4(o.kx, o.ky) > 3.4)) {
       const kx = o.kx, ky = o.ky;
       this.solta(o);
       b.vx += kx * 0.7;
@@ -13870,7 +14066,7 @@ var Game = class {
     if (!o) {
       let bd = 99;
       for (const f of this.fs) if (f.alive && !f.dim && !f.mundo && !f.merg && !f.arr && !f.leap && !f.air && !(f.stun > 0) && !f.eng && !f.cas && !f.charm && !(b.nt > 0 && b.ult === f)) {
-        const d = hyp3(b.x - f.x, b.y - f.y);
+        const d = hyp4(b.x - f.x, b.y - f.y);
         if (d < f.r + b.r + 0.18 && d < bd) {
           bd = d;
           o = f;
@@ -13897,7 +14093,7 @@ var Game = class {
       const k = Math.exp(-BATE * dt);
       b.vx *= k;
       b.vy *= k;
-      const v = hyp3(b.vx, b.vy);
+      const v = hyp4(b.vx, b.vy);
       if (v > 21) {
         b.vx *= 21 / v;
         b.vy *= 21 / v;
@@ -13908,7 +14104,7 @@ var Game = class {
         const L2 = b.vx > 1 ? this.W - b.x : b.vx < -1 ? b.x : 99;
         if (L2 < 9) b.vy += ((this.H / 2 - b.y) * 1.1 - b.vy * 0.5) * dt * 2.2;
       }
-      const n = Math.ceil(hyp3(b.vx, b.vy) * dt / 0.12) || 1;
+      const n = Math.ceil(hyp4(b.vx, b.vy) * dt / 0.12) || 1;
       for (let z = 0; z < n; z++) {
         b.x += b.vx * dt / n;
         b.y += b.vy * dt / n;
@@ -14021,7 +14217,7 @@ var Game = class {
         this.ev.push({ e: "zmove", x: this.zone.x, y: this.zone.y });
       }
       const n = [0, 0];
-      for (const f of this.fs) if (f.alive && !f.mundo?.so && hyp3(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n[f.team]++;
+      for (const f of this.fs) if (f.alive && !f.mundo?.so && hyp4(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n[f.team]++;
       this.zone.n = n;
       this.zone.own = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1;
       if (this.zone.own >= 0) {
@@ -14121,7 +14317,7 @@ var Game = class {
   }
   // moita ou canto mais longe dos rivais, sem sair da área segura
   abrigo(f) {
-    const rv = this.fs.filter((q) => q.alive && q.team !== f.team && hyp3(q.x - f.x, q.y - f.y) < 12);
+    const rv = this.fs.filter((q) => q.alive && q.team !== f.team && hyp4(q.x - f.x, q.y - f.y) < 12);
     if (!rv.length) return null;
     let m = null, mv = -1e9;
     const c = this.W / 2;
@@ -14129,7 +14325,7 @@ var Game = class {
       const a = this.r() * TAU, d = 3 + this.r() * 6, x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d;
       if (x < 1 || y < 1 || x > this.W - 1 || y > this.H - 1 || this.solid(x, y) || this.M.sob && Math.max(Math.abs(x - c), Math.abs(y - c)) > this.fog - 2) continue;
       let v = this.tile(x, y) === 4 ? 3 : 0;
-      for (const q of rv) v += Math.min(9, hyp3(q.x - x, q.y - y)) / rv.length - (this.los(q.x, q.y, x, y) ? 1.5 : 0);
+      for (const q of rv) v += Math.min(9, hyp4(q.x - x, q.y - y)) / rv.length - (this.los(q.x, q.y, x, y) ? 1.5 : 0);
       if (v > mv) {
         mv = v;
         m = [x, y];
@@ -14159,9 +14355,9 @@ var Game = class {
       if (this.r() < 0.09) b.side *= -1;
       let best = null, bs = 1e9;
       for (const t of this.foes(f.team, !this.M.sob)) {
-        if (dm2(t) !== dm2(f)) continue;
+        if (dm3(t) !== dm3(f)) continue;
         if (t.type === "f" && (f.cego > 0 || !this.visible(t, f.team))) continue;
-        let d = hyp3(t.x - f.x, t.y - f.y);
+        let d = hyp4(t.x - f.x, t.y - f.y);
         if (d > (this.M.sob ? 8.5 + this.time * 0.04 : 13)) continue;
         let s = d + t.hp / t.maxHp * 2 + (this.los(f.x, f.y, t.x, t.y) || f.h.atk.kind === "lob" ? 0 : 3.5);
         if (t.type === "c") s += d < 4 ? 1.5 : 5;
@@ -14179,7 +14375,7 @@ var Game = class {
       }
       b.tg = best;
       let near = 0;
-      for (const g2 of this.fs) if (g2.alive && g2 !== f && hyp3(g2.x - f.x, g2.y - f.y) < 7) {
+      for (const g2 of this.fs) if (g2.alive && g2 !== f && hyp4(g2.x - f.x, g2.y - f.y) < 7) {
         if (g2.team !== f.team && this.visible(g2, f.team)) near++;
       }
       const hp = f.hp / f.maxHp;
@@ -14198,7 +14394,7 @@ var Game = class {
           b.home = false;
           let bd = 1e9;
           for (const it of this.items) if (it.k === "luz") {
-            const d = hyp3(it.x - f.x, it.y - f.y) + f.i % 3 * (it.id % 3) * 0.8;
+            const d = hyp4(it.x - f.x, it.y - f.y) + f.i % 3 * (it.id % 3) * 0.8;
             if (d < bd) {
               bd = d;
               g = [it.x, it.y];
@@ -14216,7 +14412,7 @@ var Game = class {
         g = b.zp;
       } else if (this.ball) {
         const B = this.ball, gx2 = f.team ? 0 : this.W, own = this.W - gx2, O = B.dono;
-        const tm = this.fs.filter((q) => q.alive && q.team === f.team), ds = (q) => hyp3(q.x - B.x, q.y - B.y) - (q === b.eu ? 1 : 0), perto = tm.every((q) => q === f || q.human && ds(q) > 3 || ds(f) <= ds(q) + (q.i > f.i ? 0.01 : 0)), tras = tm.every((q) => q === f || Math.abs(q.x - own) >= Math.abs(f.x - own));
+        const tm = this.fs.filter((q) => q.alive && q.team === f.team), ds = (q) => hyp4(q.x - B.x, q.y - B.y) - (q === b.eu ? 1 : 0), perto = tm.every((q) => q === f || q.human && ds(q) > 3 || ds(f) <= ds(q) + (q.i > f.i ? 0.01 : 0)), tras = tm.every((q) => q === f || Math.abs(q.x - own) >= Math.abs(f.x - own));
         if (O === f) {
           const alvo = [gx2 ? gx2 - 0.6 : 0.6, this.H / 2 + (f.i % 3 - 1) * 1.4];
           g = this.free(...alvo);
@@ -14226,7 +14422,7 @@ var Game = class {
           g = tras && tm.length > 1 ? this.free(own + (gx2 - own) * 0.28, clamp(B.y, 8, 15)) : this.free(clamp(B.x + s * 5, 1.5, this.W - 1.5), clamp(B.y + (f.i % 2 ? 5 : -5) * (B.y > this.H / 2 ? -1 : 1), 2, this.H - 2));
           b.chase = false;
         } else if (O) {
-          if (perto || hyp3(O.x - f.x, O.y - f.y) < 5) {
+          if (perto || hyp4(O.x - f.x, O.y - f.y) < 5) {
             g = [O.x, O.y];
             b.chase = true;
             if (O.alive && this.visible(O, f.team)) b.tg = O;
@@ -14235,18 +14431,18 @@ var Game = class {
             b.chase = false;
           }
         } else if (perto || tm.length < 2) {
-          const t = Math.min(0.6, hyp3(B.x - f.x, B.y - f.y) / 7);
+          const t = Math.min(0.6, hyp4(B.x - f.x, B.y - f.y) / 7);
           g = this.livre(clamp(B.x + (B.vx || 0) * t * 0.7, 0.6, this.W - 0.6), clamp(B.y + (B.vy || 0) * t * 0.7, 0.6, this.H - 0.6));
           b.chase = true;
         } else {
           g = tras ? this.free(own + (gx2 - own) * 0.22, clamp(B.y, 8, 15)) : this.free(clamp(B.x - Math.sign(gx2 - own) * 3, 1.5, this.W - 1.5), clamp(B.y + (f.i % 2 ? 4 : -4), 2, this.H - 2));
           b.chase = false;
         }
-      } else if (this.M.sob > 1 && !best && this.lider(f) !== f && hyp3(this.lider(f).x - f.x, this.lider(f).y - f.y) > 4.5) g = [this.lider(f).x, this.lider(f).y];
+      } else if (this.M.sob > 1 && !best && this.lider(f) !== f && hyp4(this.lider(f).x - f.x, this.lider(f).y - f.y) > 4.5) g = [this.lider(f).x, this.lider(f).y];
       else if (!this.M.sob) {
         let bd = 1e9;
         for (const t of this.fs) if (t.alive && t.team !== f.team) {
-          const d = hyp3(t.x - f.x, t.y - f.y);
+          const d = hyp4(t.x - f.x, t.y - f.y);
           if (d < bd) {
             bd = d;
             g = [t.x, t.y];
@@ -14259,8 +14455,8 @@ var Game = class {
         else {
           let bd = 9;
           for (const it of this.items) {
-            if (it.k === "caju" && f.hp > f.maxHp * 0.8) continue;
-            const d = hyp3(it.x - f.x, it.y - f.y);
+            if (it.k === "caju" && f.hp > f.maxHp * 0.8 || it.k === "pres" && (it.team !== f.team || it.own === f || f.hp > f.maxHp * 0.8)) continue;
+            const d = hyp4(it.x - f.x, it.y - f.y);
             if (d < bd) {
               bd = d;
               g = [it.x, it.y];
@@ -14270,7 +14466,7 @@ var Game = class {
             let cd = 1e9;
             for (const k of this.crates) {
               if (Math.max(Math.abs(k.x - c), Math.abs(k.y - c)) > this.fog - 1) continue;
-              const d = hyp3(k.x - f.x, k.y - f.y);
+              const d = hyp4(k.x - f.x, k.y - f.y);
               if (d < cd) {
                 cd = d;
                 g = [k.x, k.y];
@@ -14278,7 +14474,7 @@ var Game = class {
             }
           }
           if (!g) {
-            if (!b.wp || hyp3(b.wp[0] - f.x, b.wp[1] - f.y) < 1.5 || this.r() < 0.03) {
+            if (!b.wp || hyp4(b.wp[0] - f.x, b.wp[1] - f.y) < 1.5 || this.r() < 0.03) {
               const m = Math.max(1, this.fog - 4);
               b.wp = this.free(c + (this.r() * 2 - 1) * Math.min(m, 18), c + (this.r() * 2 - 1) * Math.min(m, 18));
             }
@@ -14287,7 +14483,7 @@ var Game = class {
         }
         b.must = out_;
       }
-      const cj = f.hp < f.maxHp * 0.55 && this.items.find((i) => i.k === "caju" && hyp3(i.x - f.x, i.y - f.y) < 11);
+      const cj = !f.boss && f.hp < f.maxHp * 0.6 && this.items.find((i) => (i.k === "caju" || i.k === "pres" && i.team === f.team && i.own !== f) && hyp4(i.x - f.x, i.y - f.y) < 11);
       if (cj && !b.home) g = [cj.x, cj.y];
       else if (low && this.M.team && !this.ball && !f.boss) {
         g = b.home ? g : [f.sx, f.sy];
@@ -14299,7 +14495,7 @@ var Game = class {
     }
     b.pw = (b.pw || 0) + dt;
     if (b.pw >= 0.7) {
-      if (b.quer && hyp3(f.x - (b.px ?? f.x), f.y - (b.py ?? f.y)) < 0.3 && !(f.stun > 0) && !f.leap) {
+      if (b.quer && hyp4(f.x - (b.px ?? f.x), f.y - (b.py ?? f.y)) < 0.3 && !(f.stun > 0) && !f.leap) {
         b.desv = 0.55;
         b.da = Math.atan2(f.iy || 0, f.ix || 1) + b.side * 1.9;
         b.side *= -1;
@@ -14312,13 +14508,13 @@ var Game = class {
     }
     b.desv = Math.max(0, (b.desv || 0) - dt);
     let tg = b.tg;
-    if (tg && (!tg.alive || dm2(tg) !== dm2(f) || tg.type === "f" && !this.visible(tg, f.team))) tg = b.tg = null;
+    if (tg && (!tg.alive || dm3(tg) !== dm3(f) || tg.type === "f" && !this.visible(tg, f.team))) tg = b.tg = null;
     let gx = 0, gy = 0;
     if (b.path && b.path.length) {
-      while (b.path.length > 1 && hyp3(b.path[0][0] - f.x, b.path[0][1] - f.y) < 0.45) b.path.shift();
+      while (b.path.length > 1 && hyp4(b.path[0][0] - f.x, b.path[0][1] - f.y) < 0.45) b.path.shift();
       let k = Math.min(b.path.length - 1, 5);
       while (k > 0 && !this.los(f.x, f.y, b.path[k][0], b.path[k][1], true)) k--;
-      const p = b.path[k], d = hyp3(p[0] - f.x, p[1] - f.y);
+      const p = b.path[k], d = hyp4(p[0] - f.x, p[1] - f.y);
       if (d > 0.25) {
         gx = (p[0] - f.x) / d;
         gy = (p[1] - f.y) / d;
@@ -14326,7 +14522,7 @@ var Game = class {
     }
     const free = f.whirl > 0 && tg;
     if (tg) {
-      const dx = tg.x - f.x, dy = tg.y - f.y, d = hyp3(dx, dy) || 1, ux = dx / d, uy = dy / d, ok = f.h.atk.kind === "lob" || this.los(f.x, f.y, tg.x, tg.y);
+      const dx = tg.x - f.x, dy = tg.y - f.y, d = hyp4(dx, dy) || 1, ux = dx / d, uy = dy / d, ok = f.h.atk.kind === "lob" || this.los(f.x, f.y, tg.x, tg.y);
       let cx = 0, cy = 0;
       if (free) {
         cx = ux;
@@ -14346,19 +14542,19 @@ var Game = class {
         if (!ok && !b.low) {
           const p = this._cp === this.time ? null : (this._cp = this.time, this.field(tg.x, tg.y, f.x, f.y));
           if (p && p.length) {
-            const q = p[Math.min(1, p.length - 1)], e = hyp3(q[0] - f.x, q[1] - f.y) || 1;
+            const q = p[Math.min(1, p.length - 1)], e = hyp4(q[0] - f.x, q[1] - f.y) || 1;
             cx = (q[0] - f.x) / e;
             cy = (q[1] - f.y) / e;
           }
         }
       }
-      const gw = b.must ? 3 : b.chase && this.ball ? 4 : this.mode === "fogueira" ? hyp3(f.x - this.zone.x, f.y - this.zone.y) > this.zone.r * 0.85 ? 1.5 : 0.25 : b.home ? 2.2 : this.mode === "vagalumes" ? 0.8 : d > R2 ? 0.9 : 0.3;
+      const gw = b.must ? 3 : b.chase && this.ball ? 4 : this.mode === "fogueira" ? hyp4(f.x - this.zone.x, f.y - this.zone.y) > this.zone.r * 0.85 ? 1.5 : 0.25 : b.home ? 2.2 : this.mode === "vagalumes" ? 0.8 : d > R2 ? 0.9 : 0.3;
       if (tg.type === "c" && d < R2 * 0.8 && ok && !b.must) {
         gx = gy = 0;
       }
       out.mx = cx + gx * gw;
       out.my = cy + gy * gw;
-      const l = hyp3(out.mx, out.my);
+      const l = hyp4(out.mx, out.my);
       if (l > 0.15) {
         const a = Math.atan2(out.my, out.mx);
         if (this.solid(f.x + Math.cos(a) * 0.75, f.y + Math.sin(a) * 0.75)) {
@@ -14371,7 +14567,7 @@ var Game = class {
         }
       }
       const inR = d < R2 * (f.h.atk.kind === "melee" ? 1.05 : 0.96);
-      const bz = this.ball && (this.ball.dono === f || !this.ball.dono && b.chase && hyp3(this.ball.x - f.x, this.ball.y - f.y) < 2.5);
+      const bz = this.ball && (this.ball.dono === f || !this.ball.dono && b.chase && hyp4(this.ball.x - f.x, this.ball.y - f.y) < 2.5);
       if (ok && inR && !bz && b.fcd <= 0 && f.ammo >= 1) {
         const L2 = this.lead(f, tg, this.r() < 0.2 ? 0 : 0.25 + df * 0.5), er = ((1 - df) * 0.42 + 0.16) * (this.r() - 0.5) * 2 * (d > 3 ? 1.25 : 1);
         out.fire = { ang: L2.ang + er, dist: L2.dist * (1 + (this.r() - 0.5) * (1 - df) * 0.5) };
@@ -14382,6 +14578,7 @@ var Game = class {
         const s = f.h.sup, a = Math.atan2(dy, dx);
         let use;
         if (s.kind === "rei") use = false;
+        else if (s.kind === "treno") use = d < 9 && d > 1.5;
         else if (s.kind === "mundo") use = d < 4.6;
         else if (s.kind === "total") use = d < 4 && f.hp < f.maxHp * 0.75;
         else if (s.kind === "prende") use = d < s.range * 0.8;
@@ -14408,7 +14605,7 @@ var Game = class {
         else if (s.kind === "eclipse") use = d < 6;
         else if (s.kind === "heal") {
           use = d < 4.5;
-          for (const g of this.fs) if (g.alive && g.team === f.team && hyp3(g.x - f.x, g.y - f.y) < s.r && g.hp < g.maxHp * 0.55) use = true;
+          for (const g of this.fs) if (g.alive && g.team === f.team && hyp4(g.x - f.x, g.y - f.y) < s.r && g.hp < g.maxHp * 0.55) use = true;
         } else if (s.kind === "leap") use = d < s.range && !b.low;
         else if (s.kind === "dash") use = d < 6 && !b.low;
         else if (s.kind === "totem") use = d < 7;
@@ -14435,10 +14632,10 @@ var Game = class {
         const a = Math.atan2(this.H / 2 + (this.r() - 0.5) * 4 * (1.3 - df) - f.y, gx2 - f.x);
         let p = null;
         if (d < 9.5 && d > 0.8 && this.passa(f.x, f.y, gx2, f.y + Math.tan(a - (gx2 ? 0 : Math.PI)) * (gx2 - f.x))) p = a;
-        else if (tg && hyp3(tg.x - f.x, tg.y - f.y) < 3 && this.r() < dt * (1 + df * 2.5)) {
+        else if (tg && hyp4(tg.x - f.x, tg.y - f.y) < 3 && this.r() < dt * (1 + df * 2.5)) {
           let bd = 1e9;
           for (const m of this.fs) if (m !== f && m.alive && m.team === f.team) {
-            const e = hyp3(m.x - f.x, m.y - f.y), av = Math.abs(gx2 - m.x);
+            const e = hyp4(m.x - f.x, m.y - f.y), av = Math.abs(gx2 - m.x);
             if (e > 2 && e < 9 && av < d + 1 && av < bd && this.passa(f.x, f.y, m.x, m.y)) {
               bd = av;
               p = Math.atan2(m.y + (m.vy || 0) * 0.4 - f.y, m.x + (m.vx || 0) * 0.4 - f.x);
@@ -14453,7 +14650,7 @@ var Game = class {
         }
       }
     } else b.com = 0;
-    for (const z of this.zones) if (z.team !== f.team && (z.dmg > 0 || z.conf) && hyp3(z.x - f.x, z.y - f.y) < z.r + 0.5 && !(f.whirl > 0)) {
+    for (const z of this.zones) if (z.team !== f.team && (z.dmg > 0 || z.conf) && hyp4(z.x - f.x, z.y - f.y) < z.r + 0.5 && !(f.whirl > 0)) {
       const a = Math.atan2(f.y - z.y, f.x - z.x);
       if (!this.solid(f.x + Math.cos(a) * 0.8, f.y + Math.sin(a) * 0.8)) {
         out.mx = out.mx * 0.4 + Math.cos(a) * 1.3;
@@ -14468,13 +14665,13 @@ var Game = class {
         out.my = Math.sin(a);
       } else b.da += 0.9;
     }
-    b.quer = hyp3(out.mx, out.my) > 0.5;
+    b.quer = hyp4(out.mx, out.my) > 0.5;
     if (f.dodge <= 0 && this.r() < dt * (0.2 + df * 9)) {
       for (const p of this.ps) {
         if (p.team === f.team) continue;
-        const dx = f.x - p.x, dy = f.y - p.y, d = hyp3(dx, dy);
+        const dx = f.x - p.x, dy = f.y - p.y, d = hyp4(dx, dy);
         if (d > 3 || d < 0.5) continue;
-        const v = hyp3(p.vx, p.vy), al = (dx * p.vx + dy * p.vy) / (d * v);
+        const v = hyp4(p.vx, p.vy), al = (dx * p.vx + dy * p.vy) / (d * v);
         if (al > 0.94) {
           const a = Math.atan2(p.vy, p.vx) + b.side * Math.PI / 2;
           if (!this.solid(f.x + Math.cos(a) * 1.4, f.y + Math.sin(a) * 1.4)) out.dodge = a;
@@ -14582,7 +14779,7 @@ var num = (v, a, b, d = 0) => {
   v = +v;
   return Number.isFinite(v) ? clamp(v, a, b) : d;
 };
-ART.push("corrente", "correnteR");
+ART.push("corrente", "correnteR", "presente");
 var cap = (m) => MODES[m].per ? 2 : m === "chefe" ? 3 : MODES[m].team ? 6 : 10 * (MODES[m].sob || 1);
 var okPat = (k) => typeof k === "string" && Object.hasOwn(PAT, k) ? k : null;
 var okArm = okPat;
@@ -14646,7 +14843,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X2(l.x0), X2(l.y0), X2(l.x1), X2(l.y1), X2(l.t), X2(l.T), X2(l.r)]),
     z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X2(z.x), X2(z.y), X2(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
     w: G.totems.map((t) => [t.id, t.team, X2(t.x), X2(t.y), R(t.hp / t.maxHp * 100), R(t.ang * 50), t.dom ? 4 : t.av ? 3 : t.mk ? 1 : t.cas ? 2 : 0, ...t.av ? [ix.get(t.owner) ?? -1] : []]),
-    i: G.items.map((i) => [i.id, i.k === "alma" ? 4 : i.k === "luz" ? 0 : i.k === "caju" ? 2 : i.k === "faca" ? 3 : 1, X2(i.x), X2(i.y)]),
+    i: G.items.map((i) => [i.id, i.k === "pres" ? 5 : i.k === "alma" ? 4 : i.k === "luz" ? 0 : i.k === "caju" ? 2 : i.k === "faca" ? 3 : 1, X2(i.x), X2(i.y), ...i.k === "pres" ? [i.team] : []]),
     bk: G.broken || ""
   };
   const dz = G.fs.flatMap((f, i) => f.mundo ? [[i, X2(f.mundo.x), X2(f.mundo.y), f.mundo.so || 0]] : []);
@@ -14797,7 +14994,7 @@ function readInput(f, pr, dt, G) {
   const c = f.rin || (f.rin = { mx: 0, my: 0 });
   if (!q) return;
   {
-    const mv = !!(f.dodgeT > 0 || f.dash || f.leap || f.stun || f.eng || f.air || f.preso || f.whirl || f.spin || f.jet || hyp3(f.kx || 0, f.ky || 0) > 0.2);
+    const mv = !!(f.dodgeT > 0 || f.dash || f.leap || f.stun || f.eng || f.air || f.preso || f.whirl || f.spin || f.jet || hyp4(f.kx || 0, f.ky || 0) > 0.2);
     if (mv && !f.mvS) f.tp = ((f.tp || 0) + 1) % 1e6;
     f.mvS = mv;
   }
@@ -14808,12 +15005,12 @@ function readInput(f, pr, dt, G) {
   if (G && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
     f.qy = q[17];
-    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp3(x - f.x, y - f.y), lim = f.qb + 0.12;
-    if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp3(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y) && (f.h.swim || !G.solid((f.x + x) / 2, (f.y + y) / 2)))) {
+    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp4(x - f.x, y - f.y), lim = f.qb + 0.12;
+    if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp4(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y) && (f.h.swim || !G.solid((f.x + x) / 2, (f.y + y) / 2)))) {
       f.x = f.px = x;
       f.y = f.py = y;
       f.qb = Math.max(-0.12, f.qb - d);
-    } else if (f.alive && d > 0.02 && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp3(f.kx || 0, f.ky || 0) < 0.2) {
+    } else if (f.alive && d > 0.02 && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp4(f.kx || 0, f.ky || 0) < 0.2) {
       const an = f.an || (f.an = { v: 0, p: 0, t: 0 });
       if (d >= lim * 1.6) an.v++;
       else if (!f.fan && (G.solid(x, y) || !G.los(f.x, f.y, x, y))) an.p++;
