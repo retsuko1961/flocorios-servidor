@@ -9786,7 +9786,7 @@ var MODES = {
   duelo: { name: "Duelo", team: true, per: 1, time: 180, goal: 4, size: "1 contra 1", desc: "Voc\xEA e um rival, sem ajuda de ningu\xE9m.", win: "Quem derrubar 4 vezes primeiro" },
   chefe: { name: "Chef\xE3o", team: true, time: 180, size: "3 contra o chefe", desc: "Junte o time contra um gigante que quebra paredes. Voc\xEAs t\xEAm 8 vidas.", win: "Derrubem o gigante antes do tempo acabar" },
   treino: { name: "Treino", team: true, time: 99999, size: "Sem press\xE3o", desc: "Alvos que n\xE3o revidam e especial carregando r\xE1pido. Bom para aprender cada um.", win: "Teste \xE0 vontade. Saia pelo bot\xE3o de pausa" },
-  ultima: { name: "Combate Solo", team: false, sob: 1, time: 215, size: "10 sozinhos", desc: "Quebre caixas, pegue amuletos e fuja do g\xE1s. S\xF3 um fica de p\xE9.", win: "Fique entre os 5 \xFAltimos" },
+  ultima: { name: "Combate Solo", team: false, sob: 1, time: 215, size: "10 sozinhos", desc: "Quebre caixas, pegue cubos e fuja do g\xE1s. S\xF3 um fica de p\xE9.", win: "Fique entre os 5 \xFAltimos" },
   ultima2: { name: "Combate em Dupla", team: false, sob: 2, time: 225, size: "10 duplas, 20 no mapa", desc: "Caiu? Se a sua dupla aguentar, voc\xEA volta. S\xF3 uma dupla fica de p\xE9.", win: "Fique entre as 5 \xFAltimas duplas" },
   ultima3: { name: "Combate em Trio", team: false, sob: 3, time: 235, size: "10 trios, 30 no mapa", desc: "Tr\xEAs amigos contra nove trios. Enquanto um estiver de p\xE9, os outros voltam.", win: "Fique entre os 5 \xFAltimos trios" }
 };
@@ -10013,8 +10013,21 @@ var armar = (h, a) => {
   if (m.g) k.range *= m.g;
   return { ...h, atk: k, reload: h.reload * (m.r || 1), superCost: h.superCost * (m.c || 1) };
 };
-var ESK = { saci: ["Saci Noel", 60], boto: ["Boto Presenteiro", 60], curupira: ["Curupira Duende", 60], mapinguari: ["Mapinguari Rena", 60], boitata: ["Boitat\xE1 Pisca-Pisca", 60], iara: ["Iara Estrela", 60], mula: ["Mula de Tren\xF3", 60], caipora: ["Caipora Ajudante", 60], lobis: ["Lobisomem das Neves", 80], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 120] };
+var ESK = { saci: ["Saci Noel", 300], boto: ["Boto Presenteiro", 300], curupira: ["Curupira Duende", 300], mapinguari: ["Mapinguari Rena", 300], boitata: ["Boitat\xE1 Pisca-Pisca", 300], iara: ["Iara Estrela", 300], mula: ["Mula de Tren\xF3", 300], caipora: ["Caipora Ajudante", 300], lobis: ["Lobisomem das Neves", 350], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 500] };
 var FAR = { saci: "Saci Fara\xF3", iara: "Iara do Nilo", mula: "Mula de Ouro", curupira: "Curupira R\xE1", boitata: "Boitat\xE1 Naja", mapinguari: "Mapinguari Esfinge", caipora: "Caipora Bastet", boto: "Boto do Nilo", lobis: "Lobisomem An\xFAbis", avesso: "Avesso H\xF3rus", adapta: "Colosso de Areia", eclipse: "Eclipse R\xE1" };
+var XSK = { eclipse: { 7: ["Eclipse Cavaleiro", 500, "Lend\xE1rio"], 8: ["Eclipse Le\xE3o-Rei", 500, "Lend\xE1rio"] } };
+var SKE = {};
+var skeOk = (k, e, p) => {
+  const [h, i] = String(k).split(":");
+  return Object.hasOwn(HEROES, h) && !HEROES[h].form && /^[1-9]$/.test(i) && skL(h).includes(+i) && ["l", "n", "x"].includes(e) && Number.isInteger(p) && p >= 1 && p <= 99999;
+};
+var skE = (h, i) => SKE[h + ":" + i]?.[0] || "n";
+function setSke(m) {
+  for (const k in SKE) delete SKE[k];
+  if (m && typeof m === "object") {
+    for (const k in m) if (Array.isArray(m[k]) && skeOk(k, m[k][0], +m[k][1])) SKE[k] = [m[k][0], +m[k][1]];
+  }
+}
 var CSK = {};
 var SKB = {};
 var HX = /^#[0-9a-f]{6}$/i;
@@ -10027,6 +10040,7 @@ function setCsk(m) {
     for (const k in m) if (Object.hasOwn(HEROES, k) && Array.isArray(m[k])) CSK[k] = m[k].filter(cskOk).slice(0, 10).map((e) => ({ n: String(e.n).slice(0, 24), c: { body: e.c.body, dark: e.c.dark, light: e.c.light, accent: e.c.accent }, t: +e.t || 0 }));
   }
 }
+var skL = (h) => SKB[h] ? [0, ...(CSK[h] || []).map((_, j) => 10 + j)] : [...ESK[h] ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4], ...FAR[h] ? [6] : [], ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)];
 var CAT = { saci: ["comum", 1], mapinguari: ["comum", 2], boto: ["raro", 2], iara: ["raro", 3], curupira: ["epico", 4], avesso: ["epico", 5], adapta: ["mitico", 3], caipora: ["epico", 4], mula: ["mitico", 3], boitata: ["mitico", 3], lobis: ["lendario", 5], eclipse: ["adm", 5] };
 var RITMO = { adapta: [1.95, 0.6], avesso: [1.7, 0.4], saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.6, 0.48], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
 var GOLPE = 0.86;
@@ -10040,7 +10054,7 @@ for (const k in HEROES) {
   if (r) h.reload = r[0];
   h.cad = r ? r[1] : 0.32;
 }
-var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && typeof h[0] === "string" && (h[0].length === 19 || h[0].length === 23) && h.every((r) => typeof r === "string" && r.length === h[0].length && /^[.#T~gcpAVS]+$/.test(r));
+var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && typeof h[0] === "string" && (h[0].length === 19 || h[0].length === 23) && h.every((r) => typeof r === "string" && r.length === h[0].length && /^[.#T~gcQpAVS]+$/.test(r));
 var MAPA_ESC = (v) => typeof v === "string" && /^(r|b\d|c\d{1,2})$/.test(v);
 var CHC0 = { s: [40, 30, 20, 10], m: [4, 8], o: 25, g: 8, e: 8, cu: 4 };
 var chcOk = (c) => {
@@ -11105,7 +11119,8 @@ function rng(s) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4, "p": 5, "c": 6 };
+var CXS = [0, 10, 15, 20];
+var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4, "p": 5, "c": 6, "Q": 7 };
 function moita(t, W2, H, x0) {
   const a = cresce(t, W2, H, x0), b = cresce(a, W2, H, x0);
   let n = 0;
@@ -11127,7 +11142,7 @@ function cresce(t, W2, H, x0) {
   return o;
 }
 function fecha(t, W2) {
-  const pt = [], cx = [];
+  const pt = [], cx = [], qb = [];
   for (let i = 0; i < t.length; i++) {
     if (t[i] === 5) {
       pt.push(i);
@@ -11135,9 +11150,12 @@ function fecha(t, W2) {
     } else if (t[i] === 6) {
       cx.push([i % W2 + 0.5, (i / W2 | 0) + 0.5]);
       t[i] = 0;
+    } else if (t[i] === 7) {
+      qb.push([i % W2 + 0.5, (i / W2 | 0) + 0.5]);
+      t[i] = 0;
     }
   }
-  return { pt, cx };
+  return { pt, cx, qb };
 }
 function teamMap(m) {
   const H = 23, W2 = 37, t = new Uint8Array(W2 * H), sa = [], sv2 = [];
@@ -11231,7 +11249,7 @@ function quadMap(m, sob = 1) {
       sp.push([x + 0.5 + (Math.abs(c) > Math.abs(s) ? 0 : o), y + 0.5 + (Math.abs(c) > Math.abs(s) ? o : 0)]);
     }
   }
-  const pas = (v) => v === 0 || v === 4 || v === 5 || v === 6, seen = new Uint8Array(N * N), q = [MZ * N + MZ];
+  const pas = (v) => v === 0 || v === 4 || v >= 5, seen = new Uint8Array(N * N), q = [MZ * N + MZ];
   seen[q[0]] = 1;
   while (q.length) {
     const c = q.pop(), x = c % N, y = c / N | 0;
@@ -11246,8 +11264,8 @@ function quadMap(m, sob = 1) {
     }
   }
   for (let i = 0; i < N * N; i++) if (!seen[i] && pas(t[i])) t[i] = 1;
-  const tt = moita(t, N, N, 0), { pt, cx } = fecha(tt, N);
-  return { W: N, H: N, t: tt, name: m.name, sp, pt, cx };
+  const tt = moita(t, N, N, 0), { pt, cx, qb } = fecha(tt, N);
+  return { W: N, H: N, t: tt, name: m.name, sp, pt, cx, qb };
 }
 function bigMap(r, N = 45, sob = 1) {
   const MZ = N >> 1, lado2 = MZ - 1;
@@ -11428,7 +11446,9 @@ var Game = class {
       this.fog = this.W / 2 + 1;
       const N = this.W;
       let k = this.crates.length;
-      for (let g = 0; g < 2500 && k < [0, 24, 36, 48][this.M.sob]; g++) {
+      const qb = (this.map.qb || []).slice(0, 80);
+      for (const [x, y] of qb) this.drop("amuleto", x, y, 1);
+      for (let g = 0, meu = k || qb.length; !meu && g < 2500 && k < CXS[this.M.sob]; g++) {
         const x = 2 + (this.r() * (N - 4) | 0), y = 2 + (this.r() * (N - 4) | 0);
         if (this.t[y * N + x] !== 0 || this.fs.some((f) => hyp3(f.x - x, f.y - y) < 4) || this.crates.some((c) => hyp3(c.x - x, c.y - y) < 3.4)) continue;
         this.crates.push({ id: UID++, n: k, type: "c", team: -1, x: x + 0.5, y: y + 0.5, r: 0.48, hp: 2200, maxHp: 2200, alive: true });
@@ -15306,6 +15326,7 @@ try {
 } catch {
 }
 setLan(S.lan);
+setSke(S.ske);
 var estN = () => ({ desde: Date.now(), n: 0, seg: 0, pico: 0, bar: 0, mod: {}, her: {}, ult: [], ten: [], ap: {} });
 var E = S.est = { ...estN(), ...S.est || {} };
 var soma = (a, b) => {
@@ -15428,6 +15449,7 @@ CT.then(async (c) => {
     } catch {
     }
     setLan(S.lan);
+    setSke(S.ske);
     persist();
   }
   gp = true;
@@ -15680,6 +15702,7 @@ var papel = (u) => {
     send(u, { t: "mapas", m: S.mapas || {} });
     send(u, { t: "csk", m: S.csk || {} });
     send(u, { t: "lan", m: S.lan || {} });
+    send(u, { t: "ske", m: SKE });
     send(u, { t: "chc", c: S.chc || CHC0 });
     const vv = (() => {
       try {
@@ -15742,6 +15765,7 @@ var tem2 = (u, h) => {
 };
 var temS = (u, h, k) => {
   if (k >= 10) return k;
+  if (k && skE(h, k) === "x" && !ehAdm(u)) return 0;
   if (!k || ehAdm(u) || !u.pos || u.pos.sk?.[h]?.[k]) return k;
   if (u.ct && (u.skT || 0) < Date.now() - 15e3) {
     u.skT = Date.now();
@@ -17230,6 +17254,19 @@ wss.on("connection", (ws, q) => {
           } else return no("op");
           persist();
           const x2 = JSON.stringify({ t: "mapas", m: S.mapas });
+          for (const y of users.values()) if (y.ws) send(y, x2);
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "ske") {
+          const l = Array.isArray(j.l) ? j.l.slice(0, 300) : [];
+          if (!l.length || !l.every((x3) => Array.isArray(x3) && skeOk(x3[0], x3[1], x3[2]))) return no("op");
+          const o = { ...SKE };
+          for (const [k, e, p] of l) o[k] = [e, p];
+          setSke(o);
+          S.ske = { ...SKE };
+          anot2({ l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
+          persist();
+          const x2 = JSON.stringify({ t: "ske", m: SKE });
           for (const y of users.values()) if (y.ws) send(y, x2);
           return send(u, { t: "conta", r, ok: 1 });
         }
