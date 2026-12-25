@@ -9155,10 +9155,19 @@ var PIX_MAX = 1e3;
 var PIX_META = 150;
 var DUR = 60 * 6e4;
 var zero = () => ({ meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] });
+var poeRk = (q, k, n, v, pn) => {
+  if (!pn || !k) return;
+  const r = q.rk || (q.rk = {}), o = r[k] || (r[k] = { v: 0, c: 0 });
+  o.n = n;
+  o.v += v;
+  o.c++;
+};
 function somaVq(a, b) {
   if (!b) return a;
   if (!a) return b;
   const ja = new Set(b.ok), nv = (a.l || []).filter((x) => !ja.has(x.id)), r = { ...b, l: [...nv, ...b.l].slice(0, 300), ok: [...nv.map((x) => x.id), ...b.ok].slice(0, 3e3), tot: b.tot + nv.reduce((s, x) => s + Math.round(x.v * 100), 0), n: b.n + nv.length, pd: { ...b.pd, ...a.pd } };
+  r.rk = { ...b.rk || {} };
+  for (const x of nv) poeRk(r, x.k, x.n, Math.round(x.v * 100), x.pn);
   for (const id of r.ok) delete r.pd[id];
   return r;
 }
@@ -9181,18 +9190,20 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
     }
     return d;
   };
+  const lista = (q) => q.l.filter((x) => x.pn || x.pm && x.tx).slice(0, 40).map((x) => [x.pn ? x.n : "", x.v, x.t, x.pm ? x.tx : ""]);
+  const rank = (q) => Object.values(q.rk || {}).sort((a, b) => b.v - a.v).slice(0, 50).map((x) => [x.n, x.v / 100, x.c]);
   const pub = (dono) => {
     const q = S2.vq || zero();
-    return { t: "vaq", on: ativo() ? 1 : 0, meta: q.meta, tot: q.tot / 100, n: q.n, ...dono ? { l: q.l.slice(0, 100), tk: token ? 1 : 0 } : {} };
+    return { t: "vaq", on: ativo() ? 1 : 0, meta: q.meta, tot: q.tot / 100, n: q.n, dd: lista(q), rk: rank(q), ...dono ? { l: q.l.slice(0, 100).map(({ k, ...x }) => x), tk: token ? 1 : 0 } : {} };
   };
   const lim = /* @__PURE__ */ new Map();
   let gl = [];
-  async function cria({ quem, quemIp, v, tx, nome }) {
+  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm }) {
     const ag = Date.now();
     if (!ativo()) return { erro: "As doa\xE7\xF5es ainda n\xE3o est\xE3o abertas." };
     v = Math.round(Number(v) * 100) / 100;
     if (!Number.isFinite(v) || v < PIX_MIN || v > PIX_MAX) return { erro: `Escolha um valor de R$ ${PIX_MIN} a R$ ${PIX_MAX}.` };
-    for (const [k, l] of lim) if (!l.some((t) => ag - t < 36e5)) lim.delete(k);
+    for (const [k2, l] of lim) if (!l.some((t) => ag - t < 36e5)) lim.delete(k2);
     gl = gl.filter((t) => ag - t < 36e5);
     const A = (lim.get(quem) || []).filter((t) => ag - t < 36e5), B = (lim.get("i" + quemIp) || []).filter((t) => ag - t < 36e5);
     if (A.length && ag - A[A.length - 1] < 5e3) return { erro: "Espere alguns segundos e tente de novo." };
@@ -9212,7 +9223,7 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
     }
     const p = d?.point_of_interaction?.transaction_data, id = String(d?.id || "");
     if (!/^\d{1,24}$/.test(id) || typeof p?.qr_code !== "string") return { erro: "O Mercado Pago n\xE3o devolveu o Pix. Tente de novo." };
-    Q().pd[id] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag };
+    Q().pd[id] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0 };
     persist2();
     return { ok: 1, id, v, cod: p.qr_code.slice(0, 1200), img: /^[A-Za-z0-9+/=]+$/.test(p.qr_code_base64 || "") ? p.qr_code_base64 : "", ate: ag + DUR };
   }
@@ -9232,7 +9243,8 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
         q.ok = [id, ...q.ok].slice(0, 3e3);
         q.tot += v;
         q.n++;
-        q.l = [{ id, v: v / 100, tx: x.tx, n: x.n, t: Date.now() }, ...q.l].slice(0, 300);
+        q.l = [{ id, v: v / 100, tx: x.tx, n: x.n, t: Date.now(), k: x.k, pn: x.pn || 0, pm: x.pm || 0 }, ...q.l].slice(0, 300);
+        poeRk(q, x.k, x.n, v, x.pn);
         persist2();
         avisa(x, { v: v / 100 });
         return "approved";
@@ -16797,7 +16809,7 @@ function cartasVq() {
   for (const x of [...S.vq?.l || []].reverse()) if (!x.cm) {
     x.cm = 1;
     n++;
-    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
+    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.pn ? "" : " (nome privado)") + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
   }
   if (n) {
     persist();
@@ -16815,7 +16827,7 @@ var pixMsg = async (u, m, ip) => {
   if (m.a !== "cria" || u.pxi) return;
   u.pxi = 1;
   try {
-    send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: m.v, tx: m.tx, nome: okName(u.p?.n) }) });
+    send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: m.v, tx: m.tx, nome: okName(u.p?.n), k: u.ct ? "c:" + u.ct : u.fc ? "f:" + u.fc : u.id, pn: m.pn === 1, pm: m.pm === 1 }) });
   } finally {
     u.pxi = 0;
   }
