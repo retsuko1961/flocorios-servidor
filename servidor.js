@@ -15970,10 +15970,12 @@ var mailMan = (u) => {
 };
 var usad = /* @__PURE__ */ new Set();
 var ehDono = (u) => !!u.dono && u.dono === u.hd;
-var ehAdm = (u) => ehDono(u) || !!u.fc && !!S.adl && S.adl.l.some((g) => g[0] === u.fc && g[1] === u.h);
+var achaAdm = (u) => S.adl?.l.find((g) => !!u.fc && g[0] === u.fc && g[1] === u.h) || (u.ct ? S.adl?.l.find((g) => typeof g[4] === "string" && g[4] === u.ct) : null);
+var ehAdm = (u) => ehDono(u) || !!achaAdm(u);
+var CARG = { 1: ["sala", "ab", "aviso", "chc", "mapa", "ske", "ant", "lan", "skin", "mudo", "reg"], 2: ["sala"] };
 var cgo = (u) => {
   if (ehDono(u)) return 0;
-  const g = S.adl?.l.find((g2) => g2[0] === u.fc && g2[1] === u.h);
+  const g = achaAdm(u);
   return g ? +g[3] >= 1 && +g[3] <= 3 ? +g[3] : 1 : 9;
 };
 var papel = (u) => {
@@ -17134,7 +17136,7 @@ async function setBal(u, m) {
   if (!Number.isFinite(t) || t <= 0 || t > Date.now() + 864e5) return send(u, { t: "balno" });
   const txt = "mata-brava-balanco|" + t + "|" + JSON.stringify(b);
   let ok = typeof m.s === "string" && await check(txt, m.s);
-  if (!ok && ehDono(u)) ok = true;
+  if (!ok && cgo(u) <= 1) ok = true;
   if (!ok) return send(u, { t: "balno" });
   const ts = Math.max(t, (S.balT || 0) + 1);
   S.bal = b;
@@ -17596,6 +17598,7 @@ wss.on("connection", (ws, q) => {
         if (x.ok && m.op !== "rank") {
           const n3 = String(m.n).toLowerCase();
           u.ct = m.op === "sair" ? null : n3;
+          papel(u);
           mailMan(u);
           mandaAcs(u);
           const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
@@ -17619,25 +17622,30 @@ wss.on("connection", (ws, q) => {
       CT.then((c) => c.tipo).catch(() => "erro").then((ct) => send(u, { t: "conta", r: +m.r || 0, ok: 1, on: [...users.values()].filter((u2) => u2.ws).length, ap: Object.keys(ap).length, e, sv: { ...SAUDE, mem: Math.round(process.memoryUsage().rss / 1048576), salas: rooms.size, jogando: [...rooms.values()].filter((r) => r.st === "play").length, ct, up: Math.round(process.uptime()) } }));
     } else if (m.t === "dono") {
       const r = +m.r || 0, no = (e) => send(u, { t: "conta", r, erro: e }), t2 = +m.t2;
-      if (typeof m.j !== "string" || m.j.length > 9e3 || typeof m.s !== "string" || !Number.isFinite(t2) || Math.abs(Date.now() - t2) > 18e4 || usad.has(m.s) || (u.dn = (u.dn || 0) + 1) > 400) return no("dono");
-      check("flocorios-dono|" + t2 + "|" + m.j, m.s).then(async (ok) => {
-        if (!ok) return no("dono");
-        usad.add(m.s);
-        setTimeout(() => usad.delete(m.s), 4e5);
+      if (typeof m.j !== "string" || m.j.length > 9e3 || typeof m.s !== "string" || !Number.isFinite(t2) || Math.abs(Date.now() - t2) > 18e4 || m.s && usad.has(m.s) || (u.dn = (u.dn || 0) + 1) > 400) return no("dono");
+      (m.s ? check("flocorios-dono|" + t2 + "|" + m.j, m.s) : Promise.resolve(false)).then(async (ok) => {
         let j;
         try {
           j = JSON.parse(m.j);
         } catch {
           return no("op");
         }
+        const ad = !ok && !!CARG[cgo(u)]?.includes(j?.op);
+        if (!ok && !ad) return no("dono");
+        if (ok) {
+          usad.add(m.s);
+          setTimeout(() => usad.delete(m.s), 4e5);
+        }
+        if (ad && j.op === "sala" && rooms.get(String(j.rm || ""))?.rk) return no("rk");
         const anot = (o, n3) => {
+          if (ad) n3 = (n3 || "") + " (por " + okName(u.p?.n) + ")";
           E.reg = [...E.reg || [], [Date.now(), o, n3]].slice(-60);
           persist();
           console.log("DONO", o, n3);
         };
         if (j.op === "fch") {
           const x2 = [...users.values()].find((y) => y.ws && y.fc && y.fc === clean(j.c, 6));
-          return x2 ? send(u, { t: "conta", r, ok: 1, h: x2.h, n: okName(x2.p.n) }) : no("fora");
+          return x2 ? send(u, { t: "conta", r, ok: 1, h: x2.h, n: okName(x2.p.n), ct: x2.ct || "" }) : no("fora");
         }
         if (j.op === "novak" || j.op === "cofre") {
           if (SD) return no("render");
