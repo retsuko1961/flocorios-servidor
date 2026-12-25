@@ -9148,13 +9148,139 @@ function limpaPapo(t) {
   return /^[*\s]*$/.test(s) ? "" : s;
 }
 
+// src/pix.js
+var import_crypto = require("crypto");
+var PIX_MIN = 1;
+var PIX_MAX = 1e3;
+var PIX_META = 150;
+var DUR = 60 * 6e4;
+function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "https://api.mercadopago.com", avisa = () => {
+}, log = console }) {
+  token = String(token || "").trim();
+  const Q = () => S2.vq || (S2.vq = { meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] }), cent = (v) => Math.round(v * 100);
+  const ativo = () => !!token && salvo();
+  const chama = async (cam, o = {}) => {
+    const r = await fetch(api + cam, { ...o, signal: AbortSignal.timeout(12e3), headers: { authorization: "Bearer " + token, "content-type": "application/json", ...o.headers } });
+    let d = null;
+    try {
+      d = await r.json();
+    } catch {
+    }
+    if (!r.ok) {
+      const e = Error("Mercado Pago " + r.status + " " + String(d?.message || "").slice(0, 160));
+      e.st = r.status;
+      throw e;
+    }
+    return d;
+  };
+  const pub = (dono) => {
+    const q = Q();
+    return { t: "vaq", on: ativo() ? 1 : 0, meta: q.meta, tot: q.tot / 100, n: q.n, ...dono ? { l: q.l.slice(0, 100), tk: token ? 1 : 0 } : {} };
+  };
+  const lim = /* @__PURE__ */ new Map();
+  let gl = [];
+  async function cria({ quem, quemIp, v, tx, nome }) {
+    const ag = Date.now();
+    if (!ativo()) return { erro: "As doa\xE7\xF5es ainda n\xE3o est\xE3o abertas." };
+    v = Math.round(Number(v) * 100) / 100;
+    if (!Number.isFinite(v) || v < PIX_MIN || v > PIX_MAX) return { erro: `Escolha um valor de R$ ${PIX_MIN} a R$ ${PIX_MAX}.` };
+    for (const [k, l] of lim) if (!l.some((t) => ag - t < 36e5)) lim.delete(k);
+    gl = gl.filter((t) => ag - t < 36e5);
+    const A = (lim.get(quem) || []).filter((t) => ag - t < 36e5), B = (lim.get("i" + quemIp) || []).filter((t) => ag - t < 36e5);
+    if (A.length && ag - A[A.length - 1] < 5e3) return { erro: "Espere alguns segundos e tente de novo." };
+    if (A.length >= 10 || B.length >= 20 || gl.length >= 200) return { erro: "Muitos Pix gerados. Tente de novo daqui a pouco." };
+    A.push(ag);
+    B.push(ag);
+    gl.push(ag);
+    lim.set(quem, A);
+    lim.set("i" + quemIp, B);
+    const ref = "flocorios-" + (0, import_crypto.randomUUID)();
+    let d;
+    try {
+      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
+    } catch (e) {
+      log.error("Pix:", e.message);
+      return { erro: "N\xE3o deu para gerar o Pix agora. Tente de novo daqui a pouco." };
+    }
+    const p = d?.point_of_interaction?.transaction_data, id = String(d?.id || "");
+    if (!/^\d{1,24}$/.test(id) || typeof p?.qr_code !== "string") return { erro: "O Mercado Pago n\xE3o devolveu o Pix. Tente de novo." };
+    Q().pd[id] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag };
+    persist2();
+    return { ok: 1, id, v, cod: p.qr_code.slice(0, 1200), img: /^[A-Za-z0-9+/=]+$/.test(p.qr_code_base64 || "") ? p.qr_code_base64 : "", ate: ag + DUR };
+  }
+  const indo = /* @__PURE__ */ new Map();
+  const confere2 = (id) => {
+    id = String(id);
+    if (indo.has(id)) return indo.get(id);
+    const p = (async () => {
+      const q = Q(), x = q.pd[id];
+      if (!x) return q.ok.includes(id) ? "approved" : null;
+      const d = await chama("/v1/payments/" + id);
+      if (d.external_reference !== x.ref || String(d.id) !== id) return null;
+      if (d.status === "approved") {
+        if (!q.pd[id]) return "approved";
+        delete q.pd[id];
+        const v = cent(d.transaction_amount);
+        q.ok = [id, ...q.ok].slice(0, 3e3);
+        q.tot += v;
+        q.n++;
+        q.l = [{ id, v: v / 100, tx: x.tx, n: x.n, t: Date.now() }, ...q.l].slice(0, 300);
+        persist2();
+        avisa(x, { v: v / 100 });
+        return "approved";
+      }
+      if (["cancelled", "rejected", "refunded", "charged_back"].includes(d.status)) {
+        delete q.pd[id];
+        persist2();
+      }
+      return d.status;
+    })().catch((e) => {
+      if (e.st === 404) {
+        delete Q().pd[id];
+        persist2();
+      } else log.error("Pix:", e.message);
+      return null;
+    }).finally(() => indo.delete(id));
+    indo.set(id, p);
+    return p;
+  };
+  let vez = 0, rod = false;
+  const ronda = async () => {
+    if (rod || !ativo()) return;
+    rod = true;
+    try {
+      vez++;
+      const ag = Date.now();
+      for (const [id, x] of Object.entries(Q().pd)) {
+        const i = ag - x.t;
+        if (i < 10 * 6e4 || vez % 12 === 0) await confere2(id);
+        if (i > DUR + 24 * 36e5 && Q().pd[id]) {
+          delete Q().pd[id];
+          persist2();
+        }
+      }
+    } finally {
+      rod = false;
+    }
+  };
+  const tm = setInterval(ronda, 5e3);
+  tm.unref?.();
+  return { pub, cria, confere: confere2, ronda, ativo, meta(v) {
+    v = Math.floor(+v);
+    if (!(v >= 1 && v <= 1e6)) return false;
+    Q().meta = v;
+    persist2();
+    return true;
+  }, tem: (id) => !!Q().pd[String(id)] };
+}
+
 // src/server.js
 var import_http = __toESM(require("http"), 1);
 var import_zlib = require("zlib");
 var import_util = require("util");
 var import_fs2 = __toESM(require("fs"), 1);
 var import_path = __toESM(require("path"), 1);
-var import_crypto2 = require("crypto");
+var import_crypto3 = require("crypto");
 
 // node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
@@ -14754,7 +14880,7 @@ function poe(d, tr, m) {
 
 // src/contas.js
 var import_fs = __toESM(require("fs"), 1);
-var import_crypto = require("crypto");
+var import_crypto2 = require("crypto");
 
 // node_modules/pg/esm/index.mjs
 var import_lib = __toESM(require_lib2(), 1);
@@ -14772,8 +14898,8 @@ var defaults = import_lib.default.defaults;
 var esm_default = import_lib.default;
 
 // src/contas.js
-var sc = (p, s) => new Promise((r, j) => (0, import_crypto.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
-var sha = (t) => (0, import_crypto.createHash)("sha256").update(t).digest("hex");
+var sc = (p, s) => new Promise((r, j) => (0, import_crypto2.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
+var sha = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex");
 var nomeOk = (n) => typeof n === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n) && n !== "retsuko" && n !== "__proto__" && n !== "constructor";
 var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
 var ob2 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -14941,7 +15067,7 @@ async function contas(arq) {
     return p;
   };
   const novoTok = (c) => {
-    const t = (0, import_crypto.randomBytes)(24).toString("hex");
+    const t = (0, import_crypto2.randomBytes)(24).toString("hex");
     c.tk = [...c.tk || [], sha(t)].slice(-6);
     return t;
   };
@@ -15021,7 +15147,7 @@ async function contas(arq) {
           c.d.t = Math.max(Date.now(), (c.d.t || 0) + 1);
         } else if (m.op === "senha") {
           if (typeof m.p !== "string" || !/^[0-9a-f]{64}$/.test(m.p)) return { erro: "senha" };
-          c.s = (0, import_crypto.randomBytes)(16).toString("hex");
+          c.s = (0, import_crypto2.randomBytes)(16).toString("hex");
           c.h = (await sc(m.p, c.s)).toString("hex");
           c.tk = [];
         } else if (m.op === "sair") c.tk = [];
@@ -15050,7 +15176,7 @@ async function contas(arq) {
             if (c2) return { erro: "existe" };
             if (!dadosOk(m.d)) return { erro: "dados" };
             confere(null, m.d);
-            const s = (0, import_crypto.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
+            const s = (0, import_crypto2.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
             return await put(n, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
           }
           if (!c2) {
@@ -15058,7 +15184,7 @@ async function contas(arq) {
             return { erro: "nao" };
           }
           zera(c2);
-          if (!(0, import_crypto.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
+          if (!(0, import_crypto2.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
           if (c2.bl) return { erro: "bloq" };
           if (c2.d?.sec || nn(c2.d?.sem) >= 999990) {
             confere(null, c2.d, c2.tt || 0);
@@ -15176,7 +15302,7 @@ var soma = (a, b) => {
   o.ap = { ...a.ap || {}, ...b.ap };
   return o;
 };
-var disp = (c) => (0, import_crypto2.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
+var disp = (c) => (0, import_crypto3.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
 var evP = () => ({ id: S.evt.id, n: S.evt.n, p: S.evt.p, t: S.evt.t });
 var sv = null;
 var salvaArq = () => {
@@ -15297,7 +15423,7 @@ var V = { refit() {
 }, event() {
 } };
 var ub = (s) => Buffer.from(s, "base64");
-var impK = (p) => import_crypto2.webcrypto.subtle.importKey("raw", ub(p), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+var impK = (p) => import_crypto3.webcrypto.subtle.importKey("raw", ub(p), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
 var SD = String(process.env.SENHA_DONO || "").trim();
 var dn = null;
 var key = (async () => {
@@ -15306,7 +15432,7 @@ var key = (async () => {
     console.log("SENHA_DONO fraca: use 12 letras e n\xFAmeros ou mais");
     return impK(PUB0);
   }
-  const a = (await new Promise((f, x) => (0, import_crypto2.pbkdf2)(SD, "flocorios-dono|cofre", 1e6, 32, "sha256", (e, k2) => e ? x(e) : f(k2)))).toString("hex"), h = (k2, x) => (0, import_crypto2.createHmac)("sha256", k2).update(x).digest(), seg = h(a, "flocorios|segredo").toString("hex"), ec = (0, import_crypto2.createECDH)("prime256v1");
+  const a = (await new Promise((f, x) => (0, import_crypto3.pbkdf2)(SD, "flocorios-dono|cofre", 1e6, 32, "sha256", (e, k2) => e ? x(e) : f(k2)))).toString("hex"), h = (k2, x) => (0, import_crypto3.createHmac)("sha256", k2).update(x).digest(), seg = h(a, "flocorios|segredo").toString("hex"), ec = (0, import_crypto3.createECDH)("prime256v1");
   let d;
   for (let i = 0; ; i++) try {
     d = h(seg, "chave-dono|" + a + "|" + i);
@@ -15314,7 +15440,7 @@ var key = (async () => {
     break;
   } catch {
   }
-  const pk = ec.getPublicKey(), b = (x) => x.toString("base64url"), der = (0, import_crypto2.createPrivateKey)({ key: { kty: "EC", crv: "P-256", d: b(d), x: b(pk.subarray(1, 33)), y: b(pk.subarray(33)) }, format: "jwk" }).export({ type: "pkcs8", format: "der" }), k = h(seg, "chave|" + a).toString("hex"), iv = (0, import_crypto2.randomBytes)(12), c = (0, import_crypto2.createCipheriv)("aes-256-gcm", (0, import_crypto2.createHash)("sha256").update(a + "|" + k).digest(), iv);
+  const pk = ec.getPublicKey(), b = (x) => x.toString("base64url"), der = (0, import_crypto3.createPrivateKey)({ key: { kty: "EC", crv: "P-256", d: b(d), x: b(pk.subarray(1, 33)), y: b(pk.subarray(33)) }, format: "jwk" }).export({ type: "pkcs8", format: "der" }), k = h(seg, "chave|" + a).toString("hex"), iv = (0, import_crypto3.randomBytes)(12), c = (0, import_crypto3.createCipheriv)("aes-256-gcm", (0, import_crypto3.createHash)("sha256").update(a + "|" + k).digest(), iv);
   const ct = Buffer.concat([c.update(der), c.final(), c.getAuthTag()]);
   dn = { v: h(seg, "ver|" + a), seg, k, iv: iv.toString("base64"), c: ct.toString("base64"), pk: pk.toString("base64") };
   console.log("Conta do dono pronta");
@@ -15322,7 +15448,7 @@ var key = (async () => {
 })();
 var check = async (txt, sig) => {
   try {
-    return await import_crypto2.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
+    return await import_crypto3.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
   } catch {
     return false;
   }
@@ -15356,7 +15482,7 @@ var L = (r) => (vagas(r), { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
   return [u.id, okName(u.rp.n), h, temS(u, h, okSkin(u.rp.k)), u.fc, u.vg ?? -1];
 }), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {} });
 var VMIN = 30;
-var sh = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex").slice(0, 20);
+var sh = (t) => (0, import_crypto3.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
 var prOk = (p) => typeof p === "string" && (p === "egito" || HEROES[p] && p !== "eclipse" || /^s:[a-z]+$/.test(p) && HEROES[p.slice(2)]);
 var prX = (p) => p === "egito" ? { h: Object.fromEntries([...ORDER, "eclipse"].map((k) => [k, { sk: [6] }])), mais: 1 } : p.startsWith("s:") ? { h: { [p.slice(2)]: { sk: [6] } }, mais: 1 } : { h: { [p]: { on: 1 } }, mais: 1 };
@@ -15374,7 +15500,7 @@ function abAdd(k) {
   if (a.n >= a.meta) {
     a.fim = 1;
     const pr = prOk(a.pr) ? a.pr : "egito", x = prX(pr);
-    (S.mail ||= []).push({ id: (0, import_crypto2.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [] });
+    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [] });
     const nx = (S.abq || []).shift();
     if (nx) setTimeout(() => {
       S.ab = { n: 0, meta: nx.meta, pr: nx.pr, fim: 0, id: (a.id || 1) + 1 };
@@ -15620,7 +15746,7 @@ async function setAdl(u, a) {
   console.log("Lista de admins:", l.length);
 }
 var SEG = process.env.SEGREDO_DONO || "";
-var hm = (x) => (0, import_crypto2.createHmac)("sha256", SEG).update(x).digest("hex");
+var hm = (x) => (0, import_crypto3.createHmac)("sha256", SEG).update(x).digest("hex");
 var cofre = () => {
   const p = String(S.cofre || process.env.COFRE_DONO || "").split(".");
   return SEG.length >= 32 && p.length === 3 ? p : null;
@@ -15634,8 +15760,8 @@ function abre(u, m, ip) {
   if (c > 6 || cfN >= 40) return no("muitas");
   cfT.set(k, c);
   cfN++;
-  const v = Buffer.from(dn ? (0, import_crypto2.createHmac)("sha256", dn.seg).update("ver|" + m.a).digest("hex") : hm("ver|" + m.a)), w = Buffer.from(p[0]);
-  if (v.length !== w.length || !(0, import_crypto2.timingSafeEqual)(v, w)) {
+  const v = Buffer.from(dn ? (0, import_crypto3.createHmac)("sha256", dn.seg).update("ver|" + m.a).digest("hex") : hm("ver|" + m.a)), w = Buffer.from(p[0]);
+  if (v.length !== w.length || !(0, import_crypto3.timingSafeEqual)(v, w)) {
     console.log("SENHA DE DONO ERRADA", c);
     return no("senha");
   }
@@ -16274,7 +16400,7 @@ function grava_rp(r) {
   const G = r.G, q = r.rec;
   r.rec = null;
   if (!G || !q || q.length < 20) return null;
-  const id = Date.now().toString(36) + (0, import_crypto2.randomBytes)(2).toString("hex"), p = gzAos(q);
+  const id = Date.now().toString(36) + (0, import_crypto3.randomBytes)(2).toString("hex"), p = gzAos(q);
   RP.set(id, p);
   while (RP.size > 12) RP.delete(RP.keys().next().value);
   p.then((gz) => {
@@ -16399,7 +16525,7 @@ function denuncia(u, m) {
   (S.rep ||= []).unshift(it);
   S.rep.length = Math.min(S.rep.length, 200);
   const para = S.dfc || "";
-  if (para) (S.mail ||= []).push({ id: (0, import_crypto2.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
+  if (para) (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
   persist();
   for (const y of users.values()) if (y.ws && y.fc === para) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
@@ -16627,8 +16753,67 @@ var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
 var APK = arqv("flocorios.apk");
 var IOS = arqv("flocorios.mobileconfig");
 var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
+var VQ = vaquinha({
+  S: new Proxy({}, { get: (_, k) => S[k], set: (_, k, v) => {
+    S[k] = v;
+    return true;
+  } }),
+  salvo: () => gp || !process.env.DATABASE_URL && !process.env.BANCO,
+  persist,
+  limpa: (t) => limpaPapo(t.replace(/[<>]/g, "")),
+  token: process.env.MP_ACCESS_TOKEN,
+  site: process.env.RENDER_EXTERNAL_URL,
+  api: process.env.MP_API || void 0,
+  avisa: (x, r) => {
+    for (const y of users.values()) if (y.ws) {
+      if (y.id === x.q) send(y, { t: "pixok", v: r.v });
+      send(y, VQ.pub(ehDono(y)));
+    }
+    console.log("Doa\xE7\xE3o confirmada: R$ " + r.v);
+  }
+});
+var pixMsg = async (u, m, ip) => {
+  if (m.a === "ver") return send(u, VQ.pub(ehDono(u)));
+  if (m.a === "meta") {
+    if (ehDono(u) && VQ.meta(m.v)) {
+      for (const y of users.values()) if (y.ws) send(y, VQ.pub(ehDono(y)));
+    }
+    return;
+  }
+  if (m.a !== "cria" || u.pxi) return;
+  u.pxi = 1;
+  try {
+    send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: m.v, tx: m.tx, nome: okName(u.p?.n) }) });
+  } finally {
+    u.pxi = 0;
+  }
+};
 var srv = import_http.default.createServer((q, s) => {
   const u = q.url.split("?")[0];
+  if (u === "/pixaviso") {
+    if (q.method !== "POST") {
+      s.writeHead(404);
+      return s.end();
+    }
+    let b = "", g = 0;
+    q.on("data", (d) => {
+      g += d.length;
+      if (g > 8192) q.destroy();
+      else b += d;
+    });
+    q.on("end", () => {
+      s.writeHead(200);
+      s.end();
+      try {
+        const id = String(JSON.parse(b)?.data?.id || "");
+        if (/^\d{1,24}$/.test(id) && VQ.tem(id)) VQ.confere(id);
+      } catch {
+      }
+    });
+    q.on("error", () => {
+    });
+    return;
+  }
   if (u === "/saude") {
     s.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
     return s.end(JSON.stringify({ ok: true, jogadores: [...users.values()].filter((u2) => u2.ws).length, salas: rooms.size, contas: ctT }));
@@ -16723,7 +16908,7 @@ wss.on("connection", (ws, q) => {
         u.ws = ws;
         if (o && o !== ws) o.close(4e3, "outra aba");
       } else {
-        u = { id: "p" + (0, import_crypto2.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
+        u = { id: "p" + (0, import_crypto3.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
         users.set(m.sid, u);
       }
       u.lm = "";
@@ -16750,6 +16935,10 @@ wss.on("connection", (ws, q) => {
           send(u, { t: "aviso", tx: "Saiu uma vers\xE3o nova e obrigat\xF3ria. Feche e abra o jogo com internet para atualizar." });
         }
         return;
+      }
+      if (!u.vqs) {
+        u.vqs = 1;
+        send(u, VQ.pub(false));
       }
       if (segOk(m.ds)) u.hd = sh(m.ds);
       let fc = clean(u.p.fc, 6);
@@ -17082,7 +17271,7 @@ wss.on("connection", (ws, q) => {
           if (!alvo || alvo.length > 14) return no("op");
           const tx = String(j.tx || "").replace(/[<>&]/g, "").slice(0, 200), x2 = j.x && typeof j.x === "object" ? { ...j.x, mais: 1 } : {};
           if ((S.mail || []).length >= 2e3) return no("full");
-          const id = (0, import_crypto2.randomBytes)(6).toString("hex");
+          const id = (0, import_crypto3.randomBytes)(6).toString("hex");
           (S.mail ||= []).push({ id, to: alvo, tx, x: x2, t: Date.now() });
           persist();
           anot2("mandou correio para", alvo);
@@ -17130,7 +17319,7 @@ wss.on("connection", (ws, q) => {
         }
         const x = await (await CT).dono_(j);
         if (j.op === "todos" && j.x && typeof j.x === "object") {
-          (S.mail ||= []).push({ id: (0, import_crypto2.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [] });
+          (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [] });
           if (S.mail.length > 2e3) S.mail.shift();
           persist();
           for (const y of users.values()) if (y.ws && !y.ct) mailMan(y);
@@ -17245,6 +17434,7 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "aviso", tx: okName(y.rp?.n || y.p?.n || "") + " est\xE1 entrando na sua sala." });
     } else if (m.t === "fps") fpsMsg(u, m);
     else if (m.t === "hist") histMsg(u);
+    else if (m.t === "vaq") pixMsg(u, m, ip);
     else if (m.t === "rep") denuncia(u, m);
     else if (m.t === "rech") {
       if (ehAdm(u)) send(u, { t: "rech", l: (S.rech || []).slice(0, 150), n: REC_N, rep: ehDono(u) ? (S.rep || []).slice(0, 100) : [] });
