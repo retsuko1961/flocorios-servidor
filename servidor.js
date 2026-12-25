@@ -16843,7 +16843,7 @@ var VQ = vaquinha({
     d.n++;
     (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${x.it.q} ${VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
     for (const y of users.values()) if (y.ws) {
-      if (y.ct === x.ct) mailMan(y);
+      if (y.ct === x.ct || x.ct === "#dono" && ehDono(y)) mailMan(y);
       if (y.id === x.q) send(y, { t: "pixok", v, it: x.it });
       if (ehDono(y)) send(y, vdPub(1));
     }
@@ -16879,14 +16879,15 @@ var pixMsg = async (u, m, ip) => {
   if (m.a === "compra") {
     const d = S.vd, pk = d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
     if (!d?.on || !pk) return no("A venda est\xE1 desligada.");
-    if (!u.ct) return no("Entre numa conta para comprar.");
+    const ct = u.ct || (ehDono(u) ? "#dono" : "");
+    if (!ct) return no("Sua conta n\xE3o est\xE1 conectada. Saia e entre nela de novo para comprar.");
     if (m.ok !== 1) return no("Falta a autoriza\xE7\xE3o de um adulto.");
-    const lim = Date.now() - 30 * 864e5, g = d.l.filter((x) => x.ct === u.ct && x.t > lim).reduce((s, x) => s + x.v, 0) + Object.values(S.vq?.pd || {}).filter((x) => x.it && x.ct === u.ct && Date.now() - x.t < 36e5).reduce((s, x) => s + x.v / 100, 0);
+    const lim = Date.now() - 30 * 864e5, g = d.l.filter((x) => x.ct === ct && x.t > lim).reduce((s, x) => s + x.v, 0) + Object.values(S.vq?.pd || {}).filter((x) => x.it && x.ct === ct && Date.now() - x.t < 36e5).reduce((s, x) => s + x.v / 100, 0);
     if (g + pk.p > VD_MES) return no(`O limite \xE9 de R$ ${VD_MES} por m\xEAs em cada conta.`);
     if (u.pxi) return;
     u.pxi = 1;
     try {
-      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: pk.p, nome: okName(u.p?.n), k: "c:" + u.ct, it: { k: pk.k, q: pk.q }, ct: u.ct }) });
+      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: pk.p, nome: okName(u.p?.n), k: "c:" + ct, it: { k: pk.k, q: pk.q }, ct }) });
     } finally {
       u.pxi = 0;
     }
