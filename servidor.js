@@ -10028,6 +10028,7 @@ var armar = (h, a) => {
   if (m.g) k.range *= m.g;
   return { ...h, atk: k, reload: h.reload * (m.r || 1), superCost: h.superCost * (m.c || 1) };
 };
+var SKN = ["Original", "Noite de Lua", "Gelo", "Brasa", "Ouro"];
 var ESK = { saci: ["Saci Noel", 300], boto: ["Boto Presenteiro", 300], curupira: ["Curupira Duende", 300], mapinguari: ["Mapinguari Rena", 300], boitata: ["Boitat\xE1 Pisca-Pisca", 300], iara: ["Iara Estrela", 300], mula: ["Mula de Tren\xF3", 300], caipora: ["Caipora Ajudante", 300], lobis: ["Lobisomem das Neves", 350], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 500] };
 var FAR = { saci: "Saci Fara\xF3", iara: "Iara do Nilo", mula: "Mula de Ouro", curupira: "Curupira R\xE1", boitata: "Boitat\xE1 Naja", mapinguari: "Mapinguari Esfinge", caipora: "Caipora Bastet", boto: "Boto do Nilo", lobis: "Lobisomem An\xFAbis", avesso: "Avesso H\xF3rus", adapta: "Colosso de Areia", eclipse: "Eclipse R\xE1" };
 var XSK = { eclipse: { 7: ["Eclipse Cavaleiro", 500, "Lend\xE1rio"], 8: ["Eclipse Le\xE3o-Rei", 500, "Lend\xE1rio"] } };
@@ -10055,6 +10056,7 @@ function setCsk(m) {
     for (const k in m) if (Object.hasOwn(HEROES, k) && Array.isArray(m[k])) CSK[k] = m[k].filter(cskOk).slice(0, 10).map((e) => ({ n: String(e.n).slice(0, 24), c: { body: e.c.body, dark: e.c.dark, light: e.c.light, accent: e.c.accent }, t: +e.t || 0 }));
   }
 }
+var skN = (h, i) => i >= 10 ? CSK[h]?.[i - 10]?.n || "Visual" : XSK[h]?.[i] ? XSK[h][i][0] : i === 6 ? FAR[h] || "Fara\xF3" : i === 5 ? ESK[h]?.[0] || "Original" : SKN[i] || SKN[0];
 var skL = (h) => SKB[h] ? [0, ...(CSK[h] || []).map((_, j) => 10 + j)] : [...ESK[h] ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4], ...FAR[h] ? [6] : [], ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)];
 var CAT = { saci: ["comum", 1], mapinguari: ["comum", 2], boto: ["raro", 2], iara: ["raro", 3], curupira: ["epico", 4], avesso: ["epico", 5], adapta: ["mitico", 3], caipora: ["epico", 4], mula: ["mitico", 3], boitata: ["mitico", 3], lobis: ["lendario", 5], eclipse: ["adm", 5] };
 var RITMO = { adapta: [1.95, 0.6], avesso: [1.7, 0.4], saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.6, 0.48], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
@@ -10474,6 +10476,35 @@ function reiPack(G, s) {
     if (m || v || r || b) o.push([i, m, v, v ? G.fs.indexOf(f.rV.by) : -1, r, b]);
   });
   if (o.length) s.rei = o;
+}
+
+// src/natal_ev.js
+var NEV = { PT: 1, TK: 0.12, MAX: 10, OURO: 1e4, GEM: 100, FO: 1e3, FG: 10 };
+var nevAno = (d = /* @__PURE__ */ new Date()) => d.getFullYear() - (d.getMonth() === 0 ? 1 : 0);
+var nevNovo = () => ({ a: nevAno(), cx: 0, pt: 0, tk: 0, tg: 0, g: [] });
+var n = (v, x = 1e6) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
+var lim = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var nevLimpa = (v) => {
+  v = lim(v);
+  if (v.a !== nevAno()) return nevNovo();
+  return { a: v.a, cx: n(v.cx), pt: n(v.pt, 100), tk: n(v.tk, 9999), tg: n(v.tg, 1e5), g: Array.isArray(v.g) ? [...new Set(v.g.filter((k) => ORDER.includes(k)))].slice(0, 40) : [], ...v.vi ? { vi: 1 } : {} };
+};
+function nevConfere(ant, novo2, j) {
+  const v = nevLimpa(ant), d = nevLimpa(novo2), q = 20 * Math.ceil(j) + 20;
+  d.cx = Math.max(v.cx, Math.min(d.cx, v.cx + q));
+  const dc = d.cx - v.cx;
+  d.pt = Math.min(d.pt, v.pt + dc * NEV.PT);
+  d.tg = Math.max(v.tg, Math.min(d.tg, v.tg + Math.ceil(dc * 0.6) + 4 * Math.ceil(j) + 3));
+  d.tk = Math.min(d.tk, v.tk + d.tg - v.tg);
+  const g = [...v.g];
+  for (const k of d.g) {
+    if (g.includes(k) || soAdm(k)) continue;
+    if (k !== "noel" && (!g.includes("noel") || d.cx < 5 * g.length)) continue;
+    if (g.length - v.g.length > 1 + j) break;
+    g.push(k);
+  }
+  d.g = g;
+  return d;
 }
 
 // src/noel.js
@@ -12016,6 +12047,8 @@ var Game = class {
     domKill(this, t, by);
     if (t.type === "c") {
       if (this.M.sob) {
+        const w = by?.owner || by;
+        if (w?.type === "f" && w.team >= 0 && this.r() < NEV.TK) this.ev.push({ e: "token", x: t.x, y: t.y, id: w.id, tm: w.team });
         this.drop("amuleto", t.x, t.y, 1);
         if (this.r() < 0.2) this.drop("caju", t.x + 0.6, t.y, 1);
       } else if (this.r() < 0.5) this.drop("caju", t.x, t.y, 1);
@@ -14805,6 +14838,27 @@ function vipPonto(tr, h, sq, r, vip) {
   return { d, sq: q, us };
 }
 
+// src/trocas.js
+var TRC = { MAX: 5, DIA: 10, JOGOS: 10, HORAS: 72, SEM: 2e5, PED: 2e4 };
+var trOk = (c) => !!c && typeof c === "object" && (c.t === "sk" ? ORDER.includes(c.h) && Number.isInteger(c.i) && c.i > 0 && c.i < 10 && skL(c.h).includes(c.i) && skE(c.h, c.i) !== "x" : (c.t === "sem" || c.t === "ped") && Number.isInteger(c.q) && c.q >= 1 && c.q <= (c.t === "sem" ? TRC.SEM : TRC.PED));
+var trLimpa = (c) => c.t === "sk" ? { t: "sk", h: c.h, i: c.i } : { t: c.t, q: c.q };
+var trIgual = (a, b) => a.t === b.t && a.h === b.h && a.i === b.i;
+var trNome = (c) => c.t === "sk" ? c.i < 5 ? HEROES[c.h].name + " " + SKN[c.i] : skN(c.h, c.i) + " (" + HEROES[c.h].name + ")" : c.q.toLocaleString("pt-BR") + (c.t === "sem" ? " de ouro" : c.q === 1 ? " alma" : " almas");
+var ob = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var trTem = (d, c) => c.t === "sk" ? !!ob(ob(d.sk)[c.h])[c.i] : (Math.floor(+d[c.t]) || 0) >= c.q;
+function trAplica(d, A, B) {
+  if (A.t === "sk") {
+    if (d.sk?.[A.h]) delete d.sk[A.h][A.i];
+    if (ob(d.skin)[A.h] === A.i) d.skin[A.h] = 0;
+  } else d[A.t] = Math.max(0, (Math.floor(+d[A.t]) || 0) - A.q);
+  if (B.t === "sk") {
+    d.sk = ob(d.sk);
+    (d.sk[B.h] = ob(d.sk[B.h]))[B.i] = 1;
+  } else d[B.t] = Math.min(999999, (Math.floor(+d[B.t]) || 0) + B.q);
+  d.tv = (d.tv | 0) + 1;
+  return d;
+}
+
 // src/net.js
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
@@ -15134,24 +15188,24 @@ function applyBal(o) {
 
 // src/ajuste.js
 var nu = (v, x) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
-var ob = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-var tab = (d, k) => d[k] = ob(d[k]);
+var ob2 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var tab = (d, k) => d[k] = ob2(d[k]);
 var MOE = ["esm", "sem", "ped", "best"];
 function poe(d, tr, m) {
-  m = ob(m);
+  m = ob2(m);
   const s = (a, v, x) => m.mais ? nu((+a || 0) + (Math.floor(+v) || 0), x) : nu(v, x);
-  for (const k of MOE) if (Number.isFinite(+ob(m.m)[k]) && ob(m.m)[k] !== null) d[k] = s(d[k], m.m[k], 999999);
+  for (const k of MOE) if (Number.isFinite(+ob2(m.m)[k]) && ob2(m.m)[k] !== null) d[k] = s(d[k], m.m[k], 999999);
   const b = tab(d, "bau");
-  for (const k of ["m", "a", "s"]) if (ob(m.b)[k] != null && Number.isFinite(+m.b[k])) b[k] = s(b[k], m.b[k], 999);
+  for (const k of ["m", "a", "s"]) if (ob2(m.b)[k] != null && Number.isFinite(+m.b[k])) b[k] = s(b[k], m.b[k], 999);
   for (const h of ORDER) {
-    const x = ob(m.h)[h];
+    const x = ob2(m.h)[h];
     if (!x || typeof x !== "object") continue;
     if (x.lv != null) tab(d, "lv")[h] = Math.max(1, nu(x.lv, MAXLV));
     if (x.on != null) tab(d, "hx")[h] = x.on ? 1 : -1;
     if (x.ex != null) tab(d, "ex")[h] = m.mais ? tab(d, "ex")[h] | 0 | nu(x.ex, 7) : nu(x.ex, 7);
     if (x.tr != null && tr) tr[h] = nu(x.tr, 99999);
     const li = (k, l, ok) => {
-      const t = tab(d, k), o = m.mais ? { ...ob(t[h]) } : {};
+      const t = tab(d, k), o = m.mais ? { ...ob2(t[h]) } : {};
       for (const i of Array.isArray(l) ? l.slice(0, 12) : []) if (ok(i)) o[i] = 1;
       t[h] = o;
     };
@@ -15163,38 +15217,9 @@ function poe(d, tr, m) {
     if (v) d.nick = v;
   }
   if (typeof m.hero === "string" && (ORDER.includes(m.hero) || m.hero === "eclipse")) d.hero = m.hero;
-  for (const h in ob(d.skin)) if (d.skin[h] && !ob(ob(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
-  for (const h in ob(d.eq)) if (Array.isArray(d.eq[h])) d.eq[h] = d.eq[h].map((e) => e && ob(ob(d.eng)[h])[e] ? e : null);
+  for (const h in ob2(d.skin)) if (d.skin[h] && !ob2(ob2(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
+  for (const h in ob2(d.eq)) if (Array.isArray(d.eq[h])) d.eq[h] = d.eq[h].map((e) => e && ob2(ob2(d.eng)[h])[e] ? e : null);
   d.v34 = 1;
-  return d;
-}
-
-// src/natal_ev.js
-var NEV = { PT: 1, TK: 0.12, MAX: 10, OURO: 1e4, GEM: 100, FO: 1e3, FG: 10 };
-var nevAno = (d = /* @__PURE__ */ new Date()) => d.getFullYear() - (d.getMonth() === 0 ? 1 : 0);
-var nevNovo = () => ({ a: nevAno(), cx: 0, pt: 0, tk: 0, tg: 0, g: [] });
-var n = (v, x = 1e6) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
-var lim = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-var nevLimpa = (v) => {
-  v = lim(v);
-  if (v.a !== nevAno()) return nevNovo();
-  return { a: v.a, cx: n(v.cx), pt: n(v.pt, 100), tk: n(v.tk, 9999), tg: n(v.tg, 1e5), g: Array.isArray(v.g) ? [...new Set(v.g.filter((k) => ORDER.includes(k)))].slice(0, 40) : [], ...v.vi ? { vi: 1 } : {} };
-};
-function nevConfere(ant, novo2, j) {
-  const v = nevLimpa(ant), d = nevLimpa(novo2), q = 20 * Math.ceil(j) + 20;
-  d.cx = Math.max(v.cx, Math.min(d.cx, v.cx + q));
-  const dc = d.cx - v.cx;
-  d.pt = Math.min(d.pt, v.pt + dc * NEV.PT);
-  d.tg = Math.max(v.tg, Math.min(d.tg, v.tg + Math.ceil(dc * 0.6)));
-  d.tk = Math.min(d.tk, v.tk + d.tg - v.tg);
-  const g = [...v.g];
-  for (const k of d.g) {
-    if (g.includes(k) || soAdm(k)) continue;
-    if (k !== "noel" && (!g.includes("noel") || d.cx < 5 * g.length)) continue;
-    if (g.length - v.g.length > 1 + j) break;
-    g.push(k);
-  }
-  d.g = g;
   return d;
 }
 
@@ -15222,23 +15247,23 @@ var sc = (p, s) => new Promise((r, j) => (0, import_crypto2.scrypt)(p, s, 32, { 
 var sha = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex");
 var nomeOk = (n2) => typeof n2 === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n2) && n2 !== "retsuko" && n2 !== "__proto__" && n2 !== "constructor";
 var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
-var ob2 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var ob3 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 var nn = (v, x = 999999) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
-var chv = (o) => Object.keys(ob2(o)).length;
+var chv = (o) => Object.keys(ob3(o)).length;
 var valor = (d) => {
   let o = nn(d.sem), a = nn(d.ped), g = nn(d.esm), sk = 0;
   for (const h of ORDER) {
-    const l = nn(ob2(d.lv)[h], MAXLV) || 1;
+    const l = nn(ob3(d.lv)[h], MAXLV) || 1;
     for (let i = 1; i < l; i++) {
       o += lvCost(i);
       a += lvPed(i);
     }
-    const x = nn(ob2(d.ex)[h], 7);
+    const x = nn(ob3(d.ex)[h], 7);
     for (let i = 0; i < 3; i++) if (x >> i & 1) o += EXC[i];
-    o += PATC * chv(ob2(d.eng)[h]);
-    sk += chv(ob2(d.sk)[h]);
+    o += PATC * chv(ob3(d.eng)[h]);
+    sk += chv(ob3(d.sk)[h]);
   }
-  const b = ob2(d.bau);
+  const b = ob3(d.bau);
   o += 150 * nn(b.m, 999) + 400 * nn(b.a, 999);
   return { o, a, g: g + 40 * nn(b.s, 999) + 40 * sk, sk };
 };
@@ -15269,8 +15294,8 @@ function confere(v, d, tt = 0) {
   if (d.hero === "eclipse" || !ORDER.includes(d.hero)) d.hero = "saci";
   for (const k of ["sem", "esm", "ped", "best", "pen", "tmx", "games", "wins"]) d[k] = nn(d[k]);
   for (const h of ORDER) {
-    if (ob2(d.lv)[h] != null) d.lv[h] = Math.max(1, nn(d.lv[h], MAXLV));
-    if (ob2(d.ex)[h] != null) d.ex[h] = nn(d.ex[h], 7);
+    if (ob3(d.lv)[h] != null) d.lv[h] = Math.max(1, nn(d.lv[h], MAXLV));
+    if (ob3(d.ex)[h] != null) d.ex[h] = nn(d.ex[h], 7);
   }
   const novo2 = !v;
   v = v || { sem: 0, esm: 0, ped: 0, best: 0, tmx: 0, games: 0, bau: {} };
@@ -15279,7 +15304,7 @@ function confere(v, d, tt = 0) {
     sus.push("ouro");
     d.sem = Math.min(d.sem, nn(v.sem) + 3e3 + 900 * j);
     for (const k of ["lv", "ex", "eng"]) d[k] = v[k] || {};
-    d.bau = { ...ob2(d.bau), m: nn(ob2(v.bau).m, 999), a: nn(ob2(v.bau).a, 999) };
+    d.bau = { ...ob3(d.bau), m: nn(ob3(v.bau).m, 999), a: nn(ob3(v.bau).a, 999) };
   }
   if (B.a > A.a + 260 + 90 * j) {
     sus.push("almas");
@@ -15290,7 +15315,7 @@ function confere(v, d, tt = 0) {
     sus.push("gemas");
     d.esm = Math.min(d.esm, nn(v.esm) + 60 + 12 * j);
     d.sk = v.sk || {};
-    d.bau = { ...ob2(d.bau), s: nn(ob2(v.bau).s, 999) };
+    d.bau = { ...ob3(d.bau), s: nn(ob3(v.bau).s, 999) };
   }
   if (d.best > nn(v.best) + 60 + 30 * j) {
     sus.push("folhas");
@@ -15310,17 +15335,17 @@ function confere(v, d, tt = 0) {
   }
   const hx = {};
   for (const h of ORDER) {
-    const x = ob2(v.hx)[h];
+    const x = ob3(v.hx)[h];
     if (x === 1 || x === -1) hx[h] = x;
-    else if (novo2 && ob2(d.hx)[h] === -1) hx[h] = -1;
+    else if (novo2 && ob3(d.hx)[h] === -1) hx[h] = -1;
   }
   if (d.nev || v.nev) {
     d.nev = nevConfere(v.nev, d.nev || v.nev, j);
     for (const k of d.nev.g) if (hx[k] !== -1) hx[k] = 1;
   }
-  if (!hx.noel && (ob2(v.lv).noel || ob2(v.tr).noel)) hx.noel = 1;
+  if (!hx.noel && (ob3(v.lv).noel || ob3(v.tr).noel)) hx.noel = 1;
   d.hx = hx;
-  for (const h in ob2(d.skin)) if (d.skin[h] && !ob2(ob2(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
+  for (const h in ob3(d.skin)) if (d.skin[h] && !ob3(ob3(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
   d.ct = Date.now();
   return sus;
 }
@@ -15432,6 +15457,35 @@ async function contas(arq) {
       });
     },
     // só o dono, com pedido assinado. A senha nunca aparece: só dá para trocar por outra
+    // troca entre duas contas, tudo ou nada: a dá A e recebe B; b dá B e recebe A
+    troca(a, b, A, B) {
+      const [x, y] = [a, b].sort();
+      if (a === b) return Promise.resolve({ erro: "mesma" });
+      return uma(x, () => uma(y, async () => {
+        const p = await get(a), q = await get(b);
+        if (!p?.d || !q?.d || p.bl || q.bl) return { erro: "nao" };
+        if ((p.d.games | 0) < TRC.JOGOS || (q.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
+        if (!trTem(p.d, A)) return { erro: "dono" };
+        if (!trTem(q.d, B)) return { erro: "falta" };
+        if (B.t === "sk" && trTem(p.d, B) || A.t === "sk" && trTem(q.d, A)) return { erro: "ja" };
+        const volta2 = JSON.stringify(p);
+        trAplica(p.d, A, B);
+        trAplica(q.d, B, A);
+        for (const c of [p, q]) c.d.t = Math.max(Date.now(), (+c.d.t || 0) + 1);
+        await put(a, p);
+        try {
+          await put(b, q);
+        } catch (e) {
+          await put(a, JSON.parse(volta2));
+          throw e;
+        }
+        return { ok: 1, tv: [p.d.tv, q.d.tv] };
+      }));
+    },
+    ver_: async (n2) => {
+      const c = await get(n2);
+      return c?.d || null;
+    },
     nomes: () => nomes(),
     async dono_(m) {
       const nu2 = (v, x) => Math.max(0, Math.min(x, Math.floor(+v) || 0)), res = (nome, c) => {
@@ -15535,7 +15589,7 @@ async function contas(arq) {
         }
         if (m.op === "salvar") {
           if (!dadosOk(m.d)) return { erro: "dados" };
-          if ((+m.d.t || 0) < (+c.d?.t || 0)) return { ok: 1, d: c.d, velho: 1 };
+          if ((m.d.tv | 0) < (c.d?.tv | 0) || (+m.d.t || 0) < (+c.d?.t || 0)) return { ok: 1, d: c.d, velho: 1 };
           const sus = confere(c.d, m.d, c.tt || 0);
           if (sus.length) {
             c.sus = (c.sus || 0) + 1;
@@ -16033,6 +16087,125 @@ var entrega = (u, x) => u.ct ? CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x
   if (!r.ok) throw 0;
   send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
 }) : Promise.resolve(send(u, { t: "mailx", x }));
+var trDia = (ct) => {
+  const h = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  if (S.trd?.h !== h) S.trd = { h, n: {} };
+  return S.trd.n[ct] | 0;
+};
+var trLimpaV = () => {
+  const ag = Date.now();
+  S.tro = (S.tro || []).filter((o) => ag - o.t < TRC.HORAS * 36e5);
+};
+var trPub = (o) => ({ id: o.id, n: o.n, da: o.da, qr: o.qr, t: o.t, p: o.p ? 1 : 0 });
+var trMostra = (u) => {
+  if (!u.ws) return;
+  trLimpaV();
+  const ct = u.ct;
+  send(u, { t: "tro", g: ct ? S.tro.filter((o) => !o.p && o.ct !== ct).slice(-60).reverse().map(trPub) : [], m: S.tro.filter((o) => ct && o.ct === ct).map((o) => ({ ...trPub(o), pn: o.pn })), r: S.tro.filter((o) => o.p && o.p === u.fc && o.ct !== ct).map(trPub), ct: ct ? 1 : 0, f: ct ? Math.max(0, TRC.DIA - trDia(ct)) : 0 });
+};
+var trMsg = (u, m) => {
+  const diz = (tx, ok) => {
+    send(u, { t: "tror", tx, ok: ok ? 1 : 0 });
+    trMostra(u);
+  };
+  if (m.a === "ver") {
+    u.trv = m.on === 0 ? 0 : 1;
+    return trMostra(u);
+  }
+  if ((u.trN = (u.trT > Date.now() - 1e4 ? u.trN || 0 : 0) + 1) === 1) u.trT = Date.now();
+  if (u.trN > 12) return;
+  const ct = u.ct;
+  if (!ct) return diz("Entre na sua conta para trocar.");
+  trLimpaV();
+  const outros = () => {
+    for (const y of users.values()) if (y !== u && y.ws && y.trv) trMostra(y);
+  };
+  if (m.a === "tem") {
+    const y = [...users.values()].find((y2) => y2.ws && y2.fc === clean(m.fc, 6) && y2.pos);
+    return send(u, { t: "trot", fc: clean(m.fc, 6), sk: y ? y.pos.sk || {} : null });
+  }
+  if (m.a === "tira") {
+    const n2 = S.tro.length;
+    S.tro = S.tro.filter((o) => !(o.id === m.id && (o.ct === ct || o.p && o.p === u.fc)));
+    if (S.tro.length !== n2) {
+      persist();
+      outros();
+    }
+    return diz("Troca retirada.", 1);
+  }
+  if (m.a === "cria") {
+    if (!trOk(m.da) || !trOk(m.qr)) return diz("Essa troca n\xE3o pode ser feita.");
+    const da = trLimpa(m.da), qr = trLimpa(m.qr);
+    if (trIgual(da, qr)) return diz("Escolha duas coisas diferentes.");
+    if (S.tro.filter((o) => o.ct === ct).length >= TRC.MAX) return diz("Voc\xEA j\xE1 tem " + TRC.MAX + " trocas abertas. Retire uma antes.");
+    if (S.tro.length >= 3e3) return diz("Tem troca demais no momento. Tente mais tarde.");
+    const p = m.p ? clean(m.p, 6) : "";
+    if (m.p && (p.length !== 6 || p === u.fc || !S.fcs[p])) return diz("N\xE3o achei esse amigo.");
+    CT.then((c) => c.ver_(ct)).then((d) => {
+      if (!d) return diz("O servidor n\xE3o achou a sua conta.");
+      if ((d.games | 0) < TRC.JOGOS) return diz("Jogue " + TRC.JOGOS + " partidas para liberar as trocas.");
+      if (!trTem(d, da)) return diz("Voc\xEA n\xE3o tem isso para dar.");
+      if (qr.t === "sk" && trTem(d, qr)) return diz("Voc\xEA j\xE1 tem esse visual.");
+      S.tro.push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), ct, n: okName(u.p?.n), da, qr, t: Date.now(), ...p ? { p, pn: clean2(m.pn) } : {} });
+      persist();
+      outros();
+      diz(p ? "Troca enviada para o seu amigo." : "Troca publicada para todo mundo.", 1);
+      if (p) {
+        for (const y of users.values()) if (y.ws && y.fc === p) {
+          send(y, { t: "tror", av: 1, tx: okName(u.p?.n) + " quer trocar com voc\xEA.", ok: 1 });
+          trMostra(y);
+        }
+      }
+    }).catch(() => diz("O servidor n\xE3o respondeu. Tente de novo."));
+    return;
+  }
+  if (m.a === "aceita") {
+    const o = S.tro.find((o2) => o2.id === m.id);
+    if (!o || o.p && o.p !== u.fc) return diz("Essa troca j\xE1 acabou.");
+    if (o.ct === ct) return diz("Essa troca \xE9 sua.");
+    if (o.uso) return diz("Outra pessoa est\xE1 pegando essa troca agora.");
+    if (trDia(ct) >= TRC.DIA) return diz("Voc\xEA j\xE1 fez " + TRC.DIA + " trocas hoje. Volte amanh\xE3.");
+    if (trDia(o.ct) >= TRC.DIA) return diz("Essa pessoa j\xE1 fez todas as trocas de hoje.");
+    o.uso = 1;
+    CT.then((c) => c.troca(o.ct, ct, o.da, o.qr)).then((r) => {
+      if (!r.ok) {
+        delete o.uso;
+        if (r.erro === "dono" || r.erro === "nao") {
+          S.tro = S.tro.filter((x) => x !== o);
+          persist();
+          outros();
+        }
+        return diz({ dono: "A pessoa n\xE3o tem mais isso. A troca saiu da lista.", falta: "Voc\xEA n\xE3o tem o que a pessoa pediu.", ja: "Um de voc\xEAs j\xE1 tem esse visual.", nova: "Voc\xEAs dois precisam ter jogado " + TRC.JOGOS + " partidas." }[r.erro] || "N\xE3o deu para trocar agora.");
+      }
+      S.tro = S.tro.filter((x) => x !== o);
+      trDia(ct);
+      S.trd.n[ct] = (S.trd.n[ct] | 0) + 1;
+      S.trd.n[o.ct] = (S.trd.n[o.ct] | 0) + 1;
+      persist();
+      console.log("TROCA", o.ct, "x", ct, trNome(o.da), "por", trNome(o.qr));
+      const nm = okName(u.p?.n);
+      for (const y of users.values()) if (y.ws) {
+        if (y.ct === o.ct) send(y, { t: "trk", n: o.ct, tira: o.da, poe: o.qr, tv: r.tv[0], com: nm });
+        else if (y.ct === ct) send(y, { t: "trk", n: ct, tira: o.qr, poe: o.da, tv: r.tv[1], com: o.n });
+        if (y.ct === o.ct || y.ct === ct) CT.then((c) => c.pos(y.ct)).then((p) => {
+          if (p) y.pos = p;
+        }).catch(() => {
+        });
+      }
+      if (![...users.values()].some((y) => y.ws && y.ct === o.ct)) {
+        (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: o.ct, tx: "Troca feita com " + nm + ": voc\xEA deu " + trNome(o.da) + " e recebeu " + trNome(o.qr) + ". J\xE1 est\xE1 na sua conta.", x: {}, t: Date.now(), pg: [] });
+        persist();
+      }
+      outros();
+      trMostra(u);
+    }).catch((e) => {
+      delete o.uso;
+      console.error("Troca:", e.message);
+      diz("N\xE3o deu para trocar agora. Nada mudou.");
+    });
+  }
+};
+var clean2 = (v) => okName(String(v || "").slice(0, 14));
 var PNF = Date.parse("2027-01-02T00:00:00-03:00");
 var pnMsg = (u) => {
   if (!u.ct || u.pnB || Date.now() >= PNF || !S.alf?.includes(u.ct) || S.pn?.[u.ct]) return mandaAcs(u);
@@ -17388,8 +17561,8 @@ wss.on("connection", (ws, q) => {
       return;
     }
     if (!m || typeof m !== "object") return;
-    const ob3 = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {}, obN = (o) => {
-      o = ob3(o);
+    const ob4 = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {}, obN = (o) => {
+      o = ob4(o);
       if ("n" in o) o.n = nmL(o.n);
       return o;
     };
@@ -17550,7 +17723,7 @@ wss.on("connection", (ws, q) => {
       const k = String(m.rm || "");
       u.jr = k;
       if (u.room?.name === k) {
-        if (m.p && Object.keys(ob3(m.p)).length) {
+        if (m.p && Object.keys(ob4(m.p)).length) {
           u.rp = obN(m.p);
           u.cn = u.rp.cmd?.[0];
           lob(u.room);
@@ -17600,6 +17773,7 @@ wss.on("connection", (ws, q) => {
           u.ct = m.op === "sair" ? null : n3;
           papel(u);
           mailMan(u);
+          if (m.op !== "salvar" && S.tro?.some((o) => o.p && o.p === u.fc)) trMostra(u);
           mandaAcs(u);
           const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
           if (m.op === "sair") u.pos = null;
@@ -17931,7 +18105,16 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
-    else if (m.t === "vip") m.a === "pn" ? pnMsg(u) : vipMsg(u, m);
+    else if (m.t === "tro") trMsg(u, m);
+    else if (m.t === "semct") {
+      u.ct = null;
+      u.pos = null;
+      u.dono = null;
+      u.trv = 0;
+      papel(u);
+      mailMan(u);
+      mandaAcs(u);
+    } else if (m.t === "vip") m.a === "pn" ? pnMsg(u) : vipMsg(u, m);
     else if (m.t === "abk") {
       const n3 = Math.floor(+m.n) || 0, t2 = Date.now();
       if (u.ct && n3 > 0 && t2 - (u.abT || 0) > 4e4) {
