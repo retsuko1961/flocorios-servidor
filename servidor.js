@@ -9154,10 +9154,18 @@ var PIX_MIN = 1;
 var PIX_MAX = 10;
 var PIX_META = 150;
 var DUR = 60 * 6e4;
+var zero = () => ({ meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] });
+function somaVq(a, b) {
+  if (!b) return a;
+  if (!a) return b;
+  const ja = new Set(b.ok), nv = (a.l || []).filter((x) => !ja.has(x.id)), r = { ...b, l: [...nv, ...b.l].slice(0, 300), ok: [...nv.map((x) => x.id), ...b.ok].slice(0, 3e3), tot: b.tot + nv.reduce((s, x) => s + Math.round(x.v * 100), 0), n: b.n + nv.length, pd: { ...b.pd, ...a.pd } };
+  for (const id of r.ok) delete r.pd[id];
+  return r;
+}
 function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "https://api.mercadopago.com", avisa = () => {
 }, log = console }) {
   token = String(token || "").trim();
-  const Q = () => S2.vq || (S2.vq = { meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] }), cent = (v) => Math.round(v * 100);
+  const Q = () => S2.vq || (S2.vq = zero()), cent = (v) => Math.round(v * 100);
   const ativo = () => !!token && salvo();
   const chama = async (cam, o = {}) => {
     const r = await fetch(api + cam, { ...o, signal: AbortSignal.timeout(12e3), headers: { authorization: "Bearer " + token, "content-type": "application/json", ...o.headers } });
@@ -9174,7 +9182,7 @@ function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "
     return d;
   };
   const pub = (dono) => {
-    const q = Q();
+    const q = S2.vq || zero();
     return { t: "vaq", on: ativo() ? 1 : 0, meta: q.meta, tot: q.tot / 100, n: q.n, ...dono ? { l: q.l.slice(0, 100), tk: token ? 1 : 0 } : {} };
   };
   const lim = /* @__PURE__ */ new Map();
@@ -15391,6 +15399,10 @@ CT.then(async (c) => {
         if (!vazio(S[k])) m = true;
         continue;
       }
+      if (k === "vq") {
+        S.vq = somaVq(S.vq, x.vq);
+        continue;
+      }
       if (k === "mail") {
         const ids = new Set((S.mail || []).map((q) => q.id));
         S.mail = [...(x.mail || []).filter((q) => !ids.has(q.id)), ...S.mail || []];
@@ -15407,6 +15419,12 @@ CT.then(async (c) => {
     persist();
   }
   gp = true;
+  cartasVq();
+  for (const y of users.values()) if (y.ws) {
+    y.abS = 0;
+    papel(y);
+    send(y, VQ.pub(ehDono(y)));
+  }
   if (m) grava();
   for (const g of ["SIGTERM", "SIGINT"]) process.once(g, () => {
     const fim = () => process.exit(0);
@@ -15500,7 +15518,7 @@ function abAdd(k) {
   if (a.n >= a.meta) {
     a.fim = 1;
     const pr = prOk(a.pr) ? a.pr : "egito", x = prX(pr);
-    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [] });
+    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [], cta: 1 });
     const nx = (S.abq || []).shift();
     if (nx) setTimeout(() => {
       S.ab = { n: 0, meta: nx.meta, pr: nx.pr, fim: 0, id: (a.id || 1) + 1 };
@@ -15517,7 +15535,7 @@ function abAdd(k) {
       }
     }).catch(() => {
     });
-    for (const y of users.values()) if (y.ws && !y.ct) mailMan(y);
+    for (const y of users.values()) if (y.ws) mailMan(y);
     anot("evento Anti-bot completo", "");
   }
   persist();
@@ -15619,7 +15637,8 @@ function clube(u, m) {
     send(u, { t: "ppg", h: PAPO.g.slice(-40) });
   }
 }
-var meuMail = (u) => (S.mail || []).filter((x) => x.to === u.fc || u.ct && x.to === u.ct || x.to === "*" && !u.ct && !(x.pg || []).includes(u.fc)).map((x) => [x.id, x.tx, x.x, x.t]);
+var minha = (x, u) => x.to === "#dono" ? ehDono(u) : x.to === "*" ? u.ct ? !!x.cta && !(x.pg || []).includes("c:" + u.ct) : !(x.pg || []).includes(u.fc) : !!u.fc && x.to === u.fc || !!u.ct && x.to === u.ct;
+var meuMail = (u) => (S.mail || []).filter((x) => minha(x, u)).map((x) => x.to === "*" && u.ct ? [x.id, x.tx + " O presente j\xE1 est\xE1 na sua conta.", {}, x.t] : [x.id, x.tx, x.x, x.t]);
 var mailMan = (u) => {
   const l = meuMail(u), k = JSON.stringify(l);
   if (u.mk === k) return;
@@ -16524,10 +16543,10 @@ function denuncia(u, m) {
   const it = { t: ag, de: quem, dfc: u.fc, al, afc: String(m.afc || "").slice(0, 6), mo, tx, md: r?.mode || "", rm: r?.name || "" };
   (S.rep ||= []).unshift(it);
   S.rep.length = Math.min(S.rep.length, 200);
-  const para = S.dfc || "";
-  if (para) (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
+  const para = "#dono";
+  (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
   persist();
-  for (const y of users.values()) if (y.ws && y.fc === para) mailMan(y);
+  for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
 }
 var nmL = (n) => {
@@ -16765,6 +16784,7 @@ var VQ = vaquinha({
   site: process.env.RENDER_EXTERNAL_URL,
   api: process.env.MP_API || void 0,
   avisa: (x, r) => {
+    cartasVq();
     for (const y of users.values()) if (y.ws) {
       if (y.id === x.q) send(y, { t: "pixok", v: r.v });
       send(y, VQ.pub(ehDono(y)));
@@ -16772,6 +16792,18 @@ var VQ = vaquinha({
     console.log("Doa\xE7\xE3o confirmada: R$ " + r.v);
   }
 });
+function cartasVq() {
+  let n = 0;
+  for (const x of [...S.vq?.l || []].reverse()) if (!x.cm) {
+    x.cm = 1;
+    n++;
+    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
+  }
+  if (n) {
+    persist();
+    for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
+  }
+}
 var pixMsg = async (u, m, ip) => {
   if (m.a === "ver") return send(u, VQ.pub(ehDono(u)));
   if (m.a === "meta") {
@@ -16906,6 +16938,7 @@ wss.on("connection", (ws, q) => {
       if (u) {
         const o = u.ws;
         u.ws = ws;
+        u.mk = u.abS = u.vqs = u.pap = u.pcg = void 0;
         if (o && o !== ws) o.close(4e3, "outra aba");
       } else {
         u = { id: "p" + (0, import_crypto3.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
@@ -17319,10 +17352,10 @@ wss.on("connection", (ws, q) => {
         }
         const x = await (await CT).dono_(j);
         if (j.op === "todos" && j.x && typeof j.x === "object") {
-          (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [] });
+          (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [], cta: 1 });
           if (S.mail.length > 2e3) S.mail.shift();
           persist();
-          for (const y of users.values()) if (y.ws && !y.ct) mailMan(y);
+          for (const y of users.values()) if (y.ws) mailMan(y);
           if (!x.ok) {
             x.ok = 1;
             x.q = 0;
@@ -17365,14 +17398,15 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "eq") eqMsg(u, m);
     else if (m.t === "mailpega") {
-      const i = (S.mail || []).findIndex((x2) => x2.id === m.id && (x2.to === u.fc || u.ct && x2.to === u.ct || x2.to === "*" && !u.ct && !(x2.pg || []).includes(u.fc)));
+      const i = (S.mail || []).findIndex((x2) => x2.id === m.id && minha(x2, u));
       if (i < 0) return mailMan(u);
       const x = S.mail[i].to === "*" ? S.mail[i] : S.mail.splice(i, 1)[0];
       if (x.to === "*") {
         if (x.pg.length > 5e3) x.pg.shift();
-        x.pg.push(u.fc);
+        (x.pg ||= []).push(u.ct ? "c:" + u.ct : u.fc);
       }
       persist();
+      if (x.to === "*" && u.ct) return mailMan(u);
       if (u.ct && x.to === u.ct) CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x: x.x })).then((r) => {
         if (r.ok) send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
         else send(u, { t: "mailx", x: x.x });
