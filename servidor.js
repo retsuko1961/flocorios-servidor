@@ -899,52 +899,52 @@ var require_receiver = __commonJS({
        * @return {Buffer} The consumed bytes
        * @private
        */
-      consume(n) {
-        this._bufferedBytes -= n;
-        if (n === this._buffers[0].length) {
+      consume(n2) {
+        this._bufferedBytes -= n2;
+        if (n2 === this._buffers[0].length) {
           const buf = this._buffers.shift();
           if (!this._fin && !this._compressed && this._state === GET_DATA && buf.length !== buf.buffer.byteLength) {
-            const dst2 = Buffer.allocUnsafeSlow(n);
+            const dst2 = Buffer.allocUnsafeSlow(n2);
             dst2.set(buf);
             return dst2;
           }
           return buf;
         }
-        if (n < this._buffers[0].length) {
+        if (n2 < this._buffers[0].length) {
           const buf = this._buffers[0];
           this._buffers[0] = new FastBuffer(
             buf.buffer,
-            buf.byteOffset + n,
-            buf.length - n
+            buf.byteOffset + n2,
+            buf.length - n2
           );
           if (!this._fin && !this._compressed && this._state === GET_DATA) {
-            const dst2 = Buffer.allocUnsafeSlow(n);
-            dst2.set(new Uint8Array(buf.buffer, buf.byteOffset, n));
+            const dst2 = Buffer.allocUnsafeSlow(n2);
+            dst2.set(new Uint8Array(buf.buffer, buf.byteOffset, n2));
             return dst2;
           }
-          return new FastBuffer(buf.buffer, buf.byteOffset, n);
+          return new FastBuffer(buf.buffer, buf.byteOffset, n2);
         }
         let dst;
         if (!this._fin && !this._compressed && this._state === GET_DATA) {
-          dst = Buffer.allocUnsafeSlow(n);
+          dst = Buffer.allocUnsafeSlow(n2);
         } else {
-          dst = Buffer.allocUnsafe(n);
+          dst = Buffer.allocUnsafe(n2);
         }
         do {
           const buf = this._buffers[0];
-          const offset = dst.length - n;
-          if (n >= buf.length) {
+          const offset = dst.length - n2;
+          if (n2 >= buf.length) {
             dst.set(this._buffers.shift(), offset);
           } else {
-            dst.set(new Uint8Array(buf.buffer, buf.byteOffset, n), offset);
+            dst.set(new Uint8Array(buf.buffer, buf.byteOffset, n2), offset);
             this._buffers[0] = new FastBuffer(
               buf.buffer,
-              buf.byteOffset + n,
-              buf.length - n
+              buf.byteOffset + n2,
+              buf.length - n2
             );
           }
-          n -= buf.length;
-        } while (n > 0);
+          n2 -= buf.length;
+        } while (n2 > 0);
         return dst;
       }
       /**
@@ -7490,8 +7490,8 @@ var require_client = __commonJS({
         return Number.isFinite(value) ? value : defaultValue;
       }
       if (typeof value === "string" && value.trim() !== "") {
-        const n = Number(value);
-        return Number.isFinite(n) ? n : defaultValue;
+        const n2 = Number(value);
+        return Number.isFinite(n2) ? n2 : defaultValue;
       }
       return defaultValue;
     }
@@ -9133,13 +9133,13 @@ function limpaPapo(t) {
   let s = String(t ?? "").replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
   if (!s) return "";
   s = s.replace(/(https?:\/\/|www\.)\S+|\S+\.(com|net|org|gg|io|br|me|xyz|ly)(\/\S*)?/gi, "***").replace(/(\+?\d[\d\s().-]{7,}\d)/g, "***").replace(/@\w+/g, "***");
-  let n = sem(s);
+  let n2 = sem(s);
   const ch = [...s];
-  if (ch.length !== n.length) return s;
+  if (ch.length !== n2.length) return s;
   for (const r of RX) {
     r.lastIndex = 0;
     let m;
-    while (m = r.exec(n)) {
+    while (m = r.exec(n2)) {
       const i = m.index + m[1].length;
       for (let k = i; k < i + m[2].length; k++) if (ch[k] !== " ") ch[k] = "*";
     }
@@ -9159,10 +9159,10 @@ var VD_MES = 100;
 var VD0 = () => ({ on: 0, pk: [{ k: "esm", q: 80, p: 5 }, { k: "esm", q: 180, p: 10 }, { k: "esm", q: 400, p: 20 }], l: [], tot: 0, n: 0 });
 var pkOk = (l) => Array.isArray(l) && l.length > 0 && l.length <= 8 && l.every((x) => x && Object.hasOwn(VDK, x.k) && Number.isInteger(x.q) && x.q >= 1 && x.q <= 1e5 && Number.isFinite(x.p) && x.p >= 1 && x.p <= 200);
 var zero = () => ({ meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] });
-var poeRk = (q, k, n, v, pn) => {
+var poeRk = (q, k, n2, v, pn) => {
   if (!pn || !k) return;
   const r = q.rk || (q.rk = {}), o = r[k] || (r[k] = { v: 0, c: 0 });
-  o.n = n;
+  o.n = n2;
   o.v += v;
   o.c++;
 };
@@ -9201,23 +9201,23 @@ function vaquinha({ vendeu = () => {
     const q = S2.vq || zero();
     return { t: "vaq", on: ativo() ? 1 : 0, meta: q.meta, tot: q.tot / 100, n: q.n, dd: lista(q), rk: rank(q), ...dono ? { l: q.l.slice(0, 100).map(({ k, ...x }) => x), tk: token ? 1 : 0 } : {} };
   };
-  const lim = /* @__PURE__ */ new Map();
+  const lim2 = /* @__PURE__ */ new Map();
   let gl = [];
   async function cria({ quem, quemIp, v, tx, nome, k, pn, pm, it, ct }) {
     const ag = Date.now();
     if (!ativo()) return { erro: "As doa\xE7\xF5es ainda n\xE3o est\xE3o abertas." };
     v = Math.round(Number(v) * 100) / 100;
     if (!Number.isFinite(v) || v < PIX_MIN || v > PIX_MAX) return { erro: `Escolha um valor de R$ ${PIX_MIN} a R$ ${PIX_MAX}.` };
-    for (const [k2, l] of lim) if (!l.some((t) => ag - t < 36e5)) lim.delete(k2);
+    for (const [k2, l] of lim2) if (!l.some((t) => ag - t < 36e5)) lim2.delete(k2);
     gl = gl.filter((t) => ag - t < 36e5);
-    const A = (lim.get(quem) || []).filter((t) => ag - t < 36e5), B = (lim.get("i" + quemIp) || []).filter((t) => ag - t < 36e5);
+    const A = (lim2.get(quem) || []).filter((t) => ag - t < 36e5), B = (lim2.get("i" + quemIp) || []).filter((t) => ag - t < 36e5);
     if (A.length && ag - A[A.length - 1] < 5e3) return { erro: "Espere alguns segundos e tente de novo." };
     if (A.length >= 10 || B.length >= 20 || gl.length >= 200) return { erro: "Muitos Pix gerados. Tente de novo daqui a pouco." };
     A.push(ag);
     B.push(ag);
     gl.push(ag);
-    lim.set(quem, A);
-    lim.set("i" + quemIp, B);
+    lim2.set(quem, A);
+    lim2.set("i" + quemIp, B);
     const ref = "flocorios-" + (0, import_crypto.randomUUID)();
     let d;
     try {
@@ -9761,9 +9761,9 @@ var PATC = 250;
 var FORMAS = ["dragao", "tatu", "onca", "macaco"];
 var FANG = [-Math.PI / 2, 0, Math.PI, Math.PI / 2];
 var cheio = (m) => {
-  let n = 0;
-  for (let i = 0; i < 4; i++) n += m >> i & 1;
-  return n >= 3;
+  let n2 = 0;
+  for (let i = 0; i < 4; i++) n2 += m >> i & 1;
+  return n2 >= 3;
 };
 var TRUQ = [["Gigante", "gig"], ["Multiplicar", "multi"], ["Pancada", "panc"], ["Sumir", "sumir"]];
 var lado = (ang) => {
@@ -9790,7 +9790,7 @@ var formPick = (f, ang, d) => {
 };
 var CAOS = [["Pux\xE3o da noite", "pull"], ["Bote celeste", "dash"], ["Sopro de eclipse", "jet"], ["Chuva de luas", "rain"], ["Rugido do c\xE9u", "roar"]];
 var ORDER = ["saci", "iara", "mula", "curupira", "boitata", "mapinguari", "caipora", "boto", "lobis", "avesso", "adapta"];
-var TROF = { noel: 300, avesso: 1e3, adapta: 1500 };
+var TROF = { avesso: 1e3, adapta: 1500 };
 var UNLOCK = { saci: 0, iara: 0, mula: 0, curupira: 16, boitata: 40, mapinguari: 75, caipora: 120, boto: 180, lobis: 240, avesso: 1e9, adapta: 1e9, eclipse: 0 };
 var SECRET = "eclipse";
 var MODES = {
@@ -10073,8 +10073,8 @@ var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && typeof h[0] === "str
 var MAPA_ESC = (v) => typeof v === "string" && /^(r|b\d|c\d{1,2})$/.test(v);
 var CHC0 = { s: [40, 30, 20, 10], m: [4, 8], o: 25, g: 8, e: 8, cu: 4 };
 var chcOk = (c) => {
-  const n = (v, a, b) => Number.isFinite(+v) && +v >= a && +v <= b;
-  return !!c && Array.isArray(c.s) && c.s.length === 4 && c.s.every((v) => n(v, 0, 100)) && c.s.some((v) => +v > 0) && Array.isArray(c.m) && c.m.length === 2 && n(c.m[0], 1, 50) && n(c.m[1], c.m[0], 50) && n(c.o, 0, 100) && n(c.g, 0, 100) && n(c.e, 0, 100) && (c.cu == null || n(c.cu, 0, 100));
+  const n2 = (v, a, b) => Number.isFinite(+v) && +v >= a && +v <= b;
+  return !!c && Array.isArray(c.s) && c.s.length === 4 && c.s.every((v) => n2(v, 0, 100)) && c.s.some((v) => +v > 0) && Array.isArray(c.m) && c.m.length === 2 && n2(c.m[0], 1, 50) && n2(c.m[1], c.m[0], 50) && n2(c.o, 0, 100) && n2(c.g, 0, 100) && n2(c.e, 0, 100) && (c.cu == null || n2(c.cu, 0, 100));
 };
 var MODOS_MAPA = ["rabo", "vagalumes", "fogueira", "pelada", "ultima", "ultima2", "ultima3"];
 HEROES.cuca = {
@@ -10172,16 +10172,17 @@ var setLan = (m) => {
   for (const k in LAN) delete LAN[k];
   Object.assign(LAN, LAN0);
   if (m && typeof m === "object") {
-    for (const k in m) if (Object.hasOwn(HEROES, k) && !HEROES[k].form && (m[k] === "a" || m[k] === "g")) LAN[k] = m[k];
+    for (const k in m) if (Object.hasOwn(HEROES, k) && !HEROES[k].form && LANE[m[k]]) LAN[k] = m[k];
   }
 };
-var soAdm = (k) => k === SECRET || LAN[k] === "a";
-var ordG = () => ORDER.filter((k) => LAN[k] !== "a");
+var LANE = { g: ["Global", "#7be08a"], e: ["Antecipado", "#7be0ff"], v: ["VIP", "#ffc933"], a: ["S\xF3 admins", "#ff9a5c"] };
+var soAdm = (k) => k === SECRET || !!LAN[k] && LAN[k] !== "g";
+var ordG = () => ORDER.filter((k) => !soAdm(k));
 LAN0.rei = "a";
 LAN0.noel = "g";
 Object.assign(LAN, LAN0);
 {
-  const pal = { body: "#121016", dark: "#08070b", light: "#d2a445", accent: "#d0142c", eye: "#ff2a34" }, atk = (n, o, txt) => ({ name: n, kind: "corrente", range: 8.2, speed: 21, r: 0.28, art: "corrente", txt, ...o });
+  const pal = { body: "#121016", dark: "#08070b", light: "#d2a445", accent: "#d0142c", eye: "#ff2a34" }, atk = (n2, o, txt) => ({ name: n2, kind: "corrente", range: 8.2, speed: 21, r: 0.28, art: "corrente", txt, ...o });
   const sup = { name: "Pacto das Correntes", kind: "pacto", range: 0, r: 6, txt: "Precisa de 1 alma. O cajado vira um totem com 10.000 de vida e correntes puxam e prendem os rivais em volta: 500 de dano por segundo por 5 segundos e, no fim, 4.000 em cada preso. Voc\xEA fica com 1 de vida e sem atacar, mas imortal nos 3 primeiros segundos. A vida apostada volta a cada preso que cair. Eles escapam com 3 esquivas seguidas ou quebrando o totem, e a\xED voc\xEA volta com metade da vida." };
   const F = (o, atk2) => ({ role: "Forma", form: "domador", w: 1, mec: ["", ""], pro: "", con: "", superCost: 9900, ideal: 5, desc: "", atk: atk2, sup: { ...sup }, pal, alt: pal, ...o });
   Object.assign(HEROES, {
@@ -10443,7 +10444,7 @@ function reiJura(G, f) {
 }
 function reiIA(G, f, out, dt) {
   if (f.sc < 1 || f.rR > 0 || G.ball?.dono === f) return;
-  const s = f.h.sup, lim = 0.4, df = f.df ?? 0.4;
+  const s = f.h.sup, lim2 = 0.4, df = f.df ?? 0.4;
   const rival = (g, r) => {
     for (const t of G.fs) if (t.alive && t.team !== g.team && hyp(t.x - g.x, t.y - g.y) < r) return true;
     return false;
@@ -10452,7 +10453,7 @@ function reiIA(G, f, out, dt) {
   for (const g of G.fs) {
     if (g === f || !g.alive || g.team !== f.team || g.dummy || g.rM || g.rR > 0) continue;
     const d = hyp(g.x - f.x, g.y - f.y), q = g.hp / g.maxHp;
-    if (d > s.range - 0.6 || q > lim || !G.los(f.x, f.y, g.x, g.y) || !rival(g, 5.5)) continue;
+    if (d > s.range - 0.6 || q > lim2 || !G.los(f.x, f.y, g.x, g.y) || !rival(g, 5.5)) continue;
     const v = 1 - q - d * 0.03;
     if (v > bv) {
       bv = v;
@@ -10539,10 +10540,10 @@ function noelCai(G, l) {
   ev2(G, { e: "nlcai", x: l.x1, y: l.y1, r: l.r });
   for (const t of [...G.foes(l.team)]) {
     if (dm2(t) !== dm2(f) || hyp2(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
-    const n = z.hit.get(t) || 0;
-    if (n > 1) continue;
-    z.hit.set(t, n + 1);
-    G.hurt(t, NOEL.UD * z.m * (n ? 0.5 : 1), f, { sup: true, knock: 2.5, ka: Math.atan2(t.y - l.y1, t.x - l.x1) || 0 });
+    const n2 = z.hit.get(t) || 0;
+    if (n2 > 1) continue;
+    z.hit.set(t, n2 + 1);
+    G.hurt(t, NOEL.UD * z.m * (n2 ? 0.5 : 1), f, { sup: true, knock: 2.5, ka: Math.atan2(t.y - l.y1, t.x - l.x1) || 0 });
     if (z.fz && t.type === "f" && !t.boss) {
       t.slow = Math.max(t.slowT > 0 ? t.slow : 0, NOEL.NEVE);
       t.slowT = Math.max(t.slowT, NOEL.NT);
@@ -11274,9 +11275,9 @@ var CXS = [0, 10, 15, 20];
 var CH = { ".": 0, "#": 1, "T": 2, "~": 3, "g": 4, "p": 5, "c": 6, "Q": 7 };
 function moita(t, W2, H, x0) {
   const a = cresce(t, W2, H, x0), b = cresce(a, W2, H, x0);
-  let n = 0;
-  for (const c of b) n += c === 4;
-  return n > W2 * H * 0.34 ? a : b;
+  let n2 = 0;
+  for (const c of b) n2 += c === 4;
+  return n2 > W2 * H * 0.34 ? a : b;
 }
 function cresce(t, W2, H, x0) {
   const o = t.slice();
@@ -11429,8 +11430,8 @@ function bigMap(r, N = 45, sob = 1) {
         [x, y] = [N - 1 - y, x];
       }
     };
-    const blob = (c, n2, s) => {
-      for (let i = 0; i < n2; i++) {
+    const blob = (c, n3, s) => {
+      for (let i = 0; i < n3; i++) {
         let x = 2 + r() * lado2 | 0, y = 2 + r() * lado2 | 0, k = s + r() * s | 0;
         for (let j = 0; j < k; j++) {
           put(x, y, c);
@@ -11458,11 +11459,11 @@ function bigMap(r, N = 45, sob = 1) {
     }
     const seen = new Uint8Array(N * N), q = [MZ * N + MZ];
     seen[q[0]] = 1;
-    let n = 0, fr = 0;
+    let n2 = 0, fr = 0;
     for (let i = 0; i < N * N; i++) if (!t[i] || t[i] === 4) fr++;
     while (q.length) {
       const c = q.pop();
-      n++;
+      n2++;
       const x = c % N, y = c / N | 0;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const a = x + dx, b = y + dy;
@@ -11474,7 +11475,7 @@ function bigMap(r, N = 45, sob = 1) {
         }
       }
     }
-    if (n < fr * 0.97) continue;
+    if (n2 < fr * 0.97) continue;
     for (let i = 0; i < N * N; i++) if (!seen[i] && (t[i] === 0 || t[i] === 4)) t[i] = 1;
     return { W: N, H: N, t: moita(t, N, N, 0), name: "Mata Fechada", sp };
   }
@@ -11753,10 +11754,10 @@ var Game = class {
     return t === 1 || t === 2;
   }
   los(x0, y0, x1, y1, walk) {
-    const d = hyp4(x1 - x0, y1 - y0), n = Math.ceil(d / 0.22);
+    const d = hyp4(x1 - x0, y1 - y0), n2 = Math.ceil(d / 0.22);
     const nx = -(y1 - y0) / (d || 1) * 0.3, ny = (x1 - x0) / (d || 1) * 0.3;
-    for (let i = 1; i < n; i++) {
-      const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
+    for (let i = 1; i < n2; i++) {
+      const k = i / n2, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
       if (walk) {
         if (this.solid(x + nx, y + ny) || this.solid(x - nx, y - ny)) return false;
       } else if (this.wall(x, y)) return false;
@@ -12068,9 +12069,9 @@ var Game = class {
   nid() {
     return UID++;
   }
-  drop(k, x, y, n) {
-    for (let i = 0; i < n; i++) {
-      const a = this.r() * TAU, d = n > 1 ? 0.5 + this.r() * 1.1 : 0.1;
+  drop(k, x, y, n2) {
+    for (let i = 0; i < n2; i++) {
+      const a = this.r() * TAU, d = n2 > 1 ? 0.5 + this.r() * 1.1 : 0.1;
       let X3 = clamp(x + Math.cos(a) * d, 0.5, this.W - 0.5), Y = clamp(y + Math.sin(a) * d, 0.5, this.H - 0.5);
       if (this.solid(X3, Y)) {
         X3 = x;
@@ -12096,19 +12097,19 @@ var Game = class {
   }
   faltam(f) {
     if (f.sc >= 1) return 0;
-    const a = f.h.atk, n = a.kind === "seq" ? a.n : a.n ? Math.ceil(a.n * 0.6) : 1, g = (a.dmg * n * (f.lm || 1) + (a.burn || 0) + (a.ven || 0)) * (this.moon ? 2 : 1) / (f.h.superCost * CARGA * (f.lm || 1));
+    const a = f.h.atk, n2 = a.kind === "seq" ? a.n : a.n ? Math.ceil(a.n * 0.6) : 1, g = (a.dmg * n2 * (f.lm || 1) + (a.burn || 0) + (a.ven || 0)) * (this.moon ? 2 : 1) / (f.h.superCost * CARGA * (f.lm || 1));
     return Math.max(1, Math.ceil((1 - f.sc) / g - 0.02));
   }
   // onde a bola fica no pé: vai para a frente até encostar na parede, nunca atravessa
   naMao(f, x, y, a) {
-    const R2 = f.r + 0.42, c = Math.cos(a), n = Math.sin(a);
+    const R2 = f.r + 0.42, c = Math.cos(a), n2 = Math.sin(a);
     let k = 0;
     for (let d = 0.08; d <= R2; d += 0.08) {
-      const X3 = x + c * d, Y = y + n * d, fora = X3 < 0.6 || X3 > this.W - 0.6;
-      if (!fora && (this.wall(X3 + c * 0.34, Y + n * 0.34) || this.wall(X3 - n * 0.26, Y + c * 0.26) || this.wall(X3 + n * 0.26, Y - c * 0.26))) break;
+      const X3 = x + c * d, Y = y + n2 * d, fora = X3 < 0.6 || X3 > this.W - 0.6;
+      if (!fora && (this.wall(X3 + c * 0.34, Y + n2 * 0.34) || this.wall(X3 - n2 * 0.26, Y + c * 0.26) || this.wall(X3 + n2 * 0.26, Y - c * 0.26))) break;
       k = d;
     }
-    return [x + c * k, y + n * k];
+    return [x + c * k, y + n2 * k];
   }
   // tira a bola de dentro dos blocos e faz quicar
   livra(b) {
@@ -12383,9 +12384,9 @@ var Game = class {
         f.sumi = 5;
         f.reveal = 0;
         f.haste = Math.max(f.haste, 5);
-      } else if (k === "multi") for (let n = 0; n < 3; n++) {
-        const a = f.ang + 2.1 + n * 2.1, [x, y] = this.free(clamp(f.x + Math.cos(a) * 1.3, 0.6, this.W - 0.6), clamp(f.y + Math.sin(a) * 1.3, 0.6, this.H - 0.6));
-        this.totems.push({ id: UID++, type: "t", mk: 1, team: f.team, owner: f, x, y, r: 0.4, hp: 1700 * m, maxHp: 1700 * m, alive: true, cd: 0.4 + n * 0.2, dmg: 360 * m, ang: f.ang, life: 8, vx: 0, vy: 0 });
+      } else if (k === "multi") for (let n2 = 0; n2 < 3; n2++) {
+        const a = f.ang + 2.1 + n2 * 2.1, [x, y] = this.free(clamp(f.x + Math.cos(a) * 1.3, 0.6, this.W - 0.6), clamp(f.y + Math.sin(a) * 1.3, 0.6, this.H - 0.6));
+        this.totems.push({ id: UID++, type: "t", mk: 1, team: f.team, owner: f, x, y, r: 0.4, hp: 1700 * m, maxHp: 1700 * m, alive: true, cd: 0.4 + n2 * 0.2, dmg: 360 * m, ang: f.ang, life: 8, vx: 0, vy: 0 });
       }
       else {
         let b = null, bd = 7;
@@ -12508,11 +12509,11 @@ var Game = class {
     } else if (s.kind === "caos") {
       const k = CAOS[f.ux ?? 0][1];
       this.ev.push({ e: "caos", id: f.id, x: f.x, y: f.y, i: f.ux });
-      let n;
+      let n2;
       do
-        n = this.r() * CAOS.length | 0;
-      while (n === f.ux);
-      f.ux = n;
+        n2 = this.r() * CAOS.length | 0;
+      while (n2 === f.ux);
+      f.ux = n2;
       const D2 = s.dmg * m, near = (r) => [...this.foes(f.team)].filter((t) => hyp4(t.x - f.x, t.y - f.y) < r + t.r);
       if (k === "pull") {
         for (const t of near(7.5)) {
@@ -12541,9 +12542,9 @@ var Game = class {
     return true;
   }
   // luas para todo lado, que vão e voltam
-  moons(f, n, a) {
+  moons(f, n2, a) {
     const o = this.r() * TAU;
-    for (let i = 0; i < n; i++) this.shot(f, o + i / n * TAU, { speed: 11 + i % 2 * 2.5, range: 4.2 + i % 2 * 1.6, dmg: 260, r: 0.42, pierce: true, boomer: true, burn: a.burn || 0, ven: a.ven || 0, art: "lua" }, { sup: true });
+    for (let i = 0; i < n2; i++) this.shot(f, o + i / n2 * TAU, { speed: 11 + i % 2 * 2.5, range: 4.2 + i % 2 * 1.6, dmg: 260, r: 0.42, pierce: true, boomer: true, burn: a.burn || 0, ven: a.ven || 0, art: "lua" }, { sup: true });
   }
   // veneno comprido e lento; o casulo estourado passa para quem está perto
   peste(t, src, tot, T) {
@@ -13530,9 +13531,9 @@ var Game = class {
       if (f.rt <= 0 && z && f.mv > 0.5) {
         f.rt = 0.27;
         this.zone_(f, f.x, f.y, z);
-        const n = this.zones.at(-1);
-        n.n = 0.2;
-        n.a = Math.atan2(f.vy, f.vx) + Math.PI;
+        const n2 = this.zones.at(-1);
+        n2.n = 0.2;
+        n2.a = Math.atan2(f.vy, f.vx) + Math.PI;
       }
     }
     if (this.moon && (f.h.form || k) === "eclipse" && f.dz == null) {
@@ -14104,10 +14105,10 @@ var Game = class {
         const L2 = b.vx > 1 ? this.W - b.x : b.vx < -1 ? b.x : 99;
         if (L2 < 9) b.vy += ((this.H / 2 - b.y) * 1.1 - b.vy * 0.5) * dt * 2.2;
       }
-      const n = Math.ceil(hyp4(b.vx, b.vy) * dt / 0.12) || 1;
-      for (let z = 0; z < n; z++) {
-        b.x += b.vx * dt / n;
-        b.y += b.vy * dt / n;
+      const n2 = Math.ceil(hyp4(b.vx, b.vy) * dt / 0.12) || 1;
+      for (let z = 0; z < n2; z++) {
+        b.x += b.vx * dt / n2;
+        b.y += b.vy * dt / n2;
         this.livra(b);
       }
     }
@@ -14216,13 +14217,13 @@ var Game = class {
         [this.zone.x, this.zone.y] = this.spots[this.zi];
         this.ev.push({ e: "zmove", x: this.zone.x, y: this.zone.y });
       }
-      const n = [0, 0];
-      for (const f of this.fs) if (f.alive && !f.mundo?.so && hyp4(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n[f.team]++;
-      this.zone.n = n;
-      this.zone.own = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1;
+      const n2 = [0, 0];
+      for (const f of this.fs) if (f.alive && !f.mundo?.so && hyp4(f.x - this.zone.x, f.y - this.zone.y) < this.zone.r) n2[f.team]++;
+      this.zone.n = n2;
+      this.zone.own = n2[0] === n2[1] ? -1 : n2[0] > n2[1] ? 0 : 1;
       if (this.zone.own >= 0) {
         const o = this.zone.own;
-        this.score[o] = Math.min(this.M.goal, this.score[o] + dt * (1.15 + 0.45 * Math.abs(n[0] - n[1])));
+        this.score[o] = Math.min(this.M.goal, this.score[o] + dt * (1.15 + 0.45 * Math.abs(n2[0] - n2[1])));
         if (this.score[o] >= this.M.goal) return this.end(o);
       }
     }
@@ -14249,9 +14250,9 @@ var Game = class {
       else if (this.M.team) this.end(this.score[0] === this.score[1] ? -1 : this.score[0] > this.score[1] ? 0 : 1);
       else {
         const al = this.fs.filter((f) => f.alive).sort((a, b) => b.hp - a.hp);
-        let n = 0;
+        let n2 = 0;
         const q = {};
-        for (const f of al) q[f.team] ??= ++n;
+        for (const f of al) q[f.team] ??= ++n2;
         for (const f of this.fs) if (q[f.team]) f.place = q[f.team];
         this.end(al[0].team);
       }
@@ -14288,14 +14289,14 @@ var Game = class {
     }
     if (D2[s] < 0) return null;
     const path2 = [];
-    let x = sx | 0, y = sy | 0, n = D2[s];
-    while (n > 0 && path2.length < 60) {
+    let x = sx | 0, y = sy | 0, n2 = D2[s];
+    while (n2 > 0 && path2.length < 60) {
       let bx = x, by = y;
       for (let k = 0; k < 4; k++) {
         const o = (k + (path2.length & 1 ? 2 : 0)) % 4, X3 = x + (o === 0) - (o === 1), Y = y + (o === 2) - (o === 3);
         if (X3 < 0 || Y < 0 || X3 >= W2 || Y >= H) continue;
         const d = D2[Y * W2 + X3];
-        if (d >= 0 && d === n - 1) {
+        if (d >= 0 && d === n2 - 1) {
           bx = X3;
           by = Y;
           break;
@@ -14304,7 +14305,7 @@ var Game = class {
       if (bx === x && by === y) break;
       x = bx;
       y = by;
-      n--;
+      n2--;
       path2.push([x + 0.5, y + 0.5]);
     }
     return path2;
@@ -14364,9 +14365,9 @@ var Game = class {
         if (t.type === "t") s += 2;
         if (t.carry) s -= t.carry * 0.6;
         if (t.human && !f.boss && this.dc.lim) {
-          let n = 0;
-          for (const g2 of this.fs) if (g2 !== f && g2.alive && g2.ai.tg === t) n++;
-          if (n >= this.dc.lim) s += 9;
+          let n2 = 0;
+          for (const g2 of this.fs) if (g2 !== f && g2.alive && g2.ai.tg === t) n2++;
+          if (n2 >= this.dc.lim) s += 9;
         }
         if (s < bs) {
           bs = s;
@@ -14766,10 +14767,40 @@ function poder(G, a, f) {
   return true;
 }
 
+// src/vip.js
+var VIPE = 2;
+var VIPT = 2;
+var vipS = (t = Date.now()) => {
+  const d = new Date(t - 108e5);
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+};
+var vipOk = (o) => {
+  if (!o || typeof o !== "object") return null;
+  const s = vipS();
+  if (o.s !== s) {
+    o.s = s;
+    o.e = VIPE;
+    o.p = "";
+    o.k = "";
+  }
+  return o;
+};
+function vipPonto(tr, h, sq, r, vip) {
+  let d = trofs(tr, { ...r, sq });
+  if (vip && d > 0) d *= VIPT;
+  let q = sqN(sq, r), us = 0;
+  if (vip && vip.e > 0 && sq > 0 && q < sq) {
+    vip.e--;
+    q = sq;
+    us = 1;
+  }
+  return { d, sq: q, us };
+}
+
 // src/net.js
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-var code = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => AB[b % AB.length]).join("");
-var clean = (v, n) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n);
+var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
+var clean = (v, n2) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n2);
 var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada"];
 var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
@@ -14786,7 +14817,7 @@ var okArm = okPat;
 var okSkin = (v) => num(v, 0, 29) | 0;
 var okEx = (v) => num(v, 0, 7) | 0;
 var okHero = (k, d = "saci") => typeof k === "string" && Object.hasOwn(HEROES, k) && !HEROES[k].form ? k : d;
-var okName = (n) => String(n ?? "").replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 14) || "Jogador";
+var okName = (n2) => String(n2 ?? "").replace(/[\u0000-\u001f​-‏‪-‮⁦-⁩]/g, "").trim().slice(0, 14) || "Jogador";
 function setSlot(G, V2, i, p, full) {
   const f = G.fs[i];
   if (!f) return;
@@ -15005,14 +15036,14 @@ function readInput(f, pr, dt, G) {
   if (G && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
     f.qy = q[17];
-    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp4(x - f.x, y - f.y), lim = f.qb + 0.12;
-    if (f.alive && d > 0.02 && d < lim && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp4(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y) && (f.h.swim || !G.solid((f.x + x) / 2, (f.y + y) / 2)))) {
+    const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp4(x - f.x, y - f.y), lim2 = f.qb + 0.12;
+    if (f.alive && d > 0.02 && d < lim2 && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp4(f.kx || 0, f.ky || 0) < 0.2 && x > 0.3 && y > 0.3 && x < G.W - 0.3 && y < G.H - 0.3 && (f.fan || !G.solid(x, y) && G.los(f.x, f.y, x, y) && (f.h.swim || !G.solid((f.x + x) / 2, (f.y + y) / 2)))) {
       f.x = f.px = x;
       f.y = f.py = y;
       f.qb = Math.max(-0.12, f.qb - d);
     } else if (f.alive && d > 0.02 && !f.dash && !f.leap && !f.stun && !f.eng && !f.boca && !f.air && !f.preso && !f.whirl && !f.spin && !f.charm && !f.jet && !(f.gelo > 0) && hyp4(f.kx || 0, f.ky || 0) < 0.2) {
       const an = f.an || (f.an = { v: 0, p: 0, t: 0 });
-      if (d >= lim * 1.6) an.v++;
+      if (d >= lim2 * 1.6) an.v++;
       else if (!f.fan && (G.solid(x, y) || !G.los(f.x, f.y, x, y))) an.p++;
     }
   }
@@ -15116,7 +15147,7 @@ function poe(d, tr, m) {
       for (const i of Array.isArray(l) ? l.slice(0, 12) : []) if (ok(i)) o[i] = 1;
       t[h] = o;
     };
-    if (x.sk) li("sk", x.sk, (i) => i > 0 && i < 7 && Number.isInteger(i));
+    if (x.sk) li("sk", x.sk, (i) => i > 0 && i < 10 && Number.isInteger(i));
     if (x.eg) li("eng", x.eg, (i) => typeof i === "string" && Object.hasOwn(PAT, i));
   }
   if (typeof m.nick === "string") {
@@ -15127,6 +15158,35 @@ function poe(d, tr, m) {
   for (const h in ob(d.skin)) if (d.skin[h] && !ob(ob(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
   for (const h in ob(d.eq)) if (Array.isArray(d.eq[h])) d.eq[h] = d.eq[h].map((e) => e && ob(ob(d.eng)[h])[e] ? e : null);
   d.v34 = 1;
+  return d;
+}
+
+// src/natal_ev.js
+var NEV = { PT: 1, TK: 0.12, MAX: 10, OURO: 1e4, GEM: 100, FO: 1e3, FG: 10 };
+var nevAno = (d = /* @__PURE__ */ new Date()) => d.getFullYear() - (d.getMonth() === 0 ? 1 : 0);
+var nevNovo = () => ({ a: nevAno(), cx: 0, pt: 0, tk: 0, tg: 0, g: [] });
+var n = (v, x = 1e6) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
+var lim = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var nevLimpa = (v) => {
+  v = lim(v);
+  if (v.a !== nevAno()) return nevNovo();
+  return { a: v.a, cx: n(v.cx), pt: n(v.pt, 100), tk: n(v.tk, 9999), tg: n(v.tg, 1e5), g: Array.isArray(v.g) ? [...new Set(v.g.filter((k) => ORDER.includes(k)))].slice(0, 40) : [], ...v.vi ? { vi: 1 } : {} };
+};
+function nevConfere(ant, novo2, j) {
+  const v = nevLimpa(ant), d = nevLimpa(novo2), q = 20 * Math.ceil(j) + 20;
+  d.cx = Math.max(v.cx, Math.min(d.cx, v.cx + q));
+  const dc = d.cx - v.cx;
+  d.pt = Math.min(d.pt, v.pt + dc * NEV.PT);
+  d.tg = Math.max(v.tg, Math.min(d.tg, v.tg + Math.ceil(dc * 0.6)));
+  d.tk = Math.min(d.tk, v.tk + d.tg - v.tg);
+  const g = [...v.g];
+  for (const k of d.g) {
+    if (g.includes(k) || soAdm(k)) continue;
+    if (k !== "noel" && (!g.includes("noel") || d.cx < 5 * g.length)) continue;
+    if (g.length - v.g.length > 1 + j) break;
+    g.push(k);
+  }
+  d.g = g;
   return d;
 }
 
@@ -15152,7 +15212,7 @@ var esm_default = import_lib.default;
 // src/contas.js
 var sc = (p, s) => new Promise((r, j) => (0, import_crypto2.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
 var sha = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex");
-var nomeOk = (n) => typeof n === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n) && n !== "retsuko" && n !== "__proto__" && n !== "constructor";
+var nomeOk = (n2) => typeof n2 === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n2) && n2 !== "retsuko" && n2 !== "__proto__" && n2 !== "constructor";
 var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
 var ob2 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 var nn = (v, x = 999999) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
@@ -15246,6 +15306,11 @@ function confere(v, d, tt = 0) {
     if (x === 1 || x === -1) hx[h] = x;
     else if (novo2 && ob2(d.hx)[h] === -1) hx[h] = -1;
   }
+  if (d.nev || v.nev) {
+    d.nev = nevConfere(v.nev, d.nev || v.nev, j);
+    for (const k of d.nev.g) if (hx[k] !== -1) hx[k] = 1;
+  }
+  if (!hx.noel && (ob2(v.lv).noel || ob2(v.tr).noel)) hx.noel = 1;
   d.hx = hx;
   for (const h in ob2(d.skin)) if (d.skin[h] && !ob2(ob2(d.sk)[h])[d.skin[h]]) d.skin[h] = 0;
   d.ct = Date.now();
@@ -15271,8 +15336,8 @@ async function contas(arq) {
     for (const t of ["flocorios_contas", "flocorios_geral"]) await P.query("alter table " + t + " enable row level security").catch(() => {
     });
     geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]), pk: (k, v) => P.query("insert into flocorios_geral(chave,v) values($1,$2) on conflict(chave) do update set v=$2", [k, JSON.stringify(v)]), lk: async (k) => (await P.query("select v from flocorios_geral where chave=$1", [k])).rows[0]?.v ?? null, dk: (k) => P.query("delete from flocorios_geral where chave=$1", [k]) };
-    get = async (n) => (await P.query("select c from flocorios_contas where nome=$1", [n])).rows[0]?.c || null;
-    put = async (n, c, novo2) => (await P.query(novo2 ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1", [n, JSON.stringify(c)])).rowCount > 0;
+    get = async (n2) => (await P.query("select c from flocorios_contas where nome=$1", [n2])).rows[0]?.c || null;
+    put = async (n2, c, novo2) => (await P.query(novo2 ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1", [n2, JSON.stringify(c)])).rowCount > 0;
     top = async () => (await P.query("select nome,c->'tr' tr,(c->>'tt')::int tt,c->'d'->>'tj' tj,c->'d'->>'nick' nk from flocorios_contas where coalesce((c->>'tt')::int,0)>0 order by 3 desc limit 200")).rows;
     busca = async (q, p) => {
       const L2 = "%" + q.replace(/[%_\\]/g, "") + "%", r = await P.query("select nome,c from flocorios_contas where nome like $1 order by em desc limit 30 offset $2", [L2, p * 30]), t = await P.query("select count(*)::int n from flocorios_contas where nome like $1", [L2]);
@@ -15286,7 +15351,7 @@ async function contas(arq) {
       Object.assign(A, JSON.parse(import_fs.default.readFileSync(arq, "utf8")));
     } catch {
     }
-    get = async (n) => A[n] ? JSON.parse(JSON.stringify(A[n])) : null;
+    get = async (n2) => A[n2] ? JSON.parse(JSON.stringify(A[n2])) : null;
     const grava2 = () => {
       t = null;
       try {
@@ -15296,25 +15361,25 @@ async function contas(arq) {
         console.error("Contas:", e.message);
       }
     };
-    put = async (n, c, novo2) => {
-      if (novo2 && A[n]) return false;
-      A[n] = c;
+    put = async (n2, c, novo2) => {
+      if (novo2 && A[n2]) return false;
+      A[n2] = c;
       t ??= setTimeout(grava2, 400);
       return true;
     };
     top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt, tj: c.d?.tj, nk: c.d?.nick }));
     busca = async (q, p) => {
-      const l = Object.entries(A).filter(([n]) => n.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
+      const l = Object.entries(A).filter(([n2]) => n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
       return { l: l.slice(p * 30, p * 30 + 30).map(([nome, c]) => ({ nome, c })), t: l.length };
     };
     nomes = async () => Object.keys(A);
     process.on("exit", () => t && grava2());
     for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
   }
-  const fila = /* @__PURE__ */ new Map(), uma = (n, f) => {
-    const p = (fila.get(n) || Promise.resolve()).then(f, f);
-    fila.set(n, p);
-    p.finally(() => fila.get(n) === p && fila.delete(n)).catch(() => {
+  const fila = /* @__PURE__ */ new Map(), uma = (n2, f) => {
+    const p = (fila.get(n2) || Promise.resolve()).then(f, f);
+    fila.set(n2, p);
+    p.finally(() => fila.get(n2) === p && fila.delete(n2)).catch(() => {
     });
     return p;
   };
@@ -15339,23 +15404,23 @@ async function contas(arq) {
   return {
     tipo,
     geral,
-    async dono(n, tok) {
-      n = typeof n === "string" ? n.toLowerCase() : "";
-      if (!nomeOk(n) || typeof tok !== "string") return null;
-      const c = await get(n);
-      return c && !c.bl && (c.tk || []).includes(sha(tok)) ? n : null;
+    async dono(n2, tok) {
+      n2 = typeof n2 === "string" ? n2.toLowerCase() : "";
+      if (!nomeOk(n2) || typeof tok !== "string") return null;
+      const c = await get(n2);
+      return c && !c.bl && (c.tk || []).includes(sha(tok)) ? n2 : null;
     },
-    ponto(n, h, r) {
+    ponto(n2, h, r, vip) {
       if (!ORDER.includes(h) && h !== "eclipse") return Promise.resolve(null);
-      return uma(n, async () => {
-        const c = await get(n);
+      return uma(n2, async () => {
+        const c = await get(n2);
         if (!c) return null;
-        const tr = c.tr ||= {}, d = trofs(tr[h] || 0, { ...r, sq: c.sq | 0 });
-        c.sq = sqN(c.sq, r);
+        const tr = c.tr ||= {}, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, r, vip);
+        c.sq = sq;
         tr[h] = Math.max(0, (tr[h] || 0) + d);
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
-        await put(n, c);
-        return { h, d, tr, sq: c.sq };
+        await put(n2, c);
+        return { h, d, tr, sq: c.sq, us };
       });
     },
     // só o dono, com pedido assinado. A senha nunca aparece: só dá para trocar por outra
@@ -15371,22 +15436,22 @@ async function contas(arq) {
       if (m.op === "todos") {
         let q = 0;
         const x = { ...m.x, mais: 1 };
-        for (const n2 of await nomes()) await uma(n2, async () => {
-          const c = await get(n2);
+        for (const n3 of await nomes()) await uma(n3, async () => {
+          const c = await get(n3);
           if (!c) return;
           c.d ||= {};
           poe(c.d, null, x);
           if (!dadosOk(c.d)) return;
           c.d.t = Math.max(Date.now(), (c.d.t || 0) + 1);
-          await put(n2, c);
+          await put(n3, c);
           q++;
         });
         return { ok: 1, q, x };
       }
-      const n = typeof m.n === "string" ? m.n.toLowerCase() : "";
-      if (!nomeOk(n)) return { erro: "nome" };
-      return uma(n, async () => {
-        const c = await get(n);
+      const n2 = typeof m.n === "string" ? m.n.toLowerCase() : "";
+      if (!nomeOk(n2)) return { erro: "nome" };
+      return uma(n2, async () => {
+        const c = await get(n2);
         if (!c) return { erro: "nao" };
         let aj = null;
         if (m.op === "ajusta") {
@@ -15405,31 +15470,31 @@ async function contas(arq) {
         } else if (m.op === "sair") c.tk = [];
         else if (m.op === "bloq") c.bl = m.v ? 1 : 0;
         else if (m.op !== "ver") return { erro: "op" };
-        if (m.op !== "ver") await put(n, c);
+        if (m.op !== "ver") await put(n2, c);
         const d = c.d || {};
-        return { ok: 1, tr: c.tr || {}, c: { ...res(n, c), lv: d.lv || {}, tr: c.tr || {}, eng: d.eng || {}, sk: d.sk || {}, hx: d.hx || {}, ex: d.ex || {}, bau: d.bau || {}, amigos: d.fr?.l?.length || 0, cod: d.fr?.id || "" }, aj, d: aj ? c.d : null };
+        return { ok: 1, tr: c.tr || {}, c: { ...res(n2, c), lv: d.lv || {}, tr: c.tr || {}, eng: d.eng || {}, sk: d.sk || {}, hx: d.hx || {}, ex: d.ex || {}, bau: d.bau || {}, amigos: d.fr?.l?.length || 0, cod: d.fr?.id || "" }, aj, d: aj ? c.d : null };
       });
     },
     // o que a conta tem agora (para o servidor saber quais personagens e visuais ela pode usar)
-    async pos(n) {
-      const c = await get(String(n || "").toLowerCase());
+    async pos(n2) {
+      const c = await get(String(n2 || "").toLowerCase());
       const d = c?.d;
       return d ? { hx: d.hx, tmx: d.tmx, best: d.best, sk: d.sk, ex: d.ex } : null;
     },
-    async fazer(m) {
+    async fazer(m, vip) {
       if (m.op === "rank") return { ok: 1, l: await lista() };
-      const n = typeof m.n === "string" ? m.n.toLowerCase() : "";
-      if (!nomeOk(n)) return { erro: "nome" };
-      return uma(n, async () => {
+      const n2 = typeof m.n === "string" ? m.n.toLowerCase() : "";
+      if (!nomeOk(n2)) return { erro: "nome" };
+      return uma(n2, async () => {
         if (m.op === "novo" || m.op === "entrar") {
           if (typeof m.p !== "string" || !/^[0-9a-f]{64}$/.test(m.p)) return { erro: "senha" };
-          const c2 = await get(n);
+          const c2 = await get(n2);
           if (m.op === "novo") {
             if (c2) return { erro: "existe" };
             if (!dadosOk(m.d)) return { erro: "dados" };
             confere(null, m.d);
             const s = (0, import_crypto2.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
-            return await put(n, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
+            return await put(n2, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
           }
           if (!c2) {
             await sc(m.p, "00");
@@ -15443,10 +15508,10 @@ async function contas(arq) {
             c2.d.t = Date.now();
           }
           const t = novoTok(c2);
-          await put(n, c2);
+          await put(n2, c2);
           return { ok: 1, tok: t, d: c2.d, tr: c2.tr || {} };
         }
-        const c = await get(n);
+        const c = await get(n2);
         if (c) zera(c);
         if (!c) return { erro: "nao" };
         if (typeof m.tok !== "string" || !(c.tk || []).includes(sha(m.tok))) return { erro: "tok" };
@@ -15455,7 +15520,7 @@ async function contas(arq) {
           if (c.d?.sec || nn(c.d?.sem) >= 999990) {
             confere(null, c.d, c.tt || 0);
             c.d.t = Date.now();
-            await put(n, c);
+            await put(n2, c);
           }
           return { ok: 1, d: c.d, tr: c.tr || {} };
         }
@@ -15466,35 +15531,36 @@ async function contas(arq) {
           if (sus.length) {
             c.sus = (c.sus || 0) + 1;
             m.d.t = Math.max(Date.now(), (+m.d.t || 0) + 1);
-            console.log("TRAVA", n, sus.join(", "));
+            console.log("TRAVA", n2, sus.join(", "));
           }
           c.d = m.d;
-          await put(n, c);
+          await put(n2, c);
           return sus.length ? { ok: 1, d: c.d, velho: 1, g: c.d } : { ok: 1, g: c.d };
         }
         if (m.op === "bot") {
           const l = Array.isArray(m.l) ? m.l.slice(0, 12) : [], ag = Date.now(), tr = c.tr ||= {};
           let cr = Math.min(12, (c.bq ?? 3) + (ag - (c.bt || 0)) / 4e4);
           c.bt = ag;
-          let ult = null;
+          let ult = null, usd = 0;
           for (const r of l) {
             if (cr < 1) break;
             const h = r?.h;
             if (!ORDER.includes(h) && h !== "eclipse") continue;
             cr--;
-            const rr = { win: !!r.win, draw: !!r.draw, k: Math.max(0, Math.min(30, +r.k || 0)), p: r.p ? Math.max(1, Math.min(10, +r.p | 0)) : 0, n: 10, bot: 1 }, d = trofs(tr[h] || 0, { ...rr, sq: c.sq | 0 });
-            c.sq = sqN(c.sq, rr);
+            const rr = { win: !!r.win, draw: !!r.draw, k: Math.max(0, Math.min(30, +r.k || 0)), p: r.p ? Math.max(1, Math.min(10, +r.p | 0)) : 0, n: 10, bot: 1 }, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, rr, vip);
+            c.sq = sq;
+            usd += us;
             tr[h] = Math.max(0, (tr[h] || 0) + d);
             ult = { h, d };
           }
           c.bq = cr;
           c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
-          await put(n, c);
-          return { ok: 1, tr, ult, sq: c.sq | 0 };
+          await put(n2, c);
+          return { ok: 1, tr, ult, sq: c.sq | 0, us: usd };
         }
         if (m.op === "sair") {
           c.tk = c.tk.filter((t) => t !== sha(m.tok));
-          await put(n, c);
+          await put(n2, c);
           return { ok: 1 };
         }
         return { erro: "op" };
@@ -15512,14 +15578,14 @@ var PUB0 = "BKPNBCwVIwDONc4rQIyQmoKtT4iMd47Ec04M2E/FkD6IXhCtgTl7TY/iOxotY4orFcim
 var LIM = +process.env.MAX_JOGADORES || 200;
 var ctT = "ligando";
 var CT = (async () => {
-  for (let n = 0; ; n++) try {
-    if (n >= 3) {
+  for (let n2 = 0; ; n2++) try {
+    if (n2 >= 3) {
       delete process.env.DATABASE_URL;
       delete process.env.BANCO;
       console.log("Banco recusou: usando arquivo por enquanto");
     }
     const c = await contas(process.env.CONTAS || import_path.default.join(DIR, "contas.json"));
-    if (n >= 3) c.tipo = "arquivo (banco com erro)";
+    if (n2 >= 3) c.tipo = "arquivo (banco com erro)";
     ctT = c.tipo;
     console.log("Contas guardadas em", c.tipo);
     return c;
@@ -15639,7 +15705,7 @@ CT.then(async (c) => {
     const vazio = (v) => v == null || (Array.isArray(v) ? !v.length : typeof v === "object" ? !Object.keys(v).length : false);
     for (const k in x) {
       if (["est", "adl", "fcs", "cofre", "bal", "balT", "evt"].includes(k)) continue;
-      if (k === "cl" || k === "mapas" || k === "csk" || k === "mudo") {
+      if (k === "cl" || k === "vip" || k === "ant" || k === "mapas" || k === "csk" || k === "mudo") {
         S[k] = { ...x[k] || {}, ...S[k] || {} };
         if (!vazio(S[k])) m = true;
         continue;
@@ -15783,7 +15849,7 @@ function abAdd(k) {
     }).catch(() => {
     });
     for (const y of users.values()) if (y.ws) mailMan(y);
-    anot("evento Anti-bot completo", "");
+    console.log("Evento Anti-bot completo");
   }
   persist();
   const t = Date.now();
@@ -15833,15 +15899,15 @@ function clube(u, m) {
   const my = meuCl(u), ok = (x) => send(u, { t: "clr", ...x });
   if (m.a === "cria") {
     if (my) return ok({ erro: "Saia do seu clube antes de criar outro." });
-    const n = limpaPapo(m.n).replace(/\*/g, "").trim().slice(0, 20);
-    if (n.length < 3) return ok({ erro: "Escolha um nome com pelo menos 3 letras." });
-    if (Object.values(S.cl || {}).some((c) => c.n.toLowerCase() === n.toLowerCase())) return ok({ erro: "J\xE1 existe um clube com esse nome." });
+    const n2 = limpaPapo(m.n).replace(/\*/g, "").trim().slice(0, 20);
+    if (n2.length < 3) return ok({ erro: "Escolha um nome com pelo menos 3 letras." });
+    if (Object.values(S.cl || {}).some((c) => c.n.toLowerCase() === n2.toLowerCase())) return ok({ erro: "J\xE1 existe um clube com esse nome." });
     if (Object.keys(S.cl || {}).length > 3e3) return ok({ erro: "cheio" });
     let id;
     do
       id = code(6);
     while (S.cl?.[id]);
-    (S.cl ||= {})[id] = { n, d: u.fc, m: [{ fc: u.fc, n: okName(u.p?.n) }], t: Date.now() };
+    (S.cl ||= {})[id] = { n: n2, d: u.fc, m: [{ fc: u.fc, n: okName(u.p?.n) }], t: Date.now() };
     persist();
     ok({ ok: 1 });
     return clManda(id);
@@ -15932,6 +15998,72 @@ var papel = (u) => {
     send(u, { t: "man", on: mn });
   }
 };
+var vipK = (u) => {
+  if (!u.ct) return u.fc || "";
+  const k = "c:" + u.ct, V2 = S.vip;
+  if (V2 && !V2[k] && V2[u.fc]) {
+    V2[k] = V2[u.fc];
+    delete V2[u.fc];
+    persist();
+  }
+  return k;
+};
+var vipR = (u) => S.vip?.[vipK(u)];
+var vipU = (u) => vipOk(vipR(u));
+var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipR(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h));
+var mandaAcs = (u) => {
+  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: o?.hs || [], c: u.ct || "" }, k = JSON.stringify(m) + u.fc;
+  if (u.acK === k) return;
+  u.acK = k;
+  send(u, m);
+};
+var entrega = (u, x) => u.ct ? CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x })).then((r) => {
+  if (!r.ok) throw 0;
+  send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
+}) : Promise.resolve(send(u, { t: "mailx", x }));
+var vipMsg = (u, m) => {
+  if (!u.fc || u.vipB) return;
+  const diz = (tx) => send(u, { t: "vipr", tx });
+  if (!m.a) {
+    const k = vipK(u);
+    if (!S.vip?.[k] && Object.keys(S.vip || {}).length < 3e4) {
+      (S.vip ||= {})[k] = vipOk({ t: Date.now(), hs: [] });
+      persist();
+    }
+    return mandaAcs(u);
+  }
+  const o = vipU(u), h = String(m.h);
+  if (!o || !ORDER.includes(h) || LAN[h] === "a") return diz("N\xE3o deu para usar o token.");
+  const tenho = u.pos ? u.pos.hx?.[h] === 1 : false;
+  let x;
+  if (m.a === "p") {
+    if (o.p) return diz("Voc\xEA j\xE1 usou o token de personagem nesta temporada.");
+    if (tenho || o.hs?.includes(h)) return diz("Voc\xEA j\xE1 tem esse personagem.");
+    o.p = h;
+    (o.hs ||= []).push(h);
+    x = { h: { [h]: { on: 1 } }, mais: 1 };
+  } else if (m.a === "s") {
+    const i = m.i | 0;
+    if (o.k) return diz("Voc\xEA j\xE1 usou o token de visual nesta temporada.");
+    if (i < 1 || i > 9 || !skL(h).includes(i) || skE(h, i) === "x") return diz("Esse visual n\xE3o est\xE1 no jogo agora.");
+    if (u.pos?.sk?.[h]?.[i]) return diz("Voc\xEA j\xE1 tem esse visual.");
+    o.k = h + ":" + i;
+    x = { h: { [h]: { sk: [i] } }, mais: 1 };
+  } else return;
+  u.vipB = 1;
+  persist();
+  entrega(u, x).catch(() => {
+    if (m.a === "p") {
+      o.p = "";
+      o.hs = o.hs.filter((k) => k !== h);
+    } else o.k = "";
+    persist();
+    diz("O servidor n\xE3o conseguiu entregar. O token voltou, tente de novo.");
+  }).finally(() => {
+    u.vipB = 0;
+    mandaAcs(u);
+  });
+};
 var semH = (r, u, h) => {
   const t = Date.now();
   if ((u.semT?.[h] || 0) > t - 15e3) return;
@@ -15949,7 +16081,8 @@ var semH = (r, u, h) => {
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
   if (ehAdm(u)) return h;
-  if (LAN[h] === "a") {
+  if (h !== "eclipse" && soAdm(h)) {
+    if (acsU(u, h)) return h;
     semH(r, u, h);
     return "saci";
   }
@@ -16071,7 +16204,12 @@ function ponto(r, u, saiu) {
   const sob = G.M.sob, w = G.over?.w, win = !saiu && w === f.team, draw = !saiu && w < 0, p = sob ? f.place || (saiu ? G.vivos() : 1) : 0;
   if (x.t0 > 25 && (sob ? p > 5 : !win && !draw)) return;
   const bot = !r.rk && !G.fs.some((g) => g.ctl && g.team !== f.team) && !x.gente;
-  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot })).then((m) => m && send(u, { t: "rk", ...m })).catch((e) => console.error("Trof\xE9us:", e.message));
+  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, vipU(u))).then((m) => {
+    if (!m) return;
+    send(u, { t: "rk", ...m });
+    if (m.us) persist();
+    mandaAcs(u);
+  }).catch((e) => console.error("Trof\xE9us:", e.message));
 }
 function manda_g(r, g, dl, t) {
   const own = r.own === void 0 ? "" : ',"own":' + JSON.stringify(r.own);
@@ -16152,7 +16290,7 @@ var eqCabe = (k) => {
 };
 var eqH = (u) => {
   const h = okHero(u.p.h);
-  return ehAdm(u) || h !== "eclipse" && LAN[h] !== "a" && tem2(u, h) ? h : "saci";
+  return ehAdm(u) || h !== "eclipse" && (soAdm(h) ? acsU(u, h) : tem2(u, h)) ? h : "saci";
 };
 var eqM = (u) => [u.id, okName(u.p.n), eqH(u), temS(u, eqH(u), okSkin(u.p.k)), u.fc, Math.max(0, Math.min(99999, +u.p.tt || 0)), u.room?.st === "play" ? 1 : 0];
 function eqT(e) {
@@ -16202,11 +16340,11 @@ function eqVai(u) {
   const e = u.tm, no = (c) => send(u, { t: "eqno", c });
   if (!e || e.own !== u.id) return;
   e.m = e.m.filter((x) => x.ws || now() - x.off < 20);
-  const n = e.m.length;
-  if (n > eqCabe(e.mode)) return no("grande");
+  const n2 = e.m.length;
+  if (n2 > eqCabe(e.mode)) return no("grande");
   if (e.m.some((x) => x.room)) return no("ocupado");
   let r = [...rooms.values()].find((r2) => {
-    if (!r2.rap || r2.st !== "lobby" || r2.mode !== e.mode || r2.mem.length + n > cap(r2.mode) || e.m.some((x) => r2.ban.has(x.id))) return false;
+    if (!r2.rap || r2.st !== "lobby" || r2.mode !== e.mode || r2.mem.length + n2 > cap(r2.mode) || e.m.some((x) => r2.ban.has(x.id))) return false;
     if (MODES[r2.mode].sob || r2.mode === "chefe") return true;
     return !!lados({ mem: [...r2.mem, ...e.m] }, cap(r2.mode) / 2);
   });
@@ -16281,8 +16419,8 @@ function bal(r) {
 function visto(u, jogou) {
   const fc = u.fc;
   if (!fc || fc.length !== 6) return;
-  const V2 = S.vis ||= {}, n = okName(u.rp?.n || u.p?.n || "") || "sem nome", v = V2[fc] || (V2[fc] = { n, fc, c0: Date.now(), j: 0 });
-  v.n = n;
+  const V2 = S.vis ||= {}, n2 = okName(u.rp?.n || u.p?.n || "") || "sem nome", v = V2[fc] || (V2[fc] = { n: n2, fc, c0: Date.now(), j: 0 });
+  v.n = n2;
   v.t = Date.now();
   if (u.ct) v.ct = u.ct;
   if (jogou) v.j++;
@@ -16324,14 +16462,14 @@ function begin(r) {
     pl.push({ hero: k, team: 1, boss: true, name: okName(HEROES[k].name + " Gigante"), level: 1, skin: 1 });
   }
   if ((r.nb || r.rap) && !r.rk && !(M2.sob && r.rap) && r.mem.length > 1) {
-    const n = r.mem.length;
-    if (r.mode === "chefe") pl = [...pl.slice(0, n), pl.at(-1)];
+    const n2 = r.mem.length;
+    if (r.mode === "chefe") pl = [...pl.slice(0, n2), pl.at(-1)];
     else if (M2.team && !M2.per) {
-      let s = Math.min(3, Math.max(Math.ceil(n / 2), grupos(r)[0].length));
+      let s = Math.min(3, Math.max(Math.ceil(n2 / 2), grupos(r)[0].length));
       while (s < 3 && !lados(r, s)) s++;
       pl.length = s * 2;
       pl.forEach((p, i) => p.team = i % 2);
-    } else if (!M2.team && !r.rap) pl.length = n;
+    } else if (!M2.team && !r.rap) pl.length = n2;
   }
   const seed = 1 + Math.random() * 1e8 | 0;
   let map = Math.random() * 6 | 0;
@@ -16392,7 +16530,7 @@ function seats(r) {
     let f = fr[0];
     if (!f && r.rap && G.M.team && !G.M.per && r.mode !== "chefe" && G.fs.length < 6) {
       for (let z = 0; z < 2; z++) {
-        const n = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ((l) => l[Math.random() * l.length | 0])(ordG()), team: n(0) > n(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
+        const n2 = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ((l) => l[Math.random() * l.length | 0])(ordG()), team: n2(0) > n2(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
         q.ctl = null;
         f ??= q;
       }
@@ -16408,15 +16546,15 @@ function seats(r) {
     setSlot(G, V, f.i, { hero: H0, pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: temX(u, H0, okEx(u.rp.ex)), skin: temS(u, H0, okSkin(u.rp.k)), name: okName(u.rp.n) }, true);
   }
   if (r.rk || r.rap) for (const u of r.mem) {
-    const n = r.rk ? u.cta : u.ct, f = G.fs.find((f2) => f2.ctl === u.id);
+    const n2 = r.rk ? u.cta : u.ct, f = G.fs.find((f2) => f2.ctl === u.id);
     if (!f) continue;
     const x = r.rkp.get(u.id);
     if (x) {
       x.gente ||= G.fs.some((g) => g.ctl && g.team !== f.team);
       continue;
     }
-    if (!n || G.over || r.rkf.has(u.id) || [...r.rkp.values()].some((x2) => x2.n === n)) continue;
-    r.rkp.set(u.id, { n, h: f.h.form || f.key, t0: G.time });
+    if (!n2 || G.over || r.rkf.has(u.id) || [...r.rkp.values()].some((x2) => x2.n === n2)) continue;
+    r.rkp.set(u.id, { n: n2, h: f.h.form || f.key, t0: G.time });
   }
   r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0, f.ex || 0]);
 }
@@ -16444,23 +16582,23 @@ var vgG = (r, i) => {
 };
 function vagas(r) {
   if (r.rap || r.rk) return;
-  const n = vgN(r), usa = /* @__PURE__ */ new Set();
+  const n2 = vgN(r), usa = /* @__PURE__ */ new Set();
   for (const u of r.mem) {
-    if (!Number.isInteger(u.vg) || u.vg < 0 || u.vg >= n || usa.has(u.vg)) u.vg = null;
+    if (!Number.isInteger(u.vg) || u.vg < 0 || u.vg >= n2 || usa.has(u.vg)) u.vg = null;
     else usa.add(u.vg);
   }
   for (const u of r.mem) if (u.vg == null) {
     let i = 0;
     if (MODES[r.mode].team && !MODES[r.mode].per && r.mode !== "chefe") {
       const c = (t2) => r.mem.filter((x) => x.vg != null && vgG(r, x.vg) === t2).length, t = c(0) <= c(1) ? 0 : 1;
-      i = t * n / 2;
-      while (i < n && usa.has(i)) i++;
-      if (i >= n) {
+      i = t * n2 / 2;
+      while (i < n2 && usa.has(i)) i++;
+      if (i >= n2) {
         i = 0;
       }
     }
-    while (i < n && usa.has(i)) i++;
-    if (i < n) {
+    while (i < n2 && usa.has(i)) i++;
+    if (i < n2) {
       u.vg = i;
       usa.add(i);
     }
@@ -16588,10 +16726,10 @@ var REC_N = { on: "Pessoas online", pl: "Jogando ao mesmo tempo", sa: "Partidas 
 var agoraCtx = () => {
   const m = {};
   for (const r of rooms.values()) if (r.st === "play" && r.G) {
-    const n = r.G.fs.filter((f) => f.ctl).length;
-    m[r.mode] = (m[r.mode] || 0) + n;
+    const n2 = r.G.fs.filter((f) => f.ctl).length;
+    m[r.mode] = (m[r.mode] || 0) + n2;
   }
-  const l = Object.entries(m).map(([k, n]) => n + " em " + (MODES[k]?.name || k));
+  const l = Object.entries(m).map(([k, n2]) => n2 + " em " + (MODES[k]?.name || k));
   return l.length ? l.join(", ") : "ningu\xE9m em partida";
 };
 var recT = 0;
@@ -16798,8 +16936,8 @@ function denuncia(u, m) {
   for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
 }
-var nmL = (n) => {
-  const o = okName(n), l = limpaPapo(o);
+var nmL = (n2) => {
+  const o = okName(n2), l = limpaPapo(o);
   return l && l === o ? o : "Jogador";
 };
 function painelTudo() {
@@ -17008,9 +17146,9 @@ var PAGE = NAV ? JOGO : String((() => {
   return "<h1>Flocorios: baixe o aplicativo</h1>";
 })());
 var PGZ = (0, import_zlib.gzipSync)(PAGE);
-var arqv = (n) => {
+var arqv = (n2) => {
   for (const d of [DIR, import_path.default.join(DIR, "publico")]) try {
-    return import_fs2.default.readFileSync(import_path.default.join(d, n));
+    return import_fs2.default.readFileSync(import_path.default.join(d, n2));
   } catch {
   }
   return null;
@@ -17056,13 +17194,13 @@ var VQ = vaquinha({
   }
 });
 function cartasVq() {
-  let n = 0;
+  let n2 = 0;
   for (const x of [...S.vq?.l || []].reverse()) if (!x.cm) {
     x.cm = 1;
-    n++;
+    n2++;
     (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.pn ? "" : " (nome privado)") + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
   }
-  if (n) {
+  if (n2) {
     persist();
     for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   }
@@ -17079,7 +17217,7 @@ var pixMsg = async (u, m, ip) => {
     const ct = u.ct || (ehDono(u) ? "#dono" : "");
     if (!ct) return no("Sua conta n\xE3o est\xE1 conectada. Saia e entre nela de novo para comprar.");
     if (m.ok !== 1) return no("Falta a autoriza\xE7\xE3o de um adulto.");
-    const lim = Date.now() - 30 * 864e5, g = d.l.filter((x) => x.ct === ct && x.t > lim).reduce((s, x) => s + x.v, 0) + Object.values(S.vq?.pd || {}).filter((x) => x.it && x.ct === ct && Date.now() - x.t < 36e5).reduce((s, x) => s + x.v / 100, 0);
+    const lim2 = Date.now() - 30 * 864e5, g = d.l.filter((x) => x.ct === ct && x.t > lim2).reduce((s, x) => s + x.v, 0) + Object.values(S.vq?.pd || {}).filter((x) => x.it && x.ct === ct && Date.now() - x.t < 36e5).reduce((s, x) => s + x.v / 100, 0);
     if (g + pk.p > VD_MES) return no(`O limite \xE9 de R$ ${VD_MES} por m\xEAs em cada conta.`);
     if (u.pxi) return;
     u.pxi = 1;
@@ -17173,7 +17311,7 @@ wss.on("connection", (ws, q) => {
     const o = q.headers.origin || "", h = /^https?:\/\/([^/]+)$/i.exec(o)?.[1];
     if (!NAV && /^https?:/i.test(o) && h !== q.headers.host) return ws.close(1008, "app");
   }
-  let u = null, n = 0, nt = now();
+  let u = null, n2 = 0, nt = now();
   ws.live = true;
   const ip = String(q.headers["x-forwarded-for"] || q.socket.remoteAddress || "").split(",")[0].trim();
   {
@@ -17201,9 +17339,9 @@ wss.on("connection", (ws, q) => {
     const t = now();
     if (t - nt > 1) {
       nt = t;
-      n = 0;
+      n2 = 0;
     }
-    if (++n > 90) return ws.close(1008, "muitas mensagens");
+    if (++n2 > 90) return ws.close(1008, "muitas mensagens");
     let m;
     try {
       m = JSON.parse(d);
@@ -17223,7 +17361,7 @@ wss.on("connection", (ws, q) => {
       if (u) {
         const o = u.ws;
         u.ws = ws;
-        u.mk = u.abS = u.vqs = u.pap = u.pcg = void 0;
+        u.acK = u.mk = u.abS = u.vqs = u.pap = u.pcg = void 0;
         if (o && o !== ws) o.close(4e3, "outra aba");
       } else {
         u = { id: "p" + (0, import_crypto3.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
@@ -17280,6 +17418,7 @@ wss.on("connection", (ws, q) => {
       } else fc = "";
       u.fc = fc;
       papel(u);
+      mandaAcs(u);
       if (fc && now() - (u.vT || -99) > 60) {
         u.vT = now();
         visto(u, 0);
@@ -17318,11 +17457,11 @@ wss.on("connection", (ws, q) => {
       if (u.fz) return;
       u.fz = 1;
       u.tt = Math.max(0, Math.min(99999, +m.tt || 0));
-      CT.then((x) => x.dono(m.n, m.tok)).then((n2) => {
+      CT.then((x) => x.dono(m.n, m.tok)).then((n3) => {
         u.fz = 0;
-        if (!n2 || !u.ws) return send(u, { t: "no", c: "conta" });
+        if (!n3 || !u.ws) return send(u, { t: "no", c: "conta" });
         leave(u);
-        for (const r2 of rooms.values()) if (r2.rk && r2.mem.some((x) => x.cta === n2)) return send(u, { t: "no", c: "dupla" });
+        for (const r2 of rooms.values()) if (r2.rk && r2.mem.some((x) => x.cta === n3)) return send(u, { t: "no", c: "dupla" });
         const tn = u.tm && now() - (u.tm.rkT || 0) < 30 ? u.tm.m.length : 1;
         let r = u.tm && [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length < 6 && r2.mem.some((x) => x.tm === u.tm));
         r ||= [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length + tn <= 6 && (r2.t0 - now() > 1.5 || r2.esp) && (tn < 2 || !!lados({ mem: [...r2.mem, ...u.tm?.m || [u]] }, 3)));
@@ -17335,7 +17474,7 @@ wss.on("connection", (ws, q) => {
           r = { name: c, rk: 1, c0: now(), t0: now() + (+process.env.FILA || 14), mode: "rabo", own: "", mem: [], ban: /* @__PURE__ */ new Set(), pv: true, st: "lobby", mn: 0, lt: 0 };
           rooms.set(c, r);
         }
-        u.cta = n2;
+        u.cta = n3;
         u.rp = obN(m.p);
         u.cn = u.rp.cmd?.[0];
         r.mem.push(u);
@@ -17411,18 +17550,23 @@ wss.on("connection", (ws, q) => {
       const r = +m.r || 0, log = m.op === "novo" || m.op === "entrar", k = ip + (log ? "L" : "S"), c = (tries.get(k) || 0) + 1;
       tries.set(k, c);
       if (c > (log ? 12 : 600)) return send(u, { t: "conta", r, erro: "muitas" });
-      CT.then((x) => x.fazer(m)).then((x) => {
+      CT.then((x) => x.fazer(m, m.op === "bot" ? vipU(u) : null)).then((x) => {
         send(u, { t: "conta", r, ...x });
+        if (x.us) {
+          persist();
+          mandaAcs(u);
+        }
         if (x.ok && m.op !== "rank") {
-          const n2 = String(m.n).toLowerCase();
-          u.ct = m.op === "sair" ? null : n2;
+          const n3 = String(m.n).toLowerCase();
+          u.ct = m.op === "sair" ? null : n3;
           mailMan(u);
+          mandaAcs(u);
           const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
           if (m.op === "sair") u.pos = null;
           else if (dd) u.pos = { hx: dd.hx, tmx: dd.tmx, best: dd.best, sk: dd.sk, ex: dd.ex };
           delete x.g;
           if (m.op === "salvar" && !x.velho) {
-            for (const y of users.values()) if (y !== u && y.ct === n2) send(y, { t: "contaN", n: n2, d: dd });
+            for (const y of users.values()) if (y !== u && y.ct === n3) send(y, { t: "contaN", n: n3, d: dd });
           }
         }
       }).catch((e) => {
@@ -17449,10 +17593,10 @@ wss.on("connection", (ws, q) => {
         } catch {
           return no("op");
         }
-        const anot2 = (o, n2) => {
-          E.reg = [...E.reg || [], [Date.now(), o, n2]].slice(-60);
+        const anot = (o, n3) => {
+          E.reg = [...E.reg || [], [Date.now(), o, n3]].slice(-60);
           persist();
-          console.log("DONO", o, n2);
+          console.log("DONO", o, n3);
         };
         if (j.op === "fch") {
           const x2 = [...users.values()].find((y) => y.ws && y.fc && y.fc === clean(j.c, 6));
@@ -17466,7 +17610,7 @@ wss.on("connection", (ws, q) => {
           if (![j.iv, j.c].every((x2) => typeof x2 === "string" && /^[A-Za-z0-9+/=]{10,600}$/.test(x2))) return no("op");
           S.cofre = hm("ver|" + j.a) + "." + j.iv + "." + j.c;
           persist();
-          anot2("trocou a senha de dono", "");
+          anot("trocou a senha de dono", "");
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "jogs") {
@@ -17479,7 +17623,7 @@ wss.on("connection", (ws, q) => {
             if (!chcOk(j.c)) return no("op");
             S.chc = { s: j.c.s.map((v) => Math.round(+v)), m: j.c.m.map((v) => Math.round(+v)), o: Math.round(+j.c.o), g: Math.round(+j.c.g), e: Math.round(+j.c.e), cu: Math.round(+(j.c.cu ?? 4)) };
           }
-          anot2("mudou chances dos ba\xFAs", "");
+          anot("mudou chances dos ba\xFAs", "");
           persist();
           const x2 = JSON.stringify({ t: "chc", c: S.chc || CHC0 });
           for (const y of users.values()) if (y.ws) send(y, x2);
@@ -17491,15 +17635,15 @@ wss.on("connection", (ws, q) => {
           const l = (S.mapas ||= {})[md] || (S.mapas[md] = []);
           if (j.a === "salva") {
             if (!MAPA_OK(j.h)) return no("op");
-            const n2 = limpaPapo(j.n).replace(/\*/g, "").trim().slice(0, 24) || "Mapa novo", i = Number.isInteger(j.i) && l[j.i] ? j.i : -1;
+            const n3 = limpaPapo(j.n).replace(/\*/g, "").trim().slice(0, 24) || "Mapa novo", i = Number.isInteger(j.i) && l[j.i] ? j.i : -1;
             if (i < 0 && l.length >= 20) return no("full");
-            const c = { n: n2, h: j.h, t: Date.now() };
+            const c = { n: n3, h: j.h, t: Date.now() };
             if (i >= 0) l[i] = c;
             else l.push(c);
-            anot2("salvou mapa", n2);
+            anot("salvou mapa", n3);
           } else if (j.a === "apaga") {
             if (!l[j.i]) return no("op");
-            anot2("apagou mapa", l[j.i].n);
+            anot("apagou mapa", l[j.i].n);
             l.splice(j.i, 1);
           } else return no("op");
           persist();
@@ -17513,7 +17657,7 @@ wss.on("connection", (ws, q) => {
           const d2 = S.vd || (S.vd = VD0());
           d2.pk = pk;
           d2.on = j.on ? 1 : 0;
-          anot2(d2.on ? "ligou a venda" : "desligou a venda", "");
+          anot(d2.on ? "ligou a venda" : "desligou a venda", "");
           persist();
           for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
           return send(u, { t: "conta", r, ok: 1 });
@@ -17525,18 +17669,33 @@ wss.on("connection", (ws, q) => {
           for (const [k, e, p] of l) o[k] = [e, p];
           setSke(o);
           S.ske = { ...SKE };
-          anot2({ l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
+          anot({ l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
           persist();
           const x2 = JSON.stringify({ t: "ske", m: SKE });
           for (const y of users.values()) if (y.ws) send(y, x2);
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "ant") {
+          if (j.c != null) {
+            const c = clean(j.c, 6);
+            if (j.on) {
+              if (c.length !== 6 || !S.fcs[c]) return no("nao");
+              if (Object.keys(S.ant || {}).length >= 500) return no("full");
+              const y = [...users.values()].find((y2) => y2.fc === c);
+              (S.ant ||= {})[c] = okName(y?.p?.n || c);
+            } else if (S.ant) delete S.ant[c];
+            anot(j.on ? "convidou para o antecipado" : "tirou do antecipado", c);
+            persist();
+            for (const y of users.values()) if (y.ws && y.fc === c) mandaAcs(y);
+          }
+          return send(u, { t: "conta", r, ok: 1, l: { l: Object.entries(S.ant || {}), vip: Object.keys(S.vip || {}).length } });
+        }
         if (j.op === "lan") {
           const k = String(j.k);
-          if (!Object.hasOwn(HEROES, k) || HEROES[k].form || !["g", "a"].includes(j.s)) return no("op");
+          if (!Object.hasOwn(HEROES, k) || HEROES[k].form || !Object.hasOwn(LANE, String(j.s))) return no("op");
           (S.lan ||= {})[k] = j.s;
           setLan(S.lan);
-          anot2(j.s === "g" ? "lan\xE7ou global" : "tirou do global", HEROES[k].name);
+          anot({ g: "lan\xE7ou global", e: "lan\xE7ou antecipado", v: "lan\xE7ou para VIP", a: "tirou do global" }[j.s], HEROES[k].name);
           persist();
           const x2 = JSON.stringify({ t: "lan", m: S.lan });
           for (const y of users.values()) if (y.ws) send(y, x2);
@@ -17554,10 +17713,10 @@ wss.on("connection", (ws, q) => {
             e.c = { body: e.c.body, dark: e.c.dark, light: e.c.light, accent: e.c.accent };
             if (i >= 0) l[i] = e;
             else l.push(e);
-            anot2("criou skin", k + " " + e.n);
+            anot("criou skin", k + " " + e.n);
           } else if (j.a === "apaga") {
             if (!l[j.i]) return no("op");
-            anot2("apagou skin", l[j.i].n);
+            anot("apagou skin", l[j.i].n);
             l.splice(j.i, 1);
           } else return no("op");
           setCsk(S.csk);
@@ -17572,7 +17731,7 @@ wss.on("connection", (ws, q) => {
           (S.mudo ||= {})[fc] = j.v ? Date.now() + (+j.h || 24) * 36e5 : 0;
           for (const k in PAPO) PAPO[k] = PAPO[k].filter((x2) => x2[2] !== fc);
           persist();
-          anot2(j.v ? "silenciou no chat" : "liberou no chat", fc);
+          anot(j.v ? "silenciou no chat" : "liberou no chat", fc);
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "ab") {
@@ -17595,14 +17754,14 @@ wss.on("connection", (ws, q) => {
           }
           persist();
           abManda();
-          anot2("mudou o evento Ca\xE7a aos Bots", a.meta + " " + a.pr);
+          anot("mudou o evento Ca\xE7a aos Bots", a.meta + " " + a.pr);
           if (a.n >= a.meta && !a.fim) abAdd(1e-4);
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "man") {
           S.man = j.v ? 1 : 0;
           persist();
-          anot2(S.man ? "ligou a manuten\xE7\xE3o" : "desligou a manuten\xE7\xE3o", "");
+          anot(S.man ? "ligou a manuten\xE7\xE3o" : "desligou a manuten\xE7\xE3o", "");
           for (const y of users.values()) {
             send(y, { t: "man", on: S.man && !ehAdm(y) ? 1 : 0 });
             if (S.man && !ehAdm(y) && y.room) leave(y);
@@ -17617,7 +17776,7 @@ wss.on("connection", (ws, q) => {
           const id = (0, import_crypto3.randomBytes)(6).toString("hex");
           (S.mail ||= []).push({ id, to: alvo, tx, x: x2, t: Date.now() });
           persist();
-          anot2("mandou correio para", alvo);
+          anot("mandou correio para", alvo);
           let q2 = 0;
           for (const y of users.values()) if (y.ws && (y.fc === alvo || y.ct === alvo)) {
             mailMan(y);
@@ -17630,7 +17789,7 @@ wss.on("connection", (ws, q) => {
           const tx = String(j.tx || "").replace(/[<>&]/g, "").slice(0, 160);
           if (!tx) return no("op");
           for (const y of users.values()) send(y, { t: "aviso", tx });
-          anot2("aviso", tx.slice(0, 40));
+          anot("aviso", tx.slice(0, 40));
           return send(u, { t: "conta", r, ok: 1, q: [...users.values()].filter((y) => y.ws).length });
         }
         if (j.op === "sala") {
@@ -17639,7 +17798,7 @@ wss.on("connection", (ws, q) => {
           if (j.a === "fecha") {
             for (const x2 of [...s.mem]) leave(x2, "dono");
             rooms.has(s.name) && fecha2(s);
-            anot2("fechou sala", s.name);
+            anot("fechou sala", s.name);
             return send(u, { t: "conta", r, ok: 1 });
           }
           if (!G || s.st !== "play") return no("sala");
@@ -17649,7 +17808,7 @@ wss.on("connection", (ws, q) => {
             if (!x2) return no("sala");
             s.ban.add(x2.id);
             leave(x2, "dono");
-            anot2("tirou da sala", okName(f.name));
+            anot("tirou da sala", okName(f.name));
             return send(u, { t: "conta", r, ok: 1 });
           }
           bal(s);
@@ -17657,7 +17816,7 @@ wss.on("connection", (ws, q) => {
           s.meta.pd = 1;
           logEvents(G, s.log, now(), s.seq);
           G.ev.length = 0;
-          anot2("na partida: " + j.a, f ? okName(f.name) : s.name);
+          anot("na partida: " + j.a, f ? okName(f.name) : s.name);
           return send(u, { t: "conta", r, ok: 1 });
         }
         const x = await (await CT).dono_(j);
@@ -17672,15 +17831,15 @@ wss.on("connection", (ws, q) => {
           }
         }
         if (x.ok && j.op === "todos") {
-          anot2("todas as contas", x.q);
+          anot("todas as contas", x.q);
           for (const y of users.values()) if (y.ct) send(y, { t: "contaN", n: y.ct, aj: x.x });
         } else if (x.ok && !["lista", "ver"].includes(j.op)) {
-          const n2 = String(j.n).toLowerCase();
-          anot2(j.op, n2);
-          for (const y of users.values()) if (y.ct === n2) {
-            if (x.aj) send(y, { t: "contaN", n: n2, aj: x.aj, tr: x.tr });
+          const n3 = String(j.n).toLowerCase();
+          anot(j.op, n3);
+          for (const y of users.values()) if (y.ct === n3) {
+            if (x.aj) send(y, { t: "contaN", n: n3, aj: x.aj, tr: x.tr });
             else if (j.op !== "bloq" || j.v) {
-              send(y, { t: "contaF", n: n2, e: j.op === "bloq" ? "bloq" : "tok" });
+              send(y, { t: "contaF", n: n3, e: j.op === "bloq" ? "bloq" : "tok" });
               y.ct = null;
             }
           }
@@ -17727,12 +17886,13 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
+    else if (m.t === "vip") vipMsg(u, m);
     else if (m.t === "abk") {
-      const n2 = Math.floor(+m.n) || 0, t2 = Date.now();
-      if (u.ct && n2 > 0 && t2 - (u.abT || 0) > 4e4) {
+      const n3 = Math.floor(+m.n) || 0, t2 = Date.now();
+      if (u.ct && n3 > 0 && t2 - (u.abT || 0) > 4e4) {
         const d2 = (/* @__PURE__ */ new Date()).toDateString();
         if (S.abd?.d !== d2) S.abd = { d: d2 };
-        const k = S.abd[u.ct] || 0, v = Math.min(n2, 10, 60 - k);
+        const k = S.abd[u.ct] || 0, v = Math.min(n3, 10, 60 - k);
         if (v > 0) {
           S.abd[u.ct] = k + v;
           u.abT = t2;
