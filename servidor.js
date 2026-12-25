@@ -9151,7 +9151,7 @@ function limpaPapo(t) {
 // src/pix.js
 var import_crypto = require("crypto");
 var PIX_MIN = 1;
-var PIX_MAX = 1e3;
+var PIX_MAX = 10;
 var PIX_META = 150;
 var DUR = 60 * 6e4;
 function vaquinha({ S: S2, salvo, persist: persist2, limpa, token, site, api = "https://api.mercadopago.com", avisa = () => {
