@@ -10141,18 +10141,18 @@ LUA.rei = { d: 1.08, s: 1.06 };
     title: "O velho do saco sem fundo",
     role: "Suporte",
     hp: 5185,
-    speed: 2.95,
-    reload: 2.15,
+    speed: 3.15,
+    reload: 1.9,
     cad: 0.7,
     w: 3,
-    mec: ["Saco sem fundo", "A cada 3 Sacadas que acertam um rival, cai um presente no ch\xE3o. O aliado que pegar recupera 12% da vida (ele mesmo n\xE3o). O rival que pisar estoura o presente e leva dano. Dura 14 segundos, e cabem 4 no ch\xE3o."],
-    pro: "Aguenta muito e mant\xE9m o time de p\xE9 com presentes.",
-    con: "Lento, s\xF3 bate de perto e n\xE3o se cura. O rival pode estourar os presentes antes.",
+    mec: ["Saco sem fundo", "A cada 2 Sacadas que acertam um rival, cai um presente no ch\xE3o. O aliado que pegar recupera 15% da vida, e o pr\xF3prio Noel recupera 10%. O rival que pisar estoura o presente e leva dano. Dura 14 segundos, e cabem 4 no ch\xE3o."],
+    pro: "Aguenta muito, se cura com os pr\xF3prios presentes e mant\xE9m o time de p\xE9.",
+    con: "Lento e s\xF3 bate de perto. O rival pode estourar os presentes antes.",
     superCost: Math.round(10800 * GOLPE),
     ideal: 1.4,
     desc: "Barrigudo, risonho e bem mais forte do que parece. Carrega um saco que nunca esvazia e conhece todas as chamin\xE9s da mata.",
-    atk: { name: "Sacada", kind: "melee", range: 2.6, arc: 2, dmg: Math.round(1180 * GOLPE / 5) * 5, wind: 0.4, kb: 4.2, art: "claw", txt: "Gira o saco com as duas m\xE3os e empurra quem estiver na frente. A cada 3 acertos, solta um presente." },
-    sup: { name: "Tren\xF3", kind: "treno", range: 16, speed: 15, r: 1.5, txt: "Assobia e aponta uma linha. A sombra aparece no ch\xE3o, e quase 1 segundo depois o tren\xF3 passa voando at\xE9 o fim do mapa, jogando presentes: dano e empurr\xE3o nos rivais, 20% de vida para cada aliado que estiver embaixo." },
+    atk: { name: "Sacada", kind: "melee", range: 2.6, arc: 2, dmg: Math.round(1380 * GOLPE / 5) * 5, wind: 0.4, kb: 4.2, art: "claw", txt: "Gira o saco com as duas m\xE3os e empurra quem estiver na frente. A cada 2 acertos, solta um presente." },
+    sup: { name: "Tren\xF3", kind: "treno", range: 16, speed: 21, r: 1.9, txt: "Assobia e aponta uma linha. A sombra aparece no ch\xE3o, e meio segundo depois o tren\xF3 passa at\xE9 o fim do mapa: atropela os rivais e joga presentes que explodem neles. Cada aliado embaixo, e o pr\xF3prio Noel, recupera 20% de vida." },
     pal,
     alt: { ...pal }
   };
@@ -10162,7 +10162,7 @@ UNLOCK.noel = 1e9;
 CAT.noel = ["lendario", 4];
 TQD.noel = [5.5, 0];
 SKB.noel = 1;
-VEM.noel = ["Presente Caprichado", "Os presentes do ch\xE3o curam 16% em vez de 12%.", "Chamin\xE9", "Entra numa chamin\xE9, some numa nuvem de fuligem e sai de outra perto dali, empurrando quem estiver em volta.", "Noite de Natal", "Dois tren\xF3s se cruzam em X no lugar mirado, e a neve deixa lento quem for atingido."];
+VEM.noel = ["Presente Caprichado", "Os presentes do ch\xE3o curam 20% em vez de 15% (13% no pr\xF3prio Noel).", "Chamin\xE9", "Entra numa chamin\xE9, some numa nuvem de fuligem e sai de outra perto dali, empurrando quem estiver em volta.", "Noite de Natal", "Dois tren\xF3s se cruzam em X no lugar mirado, e a neve deixa lento quem for atingido."];
 EPI.noel = ["Fivela de Ouro", { v: 1.05, u: 1.04 }];
 EVP.noel = ["Noite feliz", "Cai um presente do lado de cada aliado do Papai Noel, e o especial dele enche um pouco."];
 LUA.noel = { c: 1.15, s: 1.04 };
@@ -10483,7 +10483,7 @@ var dm2 = (o) => {
   return q?.dim ? q.dim.id : 0;
 };
 var ev2 = (G, e) => G.ev.push(e);
-var NOEL = { N: 3, MAX: 4, DUR: 14, CURA: 0.12, CURAX: 0.16, DANO: 380, AV: 0.9, V: 15, PASSO: 1.7, R: 1.5, UD: 1150, UC: 0.2, X: 0.62, NEVE: 0.4, NT: 2.2 };
+var NOEL = { N: 2, MAX: 4, DUR: 14, CURA: 0.15, CURAX: 0.2, EU: 0.1, EUX: 0.13, DANO: 550, AV: 0.5, V: 21, PASSO: 1.7, R: 1.9, CAI: 0.4, UD: 1500, TD: 1100, TR: 1.7, UC: 0.2, X: 0.62, NEVE: 0.4, NT: 2.2 };
 function noelLarga(G, f, x, y) {
   const m = G.items.filter((i) => i.k === "pres" && i.own === f);
   if (m.length >= NOEL.MAX) m[0].got = f;
@@ -10500,10 +10500,11 @@ function noelGolpe(G, f, ang) {
 function noelPega(G, g, it) {
   const f = it.own;
   if (it.team === g.team) {
-    if (g === f || g.boss || g.hp >= g.maxHp) return;
+    if (g.boss || g.hp >= g.maxHp) return;
     it.got = g;
     ev2(G, { e: "nlcura", id: g.id, x: it.x, y: it.y });
-    G.heal(g, g.maxHp * (f?.ex & 1 ? NOEL.CURAX : NOEL.CURA), f);
+    const x = f?.ex & 1;
+    G.heal(g, g.maxHp * (g === f ? x ? NOEL.EUX : NOEL.EU : x ? NOEL.CURAX : NOEL.CURA), f);
     return;
   }
   if (g.inv > 0 || g.dodgeT > 0) return;
@@ -10522,7 +10523,7 @@ var linha = (G, f, x, y, a, L2, fz, m) => {
   ev2(G, { e: "treno", id: f.id, x, y, ang: a, r: L2, z: fz ? 1 : 0 });
 };
 function noelUlt(G, f, ang, dist2, fz) {
-  const m = { m: G.mul(f), fz, hit: /* @__PURE__ */ new Map(), cu: /* @__PURE__ */ new Set() };
+  const m = { m: G.mul(f), fz, hit: /* @__PURE__ */ new Map(), cu: /* @__PURE__ */ new Set(), atr: /* @__PURE__ */ new Set() };
   if (!fz) {
     linha(G, f, f.x, f.y, ang, 40, 0, m);
     return;
@@ -10549,7 +10550,7 @@ function noelCai(G, l) {
       t.slowT = Math.max(t.slowT, NOEL.NT);
     }
   }
-  for (const g of G.fs) if (g.alive && g !== f && g.team === l.team && !z.cu.has(g) && g.hp < g.maxHp && hyp2(g.x - l.x1, g.y - l.y1) < l.r + g.r) {
+  for (const g of G.fs) if (g.alive && g.team === l.team && !z.cu.has(g) && g.hp < g.maxHp && hyp2(g.x - l.x1, g.y - l.y1) < l.r + g.r) {
     z.cu.add(g);
     G.heal(g, g.maxHp * NOEL.UC, f);
     ev2(G, { e: "nlcura", id: g.id, x: g.x, y: g.y });
@@ -10564,9 +10565,16 @@ function noelStep(G, dt) {
     z.t += dt;
     if (z.t <= 0) continue;
     const p = z.t * NOEL.V;
+    for (const t of [...G.foes(z.f.team)]) {
+      if (z.atr.has(t) || dm2(t) !== dm2(z.f)) continue;
+      const dx = t.x - z.x, dy = t.y - z.y, q = dx * z.c + dy * z.s;
+      if (q < -0.5 || q > Math.min(p, z.L) + 1 || Math.abs(dy * z.c - dx * z.s) > NOEL.TR + t.r * 0.5) continue;
+      z.atr.add(t);
+      G.hurt(t, NOEL.TD * z.m, z.f, { sup: true, knock: 2, ka: Math.atan2(z.s, z.c) });
+    }
     while (z.go <= Math.min(p, z.L)) {
       const k = (z.n++ % 3 - 1) * 0.55, x = Math.max(0.5, Math.min(G.W - 0.5, z.x + z.c * z.go - z.s * k)), y = Math.max(0.5, Math.min(G.H - 0.5, z.y + z.s * z.go + z.c * k));
-      G.lobs.push({ id: G.nid(), x0: x, y0: y, x1: x, y1: y, t: 0, T: 0.55, T0: 0.55, team: z.f.team, src: z.f, r: NOEL.R, dmg: 0, art: "presente", nl: z });
+      G.lobs.push({ id: G.nid(), x0: x, y0: y, x1: x, y1: y, t: 0, T: NOEL.CAI, T0: NOEL.CAI, team: z.f.team, src: z.f, r: NOEL.R, dmg: 0, art: "presente", nl: z });
       z.go += NOEL.PASSO;
     }
     if (p > z.L) z.fim = 1;
@@ -14456,7 +14464,7 @@ var Game = class {
         else {
           let bd = 9;
           for (const it of this.items) {
-            if (it.k === "caju" && f.hp > f.maxHp * 0.8 || it.k === "pres" && (it.team !== f.team || it.own === f || f.hp > f.maxHp * 0.8)) continue;
+            if (it.k === "caju" && f.hp > f.maxHp * 0.8 || it.k === "pres" && (it.team !== f.team || f.hp > f.maxHp * 0.8)) continue;
             const d = hyp4(it.x - f.x, it.y - f.y);
             if (d < bd) {
               bd = d;
@@ -14484,7 +14492,7 @@ var Game = class {
         }
         b.must = out_;
       }
-      const cj = !f.boss && f.hp < f.maxHp * 0.6 && this.items.find((i) => (i.k === "caju" || i.k === "pres" && i.team === f.team && i.own !== f) && hyp4(i.x - f.x, i.y - f.y) < 11);
+      const cj = !f.boss && f.hp < f.maxHp * 0.6 && this.items.find((i) => (i.k === "caju" || i.k === "pres" && i.team === f.team) && hyp4(i.x - f.x, i.y - f.y) < 11);
       if (cj && !b.home) g = [cj.x, cj.y];
       else if (low && this.M.team && !this.ball && !f.boss) {
         g = b.home ? g : [f.sx, f.sy];
@@ -15424,6 +15432,7 @@ async function contas(arq) {
       });
     },
     // só o dono, com pedido assinado. A senha nunca aparece: só dá para trocar por outra
+    nomes: () => nomes(),
     async dono_(m) {
       const nu2 = (v, x) => Math.max(0, Math.min(x, Math.floor(+v) || 0)), res = (nome, c) => {
         const d = c.d || {};
@@ -15731,6 +15740,7 @@ CT.then(async (c) => {
     persist();
   }
   gp = true;
+  anotaAlfa();
   cartasVq();
   for (const y of users.values()) if (y.ws) {
     y.abS = 0;
@@ -16012,7 +16022,7 @@ var vipR = (u) => S.vip?.[vipK(u)];
 var vipU = (u) => vipOk(vipR(u));
 var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipR(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h));
 var mandaAcs = (u) => {
-  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: o?.hs || [], c: u.ct || "" }, k = JSON.stringify(m) + u.fc;
+  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: o?.hs || [], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
   if (u.acK === k) return;
   u.acK = k;
   send(u, m);
@@ -16021,6 +16031,33 @@ var entrega = (u, x) => u.ct ? CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x
   if (!r.ok) throw 0;
   send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
 }) : Promise.resolve(send(u, { t: "mailx", x }));
+var PNF = Date.parse("2027-01-02T00:00:00-03:00");
+var pnMsg = (u) => {
+  if (!u.ct || u.pnB || Date.now() >= PNF || !S.alf?.includes(u.ct) || S.pn?.[u.ct]) return mandaAcs(u);
+  const n2 = u.ct;
+  u.pnB = 1;
+  (S.pn ||= {})[n2] = 1;
+  persist();
+  entrega(u, { h: { noel: { on: 1 } }, mais: 1 }).catch(() => {
+    delete S.pn[n2];
+    persist();
+    send(u, { t: "vipr", tx: "N\xE3o deu para entregar agora. Tente de novo." });
+  }).finally(() => {
+    u.pnB = 0;
+    u.acK = "";
+    mandaAcs(u);
+  });
+};
+var anotaAlfa = () => {
+  if (S.alf?.length || Date.now() >= PNF) return;
+  CT.then((c) => c.nomes()).then((l) => {
+    if (S.alf?.length || !l.length) return;
+    S.alf = l;
+    persist();
+    for (const y of users.values()) if (y.ws) mandaAcs(y);
+  }).catch(() => {
+  });
+};
 var vipMsg = (u, m) => {
   if (!u.fc || u.vipB) return;
   const diz = (tx) => send(u, { t: "vipr", tx });
@@ -17669,7 +17706,7 @@ wss.on("connection", (ws, q) => {
           for (const [k, e, p] of l) o[k] = [e, p];
           setSke(o);
           S.ske = { ...SKE };
-          anot({ l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
+          anot(j.pr ? "mudou pre\xE7o de skins" : { l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
           persist();
           const x2 = JSON.stringify({ t: "ske", m: SKE });
           for (const y of users.values()) if (y.ws) send(y, x2);
@@ -17886,7 +17923,7 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
-    else if (m.t === "vip") vipMsg(u, m);
+    else if (m.t === "vip") m.a === "pn" ? pnMsg(u) : vipMsg(u, m);
     else if (m.t === "abk") {
       const n3 = Math.floor(+m.n) || 0, t2 = Date.now();
       if (u.ct && n3 > 0 && t2 - (u.abT || 0) > 4e4) {
