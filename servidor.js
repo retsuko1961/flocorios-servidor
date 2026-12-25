@@ -15422,10 +15422,10 @@ async function contas(arq) {
     };
     top = async () => (await P.query("select nome,c->'tr' tr,(c->>'tt')::int tt,c->'d'->>'tj' tj,c->'d'->>'nick' nk from flocorios_contas where coalesce((c->>'tt')::int,0)>0 order by 3 desc limit 200")).rows;
     busca = async (q, p) => {
-      const L2 = "%" + q.replace(/[%_\\]/g, "") + "%", r = await P.query("select nome,c from flocorios_contas where nome like $1 order by em desc limit 30 offset $2", [L2, p * 30]), t = await P.query("select count(*)::int n from flocorios_contas where nome like $1", [L2]);
+      const L2 = "%" + q.replace(/[%_\\]/g, "") + "%", r = await P.query(`select nome,c from flocorios_contas where nome like $1 and nome<>'#dono' order by em desc limit 30 offset $2`, [L2, p * 30]), t = await P.query(`select count(*)::int n from flocorios_contas where nome like $1 and nome<>'#dono'`, [L2]);
       return { l: r.rows, t: t.rows[0].n };
     };
-    nomes = async () => (await P.query("select nome from flocorios_contas limit 20000")).rows.map((r) => r.nome);
+    nomes = async () => (await P.query(`select nome from flocorios_contas where nome<>'#dono' limit 20000`)).rows.map((r) => r.nome);
     tipo = "banco de dados";
   } else {
     let A = /* @__PURE__ */ Object.create(null), t = null;
@@ -15461,10 +15461,10 @@ async function contas(arq) {
     };
     top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt, tj: c.d?.tj, nk: c.d?.nick }));
     busca = async (q, p) => {
-      const l = Object.entries(A).filter(([n2]) => n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
+      const l = Object.entries(A).filter(([n2]) => n2 !== "#dono" && n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
       return { l: l.slice(p * 30, p * 30 + 30).map(([nome, c]) => ({ nome, c })), t: l.length };
     };
-    nomes = async () => Object.keys(A);
+    nomes = async () => Object.keys(A).filter((n2) => n2 !== "#dono");
     process.on("exit", () => t && grava2());
     for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
   }
@@ -15479,7 +15479,7 @@ async function contas(arq) {
     c.d.t = Math.max(Date.now(), (+c.d.t || 0) + 1);
     c.tid = [...c.tid || [], id].slice(-60);
   };
-  const novoTok = (c) => {
+  const DN2 = "#dono", novoTok = (c) => {
     const t = (0, import_crypto2.randomBytes)(24).toString("hex");
     c.tk = [...c.tk || [], sha(t)].slice(-6);
     return t;
@@ -15528,16 +15528,35 @@ async function contas(arq) {
         if (!p?.d || !q?.d || p.bl || q.bl) return { erro: "nao" };
         if (p.av || q.av) return { erro: "venda" };
         if ((p.tid || []).includes(id) || (q.tid || []).includes(id)) return { erro: "feita" };
-        if ((p.d.games | 0) < TRC.JOGOS || (q.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
+        if (a !== DN2 && (p.d.games | 0) < TRC.JOGOS || b !== DN2 && (q.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
         if (!trTemL(p.d, A)) return { erro: "dono" };
         if (!trTemL(q.d, B)) return { erro: "falta" };
         if (trJa(p.d, B) || trJa(q.d, A)) return { erro: "ja" };
-        if (!trCabe(p.d, A, B) || !trCabe(q.d, B, A)) return { erro: "cheia" };
+        if (a !== DN2 && !trCabe(p.d, A, B) || b !== DN2 && !trCabe(q.d, B, A)) return { erro: "cheia" };
         trAplica(p.d, A, B);
         trAplica(q.d, B, A);
         for (const c of [p, q]) marca2(c, id);
         return { ok: 1, tv: [p.d.tv, q.d.tv] };
       }));
+    },
+    // espelho da conta do dono: só o que dá para trocar. Aparelho com número de troca velho recebe o que vale
+    espelho(n2, x) {
+      return uma(n2, async () => {
+        x = x && typeof x === "object" ? x : {};
+        const c = await get(n2), d = { sk: {}, skin: {}, games: 0, tv: nn(x.tv), t: Date.now() };
+        for (const k of ["sem", "esm", "ped"]) d[k] = nn(x[k], 999999);
+        for (const h of ORDER) for (const i in ob3(ob3(x.sk)[h])) if (/^\d$/.test(i) && ob3(x.sk)[h][i]) (d.sk[h] ??= {})[i] = 1;
+        if (c && (c.d?.tv | 0) > (d.tv | 0)) return { velho: 1, d: c.d };
+        if (!c) await put(n2, { d, tk: [], zg1: 1 }, true);
+        else {
+          c.d = d;
+          if (!await put(n2, c)) {
+            const w = await get(n2);
+            return { velho: 1, d: w?.d };
+          }
+        }
+        return { ok: 1 };
+      });
     },
     // anunciar a conta n: fica marcada (não troca, não vende duas vezes). tirar: volta ao normal
     anuncia(n2, av) {
@@ -15562,10 +15581,10 @@ async function contas(arq) {
         if (!V2?.d || !C?.d || !B?.d || V2.bl || C.bl || B.bl) return { erro: "nao" };
         if (C.av !== id) return { erro: "feita" };
         if (V2.av || B.av) return { erro: "venda" };
-        if ((B.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
+        if (b !== DN2 && (B.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
         if (!ctVale(foto, C.d, C.tr)) return { erro: "mudou" };
         if (!trTemL(B.d, QR)) return { erro: "falta" };
-        if (!trCabe(V2.d, [], QR)) return { erro: "cheia" };
+        if (v !== DN2 && !trCabe(V2.d, [], QR)) return { erro: "cheia" };
         trAplica(B.d, QR, []);
         trAplica(V2.d, [], QR);
         marca2(B, id);
@@ -15817,8 +15836,13 @@ var semFcs = () => {
   delete o.fcs;
   return o;
 };
-var sobe = (c) => {
+var sobe = async (c) => {
   if (!c.geral) return;
+  const at = await c.geral.ler();
+  if (at) {
+    trJunta("tro", at.tro);
+    trJunta("trc", at.trc);
+  }
   const l = [c.geral.por(semFcs())];
   if (fcsM) {
     fcsM = false;
@@ -15878,6 +15902,10 @@ CT.then(async (c) => {
       }
       if (k === "vq") {
         S.vq = somaVq(S.vq, x.vq);
+        continue;
+      }
+      if (k === "tro" || k === "trc") {
+        trJunta(k, x[k]);
         continue;
       }
       if (k === "mail") {
@@ -16190,18 +16218,49 @@ var entrega = (u, x) => u.ct ? CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x
   if (!r.ok) throw 0;
   send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
 }) : Promise.resolve(send(u, { t: "mailx", x }));
+var DN = "#dono";
+var tct = (u) => u.ct || (ehDono(u) ? DN : null);
 var trDia = (ct) => {
+  if (ct === DN) return 0;
   const h = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   if (S.trd?.h !== h) S.trd = { h, n: {} };
   return S.trd.n[ct] | 0;
 };
 var trSoma = (...l) => {
   for (const ct of l) {
+    if (ct === DN) continue;
     trDia(ct);
     S.trd.n[ct] = (S.trd.n[ct] | 0) + 1;
   }
 };
 var trNovo = () => (0, import_crypto3.randomBytes)(8).toString("hex");
+var trVis = /* @__PURE__ */ new Set();
+function trJunta(k, l) {
+  for (const o of S[k] || []) trVis.add(o.id);
+  const n2 = (Array.isArray(l) ? l : []).filter((o) => o?.id && !trVis.has(o.id));
+  for (const o of n2) {
+    delete o.uso;
+    trVis.add(o.id);
+  }
+  if (n2.length) S[k] = [...n2, ...S[k] || []];
+  return n2.length;
+}
+{
+  let q = 0;
+  const w = setInterval(() => {
+    if (++q > 12) return clearInterval(w);
+    CT.then(async (c) => {
+      if (!c.geral) return;
+      const x = await c.geral.ler();
+      if (x && trJunta("tro", x.tro) + trJunta("trc", x.trc)) {
+        persist();
+        for (const y of users.values()) if (y.ws && y.trv) trMostra(y);
+      }
+    }).catch(() => {
+    });
+  }, 15e3);
+  w.unref?.();
+}
 var trNv = 0;
 var trLimpaV = () => {
   const ag = Date.now();
@@ -16227,7 +16286,7 @@ var tcPub = (o) => ({ id: o.id, n: o.nk, f: o.f, qr: o.qr, t: o.t });
 var trMostra = (u) => {
   if (!u.ws) return;
   trLimpaV();
-  const ct = u.ct;
+  const ct = tct(u);
   send(u, { t: "tro", g: ct ? S.tro.filter((o) => !o.p && o.ct !== ct).slice(-80).reverse().map(trPub) : [], m: S.tro.filter((o) => ct && o.ct === ct).map((o) => ({ ...trPub(o), pn: o.pn })), r: S.tro.filter((o) => o.p && o.p === u.fc && o.ct !== ct).map(trPub), c: ct ? S.trc.filter((o) => o.ct !== ct && o.n !== ct).slice(-40).reverse().map(tcPub) : [], mc: S.trc.filter((o) => ct && (o.ct === ct || o.n === ct)).map((o) => ({ ...tcPub(o), cn: o.n })), ct: ct ? 1 : 0, f: ct ? Math.max(0, TRC.DIA - trDia(ct)) : 0 });
 };
 var trOutros = (u) => {
@@ -16235,7 +16294,7 @@ var trOutros = (u) => {
 };
 var trCorreio = (to, tx) => {
   (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to, tx: tx.slice(0, 400), x: {}, t: Date.now(), pg: [] });
-  for (const y of users.values()) if (y.ws && y.ct === to) mailMan(y);
+  for (const y of users.values()) if (y.ws && tct(y) === to) mailMan(y);
 };
 var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
 var trPronta = (a, b, A, B, tv, na, nb, k) => {
@@ -16244,10 +16303,10 @@ var trPronta = (a, b, A, B, tv, na, nb, k) => {
   console.log("TROCA", k, a, "x", b, trNomes(A), "por", trNomes(B));
   for (const [ct, tira, poe2, v, com] of [[a, A, B, tv[0], nb], [b, B, A, tv[1], na]]) {
     let on = 0;
-    for (const y of users.values()) if (y.ws && y.ct === ct) {
+    for (const y of users.values()) if (y.ws && tct(y) === ct) {
       on = 1;
       send(y, { t: "trk", n: ct, tira, poe: poe2, tv: v, com, k });
-      CT.then((c) => c.pos(ct)).then((p) => {
+      if (ct !== DN) CT.then((c) => c.pos(ct)).then((p) => {
         if (p) y.pos = p;
       }).catch(() => {
       });
@@ -16266,7 +16325,7 @@ var trMsg = (u, m) => {
   }
   if ((u.trN = (u.trT > Date.now() - 1e4 ? u.trN || 0 : 0) + 1) === 1) u.trT = Date.now();
   if (u.trN > 14) return;
-  const ct = u.ct, eu = okName(u.p?.n);
+  const ct = tct(u), eu = okName(u.p?.n);
   if (!ct) return diz("Entre na sua conta para trocar.");
   trLimpaV();
   if (m.a === "tem") {
@@ -16291,14 +16350,14 @@ var trMsg = (u, m) => {
     const p = m.p ? clean(m.p, 6) : "";
     if (m.p && (p.length !== 6 || p === u.fc || !S.fcs[p])) return diz("N\xE3o achei esse amigo.");
     CT.then((c) => c.ver_(ct)).then((d) => {
-      if (u.ct !== ct) return;
+      if (tct(u) !== ct) return;
       if (!d) return diz("O servidor n\xE3o achou a sua conta.");
-      if ((d.games | 0) < TRC.JOGOS) return diz("Jogue " + TRC.JOGOS + " partidas para liberar as trocas.");
+      if (ct !== DN && (d.games | 0) < TRC.JOGOS) return diz("Jogue " + TRC.JOGOS + " partidas para liberar as trocas.");
       if (S.trc.some((o) => o.n === ct)) return diz(TRE.venda);
       if (!trTemL(d, da)) return diz("Voc\xEA n\xE3o tem tudo isso para dar.");
       if (trJa(d, qr)) return diz("Voc\xEA j\xE1 tem um dos visuais que pediu.");
       if (cheio2()) return diz(cheio2());
-      S.tro.push({ id: trNovo(), ct, nk: eu, da, qr, t: Date.now(), ...p ? { p, pn: okName(String(m.pn || "").slice(0, 14)) } : {} });
+      S.tro.push({ id: ((k) => (trVis.add(k), k))(trNovo()), ct, nk: eu, da, qr, t: Date.now(), ...p ? { p, pn: okName(String(m.pn || "").slice(0, 14)) } : {} });
       persist();
       trOutros(u);
       diz(p ? "Oferta enviada para o seu amigo." : qr.every(trDin) && !da.every(trDin) ? "Est\xE1 \xE0 venda." : "Oferta publicada para todo mundo.", 1);
@@ -16343,18 +16402,21 @@ var trMsg = (u, m) => {
   if (m.a === "vconta") {
     const n2 = typeof m.n === "string" ? m.n.toLowerCase().slice(0, 14) : "", qr = trArr(m.qr).slice(0, 3).map((c) => c && typeof c === "object" ? trLimpa(c) : c);
     if (!trLista(qr) || !qr.every(trDin)) return diz("Escolha o pre\xE7o em gemas, ouro ou almas.");
-    if (n2 === ct) return diz("Entre em outra conta sua para vender esta. O pagamento cai na conta em que voc\xEA estiver.");
+    const pa = n2 === ct ? String(m.para || "").toLowerCase().slice(0, 14) : ct;
+    if (pa === n2 || !pa) return diz("Escolha outra conta sua para receber o pagamento.");
     if (S.adl?.l.some((g) => g[4] === n2)) return diz("Conta de administrador n\xE3o pode ser vendida.");
-    const cheio2 = () => S.trc.filter((o) => o.ct === ct).length >= TRC.CONTAS;
+    const cheio2 = () => S.trc.filter((o) => o.ct === pa).length >= TRC.CONTAS;
     if (cheio2()) return diz("Voc\xEA j\xE1 tem " + TRC.CONTAS + " contas \xE0 venda.");
     const id = trNovo();
+    trVis.add(id);
     CT.then(async (c) => {
       if (await c.dono(n2, m.tok) !== n2) return diz("Entre nessa conta neste aparelho antes de vender.");
-      if (u.ct !== ct || cheio2()) return;
+      if (n2 === ct && await c.dono(pa, m.ptok) !== pa) return diz("Entre na conta que vai receber, neste aparelho, antes de vender.");
+      if (tct(u) !== ct || cheio2()) return;
       const r = await c.anuncia(n2, id);
-      if (!r.ok) return diz(r.erro === "venda" ? "Essa conta j\xE1 est\xE1 \xE0 venda." : TRE[r.erro] || "N\xE3o deu para anunciar.");
+      if (!r.ok) return diz(r.erro === "venda" ? "Essa conta j\xE1 est\xE1 \xE0 venda." : r.erro === "nova" ? "A conta precisa ter " + TRC.JOGOS + " partidas para ser vendida." : TRE[r.erro] || "N\xE3o deu para anunciar.");
       S.tro = S.tro.filter((o) => o.ct !== n2 || o.uso);
-      S.trc.push({ id, ct, n: n2, nk: eu, f: ctFoto(r.d, r.tr), qr, t: Date.now() });
+      S.trc.push({ id, ct: pa, n: n2, nk: eu, f: ctFoto(r.d, r.tr), qr, t: Date.now() });
       persist();
       trOutros(u);
       diz("Conta anunciada. Ela n\xE3o troca nada enquanto estiver \xE0 venda.", 1);
@@ -16402,7 +16464,7 @@ var trMsg = (u, m) => {
       }
       S.trc = S.trc.filter((x) => x !== o);
       S.tro = S.tro.filter((x) => x.ct !== o.n);
-      for (const y of users.values()) if (y.ct === o.n && y.ws) {
+      for (const y of users.values()) if (tct(y) === o.n && y.ws) {
         send(y, { t: "contaF", n: o.n, e: "vend" });
         vivFim(y, "saiu da conta");
         y.ct = null;
@@ -16439,7 +16501,7 @@ var vivFim = (u, pq) => {
 var vivFaz = (v) => {
   v.tm = null;
   const { a, b, ca, cb, A, B } = v;
-  if (!VIV.has(v) || !a.ws || !b.ws || a.ct !== ca || b.ct !== cb || !v.okA || !v.okB) return;
+  if (!VIV.has(v) || !a.ws || !b.ws || tct(a) !== ca || tct(b) !== cb || !v.okA || !v.okB) return;
   v.st = "indo";
   vivManda(v);
   const fim = (tx) => {
@@ -16456,7 +16518,7 @@ var vivFaz = (v) => {
       v.v++;
       const tx = { dono: okName(a.p?.n) + " n\xE3o tem tudo o que colocou.", falta: okName(b.p?.n) + " n\xE3o tem tudo o que colocou." }[r.erro] || TRE[r.erro] || "N\xE3o deu para trocar.";
       for (const y of [a, b]) send(y, { t: "tror", av: 1, tx });
-      if (!a.ws || !b.ws || a.ct !== ca || b.ct !== cb) return fim("A troca foi cancelada.");
+      if (!a.ws || !b.ws || tct(a) !== ca || tct(b) !== cb) return fim("A troca foi cancelada.");
       return vivManda(v);
     }
     fim("");
@@ -16471,15 +16533,15 @@ var vivMsg = (u, m) => {
   if (m.a === "sai") return vivFim(u, "saiu da troca");
   if ((u.viN = (u.viT > Date.now() - 1e4 ? u.viN || 0 : 0) + 1) === 1) u.viT = Date.now();
   if (u.viN > 40) return;
-  if (!u.ct) return no("Entre na sua conta para trocar.");
+  if (!tct(u)) return no("Entre na sua conta para trocar.");
   if (m.a === "chama") {
     if (vivMeu(u)) return no("Voc\xEA j\xE1 est\xE1 em uma troca.");
-    const fc = clean(m.fc, 6), y = [...users.values()].find((y2) => y2.ws && y2.ct && y2.fc === fc);
+    const fc = clean(m.fc, 6), y = [...users.values()].find((y2) => y2.ws && tct(y2) && y2.fc === fc);
     if (!u.fr.has(fc) || !y || !y.fr.has(u.fc)) return no("Essa pessoa n\xE3o est\xE1 no jogo agora. Mande uma oferta: ela v\xEA quando entrar.", "fora");
-    if (y.ct === u.ct) return no(TRE.mesma);
+    if (tct(y) === tct(u)) return no(TRE.mesma);
     if (vivMeu(y) || y.room) return no(okName(y.p?.n) + (y.room ? " est\xE1 em partida" : " j\xE1 est\xE1 em outra troca") + ". Mande uma oferta: fica guardada para ela.", "ocup");
-    if (trDia(u.ct) >= TRC.DIA || trDia(y.ct) >= TRC.DIA) return no("Um de voc\xEAs j\xE1 fez todas as trocas de hoje.");
-    const v2 = { id: trNovo(), st: "chama", a: u, b: y, ca: u.ct, cb: y.ct, A: [], B: [], okA: 0, okB: 0, v: 0 };
+    if (trDia(tct(u)) >= TRC.DIA || trDia(tct(y)) >= TRC.DIA) return no("Um de voc\xEAs j\xE1 fez todas as trocas de hoje.");
+    const v2 = { id: trNovo(), st: "chama", a: u, b: y, ca: tct(u), cb: tct(y), A: [], B: [], okA: 0, okB: 0, v: 0 };
     VIV.add(v2);
     u.viv = y.viv = v2;
     v2.tm = setTimeout(() => {
@@ -18426,7 +18488,10 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "clube") clube(u, m);
     else if (m.t === "tro") trMsg(u, m);
     else if (m.t === "viv") vivMsg(u, m);
-    else if (m.t === "semct") {
+    else if (m.t === "dcs") {
+      if (!ehDono(u) || u.ct) return send(u, { t: "dcsr", erro: 1 });
+      CT.then((c) => c.espelho(DN, m.d)).then((x) => send(u, { t: "dcsr", ...x })).catch(() => send(u, { t: "dcsr", erro: 1 }));
+    } else if (m.t === "semct") {
       vivFim(u, "saiu da conta");
       u.ct = null;
       u.pos = null;
