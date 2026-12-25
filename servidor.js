@@ -9151,7 +9151,7 @@ function limpaPapo(t) {
 // src/pix.js
 var import_crypto = require("crypto");
 var PIX_MIN = 1;
-var PIX_MAX = 10;
+var PIX_MAX = 1e3;
 var PIX_META = 150;
 var DUR = 60 * 6e4;
 var zero = () => ({ meta: PIX_META, tot: 0, n: 0, l: [], pd: {}, ok: [] });
