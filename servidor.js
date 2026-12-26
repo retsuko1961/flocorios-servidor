@@ -9221,7 +9221,7 @@ function vaquinha({ vendeu = () => {
     const ref = "flocorios-" + (0, import_crypto.randomUUID)();
     let d;
     try {
-      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: it ? `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
+      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: it ? it.k === "pro" ? "Flocorios: Pro Pass da temporada" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
     } catch (e) {
       log.error("Pix:", e.message);
       return { erro: "N\xE3o deu para gerar o Pix agora. Tente de novo daqui a pouco." };
@@ -14884,6 +14884,25 @@ var ctVale = (f, d, tr) => {
   return g.esm >= f.esm && g.sem >= f.sem && g.ped >= f.ped && g.best >= f.best && f.sk.every((x) => g.sk.includes(x)) && f.hx.every((x) => g.hx.includes(x)) && Object.entries(f.lv).every(([h, l]) => (g.lv[h] | 0) >= l) && g.tt >= f.tt * 0.9 - 20;
 };
 
+// src/passe.js
+var PSN = 30;
+var PSX = 100;
+var psPad = () => Array.from({ length: PSN }, (_, i) => {
+  const n2 = i + 1;
+  return [
+    n2 % 5 === 0 ? { t: "esm", q: n2 === 30 ? 20 : 5 } : n2 % 2 ? { t: "sem", q: 150 + n2 * 10 } : { t: "ped", q: 8 + n2 },
+    n2 === 10 ? { t: "sk", h: "saci", i: 3 } : n2 === 20 ? { t: "sk", h: "iara", i: 4 } : n2 === 30 ? { t: "sk", h: "lobis", i: 4 } : n2 % 5 === 0 ? { t: "esm", q: 25 } : n2 % 2 ? { t: "sem", q: 400 + n2 * 20 } : { t: "ped", q: 25 + n2 }
+  ];
+});
+var psTab = (l) => Array.isArray(l) && l.length === PSN && l.every((x) => Array.isArray(x) && x.length === 2 && x.every((c) => c === null || trOk(c))) ? l.map((x) => x.map((c) => c && trLimpa(c))) : null;
+var psOk = (o) => {
+  const s = vipS();
+  if (!o || typeof o !== "object" || o.s !== s) return { s, xp: 0, g: [], p: [] };
+  return o;
+};
+var psNv = (xp) => Math.min(PSN, Math.floor(Math.max(0, +xp || 0) / PSX));
+var psPt = (r) => (r?.win || r?.p && r.p <= 3 ? 35 : 18) + Math.min(10, 2 * Math.max(0, r?.k | 0));
+
 // src/net.js
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
@@ -15477,7 +15496,7 @@ async function contas(arq) {
   };
   const trava = (l, f) => [...new Set(l)].sort().reverse().reduce((g, n2) => () => uma(n2, g), f)(), marca2 = (c, id) => {
     c.d.t = Math.max(Date.now(), (+c.d.t || 0) + 1);
-    c.tid = [...c.tid || [], id].slice(-60);
+    if (id) c.tid = [...c.tid || [], id].slice(-60);
   };
   const DN2 = "#dono", novoTok = (c) => {
     const t = (0, import_crypto2.randomBytes)(24).toString("hex");
@@ -15513,6 +15532,8 @@ async function contas(arq) {
         if (!c) return null;
         const tr = c.tr ||= {}, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, r, vip);
         c.sq = sq;
+        c.pas = psOk(c.pas);
+        c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(r));
         tr[h] = Math.max(0, (tr[h] || 0) + d);
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
         await put(n2, c);
@@ -15557,6 +15578,35 @@ async function contas(arq) {
         }
         return { ok: 1 };
       });
+    },
+    // passe: progresso e pegar prêmio (o servidor confere nível, fileira e se já foi pego)
+    async passe(n2) {
+      const c = await get(n2);
+      return c ? psOk(c.pas) : null;
+    },
+    pegaPasse(n2, l, tab2, pro) {
+      return trava([n2], () => tx([n2], (R2) => {
+        const c = R2[n2];
+        if (!c?.d || c.bl) return { erro: "nao" };
+        const o = c.pas = psOk(c.pas), nv = psNv(o.xp), L2 = [];
+        for (const [i, k] of l) {
+          const q = k ? o.p : o.g, x = tab2[i]?.[k];
+          if (!Number.isInteger(i) || i < 0 || i >= nv || k && !pro || q.includes(i) || !x) continue;
+          q.push(i);
+          L2.push(x.t === "sk" && (trTemL(c.d, [x]) || L2.some((y) => y.t === "sk" && y.h === x.h && y.i === x.i)) ? { t: "esm", q: 40 } : x);
+        }
+        if (!L2.length) return { erro: "nada" };
+        const J = [];
+        for (const x of L2) {
+          const y = x.t === "sk" ? null : J.find((y2) => y2.t === x.t);
+          if (y) y.q += x.q;
+          else J.push({ ...x });
+        }
+        if (!trCabe(c.d, [], J)) return { erro: "cheia" };
+        trAplica(c.d, [], J);
+        marca2(c, "");
+        return { ok: 1, tv: c.d.tv, l: J, pas: o };
+      }));
     },
     // anunciar a conta n: fica marcada (não troca, não vende duas vezes). tirar: volta ao normal
     anuncia(n2, av) {
@@ -15734,6 +15784,8 @@ async function contas(arq) {
             cr--;
             const rr = { win: !!r.win, draw: !!r.draw, k: Math.max(0, Math.min(30, +r.k || 0)), p: r.p ? Math.max(1, Math.min(10, +r.p | 0)) : 0, n: 10, bot: 1 }, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, rr, vip);
             c.sq = sq;
+            c.pas = psOk(c.pas);
+            c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(rr));
             usd += us;
             tr[h] = Math.max(0, (tr[h] || 0) + d);
             ult = { h, d };
@@ -16206,8 +16258,11 @@ var vipK = (u) => {
   return k;
 };
 var vipR = (u) => S.vip?.[vipK(u)];
-var vipU = (u) => vipOk(vipR(u));
-var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipR(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h));
+var vipU = (u) => {
+  const o = vipR(u);
+  return o && (!(S.pas?.v > 0) || o.pg === vipS()) ? vipOk(o) : null;
+};
+var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h));
 var mandaAcs = (u) => {
   const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: o?.hs || [], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
   if (u.acK === k) return;
@@ -16287,7 +16342,7 @@ var trMostra = (u) => {
   if (!u.ws) return;
   trLimpaV();
   const ct = tct(u);
-  send(u, { t: "tro", g: ct ? S.tro.filter((o) => !o.p && o.ct !== ct).slice(-80).reverse().map(trPub) : [], m: S.tro.filter((o) => ct && o.ct === ct).map((o) => ({ ...trPub(o), pn: o.pn })), r: S.tro.filter((o) => o.p && o.p === u.fc && o.ct !== ct).map(trPub), c: ct ? S.trc.filter((o) => o.ct !== ct && o.n !== ct).slice(-40).reverse().map(tcPub) : [], mc: S.trc.filter((o) => ct && (o.ct === ct || o.n === ct)).map((o) => ({ ...tcPub(o), cn: o.n })), ct: ct ? 1 : 0, f: ct ? Math.max(0, TRC.DIA - trDia(ct)) : 0 });
+  send(u, { t: "tro", g: ct ? S.tro.filter((o) => !o.p).slice(-80).reverse().map((o) => o.ct === ct ? { ...trPub(o), eu: 1 } : trPub(o)) : [], m: S.tro.filter((o) => ct && o.ct === ct).map((o) => ({ ...trPub(o), pn: o.pn })), r: S.tro.filter((o) => o.p && o.p === u.fc && o.ct !== ct).map(trPub), c: ct ? S.trc.slice(-40).reverse().map((o) => o.ct === ct || o.n === ct ? { ...tcPub(o), eu: 1 } : tcPub(o)) : [], mc: S.trc.filter((o) => ct && (o.ct === ct || o.n === ct)).map((o) => ({ ...tcPub(o), cn: o.n })), ct: ct ? 1 : 0, f: ct ? Math.max(0, TRC.DIA - trDia(ct)) : 0 });
 };
 var trOutros = (u) => {
   for (const y of users.values()) if (y !== u && y.ws && y.trv) trMostra(y);
@@ -16609,11 +16664,46 @@ var anotaAlfa = () => {
   }).catch(() => {
   });
 };
+var pasTab = () => psTab(S.pas?.l) || psPad();
+var pasMostra = (u) => {
+  if (!u.ws) return;
+  const e = (pas, erro) => send(u, { t: "pas", pas, pro: vipU(u) ? 1 : 0, v: S.pas?.v || 0, pix: VQ.ativo() ? 1 : 0, l: pasTab(), ...erro ? { erro } : {} });
+  if (!u.ct) return e(null);
+  CT.then((c) => c.passe(u.ct)).then((p) => e(p)).catch(() => e(null, 1));
+};
+var pasMsg = (u, m) => {
+  if (m.a !== "pega") return pasMostra(u);
+  if (!u.ct || u.pasB) return;
+  const l = (Array.isArray(m.l) ? m.l : []).slice(0, PSN * 2).map((x) => [x?.[0], x?.[1] ? 1 : 0]);
+  u.pasB = 1;
+  const ct = u.ct;
+  CT.then((c) => c.pegaPasse(ct, l, pasTab(), !!vipU(u))).then((r) => {
+    if (!r.ok) return send(u, { t: "pasr", erro: r.erro });
+    for (const y of users.values()) if (y.ws && y.ct === ct) send(y, { t: "pasr", n: ct, l: r.l, tv: r.tv });
+    CT.then((c) => c.pos(ct)).then((p) => {
+      if (p && u.ct === ct) u.pos = p;
+    }).catch(() => {
+    });
+  }).catch(() => send(u, { t: "pasr", erro: "fora" })).finally(() => {
+    u.pasB = 0;
+    pasMostra(u);
+  });
+};
+var hbAdd = (G) => {
+  for (const f of G.fs) if (!f.ctl && !f.boss && !f.dummy) {
+    const h = f.h.form || f.key, q = (S.hb ||= {})[h] ??= [0, 0, 0, 0];
+    q[0]++;
+    q[1] += (G.M.sob ? f.place === 1 : G.over?.w === f.team) ? 1 : 0;
+    q[2] += f.st.k;
+    q[3] += f.st.d;
+  }
+};
 var vipMsg = (u, m) => {
   if (!u.fc || u.vipB) return;
   const diz = (tx) => send(u, { t: "vipr", tx });
   if (!m.a) {
     const k = vipK(u);
+    if (S.pas?.v > 0 && !vipU(u)) return diz("O Pro Pass \xE9 comprado na tela do Passe.");
     if (!S.vip?.[k] && Object.keys(S.vip || {}).length < 3e4) {
       (S.vip ||= {})[k] = vipOk({ t: Date.now(), hs: [] });
       persist();
@@ -16777,6 +16867,7 @@ function anota(r) {
     h[2] += p[3];
     h[3] += p[4];
   }
+  hbAdd(G);
   E.ult.push([Date.now(), r.mode, Math.round(G.time), ps]);
   E.ult = E.ult.slice(-40);
   persist();
@@ -16795,6 +16886,7 @@ function ponto(r, u, saiu) {
   CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, vipU(u))).then((m) => {
     if (!m) return;
     send(u, { t: "rk", ...m });
+    pasMostra(u);
     if (m.us) persist();
     mandaAcs(u);
   }).catch((e) => console.error("Trof\xE9us:", e.message));
@@ -17760,13 +17852,21 @@ var VQ = vaquinha({
   api: process.env.MP_API || void 0,
   // venda paga: o item vai pelo Correio da conta que comprou. Cada Pix só passa aqui uma vez
   vendeu: (id, x, v) => {
-    const d = S.vd || (S.vd = VD0());
+    const d = S.vd || (S.vd = VD0()), pro = x.it.k === "pro";
+    if (pro) {
+      const k = "c:" + x.ct, o = vipOk((S.vip ||= {})[k] ||= { t: Date.now(), hs: [] });
+      o.pg = vipS();
+    }
     d.l = [{ id, ct: x.ct, k: x.it.k, q: x.it.q, v, t: Date.now() }, ...d.l].slice(0, 1e3);
     d.tot += Math.round(v * 100);
     d.n++;
-    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${x.it.q} ${VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
+    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${pro ? "Pro Pass da temporada" : x.it.q + " " + VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: pro ? {} : { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
     for (const y of users.values()) if (y.ws) {
       if (y.ct === x.ct || x.ct === "#dono" && ehDono(y)) mailMan(y);
+      if (pro && y.ct === x.ct) {
+        mandaAcs(y);
+        pasMostra(y);
+      }
       if (y.id === x.q) send(y, { t: "pixok", v, it: x.it });
       if (ehDono(y)) send(y, vdPub(1));
     }
@@ -17800,8 +17900,10 @@ var vdPub = (dono) => {
 var pixMsg = async (u, m, ip) => {
   if (m.a === "vver") return send(u, vdPub(ehDono(u)));
   if (m.a === "compra") {
-    const d = S.vd, pk = d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
-    if (!d?.on || !pk) return no("A venda est\xE1 desligada.");
+    const d = S.vd || (S.vd = VD0()), pk = m.pro ? S.pas?.v > 0 ? { k: "pro", q: 1, p: S.pas.v } : null : d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
+    if (m.pro && vipU(u)) return no("Voc\xEA j\xE1 tem o Pro Pass desta temporada.");
+    if (m.pro && !u.ct) return no("Entre em uma conta normal para comprar o passe.");
+    if (!m.pro && !d?.on || !pk) return no("A venda est\xE1 desligada.");
     const ct = u.ct || (ehDono(u) ? "#dono" : "");
     if (!ct) return no("Sua conta n\xE3o est\xE1 conectada. Saia e entre nela de novo para comprar.");
     if (m.ok !== 1) return no("Falta a autoriza\xE7\xE3o de um adulto.");
@@ -17994,6 +18096,7 @@ wss.on("connection", (ws, q) => {
         if (!d2 && Object.keys(S.fcs).length < 3e4) {
           S.fcs[fc] = h;
           fcsM = true;
+          for (const x of S.mail || []) if (x.to === "*") (x.pg ||= []).push(fc);
           persist();
         }
         if (!d2 || d2 === h) {
@@ -18150,12 +18253,16 @@ wss.on("connection", (ws, q) => {
           const n3 = String(m.n).toLowerCase();
           if (m.op === "sair" || u.ct !== n3) vivFim(u, "trocou de conta");
           u.ct = m.op === "sair" ? null : n3;
+          if (m.op === "novo") {
+            for (const x2 of S.mail || []) if (x2.to === "*") (x2.pg ||= []).push("c:" + n3);
+          }
           papel(u);
           mailMan(u);
           if (x.av && !S.trc?.some((o) => o.n === n3)) CT.then((c2) => c2.anuncia(n3, null)).catch(() => {
           });
           if (m.op !== "salvar" && S.tro?.some((o) => o.p && o.p === u.fc && o.ct !== n3)) trMostra(u);
           mandaAcs(u);
+          if (m.op !== "salvar") pasMostra(u);
           const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
           if (m.op === "sair") u.pos = null;
           else if (dd) u.pos = { hx: dd.hx, tmx: dd.tmx, best: dd.best, sk: dd.sk, ex: dd.ex };
@@ -18260,6 +18367,20 @@ wss.on("connection", (ws, q) => {
           anot(d2.on ? "ligou a venda" : "desligou a venda", "");
           persist();
           for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "pas") {
+          const v = Math.round(Number(j.v) * 100) / 100, l = psTab(j.l);
+          if (!(v === 0 || v >= 1 && v <= 100) || !l) return no("op");
+          const era = S.pas?.v || 0;
+          S.pas = { v, l };
+          if (v > 0 && !era) for (const k in S.vip || {}) S.vip[k].pg ??= vipS();
+          anot("mudou o passe", v ? "R$ " + v : "gr\xE1tis");
+          persist();
+          for (const y of users.values()) if (y.ws) {
+            mandaAcs(y);
+            if (y.ct) pasMostra(y);
+          }
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "ske") {
@@ -18487,6 +18608,8 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
     else if (m.t === "tro") trMsg(u, m);
+    else if (m.t === "pas") pasMsg(u, m);
+    else if (m.t === "rkh") send(u, { t: "rkh", g: E.her, b: S.hb || {}, n: E.n });
     else if (m.t === "viv") vivMsg(u, m);
     else if (m.t === "dcs") {
       if (!ehDono(u) || u.ct) return send(u, { t: "dcsr", erro: 1 });
