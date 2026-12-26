@@ -10577,7 +10577,7 @@ LAN.domador = LAN0.domador = "a";
     superCost: Math.round(1e4 * GOLPE),
     ideal: 6,
     desc: "Uma caveira de manto preto que guarda a pr\xF3pria magia para a hora da queda.",
-    atk: { name: "Fogo-f\xE1tuo", kind: "shot", speed: 12, range: 7.5, dmg: 900, r: 0.34, art: "lua", txt: "Uma bola de magia roxa, reta e de longe." },
+    atk: { name: "Fogo-f\xE1tuo", kind: "shot", speed: 12, range: 7.5, dmg: 900, r: 0.34, art: "bolaroxa", txt: "Uma bola de magia roxa, reta e de longe." },
     sup: { name: "Estouro das Almas", kind: "nova", range: 0, r: 3.5, dmg: 1500, txt: "Usando vivo: explos\xE3o em \xE1rea em volta dele, s\xF3 o dano. Guardado cheio: se ele cair, estoura sozinho, volta com 30% da vida e cura 20% do dano causado." },
     pal,
     alt: { ...pal }
@@ -12956,11 +12956,12 @@ var Game = class {
     return true;
   }
   // Mago Caveira: explosão em área. sup:true para não encher especial nem Fúria; devolve o dano causado
-  nova(f, fz) {
+  nova(f, fz, ren) {
     const s = f.h.sup, r = s.r * (ex(f, 1, "mago") ? 1.2 : 1) * (fz ? 1.35 : 1), m = this.mul(f) * (fz ? 1.3 : 1), antes = f.st.dmg;
     this.brk(f.x, f.y, r * 0.6);
     this.ev.push({ e: "boom", x: f.x, y: f.y, r, c: "quake" });
     this.ev.push({ e: "roar", x: f.x, y: f.y, r });
+    this.ev.push({ e: "alma", id: f.id, x: f.x, y: f.y, r, v: ren ? 1 : 0 });
     for (const t of [...this.foes(f.team)]) if (hyp4(t.x - f.x, t.y - f.y) < r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
     return f.st.dmg - antes;
   }
@@ -12973,7 +12974,7 @@ var Game = class {
     t.inv = Math.max(t.inv || 0, 1.2);
     Object.assign(t, { burn: null, ven: null, corte: null, kazo: null, faca: 0, charm: null, stun: 0, slowT: 0, kx: 0, ky: 0 });
     this.ev.push({ e: "sup", id: t.id, key: t.key, x: t.x, y: t.y, ang: t.ang });
-    const d = this.nova(t, fz);
+    const d = this.nova(t, fz, 1);
     if (d > 0) this.heal(t, d * 0.2, t);
   }
   // luas para todo lado, que vão e voltam
@@ -15302,7 +15303,7 @@ var psPt = (r) => (r?.win || r?.p && r.p <= 3 ? 35 : 18) + Math.min(10, 2 * Math
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
 var clean = (v, n2) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n2);
-var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada"];
+var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa"];
 var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 var X2 = (v) => Math.round(v * 100);
