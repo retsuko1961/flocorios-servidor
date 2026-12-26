@@ -10560,6 +10560,39 @@ EPI.domador = ["Rubi Rachado", { v: 1.05, u: 1.05 }];
 EVP.domador = ["Colheita de Almas", "Cai uma alma do lado de cada rival do Domador, e ele corre mais por 5 segundos."];
 LUA.domador = { d: 1.1, s: 1.05 };
 LAN.domador = LAN0.domador = "a";
+{
+  const pal = { body: "#17151d", dark: "#0c0a10", light: "#e6dcc3", accent: "#b06bff", eye: "#c99bff" };
+  HEROES.mago = {
+    name: "Mortalha",
+    title: "O que se recusa a ficar morto",
+    role: "Controle",
+    hp: 2700,
+    speed: 3.6,
+    reload: 1.6,
+    cad: 0.45,
+    w: 2,
+    mec: ["\xDAltima explos\xE3o", "Se ele cair com o especial cheio, estoura em \xE1rea, volta com 30% da vida e ainda cura 20% do dano que a explos\xE3o causou. A explos\xE3o n\xE3o enche o especial."],
+    pro: "Guardar o especial cheio \xE9 uma segunda vida.",
+    con: "Se gastar o especial, fica fr\xE1gil.",
+    superCost: Math.round(1e4 * GOLPE),
+    ideal: 6,
+    desc: "Uma caveira de manto preto que guarda a pr\xF3pria magia para a hora da queda.",
+    atk: { name: "Fogo-f\xE1tuo", kind: "shot", speed: 12, range: 7.5, dmg: 900, r: 0.34, art: "lua", txt: "Uma bola de magia roxa, reta e de longe." },
+    sup: { name: "Estouro das Almas", kind: "nova", range: 0, r: 3.5, dmg: 1500, txt: "Usando vivo: explos\xE3o em \xE1rea em volta dele, s\xF3 o dano. Guardado cheio: se ele cair, estoura sozinho, volta com 30% da vida e cura 20% do dano causado." },
+    pal,
+    alt: { ...pal }
+  };
+}
+ORDER.push("mago");
+UNLOCK.mago = 1e9;
+CAT.mago = ["lendario", 4];
+TQD.mago = [5, 0];
+SKB.mago = 1;
+VEM.mago = ["Explos\xE3o Maior", "O estouro alcan\xE7a 20% mais longe.", "Passo Fantasma", "Fica invis\xEDvel por 3 segundos e corre mais.", "Magia Roxa", "Com a F\xFAria cheia, o estouro fica bem maior."];
+EPI.mago = ["Cristal Antigo", { v: 1.05, u: 1.04 }];
+EVP.mago = ["Noite das Almas", "O especial dele enche pela metade."];
+LUA.mago = { d: 1.08, c: 1.15 };
+LAN.mago = LAN0.mago = "e";
 
 // src/rei.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -12357,6 +12390,10 @@ var Game = class {
   }
   kill(t, by) {
     if (reiQueda(this, t, by)) return;
+    if (t.key === "mago" && t.type === "f" && t.sc >= 1) {
+      this.renasce(t);
+      return;
+    }
     if (t.merg) this.emerge(t, false);
     t.arr = null;
     t.alive = false;
@@ -12865,6 +12902,7 @@ var Game = class {
         this.lob(f, Math.atan2(y - f.y, x - f.x), Math.max(0.5, hyp4(x - f.x, y - f.y)), { T: 0.75 + i * 0.09, r: 1.2, dmg: s.dmg * m * 0.8, art: i ? "pocao" + (i - 1) % 3 : "caldeirao", el: null, sup: true, mix: { T: s.T + (f.ex & 4 ? 1.5 : 0), r: i ? 1.25 : 1.3, d: s.dmg * m, c: !i, cor: i } });
       });
     } else if (s.kind === "rei") reiUlt(this, f, ang, dist2, fz);
+    else if (s.kind === "nova") this.nova(f, fz);
     else if (s.kind === "treno") noelUlt(this, f, ang, dist2, fz);
     else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "form") {
@@ -12916,6 +12954,27 @@ var Game = class {
       }
     }
     return true;
+  }
+  // Mago Caveira: explosão em área. sup:true para não encher especial nem Fúria; devolve o dano causado
+  nova(f, fz) {
+    const s = f.h.sup, r = s.r * (ex(f, 1, "mago") ? 1.2 : 1) * (fz ? 1.35 : 1), m = this.mul(f) * (fz ? 1.3 : 1), antes = f.st.dmg;
+    this.brk(f.x, f.y, r * 0.6);
+    this.ev.push({ e: "boom", x: f.x, y: f.y, r, c: "quake" });
+    this.ev.push({ e: "roar", x: f.x, y: f.y, r });
+    for (const t of [...this.foes(f.team)]) if (hyp4(t.x - f.x, t.y - f.y) < r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, knock: 6, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+    return f.st.dmg - antes;
+  }
+  // caiu com o especial cheio: estoura, volta com 30% da vida e cura 20% do dano causado
+  renasce(t) {
+    const fz = t.ex & 4 && t.fu >= 1;
+    t.sc = 0;
+    if (fz) t.fu = 0;
+    t.hp = Math.round(t.maxHp * 0.3);
+    t.inv = Math.max(t.inv || 0, 1.2);
+    Object.assign(t, { burn: null, ven: null, corte: null, kazo: null, faca: 0, charm: null, stun: 0, slowT: 0, kx: 0, ky: 0 });
+    this.ev.push({ e: "sup", id: t.id, key: t.key, x: t.x, y: t.y, ang: t.ang });
+    const d = this.nova(t, fz);
+    if (d > 0) this.heal(t, d * 0.2, t);
   }
   // luas para todo lado, que vão e voltam
   moons(f, n2, a) {
@@ -13281,6 +13340,7 @@ var Game = class {
         this.heal(g, g.maxHp * 0.15, f);
       }
       else if (k === "rei") reiJura(this, f);
+      else if (k === "mago") f.sc = Math.min(1, f.sc + 0.5);
       else if (k === "noel") noelFeliz(this, f);
       else if (k === "caipora") {
         for (const g of this.fs) if (g.alive && g.team !== f.team && !g.boss) {
@@ -14954,6 +15014,7 @@ var Game = class {
         const s = f.h.sup, a = Math.atan2(dy, dx);
         let use;
         if (s.kind === "rei") use = false;
+        else if (s.kind === "nova") use = d < s.r * 0.8;
         else if (s.kind === "treno") use = d < 9 && d > 1.5;
         else if (s.kind === "mundo") use = d < 4.6;
         else if (s.kind === "total") use = d < 4 && f.hp < f.maxHp * 0.75;
