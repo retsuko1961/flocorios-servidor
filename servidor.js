@@ -9155,10 +9155,10 @@ var sha = (t) => (0, import_crypto.createHash)("sha256").update(t);
 var EMC = "doacao@flocorios.onrender.com";
 var rlCfg = (c) => ({ on: c?.on ? 1 : 0, pc: Number.isInteger(c?.pc) && c.pc >= 0 && c.pc <= 30 ? c.pc : RL.PC });
 var taxa = (v, pc) => Math.floor(v * pc / 100);
-function mercado({ CT: CT2, cfg, loja, idade = null, banco = () => true, env = {}, site, api = "https://api.mercadopago.com", aut = "https://auth.mercadopago.com.br/authorization", avisa = () => {
+function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof idade === "function", banco = () => true, env = {}, site, api = "https://api.mercadopago.com", aut = "https://auth.mercadopago.com.br/authorization", avisa = () => {
 }, log = console }) {
   const id = String(env.MP_APP_ID || "").trim(), seg = String(env.MP_APP_SECRET || "").trim(), chv2 = String(env.MP_CHAVE_CONTAS || "").trim(), K = chv2.length >= 24 ? sha(chv2).digest() : null;
-  const falta = () => [.../^\d{4,24}$/.test(id) && seg.length >= 16 ? [] : ["app"], ...K ? [] : ["chave"], ...banco() ? [] : ["banco"], ...typeof idade === "function" ? [] : ["idade"]], lig = () => rlCfg(cfg()).on && !falta().length;
+  const falta = () => [.../^\d{4,24}$/.test(id) && seg.length >= 16 ? [] : ["app"], ...K ? [] : ["chave"], ...banco() ? [] : ["banco"], ...temIdade() ? [] : ["idade"]], lig = () => rlCfg(cfg()).on && !falta().length;
   const adulto = async (n2) => {
     try {
       return typeof idade === "function" && await idade(n2) === true;
@@ -9246,7 +9246,7 @@ function mercado({ CT: CT2, cfg, loja, idade = null, banco = () => true, env = {
   }
   const pub = (a, n2) => ({ id: a.id, k: a.k, n: a.nk, da: a.da, f: a.f, v: a.v, t: a.t, ...n2 && (a.ct === n2 || a.n === n2) ? { eu: 1, cn: a.k === "ct" ? a.n : void 0 } : {} });
   async function ver(n2) {
-    const l = lig(), A = n2 || l ? await todos() : [], c = rlCfg(cfg());
+    const l = lig() && !!n2 && await adulto(n2), A = n2 || l ? await todos() : [], c = rlCfg(cfg());
     return { on: l ? 1 : 0, pc: c.pc, liga: n2 && K && await loja.lk("rt:" + n2) ? 1 : 0, l: l ? A.sort((a, b) => b.t - a.t).slice(0, 60).map((a) => pub(a, n2)) : [], m: n2 ? A.filter((a) => a.ct === n2 || a.n === n2).map((a) => pub(a, n2)) : [] };
   }
   const preco = (v) => Number.isInteger(v) && v >= RL.MIN && v <= RL.MAX;
@@ -16936,6 +16936,7 @@ var trMsg = (u, m) => {
         }
         return diz(TRE[r.erro] || "N\xE3o deu para comprar agora.");
       }
+      rlaSai(o.n);
       S.trc = S.trc.filter((x) => x !== o);
       S.tro = S.tro.filter((x) => x.ct !== o.n);
       for (const y of users.values()) if (tct(y) === o.n && y.ws) {
@@ -18301,11 +18302,20 @@ var VQ = vaquinha({
   }
 });
 var IDADE = null;
+var RLA = 20;
+var rlaTem = (n2) => !!n2 && Object.hasOwn(S.rla || {}, n2);
+var idadeDe = (n2) => IDADE ? IDADE(n2) : rlaTem(n2);
+var rlaSai = (n2) => {
+  if (rlaTem(n2)) {
+    delete S.rla[n2];
+    persist();
+  }
+};
 var rlMem = () => S.rlm || (S.rlm = {});
 var rlLoja = { pk: (k, v) => CT.then((c) => c.geral ? c.geral.pk(k, v) : void (rlMem()[k] = JSON.parse(JSON.stringify(v)), persist())), lk: (k) => CT.then((c) => c.geral ? c.geral.lk(k) : rlMem()[k] ? JSON.parse(JSON.stringify(rlMem()[k])) : null), dk: (k) => CT.then((c) => c.geral ? c.geral.dk(k) : void (delete rlMem()[k], persist())), lp: (p) => CT.then((c) => c.geral ? c.geral.lp(p) : Object.keys(rlMem()).filter((k) => k.startsWith(p)).map((k) => ({ k, v: JSON.parse(JSON.stringify(rlMem()[k])) }))) };
 var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
 var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
-var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: IDADE, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
+var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || Object.keys(S.rla || {}).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
   const a = p.a;
   console.log("VENDA EM REAIS", st, a.id, p.ref || "");
   const on = (ct, m) => {
@@ -18318,6 +18328,7 @@ var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: IDADE, 
     }
   };
   if (st === "ok") {
+    if (a.k === "ct") rlaSai(a.n);
     if (a.k === "ct") {
       for (const y of users.values()) if (y.ws && tct(y) === a.n) {
         send(y, { t: "contaF", n: a.n, e: "vend" });
@@ -18343,7 +18354,7 @@ var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: IDADE, 
   persist();
   rlTodos();
 } });
-var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, ...ehDono(u) ? { cfg: rlCfg(S.real), falta: RM.falta(), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
+var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, ...ehDono(u) ? { cfg: rlCfg(S.real), falta: RM.falta(), rla: Object.keys(S.rla || {}), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
 var rlTodos = () => {
   for (const y of users.values()) if (y.ws && y.rlv) rlVe(y);
 };
@@ -18913,6 +18924,27 @@ wss.on("connection", (ws, q) => {
           anot(d2.on ? "ligou a venda" : "desligou a venda", "");
           persist();
           for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "rla") {
+          if (ad) return no("dono");
+          const n3 = typeof j.n === "string" ? j.n.trim().toLowerCase().slice(0, 14) : "";
+          if (j.on) {
+            if (j.ok !== 1) return no("op");
+            if (!rlaTem(n3) && Object.keys(S.rla || {}).length >= RLA) return no("full");
+            return CT.then((c) => nomeOk(n3) ? c.ver_(n3) : null).then((d2) => {
+              if (!d2) return no("nao");
+              (S.rla ||= {})[n3] = Date.now();
+              anot("liberou vendas em reais para", n3);
+              persist();
+              rlTodos();
+              send(u, { t: "conta", r, ok: 1 });
+            }).catch(() => no("fora"));
+          }
+          rlaSai(n3);
+          anot("tirou das vendas em reais", n3);
+          persist();
+          rlTodos();
           return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "real") {
