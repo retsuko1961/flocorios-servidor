@@ -9237,6 +9237,12 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
     uso.set(n2, p);
     return p;
   };
+  const titular = async (n2) => {
+    const tk = await token(n2);
+    if (!tk) return null;
+    const d = await chama("/users/me", tk), i = d.identification || {};
+    return /cpf/i.test(i.type || "") ? String(i.number || "").replace(/\D/g, "") : "";
+  };
   const todos = async () => (await loja.lp("ra:")).map((x) => x.v), pend = async () => (await loja.lp("rp:")).map((x) => x.v);
   async function desliga(n2) {
     if ((await todos()).some((a) => a.ct === n2) || (await pend()).some((p) => p.ct === n2)) return { erro: "Retire seus an\xFAncios em dinheiro antes de desligar." };
@@ -9438,7 +9444,35 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
   };
   const tm = setInterval(() => ronda(), 5e3);
   tm.unref?.();
-  return { falta, lig, liga: liga2, volta: volta2, desliga, ver, anuncia, tira, compra, confere: confere2, ronda, adulto, pid: (x) => pids.get(String(x)), vendas: async () => (await loja.lp("rv:")).map((x) => x.v).sort((a, b) => b.f - a.f).slice(0, 60).map((p) => ({ st: p.st, v: p.v, tx: p.tx, k: p.a.k, t: p.f, ct: p.ct, b: p.b, pid: p.pid })) };
+  return { falta, lig, liga: liga2, titular, volta: volta2, desliga, ver, anuncia, tira, compra, confere: confere2, ronda, adulto, pid: (x) => pids.get(String(x)), vendas: async () => (await loja.lp("rv:")).map((x) => x.v).sort((a, b) => b.f - a.f).slice(0, 60).map((p) => ({ st: p.st, v: p.v, tx: p.tx, k: p.a.k, t: p.f, ct: p.ct, b: p.b, pid: p.pid })) };
+}
+
+// src/idade.js
+var cpfOk = (c) => {
+  if (!/^\d{11}$/.test(c) || /^(\d)\1+$/.test(c)) return false;
+  for (const n2 of [9, 10]) {
+    let s = 0;
+    for (let i = 0; i < n2; i++) s += +c[i] * (n2 + 1 - i);
+    if (s * 10 % 11 % 10 !== +c[n2]) return false;
+  }
+  return true;
+};
+var nascOk = (d) => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || "");
+  if (!m) return false;
+  const x = /* @__PURE__ */ new Date(d + "T12:00:00Z");
+  return !Number.isNaN(+x) && x.toISOString().slice(0, 10) === d && +m[1] >= 1900;
+};
+var maior = (d, ag = Date.now()) => {
+  const h = new Date(ag - 108e5).toISOString().slice(0, 10);
+  return nascOk(d) && +d.slice(0, 4) + 18 + d.slice(4) <= h;
+};
+async function confereCpf({ cpf, nasc, chave, api = "https://naturalperson.api.nfe.io" }) {
+  const r = await fetch(`${api}/v1/naturalperson/status/${cpf}/${nasc}`, { signal: AbortSignal.timeout(2e4), headers: { "X-NFEIO-APIKEY": chave, accept: "application/json" } });
+  if (r.status === 404 || r.status === 400) return false;
+  if (!r.ok) throw Error("servi\xE7o " + r.status);
+  const d = await r.json();
+  return String(d?.status || "").toLowerCase() === "regular" && (!d.birthOn || String(d.birthOn).slice(0, 10) === nasc);
 }
 
 // src/pix.js
@@ -15132,7 +15166,7 @@ function vipPonto(tr, h, sq, r, vip) {
 }
 
 // src/trocas.js
-var TRC = { MAX: 5, DIA: 20, JOGOS: 10, HORAS: 72, ITENS: 5, CONTAS: 2, SEM: 2e5, PED: 2e4, ESM: 5e4, VIVO: 3 };
+var TRC = { MAX: 5, DIA: 20, JOGOS: 0, HORAS: 72, ITENS: 5, CONTAS: 2, SEM: 2e5, PED: 2e4, ESM: 5e4, VIVO: 3 };
 var DIN = ["esm", "sem", "ped"];
 var MX = { sem: TRC.SEM, ped: TRC.PED, esm: TRC.ESM };
 var trDin = (c) => DIN.includes(c?.t);
@@ -16958,10 +16992,92 @@ var trMsg = (u, m) => {
     });
   }
 };
+var tpDe = (id) => {
+  const o = (S.tro || []).find((o2) => o2.id === id && !o2.p) || (S.trc || []).find((o2) => o2.id === id);
+  return o ? Promise.resolve({ ct: o.ct, n: o.n && o.f ? o.n : o.ct, nk: o.nk }) : rlLoja.lk("ra:" + id).then((a) => a ? { ct: a.ct, n: a.n, nk: a.nk, rl: 1 } : null);
+};
+var tpLimpa = async () => {
+  for (const id in S.tcv || {}) if (!await tpDe(id)) {
+    delete S.tcv[id];
+    persist();
+  }
+};
+{
+  const t = setInterval(() => tpLimpa().catch(() => {
+  }), 6e5);
+  t.unref?.();
+}
+var tpMinhas = (ct) => {
+  const l = [];
+  for (const [id, T] of Object.entries(S.tcv || {})) for (const [b, c] of Object.entries(T.q)) if (b === ct || T.ct === ct) l.push({ id, b: T.ct === ct ? c.c : "", n: T.ct === ct ? c.n : T.nk, q: c.l.length, u: c.l.at(-1)?.[1] || "", t: c.l.at(-1)?.[2] || 0, nv: T.ct === ct ? c.nv : c.nb, meu: T.ct === ct ? 1 : 0 });
+  return l.sort((a, b) => b.t - a.t).slice(0, 60);
+};
+var tpMsg = async (u, m) => {
+  const ct = tct(u);
+  if (!ct) return;
+  const diz = (tx2) => send(u, { t: "tpc", erro: tx2 });
+  if (m.a === "lista") return send(u, { t: "tpc", ls: tpMinhas(ct) });
+  const id = String(m.id || "").slice(0, 40);
+  if (!id || Object.hasOwn(Object.prototype, id)) return;
+  const o = await tpDe(id).catch(() => null);
+  if (!o) return diz("Esse an\xFAncio j\xE1 acabou.");
+  const meu = o.ct === ct || o.n === ct, T = S.tcv?.[id], b = meu ? Object.keys(T?.q || {}).find((k) => T.q[k].c === m.b) : ct, c = b && T ? T.q[b] : null;
+  if (meu && !c) return diz("Essa conversa j\xE1 acabou.");
+  let c2 = c;
+  const mostra = (y, seu, ev4) => send(y, { t: "tpc", id, b: seu ? c2.c : "", n: seu ? c2.n : o.nk, f: c2.f ? 1 : 0, ev: ev4 ? 1 : 0, l: c2.l.map((x) => [x[0] === (seu ? 1 : 0) ? 1 : 0, x[1], x[2]]) });
+  if (m.a === "ver") {
+    if (!c) return send(u, { t: "tpc", id, b: "", n: o.nk, f: 0, l: [] });
+    if (meu) c.nv = 0;
+    else c.nb = 0;
+    return mostra(u, meu);
+  }
+  if (m.a === "fecha") {
+    if (!c) return;
+    c.f = 1;
+    persist();
+    mostra(u, meu);
+    return;
+  }
+  if (m.a === "den") {
+    if (!c) return;
+    return denuncia(u, { al: meu ? c.n : o.nk, mo: "Conversa de troca", tx: c.l.slice(-6).map((x) => (x[0] === (meu ? 1 : 0) ? "Eu: " : "Outro: ") + x[1]).join(" | ") });
+  }
+  if (m.a !== "diz") return;
+  const ag = Date.now();
+  if (S.mudo?.[u.fc] > ag) return diz("Voc\xEA est\xE1 sem poder falar no chat por um tempo.");
+  if (ag - (u.tpT || 0) < 1500) return diz("Espere um pouquinho para mandar outra.");
+  u.tpT = ag;
+  if (c?.f) return diz("Essa conversa foi encerrada.");
+  const tx = limpaPapo(m.tx);
+  if (!tx) return diz("Essa mensagem n\xE3o pode ser enviada.");
+  if (!c2) {
+    if (o.rl && !await RM.adulto(ct)) return;
+    const Q = ((S.tcv ||= {})[id] ||= { ct: o.ct, nk: o.nk, q: {} }).q;
+    if (Object.keys(Q).length >= 30) return diz("Esse an\xFAncio j\xE1 tem conversas demais agora.");
+    if (Object.values(S.tcv).reduce((s, T2) => s + (T2.q[ct] ? 1 : 0), 0) >= 15) return diz("Voc\xEA j\xE1 tem conversas demais abertas.");
+    c2 = Q[ct] ??= { c: trNovo().slice(0, 8), n: okName(u.p?.n), l: [], nv: 0, nb: 0, av: 0 };
+  }
+  c2.l.push([meu ? 1 : 0, tx, ag]);
+  if (c2.l.length > 40) c2.l.shift();
+  const pa = meu ? b : o.ct;
+  if (meu) c2.nb++;
+  else c2.nv++;
+  persist();
+  mostra(u, meu);
+  let on = 0;
+  for (const y of users.values()) if (y.ws && y !== u && tct(y) === pa) {
+    on = 1;
+    mostra(y, !meu, 1);
+  }
+  if (!on && ag - (c2.av || 0) > 36e5) {
+    c2.av = ag;
+    trCorreio(pa, (meu ? o.nk + " respondeu voc\xEA" : okName(u.p?.n) + " perguntou sobre o seu an\xFAncio") + ". Veja em Trocas, na aba Minhas.");
+  }
+};
 var VIV = /* @__PURE__ */ new Set();
 var vivMeu = (u) => u.viv && VIV.has(u.viv) ? u.viv : null;
 var vivManda = (v) => {
-  for (const [y, k, o] of [[v.a, "A", "B"], [v.b, "B", "A"]]) send(y, { t: "viv", s: { id: v.id, st: v.st, eu: v[k], ele: v[o], oe: v["ok" + k], ol: v["ok" + o], n: okName((k === "A" ? v.b : v.a).p?.n), me: k === "A" ? 1 : 0, v: v.v, ini: v.tm ? 1 : 0 } });
+  for (const [y, k, o] of [[v.a, "A", "B"], [v.b, "B", "A"]]) send(y, { t: "viv", s: { id: v.id, st: v.st, eu: v[k], ele: v[o], oe: v["ok" + k], ol: v["ok" + o], n: okName((k === "A" ? v.b : v.a).p?.n), me: k === "A" ? 1 : 0, l: (v.l || []).map((x) => [x[0] === k ? 1 : 0, x[1]]), v: v.v, ini: v.tm ? 1 : 0 } });
 };
 var vivFim = (u, pq) => {
   const v = vivMeu(u);
@@ -17036,6 +17152,17 @@ var vivMsg = (u, m) => {
       vivManda(v);
     }
     return;
+  }
+  if (m.a === "diz") {
+    const ag = Date.now();
+    if (S.mudo?.[u.fc] > ag) return no("Voc\xEA est\xE1 sem poder falar no chat por um tempo.");
+    if (ag - (u.tpT || 0) < 1e3) return;
+    u.tpT = ag;
+    const tx = limpaPapo(m.tx);
+    if (!tx) return no("Essa mensagem n\xE3o pode ser enviada.");
+    (v.l ||= []).push([k, tx]);
+    if (v.l.length > 30) v.l.shift();
+    return vivManda(v);
   }
   if (m.a === "poe") {
     const L2 = trArr(m.l).slice(0, 9).map((c) => c && typeof c === "object" ? trLimpa(c) : c);
@@ -18302,12 +18429,15 @@ var VQ = vaquinha({
   }
 });
 var IDADE = null;
+var CPFK = String(process.env.CPF_API_CHAVE || "").trim();
+var idvTem = (n2) => !!n2 && Object.hasOwn(S.idv || {}, n2);
 var RLA = 20;
 var rlaTem = (n2) => !!n2 && Object.hasOwn(S.rla || {}, n2);
-var idadeDe = (n2) => IDADE ? IDADE(n2) : rlaTem(n2);
+var idadeDe = (n2) => IDADE ? IDADE(n2) : rlaTem(n2) || idvTem(n2);
 var rlaSai = (n2) => {
-  if (rlaTem(n2)) {
-    delete S.rla[n2];
+  if (rlaTem(n2) || idvTem(n2)) {
+    delete S.rla?.[n2];
+    delete S.idv?.[n2];
     persist();
   }
 };
@@ -18315,7 +18445,7 @@ var rlMem = () => S.rlm || (S.rlm = {});
 var rlLoja = { pk: (k, v) => CT.then((c) => c.geral ? c.geral.pk(k, v) : void (rlMem()[k] = JSON.parse(JSON.stringify(v)), persist())), lk: (k) => CT.then((c) => c.geral ? c.geral.lk(k) : rlMem()[k] ? JSON.parse(JSON.stringify(rlMem()[k])) : null), dk: (k) => CT.then((c) => c.geral ? c.geral.dk(k) : void (delete rlMem()[k], persist())), lp: (p) => CT.then((c) => c.geral ? c.geral.lp(p) : Object.keys(rlMem()).filter((k) => k.startsWith(p)).map((k) => ({ k, v: JSON.parse(JSON.stringify(rlMem()[k])) }))) };
 var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
 var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
-var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || Object.keys(S.rla || {}).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
+var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
   const a = p.a;
   console.log("VENDA EM REAIS", st, a.id, p.ref || "");
   const on = (ct, m) => {
@@ -18354,7 +18484,7 @@ var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe
   persist();
   rlTodos();
 } });
-var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, ...ehDono(u) ? { cfg: rlCfg(S.real), falta: RM.falta(), rla: Object.keys(S.rla || {}), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
+var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, idv: idvTem(u.ct) ? 1 : 0, vi: RM.lig() && CPFK.length >= 12 && !!u.ct && !rlaTem(u.ct) && !idvTem(u.ct) ? 1 : 0, ...ehDono(u) ? { cfg: rlCfg(S.real), falta: RM.falta(), rla: Object.keys(S.rla || {}), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
 var rlTodos = () => {
   for (const y of users.values()) if (y.ws && y.rlv) rlVe(y);
 };
@@ -18374,7 +18504,7 @@ var rlMsg = async (u, m) => {
   try {
     if (m.a === "liga") {
       if (!RM.lig()) return diz("A venda em dinheiro est\xE1 desligada.");
-      if (!await RM.adulto(ct)) return diz("Confirme a sua idade antes.");
+      if (CPFK.length < 12 && !await RM.adulto(ct)) return diz("Confirme a sua idade antes.");
       const url = RM.liga(ct);
       return url ? send(u, { t: "rlr", url }) : diz("Tente de novo daqui a pouco.");
     }
@@ -18398,6 +18528,41 @@ var rlMsg = async (u, m) => {
       }
       diz(r.ok ? "Anunciado por " + reais(v) + "." : TRE[r.erro] || r.erro, { ok: r.ok, ...r.tv ? { sinc: 1 } : {} });
       persist();
+    } else if (m.a === "idade") {
+      if (!RM.lig() || CPFK.length < 12) return diz("A verifica\xE7\xE3o de idade ainda n\xE3o est\xE1 ligada.");
+      if (idvTem(ct)) return diz("Sua idade j\xE1 foi verificada.", { ok: 1 });
+      const h = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      if (IDT.h !== h) {
+        IDT.h = h;
+        IDT.n = /* @__PURE__ */ new Map();
+      }
+      const q = IDT.n.get(ct) || 0;
+      if (q >= 3) return diz("Muitas tentativas hoje. Tente de novo amanh\xE3.");
+      let cpf = String(m.cpf || "").replace(/\D/g, ""), nasc = String(m.nasc || "");
+      delete m.cpf;
+      delete m.nasc;
+      if (!cpfOk(cpf) || !nascOk(nasc)) return diz("Confira o CPF e a data de nascimento.");
+      IDT.n.set(ct, q + 1);
+      if (!maior(nasc)) {
+        cpf = nasc = "";
+        return diz("Compra e venda em dinheiro s\xF3 para maiores de 18 anos. Pe\xE7a para o seu respons\xE1vel.");
+      }
+      try {
+        const t = await RM.titular(ct);
+        if (t === null) return diz("Ligue antes a sua conta do Mercado Pago.");
+        if (!t) return diz("O Mercado Pago n\xE3o informou o titular da conta. N\xE3o deu para verificar.");
+        if (t !== cpf) return diz("Esse CPF n\xE3o \xE9 o do dono da conta do Mercado Pago que voc\xEA ligou.");
+        const ok = await confereCpf({ cpf, nasc, chave: CPFK, api: process.env.CPF_API || void 0 });
+        if (!ok) return diz("Os dados n\xE3o bateram com o cadastro da Receita.");
+        (S.idv ||= {})[ct] = Date.now();
+        persist();
+        diz("Idade verificada! Os seus dados j\xE1 foram apagados.", { ok: 1, idv: 1 });
+      } catch {
+        IDT.n.set(ct, q);
+        return diz("O servi\xE7o de verifica\xE7\xE3o n\xE3o respondeu. Tente de novo daqui a pouco.");
+      } finally {
+        cpf = nasc = "";
+      }
     } else if (m.a === "tira") {
       const r = await RM.tira(ct, String(m.id || "").slice(0, 40));
       diz(r.ok ? "An\xFAncio retirado." : TRE[r.erro] || r.erro, { ok: r.ok, ...r.tv ? { sinc: 1 } : {} });
@@ -18417,6 +18582,7 @@ var rlMsg = async (u, m) => {
     u.rlB = 0;
   }
 };
+var IDT = { h: "", n: /* @__PURE__ */ new Map() };
 var rlPag = (s, tx, c = 200) => {
   s.writeHead(c, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" });
   s.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flocorios</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;background:#0f3b45;color:#fff1d2;font:20px/1.4 sans-serif;text-align:center"><h1 style="color:#ffc933">Flocorios</h1><p>' + tx + "</p>");
@@ -19198,6 +19364,7 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "clube") clube(u, m);
     else if (m.t === "tro") trMsg(u, m);
     else if (m.t === "rl") rlMsg(u, m);
+    else if (m.t === "tpc") tpMsg(u, m).catch((e) => console.error("Conversa:", e.message));
     else if (m.t === "pas") pasMsg(u, m);
     else if (m.t === "rkh") send(u, { t: "rkh", g: E.her, b: S.hb || {}, n: E.n });
     else if (m.t === "viv") vivMsg(u, m);
