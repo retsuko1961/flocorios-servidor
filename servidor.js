@@ -2335,7 +2335,7 @@ var require_websocket = __commonJS({
     var net = require("net");
     var querystring = require("querystring");
     var tls = require("tls");
-    var { randomBytes: randomBytes3, createHash: createHash3 } = require("crypto");
+    var { randomBytes: randomBytes4, createHash: createHash4 } = require("crypto");
     var { Duplex, Readable } = require("stream");
     var { URL: URL2 } = require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -2889,7 +2889,7 @@ var require_websocket = __commonJS({
         }
       }
       const defaultPort = isSecure ? 443 : 80;
-      const key2 = randomBytes3(16).toString("base64");
+      const key2 = randomBytes4(16).toString("base64");
       const request = isSecure ? https.request : http2.request;
       const protocolSet = /* @__PURE__ */ new Set();
       let perMessageDeflate;
@@ -3032,7 +3032,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash3("sha1").update(key2 + GUID).digest("base64");
+        const digest = createHash4("sha1").update(key2 + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -3417,7 +3417,7 @@ var require_websocket_server = __commonJS({
     var EventEmitter = require("events");
     var http2 = require("http");
     var { Duplex } = require("stream");
-    var { createHash: createHash3 } = require("crypto");
+    var { createHash: createHash4 } = require("crypto");
     var extension2 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
@@ -3727,7 +3727,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash3("sha1").update(key2 + GUID).digest("base64");
+        const digest = createHash4("sha1").update(key2 + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -4985,7 +4985,7 @@ var require_utils2 = __commonJS({
     var nodeCrypto = require("crypto");
     module2.exports = {
       postgresMd5PasswordHash,
-      randomBytes: randomBytes3,
+      randomBytes: randomBytes4,
       deriveKey,
       sha256,
       hashByName,
@@ -4995,7 +4995,7 @@ var require_utils2 = __commonJS({
     var webCrypto = nodeCrypto.webcrypto || globalThis.crypto;
     var subtleCrypto = webCrypto.subtle;
     var textEncoder = new TextEncoder();
-    function randomBytes3(length) {
+    function randomBytes4(length) {
       return webCrypto.getRandomValues(Buffer.alloc(length));
     }
     async function md5(string) {
@@ -9148,8 +9148,301 @@ function limpaPapo(t) {
   return /^[*\s]*$/.test(s) ? "" : s;
 }
 
-// src/pix.js
+// src/mercado.js
 var import_crypto = require("crypto");
+var RL = { MIN: 200, MAX: 2e4, MES: 2e4, ATE: 30 * 6e4, RES: 45 * 6e4, DIAS: 7, MAXA: 5, PC: 10 };
+var sha = (t) => (0, import_crypto.createHash)("sha256").update(t);
+var EMC = "doacao@flocorios.onrender.com";
+var rlCfg = (c) => ({ on: c?.on ? 1 : 0, pc: Number.isInteger(c?.pc) && c.pc >= 0 && c.pc <= 30 ? c.pc : RL.PC });
+var taxa = (v, pc) => Math.floor(v * pc / 100);
+function mercado({ CT: CT2, cfg, loja, idade = null, banco = () => true, env = {}, site, api = "https://api.mercadopago.com", aut = "https://auth.mercadopago.com.br/authorization", avisa = () => {
+}, log = console }) {
+  const id = String(env.MP_APP_ID || "").trim(), seg = String(env.MP_APP_SECRET || "").trim(), chv2 = String(env.MP_CHAVE_CONTAS || "").trim(), K = chv2.length >= 24 ? sha(chv2).digest() : null;
+  const falta = () => [.../^\d{4,24}$/.test(id) && seg.length >= 16 ? [] : ["app"], ...K ? [] : ["chave"], ...banco() ? [] : ["banco"], ...typeof idade === "function" ? [] : ["idade"]], lig = () => rlCfg(cfg()).on && !falta().length;
+  const adulto = async (n2) => {
+    try {
+      return typeof idade === "function" && await idade(n2) === true;
+    } catch (e) {
+      log.error("Idade:", e.message);
+      return false;
+    }
+  };
+  const fecha3 = (n2, o) => {
+    const iv = (0, import_crypto.randomBytes)(12), c = (0, import_crypto.createCipheriv)("aes-256-gcm", K, iv);
+    c.setAAD(Buffer.from(n2));
+    const x = Buffer.concat([c.update(JSON.stringify(o)), c.final()]);
+    return [iv, c.getAuthTag(), x].map((b) => b.toString("base64")).join(".");
+  };
+  const abre2 = (n2, s) => {
+    const [iv, t, x] = String(s).split(".").map((b) => Buffer.from(b, "base64")), d = (0, import_crypto.createDecipheriv)("aes-256-gcm", K, iv);
+    d.setAAD(Buffer.from(n2));
+    d.setAuthTag(t);
+    return JSON.parse(Buffer.concat([d.update(x), d.final()]));
+  };
+  const chama = async (cam, tk, o = {}) => {
+    const r = await fetch(api + cam, { ...o, signal: AbortSignal.timeout(12e3), headers: { ...tk ? { authorization: "Bearer " + tk } : {}, "content-type": "application/json", ...o.headers } });
+    let d = null;
+    try {
+      d = await r.json();
+    } catch {
+    }
+    if (!r.ok) {
+      const e = Error("Mercado Pago " + r.status);
+      e.st = r.status;
+      throw e;
+    }
+    if (!d) throw Error("Mercado Pago sem resposta");
+    return d;
+  };
+  const pedeTok = async (o) => {
+    const d = await chama("/oauth/token", null, { method: "POST", body: JSON.stringify({ client_id: id, client_secret: seg, ...o }) });
+    if (typeof d.access_token !== "string" || typeof d.refresh_token !== "string") throw Error("Mercado Pago n\xE3o deu o acesso");
+    return { a: d.access_token, r: d.refresh_token, u: String(d.user_id || ""), x: Date.now() + (+d.expires_in || 15552e3) * 1e3 };
+  };
+  const est = /* @__PURE__ */ new Map();
+  function liga2(n2) {
+    const ag = Date.now();
+    for (const [k, e] of est) if (ag - e.t > 6e5 || e.n === n2) est.delete(k);
+    if (est.size > 2e3) return null;
+    const s = (0, import_crypto.randomBytes)(24).toString("hex"), ver2 = (0, import_crypto.randomBytes)(40).toString("base64url");
+    est.set(s, { n: n2, ver: ver2, t: ag });
+    return aut + "?" + new URLSearchParams({ client_id: id, response_type: "code", platform_id: "mp", state: s, redirect_uri: site + "/mpvolta", code_challenge: sha(ver2).digest("base64url"), code_challenge_method: "S256" });
+  }
+  async function volta2(code2, s) {
+    const e = est.get(String(s));
+    est.delete(String(s));
+    if (!lig() || !e || Date.now() - e.t > 6e5 || typeof code2 !== "string" || !/^[\w.-]{6,200}$/.test(code2)) return null;
+    const t = await pedeTok({ grant_type: "authorization_code", code: code2, redirect_uri: site + "/mpvolta", code_verifier: e.ver }), c = await CT2();
+    const r = await c.mpMarca(e.n, 1);
+    if (!r.ok) return null;
+    await loja.pk("rt:" + e.n, { s: fecha3(e.n, t) });
+    return e.n;
+  }
+  const uso = /* @__PURE__ */ new Map(), token = (n2) => {
+    if (uso.has(n2)) return uso.get(n2);
+    const p = (async () => {
+      const o = await loja.lk("rt:" + n2);
+      if (!o || !K) return null;
+      let t = abre2(n2, o.s);
+      if (t.x - Date.now() < 30 * 864e5) {
+        try {
+          t = await pedeTok({ grant_type: "refresh_token", refresh_token: t.r });
+          await loja.pk("rt:" + n2, { s: fecha3(n2, t) });
+        } catch (e) {
+          if (t.x < Date.now()) throw e;
+        }
+      }
+      return t.a;
+    })().finally(() => uso.delete(n2));
+    uso.set(n2, p);
+    return p;
+  };
+  const todos = async () => (await loja.lp("ra:")).map((x) => x.v), pend = async () => (await loja.lp("rp:")).map((x) => x.v);
+  async function desliga(n2) {
+    if ((await todos()).some((a) => a.ct === n2) || (await pend()).some((p) => p.ct === n2)) return { erro: "Retire seus an\xFAncios em dinheiro antes de desligar." };
+    await loja.dk("rt:" + n2);
+    await (await CT2()).mpMarca(n2, 0);
+    return { ok: 1 };
+  }
+  const pub = (a, n2) => ({ id: a.id, k: a.k, n: a.nk, da: a.da, f: a.f, v: a.v, t: a.t, ...n2 && (a.ct === n2 || a.n === n2) ? { eu: 1, cn: a.k === "ct" ? a.n : void 0 } : {} });
+  async function ver(n2) {
+    const l = lig(), A = n2 || l ? await todos() : [], c = rlCfg(cfg());
+    return { on: l ? 1 : 0, pc: c.pc, liga: n2 && K && await loja.lk("rt:" + n2) ? 1 : 0, l: l ? A.sort((a, b) => b.t - a.t).slice(0, 60).map((a) => pub(a, n2)) : [], m: n2 ? A.filter((a) => a.ct === n2 || a.n === n2).map((a) => pub(a, n2)) : [] };
+  }
+  const preco = (v) => Number.isInteger(v) && v >= RL.MIN && v <= RL.MAX;
+  async function anuncia({ ct, nk, k, da, n: n2, v }) {
+    if (!lig()) return { erro: "A venda em dinheiro est\xE1 desligada." };
+    if (!preco(v)) return { erro: "O pre\xE7o vai de R$ " + RL.MIN / 100 + " a R$ " + RL.MAX / 100 + "." };
+    if (!await adulto(ct)) return { erro: "Confirme a sua idade antes de vender em dinheiro." };
+    if (!await loja.lk("rt:" + ct)) return { erro: "Ligue a sua conta do Mercado Pago em Config antes de vender." };
+    if ((await todos()).filter((a2) => a2.ct === ct).length >= RL.MAXA) return { erro: "Voc\xEA j\xE1 tem " + RL.MAXA + " an\xFAncios em dinheiro." };
+    const c = await CT2(), a = { id: (0, import_crypto.randomUUID)(), k, ct, nk, n: k === "ct" ? n2 : ct, da: k === "sk" ? da : null, v, t: Date.now() };
+    if (k === "sk") {
+      await loja.pk("ra:" + a.id, a);
+      const r2 = await c.guarda(ct, a.id, da);
+      if (!r2.ok) {
+        await loja.dk("ra:" + a.id);
+        return r2;
+      }
+      return { ok: 1, a, tv: r2.tv };
+    }
+    const r = await c.anuncia(n2, a.id);
+    if (!r.ok) return r;
+    a.f = r.foto;
+    await loja.pk("ra:" + a.id, a).catch(async (e) => {
+      await c.anuncia(n2, null);
+      throw e;
+    });
+    return { ok: 1, a };
+  }
+  async function tira(ct, aid) {
+    const a = await loja.lk("ra:" + aid);
+    if (!a || a.ct !== ct && a.n !== ct) return { erro: "Esse an\xFAncio j\xE1 acabou." };
+    const r = await (await CT2()).solta(a.n, a.id, a.k);
+    if (r.erro === "uso") return { erro: "Algu\xE9m est\xE1 pagando agora. Tente de novo daqui a pouco." };
+    if (!r.ok && r.erro !== "feita") return r;
+    await loja.dk("ra:" + a.id);
+    return { ok: 1, a, L: r.L, tv: r.tv };
+  }
+  const lim2 = /* @__PURE__ */ new Map();
+  async function compra({ ct, aid, sh: sh2, uid }) {
+    if (!lig()) return { erro: "A venda em dinheiro est\xE1 desligada." };
+    const ag = Date.now(), q = (lim2.get(ct) || []).filter((t) => ag - t < 36e5);
+    if (q.length >= 6) return { erro: "Muitos Pix gerados. Tente de novo daqui a pouco." };
+    if (lim2.size > 5e3) lim2.clear();
+    lim2.set(ct, [...q, ag]);
+    if (!await adulto(ct)) return { erro: "Confirme a sua idade antes de comprar em dinheiro." };
+    const a = await loja.lk("ra:" + aid);
+    if (!a) return { erro: "Esse an\xFAncio j\xE1 acabou." };
+    if (a.ct === ct || a.n === ct) return { erro: "Esse an\xFAncio \xE9 seu." };
+    if (!await adulto(a.ct)) return { erro: "Esse vendedor n\xE3o pode receber agora." };
+    if (a.k === "ct" && !sh2) return { erro: "Crie a senha nova da conta." };
+    const P = await pend();
+    if (P.some((p2) => p2.b === ct && p2.st !== "dev" && ag - p2.t < RL.ATE)) return { erro: "Voc\xEA j\xE1 tem um Pix esperando. Pague ou espere ele vencer." };
+    const M2 = (await loja.lp("rv:")).filter((x2) => x2.v.b === ct && ag - x2.v.t < 30 * 864e5).reduce((s, x2) => s + x2.v.v, 0);
+    if (M2 + a.v > RL.MES) return { erro: "O limite \xE9 de R$ " + RL.MES / 100 + " por m\xEAs em cada conta." };
+    const tk = await token(a.ct).catch(() => null);
+    if (!tk) return { erro: "Esse vendedor precisa ligar o Mercado Pago de novo." };
+    const ref = "fl-" + (0, import_crypto.randomUUID)(), c = await CT2(), r = await c.reserva(a.n, a.id, ct, ref, ag + RL.RES, a.k === "ct" ? a.f : null);
+    if (!r.ok) {
+      if (["feita", "mudou"].includes(r.erro)) {
+        if (r.erro === "mudou") await c.solta(a.n, a.id, a.k);
+        await loja.dk("ra:" + a.id);
+      }
+      return { erro: { uso: "Outra pessoa est\xE1 pagando agora. Tente daqui a pouco.", feita: "Esse an\xFAncio j\xE1 acabou.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", ja: "Voc\xEA j\xE1 tem um desses visuais.", nova: "Jogue 10 partidas para comprar.", venda: "A sua conta est\xE1 \xE0 venda. Retire o an\xFAncio antes." }[r.erro] || "N\xE3o deu para comprar agora." };
+    }
+    const p = { ref, a, b: ct, uid, v: a.v, ct: a.ct, tx: taxa(a.v, rlCfg(cfg()).pc), t: ag, st: "cria", ...a.k === "ct" ? { sh: sh2 } : {} }, ach = "rp:" + ref;
+    await loja.pk(ach, p).catch(async (e) => {
+      await c.livra(a.n, a.id, ref, a.k);
+      throw e;
+    });
+    let d;
+    try {
+      d = await chama("/v1/payments", tk, { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: a.v / 100, ...p.tx ? { application_fee: p.tx / 100 } : {}, description: a.k === "ct" ? "Flocorios: conta de jogo" : "Flocorios: visual de personagem", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + RL.ATE).toISOString().replace("Z", "+00:00"), payer: { email: EMC }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
+    } catch (e) {
+      log.error("Venda em reais:", e.message);
+      if (e.st >= 400 && e.st < 500) {
+        await c.livra(a.n, a.id, ref, a.k);
+        await loja.dk(ach);
+      }
+      return { erro: "N\xE3o deu para gerar o Pix agora. Tente de novo daqui a pouco." };
+    }
+    const x = d.point_of_interaction?.transaction_data, pid = String(d.id || "");
+    if (!/^\d{1,24}$/.test(pid) || typeof x?.qr_code !== "string") return { erro: "O Mercado Pago n\xE3o devolveu o Pix. Tente de novo." };
+    p.pid = pid;
+    p.st = "pend";
+    pids.set(pid, ref);
+    await loja.pk(ach, p);
+    return { ok: 1, v: a.v / 100, cod: x.qr_code.slice(0, 1200), img: /^[A-Za-z0-9+/=]+$/.test(x.qr_code_base64 || "") ? x.qr_code_base64 : "", ate: ag + RL.ATE, rl: 1 };
+  }
+  const pids = /* @__PURE__ */ new Map(), indo = /* @__PURE__ */ new Map();
+  const confere2 = (ref) => {
+    if (indo.has(ref)) return indo.get(ref);
+    const f = (async () => {
+      const p = await loja.lk("rp:" + ref);
+      if (!p) return null;
+      const a = p.a, c = await CT2(), k = "rp:" + ref, tk = await token(p.ct);
+      if (!tk) return null;
+      if (!p.pid) {
+        const l = (await chama("/v1/payments/search?external_reference=" + encodeURIComponent(ref), tk)).results || [], x = l.find((x2) => x2.external_reference === ref);
+        if (!x) {
+          if (Date.now() - p.t > RL.RES) {
+            await c.livra(a.n, a.id, ref, a.k);
+            await loja.dk(k);
+          }
+          return null;
+        }
+        p.pid = String(x.id);
+        p.st = "pend";
+        pids.set(p.pid, ref);
+        await loja.pk(k, p);
+      }
+      const d = await chama("/v1/payments/" + p.pid, tk);
+      if (d.external_reference !== ref || String(d.id) !== p.pid) return null;
+      const fim = async (st) => {
+        const { sh: sh2, ...o } = p;
+        await loja.pk("rv:" + ref, { ...o, st, f: Date.now() });
+        await loja.dk(k);
+        pids.delete(p.pid);
+      };
+      if (d.status === "approved") {
+        if (p.st !== "dev") {
+          const certo = Math.round(d.transaction_amount * 100) === p.v && (d.currency_id || "BRL") === "BRL", r = !certo ? { erro: "valor" } : a.k === "sk" ? await c.entregaVis(a.n, p.b, a.id, ref) : await c.vendeReal(a.n, p.b, a.id, ref, a.f, p.sh);
+          if (r.ok) {
+            await loja.dk("ra:" + a.id);
+            await fim("ok");
+            avisa("ok", p, r);
+            return "ok";
+          }
+          p.st = "dev";
+          p.pq = r.erro;
+          await loja.pk(k, p);
+          await c.livra(a.n, a.id, ref, a.k);
+        }
+        try {
+          await chama("/v1/payments/" + p.pid + "/refunds", tk, { method: "POST", headers: { "x-idempotency-key": "dev-" + ref }, body: "{}" });
+        } catch (e) {
+          log.error("Devolu\xE7\xE3o pendente:", ref, e.message);
+          if (!p.av) {
+            p.av = 1;
+            await loja.pk(k, p);
+            avisa("falhou", p);
+          }
+          return "dev";
+        }
+        await fim("devolvido");
+        avisa("devolvido", p);
+        return "devolvido";
+      }
+      if (["refunded", "charged_back"].includes(d.status) && p.st === "dev") {
+        await fim("devolvido");
+        avisa("devolvido", p);
+        return "devolvido";
+      }
+      if (["cancelled", "rejected", "refunded", "charged_back"].includes(d.status)) {
+        await c.livra(a.n, a.id, ref, a.k);
+        await loja.dk(k);
+        pids.delete(p.pid);
+        return "fim";
+      }
+      return d.status;
+    })().catch((e) => {
+      log.error("Venda em reais:", e.message);
+      return null;
+    }).finally(() => indo.delete(ref));
+    indo.set(ref, f);
+    return f;
+  };
+  let vez = 0, rod = false;
+  const ronda = async (tudo) => {
+    if (rod || !K) return;
+    rod = true;
+    try {
+      vez++;
+      for (const p of await pend()) {
+        if (p.pid) pids.set(p.pid, p.ref);
+        const i = Date.now() - p.t;
+        if (tudo || (i < RL.RES ? p.st !== "dev" || vez % 12 === 0 : vez % 60 === 0)) await confere2(p.ref);
+      }
+      if (tudo || vez % 60 === 0) {
+        const c = await CT2();
+        for (const a of await todos()) if (Date.now() - a.t > RL.DIAS * 864e5) await tira(a.ct, a.id).then((r) => {
+          if (r.ok) avisa("venceu", { a, ct: a.ct }, r);
+        });
+      }
+    } catch (e) {
+      log.error("Ronda:", e.message);
+    } finally {
+      rod = false;
+    }
+  };
+  const tm = setInterval(() => ronda(), 5e3);
+  tm.unref?.();
+  return { falta, lig, liga: liga2, volta: volta2, desliga, ver, anuncia, tira, compra, confere: confere2, ronda, adulto, pid: (x) => pids.get(String(x)), vendas: async () => (await loja.lp("rv:")).map((x) => x.v).sort((a, b) => b.f - a.f).slice(0, 60).map((p) => ({ st: p.st, v: p.v, tx: p.tx, k: p.a.k, t: p.f, ct: p.ct, b: p.b, pid: p.pid })) };
+}
+
+// src/pix.js
+var import_crypto2 = require("crypto");
 var PIX_MIN = 1;
 var PIX_MAX = 1e3;
 var PIX_META = 150;
@@ -9218,7 +9511,7 @@ function vaquinha({ vendeu = () => {
     gl.push(ag);
     lim2.set(quem, A);
     lim2.set("i" + quemIp, B);
-    const ref = "flocorios-" + (0, import_crypto.randomUUID)();
+    const ref = "flocorios-" + (0, import_crypto2.randomUUID)();
     let d;
     try {
       d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: it ? it.k === "pro" ? "Flocorios: Pro Pass da temporada" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
@@ -9315,7 +9608,7 @@ var import_zlib = require("zlib");
 var import_util = require("util");
 var import_fs2 = __toESM(require("fs"), 1);
 var import_path = __toESM(require("path"), 1);
-var import_crypto3 = require("crypto");
+var import_crypto4 = require("crypto");
 
 // node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
@@ -14849,7 +15142,7 @@ var trIgual = (a, b) => a.t === b.t && a.h === b.h && a.i === b.i;
 var trArr = (x) => Array.isArray(x) ? x : x ? [x] : [];
 var trLista = (L2, vazia) => Array.isArray(L2) && L2.length <= TRC.ITENS && (vazia || L2.length > 0) && L2.every(trOk) && L2.every((a, i) => !L2.some((b, j) => j < i && trIgual(a, b)));
 var trCruza = (A, B) => A.some((a) => B.some((b) => trIgual(a, b)));
-var trNome = (c) => c.t === "sk" ? c.i < 5 ? HEROES[c.h].name + " " + SKN[c.i] : skN(c.h, c.i) + " (" + HEROES[c.h].name + ")" : c.q.toLocaleString("pt-BR") + (c.t === "sem" ? " de ouro" : c.t === "esm" ? c.q === 1 ? " gema" : " gemas" : c.q === 1 ? " alma" : " almas");
+var trNome = (c) => c.t === "brl" ? "R$ " + (c.q / 100).toFixed(2).replace(".", ",") : c.t === "sk" ? c.i < 5 ? HEROES[c.h].name + " " + SKN[c.i] : skN(c.h, c.i) + " (" + HEROES[c.h].name + ")" : c.q.toLocaleString("pt-BR") + (c.t === "sem" ? " de ouro" : c.t === "esm" ? c.q === 1 ? " gema" : " gemas" : c.q === 1 ? " alma" : " almas");
 var trNomes = (L2) => trArr(L2).map(trNome).join(" + ") || "nada";
 var ob = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 var nu = (v) => Math.max(0, Math.floor(+v) || 0);
@@ -15269,7 +15562,7 @@ function poe(d, tr, m) {
 
 // src/contas.js
 var import_fs = __toESM(require("fs"), 1);
-var import_crypto2 = require("crypto");
+var import_crypto3 = require("crypto");
 
 // node_modules/pg/esm/index.mjs
 var import_lib = __toESM(require_lib2(), 1);
@@ -15287,8 +15580,8 @@ var defaults = import_lib.default.defaults;
 var esm_default = import_lib.default;
 
 // src/contas.js
-var sc = (p, s) => new Promise((r, j) => (0, import_crypto2.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
-var sha = (t) => (0, import_crypto2.createHash)("sha256").update(t).digest("hex");
+var sc = (p, s) => new Promise((r, j) => (0, import_crypto3.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
+var sha2 = (t) => (0, import_crypto3.createHash)("sha256").update(t).digest("hex");
 var nomeOk = (n2) => typeof n2 === "string" && /^[\p{L}\p{N}_ .-]{3,14}$/u.test(n2) && n2 !== "retsuko" && n2 !== "__proto__" && n2 !== "constructor";
 var dadosOk = (d) => d && typeof d === "object" && !Array.isArray(d) && JSON.stringify(d).length <= 12e3;
 var ob3 = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -15412,7 +15705,7 @@ async function contas(arq) {
     await P.query("create table if not exists flocorios_geral(chave text primary key,v jsonb not null)");
     for (const t of ["flocorios_contas", "flocorios_geral"]) await P.query("alter table " + t + " enable row level security").catch(() => {
     });
-    geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]), pk: (k, v) => P.query("insert into flocorios_geral(chave,v) values($1,$2) on conflict(chave) do update set v=$2", [k, JSON.stringify(v)]), lk: async (k) => (await P.query("select v from flocorios_geral where chave=$1", [k])).rows[0]?.v ?? null, dk: (k) => P.query("delete from flocorios_geral where chave=$1", [k]) };
+    geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]), pk: (k, v) => P.query("insert into flocorios_geral(chave,v) values($1,$2) on conflict(chave) do update set v=$2", [k, JSON.stringify(v)]), lk: async (k) => (await P.query("select v from flocorios_geral where chave=$1", [k])).rows[0]?.v ?? null, dk: (k) => P.query("delete from flocorios_geral where chave=$1", [k]), lp: async (p) => (await P.query("select chave,v from flocorios_geral where starts_with(chave,$1)", [p])).rows.map((r) => ({ k: r.chave, v: r.v })) };
     get = async (n2) => (await P.query("select c from flocorios_contas where nome=$1", [n2])).rows[0]?.c || null;
     put = async (n2, c, novo2) => (await P.query(novo2 ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1 and coalesce((c->'d'->>'tv')::int,0)<=coalesce(($2::jsonb->'d'->>'tv')::int,0)", [n2, JSON.stringify(c)])).rowCount > 0;
     tx = async (ns, f) => {
@@ -15499,8 +15792,8 @@ async function contas(arq) {
     if (id) c.tid = [...c.tid || [], id].slice(-60);
   };
   const DN2 = "#dono", novoTok = (c) => {
-    const t = (0, import_crypto2.randomBytes)(24).toString("hex");
-    c.tk = [...c.tk || [], sha(t)].slice(-6);
+    const t = (0, import_crypto3.randomBytes)(24).toString("hex");
+    c.tk = [...c.tk || [], sha2(t)].slice(-6);
     return t;
   };
   let rk = null, rkT = 0;
@@ -15523,7 +15816,7 @@ async function contas(arq) {
       n2 = typeof n2 === "string" ? n2.toLowerCase() : "";
       if (!nomeOk(n2) || typeof tok !== "string") return null;
       const c = await get(n2);
-      return c && !c.bl && (c.tk || []).includes(sha(tok)) ? n2 : null;
+      return c && !c.bl && (c.tk || []).includes(sha2(tok)) ? n2 : null;
     },
     ponto(n2, h, r, vip) {
       if (!ORDER.includes(h) && h !== "eclipse") return Promise.resolve(null);
@@ -15615,17 +15908,143 @@ async function contas(arq) {
         if (!c?.d || c.bl) return { erro: "nao" };
         if (av) {
           if (c.av && c.av !== av) return { erro: "venda" };
+          if (c.mp || chv(c.esc)) return { erro: "mp" };
           if ((c.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
           c.av = av;
-        } else delete c.av;
-        return { ok: 1, d: c.d, tr: c.tr || {} };
+        } else {
+          delete c.av;
+          delete c.avr;
+        }
+        return { ok: 1, d: c.d, tr: c.tr || {}, foto: ctFoto(c.d, c.tr) };
+      }));
+    },
+    // ---------- vendas em reais: o item sai da carteira e fica guardado na própria conta (c.esc) até vender ou voltar ----------
+    mpMarca(n2, v) {
+      return trava([n2], () => tx([n2], (R2) => {
+        const c = R2[n2];
+        if (!c?.d || c.bl || c.av) return { erro: "nao" };
+        if (v) c.mp = 1;
+        else delete c.mp;
+        return { ok: 1 };
+      }));
+    },
+    guarda(n2, id, L2) {
+      return trava([n2], () => tx([n2], (R2) => {
+        const c = R2[n2];
+        if (!c?.d || c.bl) return { erro: "nao" };
+        if (c.av) return { erro: "venda" };
+        if ((c.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
+        if (ob3(c.esc)[id]) return { erro: "feita" };
+        if (!trTemL(c.d, L2)) return { erro: "dono" };
+        trAplica(c.d, L2, []);
+        (c.esc = ob3(c.esc))[id] = { L: L2 };
+        marca2(c, "");
+        return { ok: 1, tv: c.d.tv };
+      }));
+    },
+    solta(n2, id, k) {
+      return trava([n2], () => tx([n2], (R2) => {
+        const c = R2[n2], ag = Date.now();
+        if (!c?.d) return { erro: "feita" };
+        if (k === "ct") {
+          if (c.av !== id) return { erro: "feita" };
+          if (c.avr?.ate > ag) return { erro: "uso" };
+          delete c.av;
+          delete c.avr;
+          return { ok: 1 };
+        }
+        const e = ob3(c.esc)[id];
+        if (!e) return { erro: "feita" };
+        if (e.r?.ate > ag) return { erro: "uso" };
+        const L2 = [];
+        for (const x of e.L) L2.push(trTemL(c.d, [x]) ? { t: "esm", q: 40 } : x);
+        const g = L2.filter((x) => x.t === "esm").length, V2 = [...L2.filter((x) => x.t !== "esm"), ...g ? [{ t: "esm", q: 40 * g }] : []];
+        delete c.esc[id];
+        trAplica(c.d, [], V2);
+        marca2(c, "");
+        return { ok: 1, L: V2, tv: c.d.tv };
+      }));
+    },
+    reserva(n2, id, b, ref, ate, foto) {
+      return trava([n2, b], () => tx([n2, b], (R2) => {
+        const c = R2[n2], B = R2[b], ag = Date.now();
+        if (!c?.d || c.bl) return { erro: "feita" };
+        if (!B?.d || B.bl) return { erro: "nao" };
+        if (B.av) return { erro: "venda" };
+        if ((B.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
+        if (foto) {
+          if (c.av !== id) return { erro: "feita" };
+          if (c.avr?.ate > ag) return { erro: "uso" };
+          if (!ctVale(foto, c.d, c.tr)) return { erro: "mudou" };
+          c.avr = { ref, ate };
+          return { ok: 1 };
+        }
+        const e = ob3(c.esc)[id];
+        if (!e) return { erro: "feita" };
+        if (e.r?.ate > ag) return { erro: "uso" };
+        if (trJa(B.d, e.L)) return { erro: "ja" };
+        e.r = { ref, ate };
+        return { ok: 1 };
+      }));
+    },
+    livra(n2, id, ref, k) {
+      return trava([n2], () => tx([n2], (R2) => {
+        const c = R2[n2];
+        if (!c) return { erro: "nao" };
+        if (k === "ct") {
+          if (c.avr?.ref !== ref) return { erro: "nao" };
+          delete c.avr;
+        } else {
+          const e = ob3(c.esc)[id];
+          if (e?.r?.ref !== ref) return { erro: "nao" };
+          delete e.r;
+        }
+        return { ok: 1 };
+      }));
+    },
+    // pago: entrega uma vez só. Se já entregou esse mesmo pagamento, só confirma
+    entregaVis(n2, b, id, ref) {
+      return trava([n2, b], () => tx([n2, b], (R2) => {
+        const c = R2[n2], B = R2[b], e = ob3(c?.esc)[id];
+        if ((B?.tid || []).includes(ref)) return { ok: 1, ja: 1 };
+        if (!e || !B?.d || B.bl || e.r && e.r.ref !== ref && e.r.ate > Date.now()) return { erro: "feita" };
+        if (B.av) return { erro: "venda" };
+        if (trJa(B.d, e.L)) return { erro: "ja" };
+        trAplica(B.d, [], e.L);
+        delete c.esc[id];
+        marca2(B, ref);
+        return { ok: 1, L: e.L, tv: B.d.tv };
+      }));
+    },
+    async cifra(p) {
+      if (typeof p !== "string" || !/^[0-9a-f]{64}$/.test(p)) return null;
+      const s = (0, import_crypto3.randomBytes)(16).toString("hex");
+      return { s, h: (await sc(p, s)).toString("hex") };
+    },
+    vendeReal(n2, b, id, ref, foto, sh2) {
+      return trava([n2, b], () => tx([n2, b], (R2) => {
+        const C = R2[n2], B = R2[b];
+        if ((C?.tid || []).includes(ref)) return { ok: 1, ja: 1 };
+        if (!C?.d || !B?.d || C.bl || B.bl || C.av !== id || C.avr && C.avr.ref !== ref && C.avr.ate > Date.now()) return { erro: "feita" };
+        if (!ctVale(foto, C.d, C.tr)) return { erro: "mudou" };
+        if (!sh2?.s || !sh2?.h) return { erro: "senha" };
+        C.s = sh2.s;
+        C.h = sh2.h;
+        C.tk = [];
+        delete C.av;
+        delete C.avr;
+        delete C.d.fr;
+        delete C.d.pend;
+        C.d.tv = (C.d.tv | 0) + 1;
+        marca2(C, ref);
+        return { ok: 1 };
       }));
     },
     // vender a conta n inteira: comprador b paga QR, que vai para a conta v de quem vendeu. A conta ganha senha nova e perde todos os acessos antigos
     async vende(v, n2, b, QR, id, foto, p) {
       if ((/* @__PURE__ */ new Set([v, n2, b])).size < 3) return { erro: "mesma" };
       if (typeof p !== "string" || !/^[0-9a-f]{64}$/.test(p)) return { erro: "senha" };
-      const s = (0, import_crypto2.randomBytes)(16).toString("hex"), h = (await sc(p, s)).toString("hex");
+      const s = (0, import_crypto3.randomBytes)(16).toString("hex"), h = (await sc(p, s)).toString("hex");
       return trava([v, n2, b], () => tx([v, n2, b], (R2) => {
         const V2 = R2[v], C = R2[n2], B = R2[b];
         if (!V2?.d || !C?.d || !B?.d || V2.bl || C.bl || B.bl) return { erro: "nao" };
@@ -15696,7 +16115,7 @@ async function contas(arq) {
           c.d.t = Math.max(Date.now(), (c.d.t || 0) + 1);
         } else if (m.op === "senha") {
           if (typeof m.p !== "string" || !/^[0-9a-f]{64}$/.test(m.p)) return { erro: "senha" };
-          c.s = (0, import_crypto2.randomBytes)(16).toString("hex");
+          c.s = (0, import_crypto3.randomBytes)(16).toString("hex");
           c.h = (await sc(m.p, c.s)).toString("hex");
           c.tk = [];
         } else if (m.op === "sair") c.tk = [];
@@ -15725,7 +16144,7 @@ async function contas(arq) {
             if (c2) return { erro: "existe" };
             if (!dadosOk(m.d)) return { erro: "dados" };
             confere(null, m.d);
-            const s = (0, import_crypto2.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
+            const s = (0, import_crypto3.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
             return await put(n2, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
           }
           if (!c2) {
@@ -15733,7 +16152,7 @@ async function contas(arq) {
             return { erro: "nao" };
           }
           zera(c2);
-          if (!(0, import_crypto2.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
+          if (!(0, import_crypto3.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
           if (c2.bl) return { erro: "bloq" };
           if (c2.d?.sec || nn(c2.d?.sem) >= 999990) {
             confere(null, c2.d, c2.tt || 0);
@@ -15746,7 +16165,7 @@ async function contas(arq) {
         const c = await get(n2);
         if (c) zera(c);
         if (!c) return { erro: "nao" };
-        if (typeof m.tok !== "string" || !(c.tk || []).includes(sha(m.tok))) return { erro: "tok" };
+        if (typeof m.tok !== "string" || !(c.tk || []).includes(sha2(m.tok))) return { erro: "tok" };
         if (c.bl && m.op !== "sair") return { erro: "bloq" };
         if (m.op === "ver") {
           if (c.d?.sec || nn(c.d?.sem) >= 999990) {
@@ -15796,7 +16215,7 @@ async function contas(arq) {
           return { ok: 1, tr, ult, sq: c.sq | 0, us: usd };
         }
         if (m.op === "sair") {
-          c.tk = c.tk.filter((t) => t !== sha(m.tok));
+          c.tk = c.tk.filter((t) => t !== sha2(m.tok));
           await put(n2, c);
           return { ok: 1 };
         }
@@ -15858,7 +16277,7 @@ var soma = (a, b) => {
   o.ap = { ...a.ap || {}, ...b.ap };
   return o;
 };
-var disp = (c) => (0, import_crypto3.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
+var disp = (c) => (0, import_crypto4.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
 var evP = () => ({ id: S.evt.id, n: S.evt.n, p: S.evt.p, t: S.evt.t });
 var sv = null;
 var salvaArq = () => {
@@ -16001,7 +16420,7 @@ var V = { refit() {
 }, event() {
 } };
 var ub = (s) => Buffer.from(s, "base64");
-var impK = (p) => import_crypto3.webcrypto.subtle.importKey("raw", ub(p), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+var impK = (p) => import_crypto4.webcrypto.subtle.importKey("raw", ub(p), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
 var SD = String(process.env.SENHA_DONO || "").trim();
 var dn = null;
 var key = (async () => {
@@ -16010,7 +16429,7 @@ var key = (async () => {
     console.log("SENHA_DONO fraca: use 12 letras e n\xFAmeros ou mais");
     return impK(PUB0);
   }
-  const a = (await new Promise((f, x) => (0, import_crypto3.pbkdf2)(SD, "flocorios-dono|cofre", 1e6, 32, "sha256", (e, k2) => e ? x(e) : f(k2)))).toString("hex"), h = (k2, x) => (0, import_crypto3.createHmac)("sha256", k2).update(x).digest(), seg = h(a, "flocorios|segredo").toString("hex"), ec = (0, import_crypto3.createECDH)("prime256v1");
+  const a = (await new Promise((f, x) => (0, import_crypto4.pbkdf2)(SD, "flocorios-dono|cofre", 1e6, 32, "sha256", (e, k2) => e ? x(e) : f(k2)))).toString("hex"), h = (k2, x) => (0, import_crypto4.createHmac)("sha256", k2).update(x).digest(), seg = h(a, "flocorios|segredo").toString("hex"), ec = (0, import_crypto4.createECDH)("prime256v1");
   let d;
   for (let i = 0; ; i++) try {
     d = h(seg, "chave-dono|" + a + "|" + i);
@@ -16018,7 +16437,7 @@ var key = (async () => {
     break;
   } catch {
   }
-  const pk = ec.getPublicKey(), b = (x) => x.toString("base64url"), der = (0, import_crypto3.createPrivateKey)({ key: { kty: "EC", crv: "P-256", d: b(d), x: b(pk.subarray(1, 33)), y: b(pk.subarray(33)) }, format: "jwk" }).export({ type: "pkcs8", format: "der" }), k = h(seg, "chave|" + a).toString("hex"), iv = (0, import_crypto3.randomBytes)(12), c = (0, import_crypto3.createCipheriv)("aes-256-gcm", (0, import_crypto3.createHash)("sha256").update(a + "|" + k).digest(), iv);
+  const pk = ec.getPublicKey(), b = (x) => x.toString("base64url"), der = (0, import_crypto4.createPrivateKey)({ key: { kty: "EC", crv: "P-256", d: b(d), x: b(pk.subarray(1, 33)), y: b(pk.subarray(33)) }, format: "jwk" }).export({ type: "pkcs8", format: "der" }), k = h(seg, "chave|" + a).toString("hex"), iv = (0, import_crypto4.randomBytes)(12), c = (0, import_crypto4.createCipheriv)("aes-256-gcm", (0, import_crypto4.createHash)("sha256").update(a + "|" + k).digest(), iv);
   const ct = Buffer.concat([c.update(der), c.final(), c.getAuthTag()]);
   dn = { v: h(seg, "ver|" + a), seg, k, iv: iv.toString("base64"), c: ct.toString("base64"), pk: pk.toString("base64") };
   console.log("Conta do dono pronta");
@@ -16026,7 +16445,7 @@ var key = (async () => {
 })();
 var check = async (txt, sig) => {
   try {
-    return await import_crypto3.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
+    return await import_crypto4.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
   } catch {
     return false;
   }
@@ -16060,7 +16479,7 @@ var L = (r) => (vagas(r), { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
   return [u.id, okName(u.rp.n), h, temS(u, h, okSkin(u.rp.k)), u.fc, u.vg ?? -1];
 }), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {} });
 var VMIN = 30;
-var sh = (t) => (0, import_crypto3.createHash)("sha256").update(t).digest("hex").slice(0, 20);
+var sh = (t) => (0, import_crypto4.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
 var prOk = (p) => typeof p === "string" && (p === "egito" || HEROES[p] && p !== "eclipse" || /^s:[a-z]+$/.test(p) && HEROES[p.slice(2)]);
 var prX = (p) => p === "egito" ? { h: Object.fromEntries([...ORDER, "eclipse"].map((k) => [k, { sk: [6] }])), mais: 1 } : p.startsWith("s:") ? { h: { [p.slice(2)]: { sk: [6] } }, mais: 1 } : { h: { [p]: { on: 1 } }, mais: 1 };
@@ -16078,7 +16497,7 @@ function abAdd(k) {
   if (a.n >= a.meta) {
     a.fim = 1;
     const pr = prOk(a.pr) ? a.pr : "egito", x = prX(pr);
-    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [], cta: 1 });
+    (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [], cta: 1 });
     const nx = (S.abq || []).shift();
     if (nx) setTimeout(() => {
       S.ab = { n: 0, meta: nx.meta, pr: nx.pr, fim: 0, id: (a.id || 1) + 1 };
@@ -16288,7 +16707,7 @@ var trSoma = (...l) => {
     S.trd.n[ct] = (S.trd.n[ct] | 0) + 1;
   }
 };
-var trNovo = () => (0, import_crypto3.randomBytes)(8).toString("hex");
+var trNovo = () => (0, import_crypto4.randomBytes)(8).toString("hex");
 var trVis = /* @__PURE__ */ new Set();
 function trJunta(k, l) {
   for (const o of S[k] || []) trVis.add(o.id);
@@ -16348,10 +16767,10 @@ var trOutros = (u) => {
   for (const y of users.values()) if (y !== u && y.ws && y.trv) trMostra(y);
 };
 var trCorreio = (to, tx) => {
-  (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to, tx: tx.slice(0, 400), x: {}, t: Date.now(), pg: [] });
+  (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to, tx: tx.slice(0, 400), x: {}, t: Date.now(), pg: [] });
   for (const y of users.values()) if (y.ws && tct(y) === to) mailMan(y);
 };
-var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
+var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", mp: "Essa conta tem an\xFAncio em dinheiro ou Mercado Pago ligado. Desligue antes.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
 var trPronta = (a, b, A, B, tv, na, nb, k) => {
   trSoma(a, b);
   persist();
@@ -16825,7 +17244,7 @@ async function setAdl(u, a) {
   console.log("Lista de admins:", l.length);
 }
 var SEG = process.env.SEGREDO_DONO || "";
-var hm = (x) => (0, import_crypto3.createHmac)("sha256", SEG).update(x).digest("hex");
+var hm = (x) => (0, import_crypto4.createHmac)("sha256", SEG).update(x).digest("hex");
 var cofre = () => {
   const p = String(S.cofre || process.env.COFRE_DONO || "").split(".");
   return SEG.length >= 32 && p.length === 3 ? p : null;
@@ -16839,8 +17258,8 @@ function abre(u, m, ip) {
   if (c > 6 || cfN >= 40) return no("muitas");
   cfT.set(k, c);
   cfN++;
-  const v = Buffer.from(dn ? (0, import_crypto3.createHmac)("sha256", dn.seg).update("ver|" + m.a).digest("hex") : hm("ver|" + m.a)), w = Buffer.from(p[0]);
-  if (v.length !== w.length || !(0, import_crypto3.timingSafeEqual)(v, w)) {
+  const v = Buffer.from(dn ? (0, import_crypto4.createHmac)("sha256", dn.seg).update("ver|" + m.a).digest("hex") : hm("ver|" + m.a)), w = Buffer.from(p[0]);
+  if (v.length !== w.length || !(0, import_crypto4.timingSafeEqual)(v, w)) {
     console.log("SENHA DE DONO ERRADA", c);
     return no("senha");
   }
@@ -17486,7 +17905,7 @@ function grava_rp(r) {
   const G = r.G, q = r.rec;
   r.rec = null;
   if (!G || !q || q.length < 20) return null;
-  const id = Date.now().toString(36) + (0, import_crypto3.randomBytes)(2).toString("hex"), p = gzAos(q);
+  const id = Date.now().toString(36) + (0, import_crypto4.randomBytes)(2).toString("hex"), p = gzAos(q);
   RP.set(id, p);
   while (RP.size > 12) RP.delete(RP.keys().next().value);
   p.then((gz) => {
@@ -17611,7 +18030,7 @@ function denuncia(u, m) {
   (S.rep ||= []).unshift(it);
   S.rep.length = Math.min(S.rep.length, 200);
   const para = "#dono";
-  (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
+  (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
   persist();
   for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
@@ -17860,7 +18279,7 @@ var VQ = vaquinha({
     d.l = [{ id, ct: x.ct, k: x.it.k, q: x.it.q, v, t: Date.now() }, ...d.l].slice(0, 1e3);
     d.tot += Math.round(v * 100);
     d.n++;
-    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${pro ? "Pro Pass da temporada" : x.it.q + " " + VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: pro ? {} : { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
+    (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${pro ? "Pro Pass da temporada" : x.it.q + " " + VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: pro ? {} : { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
     for (const y of users.values()) if (y.ws) {
       if (y.ct === x.ct || x.ct === "#dono" && ehDono(y)) mailMan(y);
       if (pro && y.ct === x.ct) {
@@ -17881,12 +18300,122 @@ var VQ = vaquinha({
     console.log("Doa\xE7\xE3o confirmada: R$ " + r.v);
   }
 });
+var IDADE = null;
+var rlMem = () => S.rlm || (S.rlm = {});
+var rlLoja = { pk: (k, v) => CT.then((c) => c.geral ? c.geral.pk(k, v) : void (rlMem()[k] = JSON.parse(JSON.stringify(v)), persist())), lk: (k) => CT.then((c) => c.geral ? c.geral.lk(k) : rlMem()[k] ? JSON.parse(JSON.stringify(rlMem()[k])) : null), dk: (k) => CT.then((c) => c.geral ? c.geral.dk(k) : void (delete rlMem()[k], persist())), lp: (p) => CT.then((c) => c.geral ? c.geral.lp(p) : Object.keys(rlMem()).filter((k) => k.startsWith(p)).map((k) => ({ k, v: JSON.parse(JSON.stringify(rlMem()[k])) }))) };
+var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
+var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
+var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: IDADE, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
+  const a = p.a;
+  console.log("VENDA EM REAIS", st, a.id, p.ref || "");
+  const on = (ct, m) => {
+    for (const y of users.values()) if (y.ws && y.ct === ct) {
+      send(y, { t: "rls", ...m });
+      CT.then((c) => c.pos(ct)).then((x) => {
+        if (x) y.pos = x;
+      }).catch(() => {
+      });
+    }
+  };
+  if (st === "ok") {
+    if (a.k === "ct") {
+      for (const y of users.values()) if (y.ws && tct(y) === a.n) {
+        send(y, { t: "contaF", n: a.n, e: "vend" });
+        vivFim(y, "saiu da conta");
+        y.ct = null;
+        y.pos = null;
+        papel(y);
+        mandaAcs(y);
+      }
+    }
+    trCorreio(p.b, "Compra confirmada: " + rlNome(a) + " por " + reais(p.v) + ". " + (a.k === "ct" ? "Entre com o nome " + a.n + " e a senha que voc\xEA criou. " : "J\xE1 est\xE1 na sua conta. ") + "N\xFAmero do Pix: " + p.pid + ".");
+    trCorreio(p.ct, "Vendido: " + rlNome(a) + " por " + reais(p.v) + ". O dinheiro caiu na sua conta do Mercado Pago, j\xE1 sem as taxas.");
+    on(p.b, { sinc: 1, ok: 1, tx: "Compra confirmada: " + rlNome(a) + "." });
+    on(p.ct, { sinc: 1, tx: "Voc\xEA vendeu " + rlNome(a) + " por " + reais(p.v) + "." });
+  } else if (st === "devolvido") {
+    trCorreio(p.b, "N\xE3o deu para entregar " + rlNome(a) + ". O valor de " + reais(p.v) + " foi devolvido para quem pagou. N\xFAmero do Pix: " + p.pid + ".");
+    on(p.b, { tx: "A compra n\xE3o deu certo e o dinheiro foi devolvido." });
+  } else if (st === "falhou") trCorreio(DN, "Aten\xE7\xE3o: uma devolu\xE7\xE3o de " + reais(p.v) + " n\xE3o passou. O jogo continua tentando. Vendedor: " + p.ct + ". Comprador: " + p.b + ". N\xFAmero do Pix: " + p.pid + ".");
+  else if (st === "venceu") {
+    trCorreio(p.ct, "Seu an\xFAncio em dinheiro venceu. " + (a.k === "ct" ? "A conta " + a.n + " voltou ao normal." : trNomes(a.da) + " voltou para a sua conta."));
+    on(p.ct, { sinc: 1 });
+  }
+  persist();
+  rlTodos();
+} });
+var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, ...ehDono(u) ? { cfg: rlCfg(S.real), falta: RM.falta(), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
+var rlTodos = () => {
+  for (const y of users.values()) if (y.ws && y.rlv) rlVe(y);
+};
+var rlMsg = async (u, m) => {
+  if (m.a === "ver") {
+    u.rlv = 1;
+    const ag = Date.now();
+    if (ag - (u.rlT || 0) < 400) return;
+    u.rlT = ag;
+    return rlVe(u);
+  }
+  const diz = (tx, o) => send(u, { t: "rlr", tx, ...o });
+  if (u.rlB) return;
+  if (!u.ct) return diz("Entre em uma conta normal para usar dinheiro.");
+  u.rlB = 1;
+  const ct = u.ct;
+  try {
+    if (m.a === "liga") {
+      if (!RM.lig()) return diz("A venda em dinheiro est\xE1 desligada.");
+      if (!await RM.adulto(ct)) return diz("Confirme a sua idade antes.");
+      const url = RM.liga(ct);
+      return url ? send(u, { t: "rlr", url }) : diz("Tente de novo daqui a pouco.");
+    }
+    if (m.a === "desliga") {
+      const r = await RM.desliga(ct);
+      diz(r.ok ? "Mercado Pago desligado da sua conta." : r.erro, { ok: r.ok });
+    } else if (m.a === "anuncia") {
+      let r;
+      const v = Number.isInteger(m.v) ? m.v : 0;
+      if (m.k === "ct") {
+        const n2 = typeof m.n === "string" ? m.n.toLowerCase().slice(0, 14) : "", c = await CT;
+        if (n2 === ct) return diz("Para vender esta conta em dinheiro, entre antes na conta que vai receber.");
+        if (S.adl?.l.some((g) => g[4] === n2)) return diz("Conta de administrador n\xE3o pode ser vendida.");
+        if (await c.dono(n2, m.tok) !== n2) return diz("Entre nessa conta neste aparelho antes de vender.");
+        r = await RM.anuncia({ ct, nk: okName(u.p?.n), k: "ct", n: n2, v });
+        if (r.ok) S.tro = (S.tro || []).filter((o) => o.ct !== n2 || o.uso);
+      } else {
+        const da = trArr(m.da).slice(0, 9).map((c) => c && typeof c === "object" ? trLimpa(c) : c);
+        if (!trLista(da) || !da.every((c) => c.t === "sk")) return diz("Em dinheiro s\xF3 d\xE1 para vender visuais e contas.");
+        r = await RM.anuncia({ ct, nk: okName(u.p?.n), k: "sk", da, v });
+      }
+      diz(r.ok ? "Anunciado por " + reais(v) + "." : TRE[r.erro] || r.erro, { ok: r.ok, ...r.tv ? { sinc: 1 } : {} });
+      persist();
+    } else if (m.a === "tira") {
+      const r = await RM.tira(ct, String(m.id || "").slice(0, 40));
+      diz(r.ok ? "An\xFAncio retirado." : TRE[r.erro] || r.erro, { ok: r.ok, ...r.tv ? { sinc: 1 } : {} });
+    } else if (m.a === "nomec") {
+      const x = await rlLoja.lk("ra:" + String(m.id || "").slice(0, 40));
+      return x?.k === "ct" ? send(u, { t: "rlr", nome: x.n, id: x.id }) : diz("Esse an\xFAncio j\xE1 acabou.");
+    } else if (m.a === "compra") {
+      const c = await CT, sh2 = m.p ? await c.cifra(m.p) : null, r = await RM.compra({ ct, aid: String(m.id || "").slice(0, 40), sh: sh2, uid: u.id });
+      if (!r.ok) diz(r.erro);
+      else send(u, { t: "pix", ...r });
+    } else return;
+    rlTodos();
+  } catch (e) {
+    console.error("Vendas em reais:", e.message);
+    diz("O servidor n\xE3o respondeu. Olhe a sua conta antes de tentar de novo.");
+  } finally {
+    u.rlB = 0;
+  }
+};
+var rlPag = (s, tx, c = 200) => {
+  s.writeHead(c, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" });
+  s.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flocorios</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;background:#0f3b45;color:#fff1d2;font:20px/1.4 sans-serif;text-align:center"><h1 style="color:#ffc933">Flocorios</h1><p>' + tx + "</p>");
+};
 function cartasVq() {
   let n2 = 0;
   for (const x of [...S.vq?.l || []].reverse()) if (!x.cm) {
     x.cm = 1;
     n2++;
-    (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.pn ? "" : " (nome privado)") + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
+    (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.pn ? "" : " (nome privado)") + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
   }
   if (n2) {
     persist();
@@ -17951,11 +18480,28 @@ var srv = import_http.default.createServer((q, s) => {
       s.end();
       try {
         const id = String(JSON.parse(b)?.data?.id || "");
-        if (/^\d{1,24}$/.test(id) && VQ.tem(id)) VQ.confere(id);
+        if (/^\d{1,24}$/.test(id)) {
+          if (VQ.tem(id)) VQ.confere(id);
+          else {
+            const f = RM.pid(id);
+            if (f) RM.confere(f);
+          }
+        }
       } catch {
       }
     });
     q.on("error", () => {
+    });
+    return;
+  }
+  if (u === "/mpvolta") {
+    const p = new URLSearchParams(q.url.split("?")[1] || "");
+    RM.volta(p.get("code"), p.get("state")).then((n2) => {
+      if (n2) rlTodos();
+      rlPag(s, n2 ? "Pronto! Sua conta do Mercado Pago est\xE1 ligada. Pode voltar para o jogo." : "Este link venceu ou n\xE3o vale mais. Volte ao jogo e toque em Ligar de novo.", n2 ? 200 : 400);
+    }).catch((e) => {
+      console.error("Ligar Mercado Pago:", e.message);
+      rlPag(s, "O Mercado Pago n\xE3o respondeu. Volte ao jogo e tente de novo.", 502);
     });
     return;
   }
@@ -18056,7 +18602,7 @@ wss.on("connection", (ws, q) => {
         u.acK = u.mk = u.abS = u.vqs = u.pap = u.pcg = void 0;
         if (o && o !== ws) o.close(4e3, "outra aba");
       } else {
-        u = { id: "p" + (0, import_crypto3.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
+        u = { id: "p" + (0, import_crypto4.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
         users.set(m.sid, u);
       }
       u.lm = "";
@@ -18369,6 +18915,17 @@ wss.on("connection", (ws, q) => {
           for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "real") {
+          if (ad) return no("dono");
+          const pc = Math.round(+j.pc);
+          if (!(pc >= 0 && pc <= 30)) return no("op");
+          if (j.on && RM.falta().length) return no("falta");
+          S.real = { on: j.on ? 1 : 0, pc };
+          anot(j.on ? "ligou vendas em reais" : "guardou vendas em reais", "comiss\xE3o " + pc + "%");
+          persist();
+          rlTodos();
+          return send(u, { t: "conta", r, ok: 1 });
+        }
         if (j.op === "pas") {
           const v = Math.round(Number(j.v) * 100) / 100, l = psTab(j.l);
           if (!(v === 0 || v >= 1 && v <= 100) || !l) return no("op");
@@ -18494,7 +19051,7 @@ wss.on("connection", (ws, q) => {
           if (!alvo || alvo.length > 14) return no("op");
           const tx = String(j.tx || "").replace(/[<>&]/g, "").slice(0, 200), x2 = j.x && typeof j.x === "object" ? { ...j.x, mais: 1 } : {};
           if ((S.mail || []).length >= 2e3) return no("full");
-          const id = (0, import_crypto3.randomBytes)(6).toString("hex");
+          const id = (0, import_crypto4.randomBytes)(6).toString("hex");
           (S.mail ||= []).push({ id, to: alvo, tx, x: x2, t: Date.now() });
           persist();
           anot("mandou correio para", alvo);
@@ -18542,7 +19099,7 @@ wss.on("connection", (ws, q) => {
         }
         const x = await (await CT).dono_(j);
         if (j.op === "todos" && j.x && typeof j.x === "object") {
-          (S.mail ||= []).push({ id: (0, import_crypto3.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [], cta: 1 });
+          (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [], cta: 1 });
           if (S.mail.length > 2e3) S.mail.shift();
           persist();
           for (const y of users.values()) if (y.ws) mailMan(y);
@@ -18608,6 +19165,7 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
     else if (m.t === "tro") trMsg(u, m);
+    else if (m.t === "rl") rlMsg(u, m);
     else if (m.t === "pas") pasMsg(u, m);
     else if (m.t === "rkh") send(u, { t: "rkh", g: E.her, b: S.hb || {}, n: E.n });
     else if (m.t === "viv") vivMsg(u, m);
