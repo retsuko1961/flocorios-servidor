@@ -18431,9 +18431,10 @@ var VQ = vaquinha({
 var IDADE = null;
 var CPFK = String(process.env.CPF_API_CHAVE || "").trim();
 var idvTem = (n2) => !!n2 && Object.hasOwn(S.idv || {}, n2);
+var admGeralTem = (n2) => !!n2 && (S.adl?.l || []).some((g) => typeof g[4] === "string" && g[4] === n2 && (!(+g[3] >= 1 && +g[3] <= 3) || +g[3] === 1));
 var RLA = 20;
 var rlaTem = (n2) => !!n2 && Object.hasOwn(S.rla || {}, n2);
-var idadeDe = (n2) => IDADE ? IDADE(n2) : rlaTem(n2) || idvTem(n2);
+var idadeDe = (n2) => IDADE ? IDADE(n2) : rlaTem(n2) || idvTem(n2) || admGeralTem(n2);
 var rlaSai = (n2) => {
   if (rlaTem(n2) || idvTem(n2)) {
     delete S.rla?.[n2];
@@ -18445,7 +18446,7 @@ var rlMem = () => S.rlm || (S.rlm = {});
 var rlLoja = { pk: (k, v) => CT.then((c) => c.geral ? c.geral.pk(k, v) : void (rlMem()[k] = JSON.parse(JSON.stringify(v)), persist())), lk: (k) => CT.then((c) => c.geral ? c.geral.lk(k) : rlMem()[k] ? JSON.parse(JSON.stringify(rlMem()[k])) : null), dk: (k) => CT.then((c) => c.geral ? c.geral.dk(k) : void (delete rlMem()[k], persist())), lp: (p) => CT.then((c) => c.geral ? c.geral.lp(p) : Object.keys(rlMem()).filter((k) => k.startsWith(p)).map((k) => ({ k, v: JSON.parse(JSON.stringify(rlMem()[k])) }))) };
 var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
 var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
-var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
+var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0 || (S.adl?.l || []).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
   const a = p.a;
   console.log("VENDA EM REAIS", st, a.id, p.ref || "");
   const on = (ct, m) => {
