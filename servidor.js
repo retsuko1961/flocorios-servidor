@@ -16970,7 +16970,7 @@ var trMsg = (u, m) => {
         }
         return diz(TRE[r.erro] || "N\xE3o deu para comprar agora.");
       }
-      rlaSai(o.n);
+      ctTrocaDono(o.n);
       S.trc = S.trc.filter((x) => x !== o);
       S.tro = S.tro.filter((x) => x.ct !== o.n);
       for (const y of users.values()) if (tct(y) === o.n && y.ws) {
@@ -18444,6 +18444,13 @@ var rlaSai = (n2) => {
 };
 var rlMem = () => S.rlm || (S.rlm = {});
 var rlLoja = { pk: (k, v) => CT.then((c) => c.geral ? c.geral.pk(k, v) : void (rlMem()[k] = JSON.parse(JSON.stringify(v)), persist())), lk: (k) => CT.then((c) => c.geral ? c.geral.lk(k) : rlMem()[k] ? JSON.parse(JSON.stringify(rlMem()[k])) : null), dk: (k) => CT.then((c) => c.geral ? c.geral.dk(k) : void (delete rlMem()[k], persist())), lp: (p) => CT.then((c) => c.geral ? c.geral.lp(p) : Object.keys(rlMem()).filter((k) => k.startsWith(p)).map((k) => ({ k, v: JSON.parse(JSON.stringify(rlMem()[k])) }))) };
+var ctTrocaDono = (n2) => {
+  rlaSai(n2);
+  rlLoja.dk("rt:" + n2).catch(() => {
+  });
+  CT.then((c) => c.mpMarca(n2, 0)).catch(() => {
+  });
+};
 var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
 var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
 var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0 || (S.adl?.l || []).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
@@ -18459,7 +18466,7 @@ var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe
     }
   };
   if (st === "ok") {
-    if (a.k === "ct") rlaSai(a.n);
+    if (a.k === "ct") ctTrocaDono(a.n);
     if (a.k === "ct") {
       for (const y of users.values()) if (y.ws && tct(y) === a.n) {
         send(y, { t: "contaF", n: a.n, e: "vend" });
@@ -19313,6 +19320,7 @@ wss.on("connection", (ws, q) => {
         } else if (x.ok && !["lista", "ver"].includes(j.op)) {
           const n3 = String(j.n).toLowerCase();
           anot(j.op, n3);
+          if (j.op === "senha") ctTrocaDono(n3);
           for (const y of users.values()) if (y.ct === n3) {
             if (x.aj) send(y, { t: "contaN", n: n3, aj: x.aj, tr: x.tr });
             else if (j.op !== "bloq" || j.v) {
