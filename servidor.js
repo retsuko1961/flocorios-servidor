@@ -15559,7 +15559,7 @@ var Game = class {
         }
       } else {
         const id = f.h.ideal, wantIn = d > id + 0.7 ? 1 : d < id - 0.7 ? -1 : 0, str = 0.75;
-        const lowk = b.low ? -1.4 : wantIn;
+        const lowk = b.low ? -1.4 : f.ammo < 1 && d < id + 1.5 && f.h.atk.kind !== "melee" ? -1 : wantIn;
         cx = ux * lowk - uy * b.side * str;
         cy = uy * lowk + ux * b.side * str;
         if (!ok && !b.low) {
@@ -15591,13 +15591,23 @@ var Game = class {
       }
       const inR = d < R2 * (f.h.atk.kind === "melee" ? 1.05 : 0.96);
       const bz = this.ball && (this.ball.dono === f || !this.ball.dono && b.chase && hyp5(this.ball.x - f.x, this.ball.y - f.y) < 2.5);
-      if (ok && inR && !bz && b.fcd <= 0 && f.ammo >= 1) {
-        const L2 = this.lead(f, tg, this.r() < 0.2 ? 0 : 0.25 + df * 0.5), er = ((1 - df) * 0.42 + 0.16) * (this.r() - 0.5) * 2 * (d > 3 ? 1.25 : 1);
-        out.fire = { ang: L2.ang + er, dist: L2.dist * (1 + (this.r() - 0.5) * (1 - df) * 0.5) };
-        const fin = tg.hp < f.h.atk.dmg * 1.6 || d < 2.2;
-        b.fcd = (fin || f.h.atk.one ? 0.32 : 0.5 + this.r() * 0.8) + (1 - df) * 0.9 + (f.ammo < 2 && !fin ? 0.5 : 0);
+      const fin = tg.hp < f.h.atk.dmg * 1.6 || d < 2.2, cont = f.h.atk.kind === "agua" || !!f.jet, vale = ok && inR && !bz && f.ammo >= 1;
+      const solta2 = () => {
+        const L2 = this.lead(f, tg, 0.55 + df * 0.4), er = ((1 - df) * 0.24 + 0.06) * (this.r() - 0.5) * 2 * (d > 3 ? 1.2 : 1);
+        out.fire = { ang: L2.ang + er, dist: L2.dist * (1 + (this.r() - 0.5) * (1 - df) * 0.3) };
+        b.fcd = (fin || f.h.atk.one ? 0.25 : 0.4 + this.r() * 0.5) + (1 - df) * 0.6;
+      };
+      if (b.seg > 0) {
+        b.seg -= dt;
+        if (vale) {
+          out.aim = this.lead(f, tg, 0.55 + df * 0.4).ang;
+          if (b.seg <= 0) solta2();
+        } else if (b.seg <= -0.3 || bz) b.seg = 0;
+      } else if (vale && b.fcd <= 0 && (fin || cont || d < R2 * 0.55 || f.ammo >= 1.7)) {
+        if (cont) solta2();
+        else b.seg = fin ? 0.1 : 0.18 + this.r() * 0.2 + (1 - df) * 0.1;
       }
-      if (f.sc >= 1 && this.ball?.dono !== f && tg.type !== "c" && this.r() < dt * (0.5 + df * 3)) {
+      if (f.sc >= 1 && this.ball?.dono !== f && tg.type !== "c" && this.r() < dt * (1.4 + df * 4)) {
         const s = f.h.sup, a = Math.atan2(dy, dx);
         let use;
         if (s.kind === "rei") use = false;
@@ -15942,6 +15952,14 @@ function setSlot(G, V2, i, p, full) {
   const f = G.fs[i];
   if (!f) return;
   f.name = p.name;
+  if (p.level && p.level !== f.level && !f.boss) {
+    const lm = 1 + 0.025 * (p.level - 1), k = lm / (f.lm || 1);
+    f.level = p.level;
+    f.lm = lm;
+    f.hp *= k;
+    f.maxHp *= k;
+    if (f.hpBase) f.hpBase *= k;
+  }
   if (p.pat !== void 0) f.pat = p.pat;
   if (p.ex !== void 0) f.ex = exA(p.hero, p.ex);
   if (p.hero !== void 0 && p.hero !== "avesso" && f.clone) {
@@ -15961,7 +15979,7 @@ function setSlot(G, V2, i, p, full) {
     f.h = armar(HEROES[p.hero], f.arm);
     f.r = [0, 0.38, 0.42, 0.5][f.h.w];
     f.gal = 0;
-    f.hpBase = f.maxHp = f.h.hp * f.lm * HPK;
+    f.hpBase = f.maxHp = f.h.hp * f.lm * HPK * (f.pat === "epico" || f.arm === "epico" ? EPI_V(p.hero) : 1);
     if (full) f.hp = f.maxHp * Math.min(1, hp / mx || 1);
   }
   f.dash = f.leap = f.wind = null;
@@ -16914,7 +16932,7 @@ async function contas(arq) {
     async pos(n2) {
       const c = await get(String(n2 || "").toLowerCase());
       const d = c?.d;
-      return d ? { hx: d.hx, tmx: d.tmx, best: d.best, sk: d.sk, ex: d.ex } : null;
+      return d ? { hx: d.hx, tmx: d.tmx, best: d.best, sk: d.sk, ex: d.ex, lv: d.lv } : null;
     },
     async fazer(m, vip) {
       if (m.op === "rank") return { ok: 1, l: await lista() };
@@ -18174,6 +18192,7 @@ var semH = (r, u, h) => {
   });
   else send(u, { t: "semh", h, c: 0 });
 };
+var nivel = (u, h) => Math.max(1, Math.min(20, (u.pos ? u.pos.lv?.[h] : h === okHero(u.rp.h) ? u.rp.lv : 1) | 0 || 1));
 var rh = (r, u) => {
   const h = okHero(u.rp.h);
   if (ehAdm(u)) return h;
@@ -18551,8 +18570,9 @@ function begin(r) {
   r.bl = S.bal;
   bal(r);
   const M2 = MODES[r.mode], N = M2.per ? 2 : M2.team ? 6 : 10 * M2.sob, nm = [...BOTNAMES].sort(() => Math.random() - 0.5), pool = ordG().sort(() => Math.random() - 0.5);
+  r.nv = r.rk ? 1 : Math.round(r.mem.reduce((a, u) => a + nivel(u, okHero(u.rp.h)), 0) / (r.mem.length || 1)) || 1;
   let pl = [];
-  for (let i = 0; i < N; i++) pl.push({ hero: pool[i % pool.length], team: M2.per ? i : M2.team ? i < 3 ? 0 : 1 : i / M2.sob | 0, name: nm[i % nm.length], level: 1, skin: 0, pat: Math.random() < 0.5 ? Object.keys(PAT)[Math.random() * 8 | 0] : null, ex: Math.random() < 0.5 ? Math.random() * 8 | 0 : 0 });
+  for (let i = 0; i < N; i++) pl.push({ hero: pool[i % pool.length], team: M2.per ? i : M2.team ? i < 3 ? 0 : 1 : i / M2.sob | 0, name: nm[i % nm.length], level: r.nv, skin: 0, pat: Math.random() < 0.5 ? Object.keys(PAT)[Math.random() * 8 | 0] : null, ex: Math.random() < 0.5 ? Math.random() * 8 | 0 : 0 });
   {
     const tt = r.mem.map((u) => u.pos?.tr ? Object.values(u.pos.tr).reduce((a, b) => a + (+b || 0), 0) : +u.tt || 0), md = tt.length ? tt.reduce((a, b) => a + b, 0) / tt.length : 0, df = Math.max(0.25, Math.min(0.85, 0.25 + md / 4e3 * 0.6));
     for (const p of pl) p.df = df;
@@ -18631,7 +18651,7 @@ function seats(r) {
     let f = fr[0];
     if (!f && r.rap && G.M.team && !G.M.per && r.mode !== "chefe" && G.fs.length < 6) {
       for (let z = 0; z < 2; z++) {
-        const n2 = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ((l) => l[Math.random() * l.length | 0])(ordG()), team: n2(0) > n2(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: 1 });
+        const n2 = (k) => G.fs.filter((f2) => f2.team === k).length, q = G.entra({ hero: ((l) => l[Math.random() * l.length | 0])(ordG()), team: n2(0) > n2(1) ? 1 : 0, name: BOTNAMES[Math.random() * BOTNAMES.length | 0], level: r.nv || 1 });
         q.ctl = null;
         f ??= q;
       }
@@ -18644,7 +18664,7 @@ function seats(r) {
     f.sq = null;
     f.rin = { mx: 0, my: 0 };
     const H0 = rh(r, u);
-    setSlot(G, V, f.i, { hero: H0, pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: temX(u, H0, okEx(u.rp.ex)), skin: temS(u, H0, okSkin(u.rp.k)), name: okName(u.rp.n) }, true);
+    setSlot(G, V, f.i, { level: r.rk ? 1 : nivel(u, H0), hero: H0, pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: temX(u, H0, okEx(u.rp.ex)), skin: temS(u, H0, okSkin(u.rp.k)), name: okName(u.rp.n) }, true);
   }
   if (r.rk || r.rap) for (const u of r.mem) {
     const n2 = r.rk ? u.cta : u.ct, f = G.fs.find((f2) => f2.ctl === u.id);
@@ -18657,7 +18677,7 @@ function seats(r) {
     if (!n2 || G.over || r.rkf.has(u.id) || [...r.rkp.values()].some((x2) => x2.n === n2)) continue;
     r.rkp.set(u.id, { n: n2, h: f.h.form || f.key, t0: G.time });
   }
-  r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0, f.ex || 0]);
+  r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0, f.ex || 0, f.level || 1]);
 }
 function leave(u, why) {
   if (u.rv) {
@@ -19784,9 +19804,9 @@ wss.on("connection", (ws, q) => {
         u.tr = tr;
         leave(u);
         for (const rm of rooms.values()) if (rm.rk && rm.mem.some((x) => x.cta === n3)) return send(u, { t: "no", c: "dupla" });
-        const FAIXA = +process.env.FILA_TR || 400, nivel = (r2) => Number.isFinite(r2.tr0) ? r2.tr0 : tr, tn = u.tm && now() - (u.tm.rkT || 0) < 30 ? u.tm.m.length : 1;
+        const FAIXA = +process.env.FILA_TR || 400, nivel2 = (r2) => Number.isFinite(r2.tr0) ? r2.tr0 : tr, tn = u.tm && now() - (u.tm.rkT || 0) < 30 ? u.tm.m.length : 1;
         let r = u.tm && [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length < 6 && r2.mem.some((x) => x.tm === u.tm));
-        r ||= [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length + tn <= 6 && (r2.t0 - now() > 1.5 || r2.esp) && (r2.esp || Math.abs(nivel(r2) - tr) <= FAIXA) && (tn < 2 || !!lados({ mem: [...r2.mem, ...u.tm?.m || [u]] }, 3)));
+        r ||= [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length + tn <= 6 && (r2.t0 - now() > 1.5 || r2.esp) && (r2.esp || Math.abs(nivel2(r2) - tr) <= FAIXA) && (tn < 2 || !!lados({ mem: [...r2.mem, ...u.tm?.m || [u]] }, 3)));
         if (!r) {
           if (rooms.size >= 100) return send(u, { t: "no", c: "full" });
           let c;
@@ -19895,7 +19915,7 @@ wss.on("connection", (ws, q) => {
           if (m.op !== "salvar") pasMostra(u);
           const dd = m.op === "salvar" ? x.velho ? x.d : x.g : x.d;
           if (m.op === "sair") u.pos = null;
-          else if (dd) u.pos = { hx: dd.hx, tmx: dd.tmx, best: dd.best, sk: dd.sk, ex: dd.ex };
+          else if (dd) u.pos = { hx: dd.hx, tmx: dd.tmx, best: dd.best, sk: dd.sk, ex: dd.ex, lv: dd.lv };
           delete x.g;
           if (m.op === "salvar" && !x.velho) {
             for (const y of users.values()) if (y !== u && y.ct === n3) send(y, { t: "contaN", n: n3, d: dd });
