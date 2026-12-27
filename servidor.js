@@ -10636,7 +10636,7 @@ VEM.mago[3] = "Desenha um pentagrama no ch\xE3o por 15 segundos (recarrega em 60
     ideal: 5.6,
     desc: "Mochila de tanques, lan\xE7ador de sab\xE3o e bolhas para todo lado.",
     atk: { name: "Bolhas de Sab\xE3o", kind: "spread", n: 3, arc: 0.42, speed: 11.5, range: 7.4, dmg: 430, r: 0.32, art: "bubble", txt: "Tr\xEAs bolhas em leque que estouram e causam dano." },
-    sup: { name: "Bolha Gigante", kind: "bolha", range: 0, r: 3.1, T: 3, txt: "Bolha enorme por 3 segundos: os aliados dentro ficam protegidos, os tiros de fora estouram nela e os rivais s\xE3o empurrados." },
+    sup: { name: "Bolhas de Prote\xE7\xE3o", kind: "bolha", range: 0, r: 1.7, T: 3, txt: "Ela e cada amigo ganham uma bolha por 3 segundos, do tamanho do personagem: os tiros estouram nela." },
     pal,
     alt: { ...pal }
   };
@@ -10675,16 +10675,23 @@ CAT.lila = ["raro", 2];
 CAT.goleador = ["epico", 3];
 TQD.lila = [4, 0];
 TQD.goleador = [5, 0];
-VEM.lila = ["Sab\xE3o M\xE1gico", "As bolhas do ataque curam os aliados em 200 por acerto.", "Estouro R\xE1pido", "Estoura as bolhas perto dela e cura 800 de vida. Recarrega sozinho.", "Bolha Maior", "Com a F\xFAria cheia, a bolha gigante fica maior e dura mais."];
+VEM.lila = ["Sab\xE3o M\xE1gico", "As bolhas do ataque curam os aliados em 200 por acerto.", "Estouro R\xE1pido", "Estoura as bolhas perto dela e cura 800 de vida. Recarrega sozinho.", "Bolha Maior", "Com a F\xFAria cheia, as bolhas ficam maiores e duram mais."];
 VEM.goleador = ["Defesa de Ouro", "Ganha um escudo por 4 segundos quando usa o especial.", "Velocidade M\xE1xima", "Corre muito mais por alguns segundos.", "Gol Supremo", "Com a F\xFAria cheia, a bola do bicudo fica gigante e pega uma \xE1rea maior."];
 EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o Sab\xE3o M\xE1gico cura 400 e o Estouro R\xE1pido cura 1.600."];
 
 // src/novos.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
 function bolhaUlt(G, f, fz) {
-  const s = f.h.sup, r = s.r * (fz ? 1.3 : 1), T = s.T * (fz ? 1.4 : 1) * (f.h.tb?.su || 1);
-  (G.bolhas ||= []).push({ x: f.x, y: f.y, r, t: T, team: f.team });
-  G.ev.push({ e: "bolha", id: f.id, x: f.x, y: f.y, r, T });
+  const s = f.h.sup, T = s.T * (fz ? 1.4 : 1) * (f.h.tb?.su || 1), L2 = G.bolhas ||= [];
+  for (const g of G.fs) {
+    if (!g.alive || g.team !== f.team || g.type !== "f") continue;
+    const r = g.r * s.r * (fz ? 1.15 : 1), q = L2.find((q2) => q2.de === g.id);
+    if (q) {
+      q.t = Math.max(q.t, T);
+      q.r = r;
+    } else L2.push({ de: g.id, x: g.x, y: g.y, r, t: T, team: g.team });
+    G.ev.push({ e: "bolha", id: g.id, x: g.x, y: g.y, r, T });
+  }
 }
 function bicCarrega(G, f, fz) {
   f.bic = { t: 0, fz };
@@ -10724,6 +10731,13 @@ function novosPasso(G, dt) {
   if (!L2?.length) return;
   for (const q of L2) {
     q.t -= dt;
+    const dono = G.fs.find((g) => g.id === q.de);
+    if (!dono?.alive) {
+      q.t = 0;
+      continue;
+    }
+    q.x = dono.x;
+    q.y = dono.y;
     for (const p of G.ps) if (p.team !== q.team && !p.dead && hyp(p.x - q.x, p.y - q.y) < q.r + p.r) {
       p.dead = true;
       G.ev.push({ e: "puff", x: p.x, y: p.y, art: "bubble" });
@@ -10737,7 +10751,7 @@ function novosPasso(G, dt) {
       if (!g.alive || g.leap) continue;
       const dx = g.x - q.x, dy = g.y - q.y, d = hyp(dx, dy);
       if (g.team === q.team) {
-        if (d < q.r) g.armor = Math.max(g.armor || 0, 0.15);
+        if (g === dono) g.armor = Math.max(g.armor || 0, 0.15);
       } else if (d < q.r + g.r) {
         const u = d > 0.01 ? dx / d : 1, v = d > 0.01 ? dy / d : 0, n2 = Math.min(q.r + g.r, d + 9 * dt);
         g.x = q.x + u * n2;
@@ -16202,7 +16216,7 @@ function pack(G, meta, log, LIM2 = 3900) {
   };
   const dz = G.fs.flatMap((f, i) => f.mundo ? [[i, X2(f.mundo.x), X2(f.mundo.y), f.mundo.so || 0]] : []);
   if (dz.length) s.dm = dz;
-  if (G.bolhas?.length) s.bo = G.bolhas.map((q) => [X2(q.x), X2(q.y), X2(q.r), R(q.t * 10), q.team]);
+  if (G.bolhas?.length) s.bo = G.bolhas.map((q) => [X2(q.x), X2(q.y), X2(q.r), R(q.t * 10), q.team, q.de]);
   const bc = G.fs.flatMap((f, i) => f.bic ? [[i, f.bic.fz ? 1 : 0]] : []);
   if (bc.length) s.bc = bc;
   const pn = G.fs.flatMap((f, i) => f.pen ? [[i, X2(f.pen.x), X2(f.pen.y)]] : []);
