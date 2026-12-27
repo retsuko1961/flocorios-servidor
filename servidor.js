@@ -10611,7 +10611,7 @@ var PENR = 3;
 var PEND = 0.03;
 var PENM = 0.1;
 var PENU = 1 / 15;
-var ceifador = (h) => ({ ...h, fly: true, speed: h.speed * 1.35, atk: { name: "Foice das Almas", kind: "melee", range: 2.1, arc: 2, wind: 0.18, dmg: h.atk.dmg, kb: 2, txt: "Golpe de foice de perto." } });
+var ceifador = (h) => ({ ...h, fly: true, speed: h.speed * 1.35, atk: { name: "Foice das Almas", kind: "melee", range: 2.1 * (h.tb?.tr || 1), arc: 2, wind: 0.18, dmg: h.atk.dmg * (h.tb?.td || 1), kb: 2, txt: "Golpe de foice de perto." } });
 HEROES.mago.atk.txt = "Bola roxa de fogo. Quem \xE9 atingido queima, bate 15% mais fraco, anda mais devagar e enche o especial pela metade por 3 segundos.";
 HEROES.mago.sup.txt = "Vira ceifador com foice por 30 segundos: voa e atravessa paredes, enquanto o corpo do mago fica com 3 esqueletos. Guardado cheio: se ele cair, estoura, volta com 30% da vida e cura 20% do dano.";
 HEROES.mago.mec = ["Ceifador", "O especial troca entre o mago de longe e o ceifador de perto, com o mesmo dano. Se o ceifador cair, ele volta para o corpo."];
@@ -12128,7 +12128,7 @@ var Game = class {
   rebal() {
     for (const f of this.fs) {
       if (f.type !== "f" || f.boss || !HEROES[f.key]) continue;
-      if (f.h.form) continue;
+      if (f.h.form || f.rp) continue;
       const h = armar(HEROES[f.key], f.arm), r = f.maxHp > 0 ? f.hp / f.maxHp : 1, m = f.maxHp / (f.hb || h.hp);
       f.h = h;
       f.maxHp = h.hp * m;
@@ -12810,7 +12810,10 @@ var Game = class {
   ceifa(f) {
     f.sc = 0;
     f.st.sup = (f.st.sup || 0) + 1;
-    f.rp = { t: RPT, x: f.x, y: f.y, hp: f.hp, h: f.h };
+    {
+      const T = RPT * (f.h.tb?.tt || 1);
+      f.rp = { t: T, T, x: f.x, y: f.y, hp: f.hp, h: f.h, l: RPR * (f.h.tb?.tl || 1) };
+    }
     f.h = ceifador(f.h);
     f.nu = 1;
     f.wind = null;
@@ -12832,6 +12835,7 @@ var Game = class {
     if (!r) return false;
     f.rp = null;
     f.h = r.h;
+    this.vidaForma(f);
     f.nu = 0;
     f.wind = null;
     f.kx = f.ky = 0;
@@ -12857,6 +12861,21 @@ var Game = class {
     }
     this.ev.push({ e: "troca", id: f.id, x: ox, y: oy, lx: f.x, ly: f.y });
     return true;
+  }
+  // vida e tempo na transformação (painel de buff): a vida cresce ao transformar e volta ao normal depois, na mesma proporção
+  vidaForma(f) {
+    if (f.type !== "f" || f.boss) return;
+    const p = HEROES[f.key]?.form, m = f.rp ? f.rp.h.tb?.th || 1 : p ? HEROES[p].tb?.th || 1 : 1, v = f.tv || 1;
+    if (m !== v) {
+      f.maxHp *= m / v;
+      f.hp *= m / v;
+      f.tv = m;
+    }
+    const k = p ? f.key : null;
+    if (k !== f.tk) {
+      f.tk = k;
+      if (k && f.form > 0 && f.form < 1e5) f.form *= HEROES[p].tb?.tt || 1;
+    }
   }
   // Pentagrama: inimigo em cima leva 1,5x de dano (e, como o especial enche pelo dano, quem bate enche 1,5x mais rápido)
   penta(t) {
@@ -12886,9 +12905,10 @@ var Game = class {
       }
       r.t -= dt;
       const d = hyp5(f.x - r.x, f.y - r.y);
-      if (d > RPR) {
-        f.x = r.x + (f.x - r.x) / d * RPR;
-        f.y = r.y + (f.y - r.y) / d * RPR;
+      const L2 = r.l || RPR;
+      if (d > L2) {
+        f.x = r.x + (f.x - r.x) / d * L2;
+        f.y = r.y + (f.y - r.y) / d * L2;
       }
       if (r.t <= 0) this.volta(f, "fim");
     }
@@ -13033,6 +13053,7 @@ var Game = class {
         t.resp = 12;
         t.power = Math.floor(t.power / 2);
         t.maxHp = t.hpBase * (1 + 0.1 * t.power);
+        t.tv = 1;
       } else {
         const p = this.vivos() + 1;
         for (const f of this.fs) if (f.team === t.team) {
@@ -13230,7 +13251,7 @@ var Game = class {
   }
   super(f, ang, dist2) {
     if (f.rp) {
-      return f.alive && RPT - f.rp.t > 0.8 && f.stun <= 0 ? this.volta(f, "vai") : false;
+      return f.alive && (f.rp.T || RPT) - f.rp.t > 0.8 && f.stun <= 0 ? this.volta(f, "vai") : false;
     }
     if (f.merg) {
       if (f.merg.T - f.merg.t < 0.8) return false;
@@ -14911,6 +14932,7 @@ var Game = class {
     }
     this.zones = this.zones.filter((z) => z.left > 0);
     this.recarnados(dt);
+    for (const f of this.fs) this.vidaForma(f);
     this.ceifadores(dt);
     this.zumbis(dt);
     for (const t of this.totems) if (t.mk && !t.rm && !t.zb && !t.gu && !t.cp) {
@@ -16236,7 +16258,10 @@ function readInput(f, pr, dt, G) {
 }
 
 // src/balance.js
-var BF = [["hp", "Vida", 25, 400], ["dm", "Dano do ataque", 25, 400], ["sp", "Velocidade", 50, 200], ["rl", "Rapidez da recarga", 25, 400], ["rg", "Alcance", 50, 200], ["su", "For\xE7a do especial", 25, 400], ["ch", "Carga do especial", 25, 400]];
+var BF = [["hp", "Vida", 25, 400], ["dm", "Dano do ataque", 25, 400], ["sp", "Velocidade", 50, 200], ["rl", "Rapidez da recarga", 25, 400], ["rg", "Alcance", 50, 200], ["su", "For\xE7a do especial (dano do ult)", 25, 400], ["ch", "Carga do especial", 25, 400]];
+var BTR = [["td", "Transforma\xE7\xE3o: dano base", 25, 400], ["th", "Transforma\xE7\xE3o: vida", 25, 400], ["tr", "Transforma\xE7\xE3o: alcance do ataque", 50, 300], ["tt", "Transforma\xE7\xE3o: tempo", 50, 300]];
+var BTL = ["tl", "Transforma\xE7\xE3o: dist\xE2ncia do corpo", 50, 300];
+var bfK = (k) => k === "mago" ? [...BF, ...BTR, BTL] : Object.values(HEROES).some((h) => h.form === k) ? [...BF, ...BTR] : BF;
 var B0 = JSON.parse(JSON.stringify(HEROES));
 var KEYS = [...ORDER, SECRET];
 var FO = Object.keys(HEROES).filter((k) => HEROES[k].form);
@@ -16245,7 +16270,7 @@ function cleanBal(o) {
   if (o && typeof o === "object") for (const k of KEYS) {
     const a = Object.hasOwn(o, k) ? o[k] : null;
     if (!a || typeof a !== "object") continue;
-    for (const [f, , lo, hi] of BF) {
+    for (const [f, , lo, hi] of bfK(k)) {
       const v = Math.round(+a[f]);
       if (Number.isFinite(v) && v !== 100) (r[k] ??= {})[f] = Math.min(hi, Math.max(lo, v));
     }
@@ -16256,12 +16281,14 @@ function applyBal(o) {
   const b = cleanBal(o);
   for (const k of [...KEYS, ...FO]) {
     const h = HEROES[k], z = B0[k], m = (f) => (b[HEROES[k].form || k]?.[f] ?? 100) / 100;
+    h.tb = { td: m("td"), th: m("th"), tr: m("tr"), tt: m("tt"), tl: m("tl") };
+    const dT = z.form ? m("td") : 1, aT = z.form ? m("tr") : 1;
     h.hp = z.hp * m("hp");
     h.speed = +(z.speed * m("sp")).toFixed(2);
     h.reload = z.reload / m("rl");
     h.superCost = z.superCost / m("ch");
-    for (const f of ["dmg", "heal", "burn", "ven"]) if (z.atk[f]) h.atk[f] = z.atk[f] * m("dm");
-    h.atk.range = +(z.atk.range * m("rg")).toFixed(1);
+    for (const f of ["dmg", "heal", "burn", "ven"]) if (z.atk[f]) h.atk[f] = z.atk[f] * m("dm") * dT;
+    h.atk.range = +(z.atk.range * m("rg") * aT).toFixed(1);
     for (const f of ["dmg", "hp", "fall", "tot"]) if (z.sup[f]) h.sup[f] = z.sup[f] * m("su");
     if (z.sup.zone) {
       for (const f of ["dmg", "heal"]) if (z.sup.zone[f]) h.sup.zone[f] = z.sup.zone[f] * m("su");
