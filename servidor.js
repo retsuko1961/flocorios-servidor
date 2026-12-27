@@ -10395,7 +10395,7 @@ function setCsk(m) {
 }
 var skN = (h, i) => i >= 10 ? CSK[h]?.[i - 10]?.n || "Visual" : XSK[h]?.[i] ? XSK[h][i][0] : i === 6 ? FAR[h] || "Fara\xF3" : i === 5 ? ESK[h]?.[0] || "Original" : SKN[i] || SKN[0];
 var skP = (h, i) => i >= 10 ? 0 : SKE[h + ":" + i] ? SKE[h + ":" + i][1] : XSK[h]?.[i] ? XSK[h][i][1] : i === 6 ? SKEP[6] : i === 5 ? ESK[h]?.[1] || SKEP[5] : SKP[i];
-var skL = (h) => SKB[h] ? [0, ...(CSK[h] || []).map((_, j) => 10 + j)] : [...ESK[h] ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4], ...FAR[h] ? [6] : [], ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)];
+var skL = (h) => SKB[h] ? [0, ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)] : [...ESK[h] ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4], ...FAR[h] ? [6] : [], ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)];
 var CAT = { saci: ["comum", 1], mapinguari: ["comum", 2], boto: ["raro", 2], iara: ["raro", 3], curupira: ["epico", 4], avesso: ["epico", 5], adapta: ["mitico", 3], caipora: ["epico", 4], mula: ["mitico", 3], boitata: ["mitico", 3], lobis: ["lendario", 5], eclipse: ["adm", 5] };
 var RITMO = { adapta: [1.95, 0.6], avesso: [1.7, 0.4], saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.6, 0.48], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
 var GOLPE = 0.86;
@@ -10670,17 +10670,19 @@ for (const k of ["lila", "goleador"]) {
   SKB[k] = 1;
   LAN[k] = LAN0[k] = "e";
 }
+XSK.lila = { 1: ["Preta e Vermelha", 80, "Raro"] };
 CAT.lila = ["raro", 2];
-CAT.goleador = ["lendario", 3];
+CAT.goleador = ["epico", 3];
 TQD.lila = [4, 0];
 TQD.goleador = [5, 0];
 VEM.lila = ["Sab\xE3o M\xE1gico", "As bolhas do ataque curam os aliados em 200 por acerto.", "Estouro R\xE1pido", "Estoura as bolhas perto dela e cura 800 de vida. Recarrega sozinho.", "Bolha Maior", "Com a F\xFAria cheia, a bolha gigante fica maior e dura mais."];
 VEM.goleador = ["Defesa de Ouro", "Ganha um escudo por 4 segundos quando usa o especial.", "Velocidade M\xE1xima", "Corre muito mais por alguns segundos.", "Gol Supremo", "Com a F\xFAria cheia, a bola do bicudo fica gigante e pega uma \xE1rea maior."];
+EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o Sab\xE3o M\xE1gico cura 400 e o Estouro R\xE1pido cura 1.600."];
 
 // src/novos.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
 function bolhaUlt(G, f, fz) {
-  const s = f.h.sup, r = s.r * (fz ? 1.3 : 1), T = s.T * (fz ? 1.4 : 1);
+  const s = f.h.sup, r = s.r * (fz ? 1.3 : 1), T = s.T * (fz ? 1.4 : 1) * (f.h.tb?.su || 1);
   (G.bolhas ||= []).push({ x: f.x, y: f.y, r, t: T, team: f.team });
   G.ev.push({ e: "bolha", id: f.id, x: f.x, y: f.y, r, T });
 }
@@ -10756,7 +10758,7 @@ function estouroRapido(G, f) {
     G.ev.push({ e: "puff", x: p.x, y: p.y, art: p.art });
   }
   if (!n2 && f.hp > f.maxHp * 0.97) return false;
-  const v = Math.round(800 * (f.lm || 1));
+  const v = Math.round(800 * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) * (f.lm || 1));
   G.heal(f, v, f);
   G.ev.push({ e: "estourou", x: f.x, y: f.y, id: f.id });
   return true;
@@ -11090,7 +11092,7 @@ var linha = (G, f, x, y, a, L2, fz, m) => {
   ev2(G, { e: "treno", id: f.id, x, y, ang: a, r: L2, z: fz ? 1 : 0 });
 };
 function noelUlt(G, f, ang, dist2, fz) {
-  const m = { m: G.mul(f), fz, hit: /* @__PURE__ */ new Map(), cu: /* @__PURE__ */ new Set(), atr: /* @__PURE__ */ new Set() };
+  const m = { m: G.mul(f) * (f.h.tb?.su || 1), fz, hit: /* @__PURE__ */ new Map(), cu: /* @__PURE__ */ new Set(), atr: /* @__PURE__ */ new Set() };
   if (!fz) {
     linha(G, f, f.x, f.y, ang, 40, 0, m);
     return;
@@ -11493,7 +11495,7 @@ function domPode(G, f) {
 }
 function domUlt(G, f, fz) {
   const d = D(f), r = raio(f, fz), l = presas(G, f, r), ap = f.key === "domador" || f.key === "domvazio";
-  const tot = { id: G.nid(), type: "t", dom: 1, team: f.team, owner: f, x: f.x, y: f.y, r: 0.5, hp: fz ? DOM.TOTF : DOM.TOT, maxHp: fz ? DOM.TOTF : DOM.TOT, alive: true, ang: 0, cd: 0 };
+  const tot = { id: G.nid(), type: "t", dom: 1, team: f.team, owner: f, x: f.x, y: f.y, r: 0.5, hp: (fz ? DOM.TOTF : DOM.TOT) * (f.h.tb?.su || 1), maxHp: (fz ? DOM.TOTF : DOM.TOT) * (f.h.tb?.su || 1), alive: true, ang: 0, cd: 0 };
   G.totems.push(tot);
   const u = d.u = { f, tot, l, t: DOM.T, n: 0.5, mortos: 0, ap, rei: f.key === "domrei" ? 1 : 0, fz: fz ? 1 : 0, parte: ap && l.length ? Math.max(0, f.hp - 1) / l.length : 0 };
   if (ap) f.hp = 1;
@@ -11548,7 +11550,7 @@ function acaba(G, u, m) {
       t.inv = t.dodgeT = 0;
       t.leap = null;
       t.domFimT = G.time;
-      G.hurt(t, DOM.FIM, f, { sup: true, seco: DOM.FIM });
+      G.hurt(t, DOM.FIM * (f.h.tb?.su || 1), f, { sup: true, seco: DOM.FIM * (f.h.tb?.su || 1) });
     }
   }
   d.u = null;
@@ -11851,7 +11853,7 @@ function passo(G, f, dt) {
       u.n += 0.5;
       for (const t of u.l) if (t.dpr?.u === u && t.alive) {
         t.dodgeT = 0;
-        G.hurt(t, (u.rei ? DOM.DPSR : DOM.DPS) / 2, f, { sup: true, dot: true, seco: (u.rei ? DOM.DPSR : DOM.DPS) / 2 });
+        G.hurt(t, (u.rei ? DOM.DPSR : DOM.DPS) / 2 * (f.h.tb?.su || 1), f, { sup: true, dot: true, seco: (u.rei ? DOM.DPSR : DOM.DPS) / 2 * (f.h.tb?.su || 1) });
         if (d.u !== u) return;
       }
     }
@@ -13362,7 +13364,7 @@ var Game = class {
       return this.chuta(f, ang, CHUTE);
     }
     if (f.h.atk.kind === "corrente" && !domPodeAtk(this, f)) return false;
-    const a = f.key === "lila" && f.ex & 1 ? { ...f.h.atk, heal: 200 } : f.h.atk;
+    const a = f.key === "lila" && f.ex & 1 ? { ...f.h.atk, heal: 200 * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) } : f.h.atk;
     f.ammo -= 1;
     f.shootT = Math.max(f.h.cad || 0.3, a.kind === "seq" ? a.n * a.gap + 0.05 : 0.15);
     f.ang = ang;
@@ -13607,7 +13609,7 @@ var Game = class {
         this.ev.push({ e: "nhac", x: b.x, y: b.y, id: f.id });
       }
     } else if (s.kind === "total") {
-      f.tot = s.T * (fz ? 1.4 : 1);
+      f.tot = s.T * (fz ? 1.4 : 1) * (f.h.tb?.su || 1);
       f.ux = 3;
       f.stun = f.slowT = f.conf = 0;
       f.burn = f.ven = f.corte = null;
@@ -16422,10 +16424,10 @@ function readInput(f, pr, dt, G) {
 }
 
 // src/balance.js
-var BF = [["hp", "Vida", 25, 400], ["dm", "Dano do ataque", 25, 400], ["sp", "Velocidade", 50, 200], ["rl", "Rapidez da recarga", 25, 400], ["rg", "Alcance", 50, 200], ["su", "For\xE7a do especial (dano do ult)", 25, 400], ["ch", "Carga do especial", 25, 400]];
+var BF = [["hp", "Vida", 25, 400], ["dm", "Dano do ataque", 25, 400], ["sp", "Velocidade", 50, 200], ["rl", "Rapidez da recarga", 25, 400], ["rg", "Alcance", 50, 200], ["su", "For\xE7a do especial (dano do ult; na Lila e no Adaptador, a dura\xE7\xE3o)", 25, 400], ["ch", "Carga do especial", 25, 400]];
 var BTR = [["td", "Transforma\xE7\xE3o: dano base", 25, 400], ["th", "Transforma\xE7\xE3o: vida", 25, 400], ["tr", "Transforma\xE7\xE3o: alcance do ataque", 50, 300], ["tt", "Transforma\xE7\xE3o: tempo", 50, 300]];
 var BTL = ["tl", "Transforma\xE7\xE3o: dist\xE2ncia do corpo", 50, 300];
-var bfK = (k) => k === "mago" ? [...BF, ...BTR, BTL] : Object.values(HEROES).some((h) => h.form === k) ? [...BF, ...BTR] : BF;
+var bfK = (k) => k === "mago" ? [...BF, ...BTR, BTL] : k === "rei" ? BF.filter((x) => x[0] !== "su") : Object.values(HEROES).some((h) => h.form === k) ? [...BF, ...BTR] : BF;
 var B0 = JSON.parse(JSON.stringify(HEROES));
 var KEYS = [...ORDER, SECRET];
 var FO = Object.keys(HEROES).filter((k) => HEROES[k].form);
@@ -16445,7 +16447,7 @@ function applyBal(o) {
   const b = cleanBal(o);
   for (const k of [...KEYS, ...FO]) {
     const h = HEROES[k], z = B0[k], m = (f) => (b[HEROES[k].form || k]?.[f] ?? 100) / 100;
-    h.tb = { td: m("td"), th: m("th"), tr: m("tr"), tt: m("tt"), tl: m("tl") };
+    h.tb = { su: m("su"), td: m("td"), th: m("th"), tr: m("tr"), tt: m("tt"), tl: m("tl") };
     const dT = z.form ? m("td") : 1, aT = z.form ? m("tr") : 1;
     h.hp = z.hp * m("hp");
     h.speed = +(z.speed * m("sp")).toFixed(2);
@@ -20559,7 +20561,7 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "leave") leave(u);
     else if (m.t === "bal") setBal(u, m);
     else if (m.t === "pnlx" && ehAdm(u) && cgo(u) <= 2) {
-      if (m.a === "balf" && ehDono(u)) {
+      if (m.a === "balf" && cgo(u) <= 1) {
         const b = cleanBal(m.b);
         S.bal = b;
         S.balT = Math.max(Date.now(), (S.balT || 0) + 1);
