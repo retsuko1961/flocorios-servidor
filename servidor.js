@@ -16667,7 +16667,7 @@ function confere(v, d, tt = 0) {
   return sus;
 }
 async function contas(arq) {
-  let get, put, tx, top, busca, nomes, geral = null, tipo = "arquivo";
+  let get, put, tx, top, busca, nomes, snap, hist, velha, geral = null, tipo = "arquivo";
   const sb = String(process.env.SENHA_BANCO || "").trim().replace(/^\[(.*)\]$/, "$1"), bc = String(process.env.BANCO || "").trim();
   let cru = process.env.DATABASE_URL || "";
   if (sb && bc) cru = bc.replace("@", ":" + encodeURIComponent(sb) + "@");
@@ -16683,12 +16683,25 @@ async function contas(arq) {
       throw e;
     });
     await P.query("create table if not exists flocorios_geral(chave text primary key,v jsonb not null)");
-    for (const t of ["flocorios_contas", "flocorios_geral"]) await P.query("alter table " + t + " enable row level security").catch(() => {
+    await P.query("create table if not exists flocorios_hist(id bigserial primary key,nome text not null,c jsonb not null,motivo text,em timestamptz default now())");
+    await P.query("create index if not exists flocorios_hist_nome on flocorios_hist(nome,id desc)");
+    snap = async (n2, motivo, ja) => {
+      try {
+        const r = await P.query("insert into flocorios_hist(nome,c,motivo) select nome,c,$2 from flocorios_contas where nome=$1 and ($3 or not exists(select 1 from flocorios_hist where nome=$1 and em>now()-interval '10 minutes'))", [n2, motivo || "jogo", !!ja]);
+        if (r.rowCount) await P.query("delete from flocorios_hist where nome=$1 and id not in(select id from flocorios_hist where nome=$1 order by id desc limit 40) and id not in(select min(id) from flocorios_hist where nome=$1 and em>now()-interval '30 days' group by em::date)", [n2]);
+      } catch (e) {
+        console.error("Hist\xF3rico:", e.message);
+      }
+    };
+    hist = async (n2) => (await P.query("select id,em,motivo,c from flocorios_hist where nome=$1 order by id desc limit 70", [n2])).rows.map((r) => ({ id: +r.id, t: +r.em, motivo: r.motivo, c: r.c }));
+    velha = async (n2, id) => (await P.query("select c from flocorios_hist where nome=$1 and id=$2", [n2, id])).rows[0]?.c || null;
+    for (const t of ["flocorios_contas", "flocorios_geral", "flocorios_hist"]) await P.query("alter table " + t + " enable row level security").catch(() => {
     });
     geral = { ler: async () => (await P.query("select v from flocorios_geral where chave='servidor'")).rows[0]?.v || null, por: (v) => P.query("insert into flocorios_geral(chave,v) values('servidor',$1) on conflict(chave) do update set v=$1", [JSON.stringify(v)]), pk: (k, v) => P.query("insert into flocorios_geral(chave,v) values($1,$2) on conflict(chave) do update set v=$2", [k, JSON.stringify(v)]), lk: async (k) => (await P.query("select v from flocorios_geral where chave=$1", [k])).rows[0]?.v ?? null, dk: (k) => P.query("delete from flocorios_geral where chave=$1", [k]), lp: async (p) => (await P.query("select chave,v from flocorios_geral where starts_with(chave,$1)", [p])).rows.map((r) => ({ k: r.chave, v: r.v })) };
     get = async (n2) => (await P.query("select c from flocorios_contas where nome=$1", [n2])).rows[0]?.c || null;
-    put = async (n2, c, novo2) => (await P.query(novo2 ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1 and coalesce((c->'d'->>'tv')::int,0)<=coalesce(($2::jsonb->'d'->>'tv')::int,0)", [n2, JSON.stringify(c)])).rowCount > 0;
+    put = async (n2, c, novo2) => (novo2 || await snap(n2), await P.query(novo2 ? "insert into flocorios_contas(nome,c) values($1,$2) on conflict do nothing" : "update flocorios_contas set c=$2,em=now() where nome=$1 and coalesce((c->'d'->>'tv')::int,0)<=coalesce(($2::jsonb->'d'->>'tv')::int,0)", [n2, JSON.stringify(c)])).rowCount > 0;
     tx = async (ns, f) => {
+      for (const n2 of ns) await snap(n2);
       const k = await P.connect();
       let er;
       try {
@@ -16737,6 +16750,7 @@ async function contas(arq) {
     };
     put = async (n2, c, novo2) => {
       if (novo2 && A[n2]) return false;
+      if (!novo2 && A[n2] !== c) await snap(n2);
       A[n2] = c;
       t ??= setTimeout(grava2, 400);
       return true;
@@ -16751,6 +16765,17 @@ async function contas(arq) {
       }
       return x;
     };
+    const H = /* @__PURE__ */ Object.create(null);
+    let hid = 0;
+    snap = async (n2, motivo, ja) => {
+      if (!A[n2]) return;
+      const l = H[n2] ||= [];
+      if (!ja && l[0] && Date.now() - l[0].t < 6e5) return;
+      l.unshift({ id: ++hid, t: Date.now(), motivo: motivo || "jogo", c: JSON.parse(JSON.stringify(A[n2])) });
+      l.length = Math.min(l.length, 70);
+    };
+    hist = async (n2) => H[n2] || [];
+    velha = async (n2, id) => H[n2]?.find((x) => x.id === id)?.c || null;
     top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt, tj: c.d?.tj, nk: c.d?.nick }));
     busca = async (q, p) => {
       const l = Object.entries(A).filter(([n2]) => n2 !== "#dono" && n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
@@ -17098,6 +17123,7 @@ async function contas(arq) {
         for (const n3 of await nomes()) await uma(n3, async () => {
           const c = await get(n3);
           if (!c) return;
+          await snap(n3, "antes de dar para todos", true);
           c.d ||= {};
           poe(c.d, null, x);
           if (!dadosOk(c.d)) return;
@@ -17113,7 +17139,22 @@ async function contas(arq) {
         const c = await get(n2);
         if (!c) return { erro: "nao" };
         let aj = null;
+        if (m.op === "hist") return { ok: 1, h: (await hist(n2)).map((x) => ({ id: x.id, t: x.t, motivo: x.motivo, tt: x.c.tt || 0, games: x.c.d?.games || 0, lv: x.c.d?.lv || {} })) };
+        if (m.op === "volta") {
+          const o = await velha(n2, Math.floor(+m.id) || 0);
+          if (!o?.d) return { erro: "nao" };
+          await snap(n2, "antes de voltar", true);
+          const tv = Math.max(c.d?.tv | 0, o.d.tv | 0) + 1, sv2 = (c.d?.sv | 0) + 1, t = Math.max(Date.now(), (+c.d?.t || 0) + 1);
+          c.d = { ...o.d, tv, sv: sv2, t };
+          c.tr = o.tr || {};
+          c.tt = o.tt || 0;
+          c.pas = o.pas;
+          c.sq = o.sq;
+          if (!await put(n2, c)) return { erro: "fora" };
+          return { ok: 1 };
+        }
         if (m.op === "ajusta") {
+          await snap(n2, "antes do painel", true);
           c.d ||= {};
           c.tr ||= {};
           poe(c.d, c.tr, m.x);
@@ -17132,7 +17173,7 @@ async function contas(arq) {
         else if (m.op !== "ver") return { erro: "op" };
         if (m.op !== "ver") await put(n2, c);
         const d = c.d || {};
-        return { ok: 1, tr: c.tr || {}, c: { ...res(n2, c), lv: d.lv || {}, tr: c.tr || {}, eng: d.eng || {}, sk: d.sk || {}, hx: d.hx || {}, ex: d.ex || {}, bau: d.bau || {}, amigos: d.fr?.l?.length || 0, cod: d.fr?.id || "" }, aj, d: aj ? c.d : null };
+        return { ok: 1, tr: c.tr || {}, c: { ...res(n2, c), lv: d.lv || {}, tr: c.tr || {}, eng: d.eng || {}, sk: d.sk || {}, hx: d.hx || {}, ex: d.ex || {}, tmx: d.tmx || 0, bau: d.bau || {}, amigos: d.fr?.l?.length || 0, cod: d.fr?.id || "" }, aj, d: aj ? c.d : null };
       });
     },
     // o que a conta tem agora (para o servidor saber quais personagens e visuais ela pode usar)
@@ -17781,8 +17822,21 @@ var mandaAcs = (u) => {
   u.acK = k;
   send(u, m);
 };
+var darAcesso = (ct, h, tira) => {
+  if (!ct || !h || typeof h !== "object") return;
+  const l = new Set((S.comp ||= {})[ct] || []);
+  for (const k in h) {
+    if (!ORDER.includes(k)) continue;
+    if (h[k]?.on) l.add(k);
+    else if (h[k]?.on === 0 && tira) l.delete(k);
+  }
+  S.comp[ct] = [...l];
+  persist();
+  for (const y of users.values()) if (y.ws && y.ct === ct) mandaAcs(y);
+};
 var entrega = (u, x) => u.ct ? CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x })).then((r) => {
   if (!r.ok) throw 0;
+  darAcesso(u.ct, x?.h);
   send(u, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
 }) : Promise.resolve(send(u, { t: "mailx", x }));
 var DN = "#dono";
@@ -20474,9 +20528,10 @@ wss.on("connection", (ws, q) => {
         if (x.ok && j.op === "todos") {
           anot("todas as contas", x.q);
           for (const y of users.values()) if (y.ct) send(y, { t: "contaN", n: y.ct, aj: x.x });
-        } else if (x.ok && !["lista", "ver"].includes(j.op)) {
+        } else if (x.ok && !["lista", "ver", "hist"].includes(j.op)) {
           const n3 = String(j.n).toLowerCase();
           anot(j.op, n3);
+          if (j.op === "ajusta" && x.aj) darAcesso(n3, x.aj.h, !j.zera);
           if (j.op === "senha") ctTrocaDono(n3);
           for (const y of users.values()) if (y.ct === n3) {
             if (x.aj) send(y, { t: "contaN", n: n3, aj: x.aj, tr: x.tr });
@@ -20488,6 +20543,7 @@ wss.on("connection", (ws, q) => {
           }
         }
         delete x.d;
+        if (x.ok && x.c && j.n) x.c.comp = S.comp?.[String(j.n).toLowerCase()] || [];
         send(u, { t: "conta", r, ...x, on: x.c ? [...users.values()].some((y) => y.ws && y.ct === x.c.n) : void 0 });
       }).catch((e) => {
         console.error("Dono:", e.message);
@@ -20523,6 +20579,7 @@ wss.on("connection", (ws, q) => {
       }
       if (u.ct && x.to === u.ct) return CT.then((c) => c.dono_({ op: "ajusta", n: u.ct, x: x.x })).then((r) => {
         if (r.ok) {
+          darAcesso(u.ct, x.x?.h);
           const j = S.mail.indexOf(x);
           if (j >= 0) S.mail.splice(j, 1);
           persist();
