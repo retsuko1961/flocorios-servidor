@@ -17522,7 +17522,7 @@ CT.then(async (c) => {
     const vazio = (v) => v == null || (Array.isArray(v) ? !v.length : typeof v === "object" ? !Object.keys(v).length : false);
     for (const k in x) {
       if (["est", "adl", "fcs", "cofre", "bal", "balT", "evt"].includes(k)) continue;
-      if (k === "cl" || k === "vip" || k === "ant" || k === "mapas" || k === "csk" || k === "mudo") {
+      if (k === "cl" || k === "vip" || k === "ant" || k === "chv" || k === "tmp" || k === "mapas" || k === "csk" || k === "mudo") {
         S[k] = { ...x[k] || {}, ...S[k] || {} };
         if (!vazio(S[k])) m = true;
         continue;
@@ -17847,7 +17847,8 @@ var precoNovos = () => {
   for (const h of ["lila", "goleador"]) v.ch[h] ??= 30;
   persist();
 };
-var comprou = (u, h) => !!u.ct && !!S.comp?.[u.ct]?.includes(h);
+var comTemp = (u, h) => !!u.ct && (S.tmp?.[u.ct]?.[h] || 0) > Date.now();
+var comprou = (u, h) => !!u.ct && !!S.comp?.[u.ct]?.includes(h) || comTemp(u, h);
 var perVenda = () => (precoNovos(), Object.entries(S.vd?.ch || {}).filter(([h, p]) => p > 0 && (LAN[h] === "e" || LAN[h] === "v")).map(([h, p]) => ({ h, p })));
 var vipK = (u) => {
   if (!u.ct) return u.fc || "";
@@ -17866,11 +17867,70 @@ var vipU = (u) => {
 };
 var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h) || comprou(u, h));
 var mandaAcs = (u) => {
-  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: [...o?.hs || [], ...u.ct && S.comp?.[u.ct] || []], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
+  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: [...o?.hs || [], ...u.ct && S.comp?.[u.ct] || [], ...Object.keys(u.ct && S.tmp?.[u.ct] || {}).filter((h) => comTemp(u, h))], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
   if (u.acK === k) return;
   u.acK = k;
   send(u, m);
 };
+var ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var novaChave = () => [...(0, import_crypto4.randomBytes)(12)].map((b) => ABC[b % 32]).join("");
+var chaves = () => Object.entries(S.chv || {}).sort((a, b) => b[1].t - a[1].t).slice(0, 60).map(([k, c]) => ({ k, hs: c.hs, dias: c.dias, usos: c.usos, m: c.m, n: c.u.length }));
+async function resgata(u, m) {
+  const diz = (erro, x) => send(u, { t: "chave", erro, ...x }), ag = Date.now();
+  if (ag - (u.chT || 0) < 3e3) return diz("Espere um instante e tente de novo.");
+  u.chT = ag;
+  if (!u.ct) return diz("Entre numa conta para resgatar: o pr\xEAmio fica guardado nela.");
+  const k = String(m.k || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16), c = Object.hasOwn(S.chv || {}, k) ? S.chv[k] : null, ct = u.ct;
+  if (!c) return diz("Chave n\xE3o encontrada. Confira as letras.");
+  if (c.u.includes(ct)) return diz("Voc\xEA j\xE1 resgatou essa chave.");
+  if (c.u.length >= c.usos) return diz("Essa chave j\xE1 foi usada.");
+  c.u.push(ct);
+  const h = {}, premio = [];
+  if (!c.dias) for (const x of c.hs) h[x] = { on: 1 };
+  if (Object.keys(h).length || Object.keys(c.m).length) {
+    let r;
+    try {
+      r = await (await CT).dono_({ op: "ajusta", n: ct, x: { h, m: c.m, mais: 1 } });
+    } catch (e) {
+      console.error("Chave:", e.message);
+    }
+    if (!r?.ok) {
+      c.u = c.u.filter((x) => x !== ct);
+      return diz("N\xE3o deu para entregar agora. Tente de novo.");
+    }
+    for (const y of users.values()) if (y.ws && y.ct === ct) send(y, { t: "contaN", n: ct, aj: r.aj, tr: r.tr });
+  }
+  if (c.dias) {
+    const t = (S.tmp ||= {})[ct] ||= {};
+    for (const x of c.hs) {
+      t[x] = Math.max(t[x] || 0, ag) + c.dias * 864e5;
+      premio.push(HEROES[x].name);
+    }
+  } else {
+    darAcesso(ct, h);
+    for (const x of c.hs) premio.push(HEROES[x].name);
+  }
+  const N = { sem: "de ouro", esm: "gemas", ped: "almas" };
+  for (const x in c.m) premio.push(c.m[x] + " " + N[x]);
+  persist();
+  for (const y of users.values()) if (y.ws && y.ct === ct) mandaAcs(y);
+  send(u, { t: "chave", ok: 1, tx: premio.join(", ") + (c.dias && c.hs.length ? " (personagem por " + c.dias + (c.dias === 1 ? " dia)" : " dias)") : "") });
+}
+setInterval(() => {
+  const ag = Date.now();
+  for (const ct in S.tmp || {}) {
+    let saiu = 0;
+    for (const h in S.tmp[ct]) if (S.tmp[ct][h] <= ag) {
+      delete S.tmp[ct][h];
+      saiu = 1;
+    }
+    if (!Object.keys(S.tmp[ct]).length) delete S.tmp[ct];
+    if (saiu) {
+      persist();
+      for (const y of users.values()) if (y.ws && y.ct === ct) mandaAcs(y);
+    }
+  }
+}, 6e4).unref?.();
 var darAcesso = (ct, h, tira) => {
   if (!ct || !h || typeof h !== "object") return;
   const l = new Set((S.comp ||= {})[ct] || []);
@@ -18729,7 +18789,7 @@ var eqCabe = (k) => {
 };
 var eqH = (u) => {
   const h = okHero(u.p.h);
-  return ehAdm(u) || h !== "eclipse" && (soAdm(h) ? acsU(u, h) : tem2(u, h)) ? h : "saci";
+  return ehAdm(u) || h !== "eclipse" && (soAdm(h) ? acsU(u, h) : tem2(u, h) || comTemp(u, h)) ? h : "saci";
 };
 var eqM = (u) => [u.id, okName(u.p.n), eqH(u), temS(u, eqH(u), okSkin(u.p.k)), u.fc, Math.max(0, Math.min(99999, +u.p.tt || 0)), u.room?.st === "play" ? 1 : 0];
 function eqT(e) {
@@ -20432,6 +20492,30 @@ wss.on("connection", (ws, q) => {
           for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "chave") {
+          if (ad) return no("dono");
+          const C = S.chv || (S.chv = {});
+          if (j.a === "nova") {
+            const hs = (Array.isArray(j.hs) ? j.hs : []).filter((h, i, l) => ORDER.includes(h) && LAN[h] !== "a" && l.indexOf(h) === i), dias = Math.max(0, Math.min(365, Math.floor(+j.dias) || 0)), usos = Math.max(1, Math.min(1e3, Math.floor(+j.usos) || 1)), m2 = {};
+            for (const k2 of ["sem", "esm", "ped"]) {
+              const v = Math.min(999999, Math.floor(+j.m?.[k2]) || 0);
+              if (v > 0) m2[k2] = v;
+            }
+            if (!hs.length && !Object.keys(m2).length) return no("vazia");
+            if (Object.keys(C).length >= 500) return no("full");
+            const k = novaChave();
+            C[k] = { hs, dias, usos, m: m2, u: [], t: Date.now() };
+            anot("criou chave", (hs.map((h) => HEROES[h].name).join(", ") || "recursos") + (dias ? " por " + dias + " dias" : ""));
+            persist();
+            return send(u, { t: "conta", r, ok: 1, k, l: chaves() });
+          }
+          if (j.a === "apaga") {
+            delete C[String(j.k)];
+            anot("apagou chave", "");
+            persist();
+          }
+          return send(u, { t: "conta", r, ok: 1, l: chaves() });
+        }
         if (j.op === "lan") {
           const k = String(j.k);
           if (!Object.hasOwn(HEROES, k) || HEROES[k].form || !Object.hasOwn(LANE, String(j.s))) return no("op");
@@ -20648,6 +20732,7 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
+    else if (m.t === "chave") resgata(u, m).catch((e) => console.error("Chave:", e.message));
     else if (m.t === "tro") trMsg(u, m);
     else if (m.t === "rl") rlMsg(u, m);
     else if (m.t === "tpc") tpMsg(u, m).catch((e) => console.error("Conversa:", e.message));
