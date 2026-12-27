@@ -10635,7 +10635,7 @@ VEM.mago[3] = "Desenha um pentagrama no ch\xE3o por 15 segundos (recarrega em 60
     superCost: 4800,
     ideal: 5.6,
     desc: "Mochila de tanques, lan\xE7ador de sab\xE3o e bolhas para todo lado.",
-    atk: { name: "Bolhas de Sab\xE3o", kind: "spread", n: 3, arc: 0.42, speed: 11.5, range: 7.4, dmg: 430, r: 0.32, art: "bubble", txt: "Tr\xEAs bolhas em leque que estouram e causam dano." },
+    atk: { name: "Bolhas de Sab\xE3o", kind: "spread", n: 3, arc: 0.42, speed: 11.5, range: 7.4, dmg: 430, r: 0.32, art: "bubble", txt: "Tr\xEAs bolhas em leque: machucam os rivais e curam os aliados." },
     sup: { name: "Bolhas de Prote\xE7\xE3o", kind: "bolha", range: 0, r: 1.7, T: 3, txt: "Ela e cada amigo ganham uma bolha por 3 segundos, do tamanho do personagem: os tiros estouram nela." },
     pal,
     alt: { ...pal }
@@ -10675,9 +10675,10 @@ CAT.lila = ["raro", 2];
 CAT.goleador = ["epico", 3];
 TQD.lila = [4, 0];
 TQD.goleador = [5, 0];
-VEM.lila = ["Sab\xE3o M\xE1gico", "As bolhas do ataque curam os aliados em 200 por acerto.", "Estouro R\xE1pido", "Estoura as bolhas perto dela e cura 800 de vida. Recarrega sozinho.", "Bolha Maior", "Com a F\xFAria cheia, as bolhas ficam maiores e duram mais."];
+for (const [k, r] of Object.entries({ lila: "mitico", cuca: "epico", mapinguari: "epico", boto: "epico", noel: "mitico", rei: "epico", mula: "epico", boitata: "epico", curupira: "raro" })) CAT[k] = [r, CAT[k][1]];
+VEM.lila = ["Sab\xE3o M\xE1gico", "A cura do ataque sobe de 200 para 320 por acerto.", "Estouro R\xE1pido", "Estoura as bolhas perto dela e cura 800 de vida. Recarrega sozinho.", "Bolha Maior", "Com a F\xFAria cheia, as bolhas ficam maiores e duram mais."];
 VEM.goleador = ["Defesa de Ouro", "Ganha um escudo por 4 segundos quando usa o especial.", "Velocidade M\xE1xima", "Corre muito mais por alguns segundos.", "Gol Supremo", "Com a F\xFAria cheia, a bola do bicudo fica gigante e pega uma \xE1rea maior."];
-EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o Sab\xE3o M\xE1gico cura 400 e o Estouro R\xE1pido cura 1.600."];
+EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o ataque cura o dobro e o Estouro R\xE1pido cura 1.600."];
 
 // src/novos.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -13378,7 +13379,7 @@ var Game = class {
       return this.chuta(f, ang, CHUTE);
     }
     if (f.h.atk.kind === "corrente" && !domPodeAtk(this, f)) return false;
-    const a = f.key === "lila" && f.ex & 1 ? { ...f.h.atk, heal: 200 * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) } : f.h.atk;
+    const a = f.key === "lila" ? { ...f.h.atk, heal: (f.ex & 1 ? 320 : 200) * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) } : f.h.atk;
     f.ammo -= 1;
     f.shootT = Math.max(f.h.cad || 0.3, a.kind === "seq" ? a.n * a.gap + 0.05 : 0.15);
     f.ang = ang;
@@ -13954,8 +13955,21 @@ var Game = class {
         b = t;
       }
     }
+    if (!b && f.key === "lila") b = this.ferido(f);
     if (!b) return null;
     return this.lead(f, b);
+  }
+  // aliado machucado que as bolhas da Lila alcançam
+  ferido(f) {
+    let b = null, m = 0.8;
+    for (const g of this.fs) {
+      const q = g.hp / g.maxHp;
+      if (g !== f && g.alive && g.team === f.team && q < m && hyp6(g.x - f.x, g.y - f.y) < f.h.atk.range && this.los(f.x, f.y, g.x, g.y)) {
+        m = q;
+        b = g;
+      }
+    }
+    return b;
   }
   lead(f, b, k = 1) {
     const a = f.h.atk, d0 = hyp6(b.x - f.x, b.y - f.y);
@@ -14034,11 +14048,11 @@ var Game = class {
       if (!a.alive || !b.alive || a.leap || b.leap || a.eng || b.eng || a.arr || b.arr || a.merg || b.merg || dm3(a) !== dm3(b)) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = hyp6(dx, dy);
       if (d < 0.8 && d > 1e-3) {
-        const p = (0.8 - d) * 0.25;
-        a.x -= dx / d * p;
-        a.y -= dy / d * p;
-        b.x += dx / d * p;
-        b.y += dy / d * p;
+        const p = (0.8 - d) * 0.25, wa = a.boca ? 0 : b.boca ? 2 : 1, wb = 2 - wa;
+        a.x -= dx / d * p * wa;
+        a.y -= dy / d * p * wa;
+        b.x += dx / d * p * wb;
+        b.y += dy / d * p * wb;
         this.push(a, a.h.swim || a.whirl > 0);
         this.push(b, b.h.swim || b.whirl > 0);
       }
@@ -15562,6 +15576,14 @@ var Game = class {
     if (b.mv && (b.ik = (b.ik + 1) % 3)) return b.mv;
     const o = this.think(f, b.acc);
     b.acc = 0;
+    if (f.key === "lila" && !o.fire && f.ammo >= 1 && !(b.fcd > 0)) {
+      const g = this.ferido(f);
+      if (g) {
+        const L2 = this.lead(f, g, 0.6);
+        o.fire = { ang: L2.ang, dist: L2.dist };
+        b.fcd = 0.7;
+      }
+    }
     b.mv = { mx: o.mx, my: o.my, aim: o.aim };
     return o;
   }
