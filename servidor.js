@@ -10606,13 +10606,18 @@ for (const [k, hp, dm4, rl] of [["adapta", 0.95, 0.95, 1.05], ["lobis", 0.74, 0.
 var RPR = 12;
 var RPT = 30;
 var REB = 60;
+var PENT = 15;
+var PENR = 3;
+var PEND = 0.03;
+var PENM = 0.1;
+var PENU = 1 / 15;
 var ceifador = (h) => ({ ...h, fly: true, atk: { name: "Foice das Almas", kind: "melee", range: 2.1, arc: 2, wind: 0.18, dmg: h.atk.dmg, kb: 2, txt: "Golpe de foice de perto." } });
 HEROES.mago.atk.txt = "Bola roxa de fogo. Quem \xE9 atingido queima, bate 15% mais fraco, anda mais devagar e enche o especial pela metade por 3 segundos.";
 HEROES.mago.sup.txt = "Vira ceifador com foice por 30 segundos: voa e atravessa paredes, enquanto o corpo do mago fica com 3 esqueletos. Guardado cheio: se ele cair, estoura, volta com 30% da vida e cura 20% do dano.";
 HEROES.mago.mec = ["Ceifador", "O especial troca entre o mago de longe e o ceifador de perto, com o mesmo dano. Se o ceifador cair, ele volta para o corpo."];
 HEROES.mago.h3 = { name: "Voltar ao Corpo", txt: "Como ceifador. Toque: o corpo vem at\xE9 voc\xEA. Segure: voc\xEA volta at\xE9 o corpo." };
-VEM.mago[2] = "Rebobinar";
-VEM.mago[3] = "Marca o momento (recarrega em 60 segundos). Em 30 segundos, ou se cair antes, volta para onde estava, com a vida e o que tinha. S\xF3 ele volta no tempo. Este j\xE1 vem com ele.";
+VEM.mago[2] = "Pentagrama";
+VEM.mago[3] = "Desenha um pentagrama no ch\xE3o por 15 segundos (recarrega em 60). Inimigo em cima leva 1,5x de dano, e quem bate nele enche o especial 1,5x mais r\xE1pido. Ele drena a sua vida e transforma em especial, mesmo como ceifador. Este j\xE1 vem com ele.";
 
 // src/rei.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -12313,6 +12318,7 @@ var Game = class {
       const a = src?.owner || src;
       if (a?.type === "f" && a.team !== t.team) d *= kitDano(a, t);
     }
+    if (t.type === "f" && this.penta(t)) d *= 1.5;
     if (t.type === "f") kitImune(t, o);
     if (t.key === "adapta" && t.type === "f") d = this.adapta(t, d, src, o);
     {
@@ -12852,57 +12858,25 @@ var Game = class {
     this.ev.push({ e: "troca", id: f.id, x: ox, y: oy, lx: f.x, ly: f.y });
     return true;
   }
-  // Rebobinar: só ele volta, pelo mesmo caminho que fez, e fica como estava
-  rebobina(f) {
-    const b = f.reb;
-    if (!b) return;
-    f.reb = null;
-    if (f.rp) this.volta(f, "fim");
-    const s = b.s;
-    if ((f.carry || 0) > s.carry) {
-      this.drop("luz", f.x, f.y, f.carry - s.carry);
-      f.carry = s.carry;
-    }
-    f.hp = Math.round(Math.max(1, Math.min(f.maxHp, s.hp)));
-    f.sc = s.sc;
-    f.power = s.power;
-    f.ammo = s.ammo;
-    f.alive = true;
-    f.inv = 1.6;
-    Object.assign(f, { burn: null, ven: null, corte: null, kazo: null, charm: null, slowT: 0, kx: 0, ky: 0, wind: null, dash: null, leap: null, mald: 0 });
-    f.rew = { t: 1.1, T: 1.1, path: [...b.path, [f.x, f.y]], x: s.x, y: s.y };
-    this.ev.push({ e: "troca", id: f.id, x: f.x, y: f.y, lx: s.x, ly: s.y });
+  // Pentagrama: inimigo em cima leva 1,5x de dano (e, como o especial enche pelo dano, quem bate enche 1,5x mais rápido)
+  penta(t) {
+    return this.fs.some((m) => m.pen && m.team !== t.team && hyp5(t.x - m.pen.x, t.y - m.pen.y) <= PENR + t.r * 0.5);
   }
   ceifadores(dt) {
     for (const f of this.fs) {
       if (f.key !== "mago") continue;
-      if (f.rew) {
-        const w = f.rew;
-        w.t -= dt;
-        const k = Math.max(0, w.t / w.T) * (w.path.length - 1), i = Math.floor(k), a = w.path[i], b = w.path[Math.min(i + 1, w.path.length - 1)];
-        f.x = a[0] + (b[0] - a[0]) * (k - i);
-        f.y = a[1] + (b[1] - a[1]) * (k - i);
-        f.stun = Math.max(f.stun, 0.06);
-        f.inv = Math.max(f.inv || 0, 0.3);
-        if (w.t <= 0) {
-          f.x = w.x;
-          f.y = w.y;
-          f.rew = null;
-          f.tp = ((f.tp || 0) + 1) % 1e6;
+      if (f.pen) {
+        const q = f.pen;
+        q.t -= dt;
+        if (q.t <= 0 || !f.alive) f.pen = null;
+        else if (f.sc < 1) {
+          const d2 = Math.min(f.maxHp * PEND * dt, f.hp - f.maxHp * PENM);
+          if (d2 > 0) {
+            f.hp -= d2;
+            f.combat = 0;
+            f.sc = Math.min(1, f.sc + PENU * dt * d2 / (f.maxHp * PEND * dt));
+          }
         }
-        f.px = f.x;
-        f.py = f.y;
-        continue;
-      }
-      if (f.reb) {
-        const b = f.reb;
-        b.t -= dt;
-        b.n -= dt;
-        if (b.n <= 0) {
-          b.n = 0.25;
-          b.path.push([f.x, f.y]);
-        }
-        if (b.t <= 0 && f.alive) this.rebobina(f);
       }
       const r = f.rp;
       if (!r || r.net) continue;
@@ -12982,10 +12956,6 @@ var Game = class {
       }
       if (t.sc >= 1) {
         this.renasce(t);
-        return;
-      }
-      if (t.reb) {
-        this.rebobina(t);
         return;
       }
     }
@@ -13275,7 +13245,6 @@ var Game = class {
     }
     if (f.h.sup.kind === "pacto" && !domPode(this, f)) return false;
     if (f.key === "mago" && !f.boss && f.h.sup.kind === "nova") {
-      if (f.rew) return false;
       return this.ceifa(f);
     }
     const s = f.h.sup, m = this.mul(f), fz = f.ex & 4 && f.fu >= 1 && !["raiva", "uivo", "caos", "truque", "leap"].includes(s.kind) && (s.kind === "pacto" || !(f.key !== (f.h.form || f.key)));
@@ -13679,8 +13648,8 @@ var Game = class {
       }
       this.ev.push({ e: "roar", x: f.x, y: f.y, r: 5.2 });
     } else if (k === "mago") {
-      if (f.reb || f.rew) return false;
-      f.reb = { t: RPT, n: 0, path: [[f.x, f.y]], s: { x: f.x, y: f.y, hp: f.hp, sc: f.sc, carry: f.carry || 0, power: f.power || 0, ammo: f.ammo } };
+      if (f.pen) return false;
+      f.pen = { t: PENT, x: f.x, y: f.y };
       this.ev.push({ e: "troca", id: f.id, x: f.x, y: f.y, lx: f.x, ly: f.y });
     } else if (k === "rei") reiSino(this, f);
     else if (k === "noel") {
@@ -14418,7 +14387,6 @@ var Game = class {
           }
           continue;
         }
-        if (f.rew) continue;
         if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && (f.hp >= f.maxHp || f.boss)) continue;
         it.got = f;
         if (it.k === "luz") f.carry++;
@@ -15671,7 +15639,7 @@ var Game = class {
       if (f.h.h3 && tg.type === "f" && !f.dim && !(f.s3 > 0) && (f.key === "adapta" ? f.nu > 55 && d < 6 : f.nu > 0 && b.low) && this.r() < dt * (0.6 + df)) out.su3 = 1;
       if (f.key === "adapta" && this.r() < dt * (1 + df * 2)) out.ada = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
-        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, cuca: d < 7.5, mula: d < 2.6, mago: !f.reb && !f.rew && f.hp > f.maxHp * 0.6 && d < 8, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4, rei: d < 3.1 }[K];
+        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, cuca: d < 7.5, mula: d < 2.6, mago: !f.pen && f.hp > f.maxHp * 0.6 && d < 5, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4, rei: d < 3.1 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
       }
       if (f.dz === 1 && d < 7) out.deus = true;
@@ -16000,6 +15968,8 @@ function pack(G, meta, log, LIM2 = 3900) {
   };
   const dz = G.fs.flatMap((f, i) => f.mundo ? [[i, X2(f.mundo.x), X2(f.mundo.y), f.mundo.so || 0]] : []);
   if (dz.length) s.dm = dz;
+  const pn = G.fs.flatMap((f, i) => f.pen ? [[i, X2(f.pen.x), X2(f.pen.y)]] : []);
+  if (pn.length) s.pn = pn;
   reiPack(G, s);
   domPack(G, s);
   if (G.crates.length || G.M.sob) s.k = G.crates.map((c) => [c.n, R(c.hp / c.maxHp * 100)]);
