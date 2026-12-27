@@ -10611,7 +10611,7 @@ var PENR = 3;
 var PEND = 0.03;
 var PENM = 0.1;
 var PENU = 1 / 15;
-var ceifador = (h) => ({ ...h, fly: true, atk: { name: "Foice das Almas", kind: "melee", range: 2.1, arc: 2, wind: 0.18, dmg: h.atk.dmg, kb: 2, txt: "Golpe de foice de perto." } });
+var ceifador = (h) => ({ ...h, fly: true, speed: h.speed * 1.35, atk: { name: "Foice das Almas", kind: "melee", range: 2.1, arc: 2, wind: 0.18, dmg: h.atk.dmg, kb: 2, txt: "Golpe de foice de perto." } });
 HEROES.mago.atk.txt = "Bola roxa de fogo. Quem \xE9 atingido queima, bate 15% mais fraco, anda mais devagar e enche o especial pela metade por 3 segundos.";
 HEROES.mago.sup.txt = "Vira ceifador com foice por 30 segundos: voa e atravessa paredes, enquanto o corpo do mago fica com 3 esqueletos. Guardado cheio: se ele cair, estoura, volta com 30% da vida e cura 20% do dano.";
 HEROES.mago.mec = ["Ceifador", "O especial troca entre o mago de longe e o ceifador de perto, com o mesmo dano. Se o ceifador cair, ele volta para o corpo."];
@@ -15832,7 +15832,8 @@ var trIgual = (a, b) => a.t === b.t && a.h === b.h && a.i === b.i;
 var trArr = (x) => Array.isArray(x) ? x : x ? [x] : [];
 var trLista = (L2, vazia) => Array.isArray(L2) && L2.length <= TRC.ITENS && (vazia || L2.length > 0) && L2.every(trOk) && L2.every((a, i) => !L2.some((b, j) => j < i && trIgual(a, b)));
 var trCruza = (A, B) => A.some((a) => B.some((b) => trIgual(a, b)));
-var trNome = (c) => c.t === "brl" ? "R$ " + (c.q / 100).toFixed(2).replace(".", ",") : c.t === "sk" ? c.i < 5 ? HEROES[c.h].name + " " + SKN[c.i] : skN(c.h, c.i) + " (" + HEROES[c.h].name + ")" : c.q.toLocaleString("pt-BR") + (c.t === "sem" ? " de ouro" : c.t === "esm" ? c.q === 1 ? " gema" : " gemas" : c.q === 1 ? " alma" : " almas");
+var BN = { m: "Melhoria", a: "Engrenagens", s: "Visual" };
+var trNome = (c) => c.t === "bau" ? (c.q > 1 ? c.q + " ba\xFAs de " : "Ba\xFA de ") + BN[c.k] : c.t === "tkv" ? c.q > 1 ? c.q + " tokens de visual" : "Token de visual" : c.t === "brl" ? "R$ " + (c.q / 100).toFixed(2).replace(".", ",") : c.t === "sk" ? c.i < 5 ? HEROES[c.h].name + " " + SKN[c.i] : skN(c.h, c.i) + " (" + HEROES[c.h].name + ")" : c.q.toLocaleString("pt-BR") + (c.t === "sem" ? " de ouro" : c.t === "esm" ? c.q === 1 ? " gema" : " gemas" : c.q === 1 ? " alma" : " almas");
 var trNomes = (L2) => trArr(L2).map(trNome).join(" + ") || "nada";
 var ob = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 var nu = (v) => Math.max(0, Math.floor(+v) || 0);
@@ -15848,10 +15849,13 @@ function trAplica(d, A, B) {
     if (d.sk?.[c.h]) delete d.sk[c.h][c.i];
     if (ob(d.skin)[c.h] === c.i) d.skin[c.h] = 0;
   } else d[c.t] = Math.max(0, nu(d[c.t]) - c.q);
-  for (const c of trArr(B)) if (c.t === "sk") {
+  for (const c of trArr(B)) if (c.t === "bau") {
+    d.bau = ob(d.bau);
+    d.bau[c.k] = nu(d.bau[c.k]) + c.q;
+  } else if (c.t === "sk") {
     d.sk = ob(d.sk);
     (d.sk[c.h] = ob(d.sk[c.h]))[c.i] = 1;
-  } else d[c.t] = nu(d[c.t]) + c.q;
+  } else d[c.t] = Math.max(0, nu(d[c.t]) + c.q);
   d.tv = (d.tv | 0) + 1;
   return d;
 }
@@ -15870,14 +15874,19 @@ var ctVale = (f, d, tr) => {
 // src/passe.js
 var PSN = 30;
 var PSX = 100;
+var psItem = (c) => !!c && typeof c === "object" && (c.t === "bau" ? ["m", "a", "s"].includes(c.k) && c.q >= 1 && c.q <= 10 && Number.isInteger(c.q) : c.t === "tkv" ? Number.isInteger(c.q) && c.q >= 1 && c.q <= 5 : trOk(c));
+var psLimpa = (c) => c.t === "bau" ? { t: "bau", k: c.k, q: c.q } : c.t === "tkv" ? { t: "tkv", q: c.q } : trLimpa(c);
+var psPro = (n2) => {
+  if (n2 % 10 === 0) return { t: "sk", h: n2 === 10 ? "saci" : n2 === 20 ? "iara" : "lobis", i: n2 === 10 ? 3 : 4 };
+  if (n2 % 5 === 0) return { t: "tkv", q: 1 };
+  const r = n2 % 4;
+  return r === 1 ? { t: "sem", q: 800 + n2 * 40 } : r === 2 ? { t: "ped", q: 40 + n2 * 2 } : r === 3 ? { t: "bau", k: n2 % 8 === 7 ? "s" : "a", q: n2 > 20 ? 2 : 1 } : { t: "esm", q: 30 };
+};
 var psPad = () => Array.from({ length: PSN }, (_, i) => {
   const n2 = i + 1;
-  return [
-    n2 % 5 === 0 ? { t: "esm", q: n2 === 30 ? 20 : 5 } : n2 % 2 ? { t: "sem", q: 150 + n2 * 10 } : { t: "ped", q: 8 + n2 },
-    n2 === 10 ? { t: "sk", h: "saci", i: 3 } : n2 === 20 ? { t: "sk", h: "iara", i: 4 } : n2 === 30 ? { t: "sk", h: "lobis", i: 4 } : n2 % 5 === 0 ? { t: "esm", q: 25 } : n2 % 2 ? { t: "sem", q: 400 + n2 * 20 } : { t: "ped", q: 25 + n2 }
-  ];
+  return [n2 === 25 ? { t: "bau", k: "m", q: 1 } : n2 % 5 === 0 ? { t: "esm", q: n2 === 30 ? 20 : 5 } : n2 % 2 ? { t: "sem", q: 150 + n2 * 10 } : { t: "ped", q: 8 + n2 }, psPro(n2)];
 });
-var psTab = (l) => Array.isArray(l) && l.length === PSN && l.every((x) => Array.isArray(x) && x.length === 2 && x.every((c) => c === null || trOk(c))) ? l.map((x) => x.map((c) => c && trLimpa(c))) : null;
+var psTab = (l) => Array.isArray(l) && l.length === PSN && l.every((x) => Array.isArray(x) && x.length === 2 && x.every((c) => c === null || psItem(c))) ? l.map((x) => x.map((c) => c && psLimpa(c))) : null;
 var psOk = (o) => {
   const s = vipS();
   if (!o || typeof o !== "object" || o.s !== s) return { s, xp: 0, g: [], p: [] };
@@ -15885,6 +15894,28 @@ var psOk = (o) => {
 };
 var psNv = (xp) => Math.min(PSN, Math.floor(Math.max(0, +xp || 0) / PSX));
 var psPt = (r) => (r?.win || r?.p && r.p <= 3 ? 35 : 18) + Math.min(10, 2 * Math.max(0, r?.k | 0));
+var MISD = [["j", 3, 30, "Jogue 3 partidas"], ["v", 1, 30, "Ven\xE7a 1 partida"], ["k", 5, 30, "Derrube 5 rivais"]];
+var MISS = [["j", 20, 100, "Jogue 20 partidas"], ["v", 10, 100, "Ven\xE7a 10 partidas"], ["k", 40, 100, "Derrube 40 rivais"]];
+var MISPD = [["j", 5, 50, "Jogue 5 partidas"], ["v", 3, 50, "Ven\xE7a 3 partidas"], ["k", 12, 50, "Derrube 12 rivais"]];
+var MISPS = [["j", 35, 150, "Jogue 35 partidas"], ["v", 20, 150, "Ven\xE7a 20 partidas"], ["k", 80, 150, "Derrube 80 rivais"]];
+var misDia = (t = Date.now()) => Math.floor((t - 108e5) / 864e5);
+var misSem = (t = Date.now()) => Math.floor((misDia(t) + 3) / 7);
+var misOk = (m, t = Date.now()) => {
+  const d = misDia(t), s = misSem(t);
+  const z = () => [0, 0, 0];
+  return { d, s, dv: m?.d === d && m.dv || z(), sv: m?.s === s && m.sv || z(), pd: m?.d === d && m.pd || z(), ps: m?.s === s && m.ps || z() };
+};
+function misSoma(o, r, pro, t) {
+  const m = o.mi = misOk(o.mi, t), q = { j: 1, v: r?.win || r?.p === 1 ? 1 : 0, k: Math.max(0, Math.min(30, r?.k | 0)) };
+  let xp = 0;
+  for (const [L2, v] of [[MISD, m.dv], [MISS, m.sv], ...pro ? [[MISPD, m.pd], [MISPS, m.ps]] : []]) L2.forEach(([c, meta, pt], i) => {
+    if (v[i] < meta) {
+      v[i] = Math.min(meta, v[i] + q[c]);
+      if (v[i] >= meta) xp += pt;
+    }
+  });
+  return xp;
+}
 
 // src/net.js
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -16359,6 +16390,7 @@ function confere(v, d, tt = 0) {
   }
   const novo2 = !v;
   v = v || { sem: 0, esm: 0, ped: 0, best: 0, tmx: 0, games: 0, bau: {} };
+  d.tkv = nn(v.tkv);
   const seg = novo2 ? 0 : Math.max(0, Math.min(604800, (Date.now() - (v.ct || v.t || Date.now())) / 1e3)), jg = Math.max(0, d.games - nn(v.games)), j = novo2 ? Math.min(jg, 3e3) : Math.min(jg, seg / 25 + 4), A = valor(v), B = valor(d), sus = [];
   if (B.o > A.o + 9e3 + 2600 * j) {
     sus.push("ouro");
@@ -16563,7 +16595,7 @@ async function contas(arq) {
         const tr = c.tr ||= {}, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, r, vip);
         c.sq = sq;
         c.pas = psOk(c.pas);
-        c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(r));
+        c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(r) + misSoma(c.pas, r, !!vip));
         tr[h] = Math.max(0, (tr[h] || 0) + d);
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
         return { ok: 1, v: { h, d, tr, sq: c.sq, us } };
@@ -16613,6 +16645,21 @@ async function contas(arq) {
       const c = await get(n2);
       return c ? psOk(c.pas) : null;
     },
+    // gasta um token de visual: o servidor confere o token e o visual e entrega na conta
+    usaToken(n2, h, i) {
+      const x = { t: "sk", h, i };
+      return trava([n2], () => tx([n2], (R2) => {
+        const c = R2[n2];
+        if (!c?.d || c.bl) return { erro: "nao" };
+        if (!(c.d.tkv > 0)) return { erro: "semtk" };
+        if (!(i >= 1 && i <= 4) || !trOk(x)) return { erro: "nao" };
+        if (trTemL(c.d, [x])) return { erro: "tem" };
+        const L2 = [{ t: "tkv", q: -1 }, x];
+        trAplica(c.d, [], L2);
+        marca2(c, "");
+        return { ok: 1, tv: c.d.tv, l: L2 };
+      }));
+    },
     pegaPasse(n2, l, tab2, pro) {
       return trava([n2], () => tx([n2], (R2) => {
         const c = R2[n2];
@@ -16627,7 +16674,7 @@ async function contas(arq) {
         if (!L2.length) return { erro: "nada" };
         const J = [];
         for (const x of L2) {
-          const y = x.t === "sk" ? null : J.find((y2) => y2.t === x.t);
+          const y = x.t === "sk" ? null : J.find((y2) => y2.t === x.t && y2.k === x.k);
           if (y) y.q += x.q;
           else J.push({ ...x });
         }
@@ -16943,7 +16990,7 @@ async function contas(arq) {
             const rr = { win: !!r.win, draw: !!r.draw, k: Math.max(0, Math.min(30, +r.k || 0)), p: r.p ? Math.max(1, Math.min(10, +r.p | 0)) : 0, n: 10, bot: 1 }, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, rr, vip);
             c.sq = sq;
             c.pas = psOk(c.pas);
-            c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(rr));
+            c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(rr) + misSoma(c.pas, rr, !!vip));
             usd += us;
             tr[h] = Math.max(0, (tr[h] || 0) + d);
             ult = { h, d };
@@ -18019,6 +18066,18 @@ var pasMostra = (u) => {
   CT.then((c) => c.passe(u.ct)).then((p) => e(p)).catch(() => e(null, 1));
 };
 var pasMsg = (u, m) => {
+  if (m.a === "visual") {
+    if (!u.ct || u.pasB) return;
+    u.pasB = {};
+    const ct2 = u.ct;
+    return CT.then((c) => c.usaToken(ct2, String(m.h), m.i | 0)).then((r) => {
+      if (!r.ok) return send(u, { t: "pasr", erro: r.erro });
+      for (const y of users.values()) if (y.ws && y.ct === ct2) send(y, { t: "pasr", n: ct2, l: r.l, tv: r.tv });
+    }).catch(() => send(u, { t: "pasr", erro: "fora" })).finally(() => {
+      u.pasB = 0;
+      pasMostra(u);
+    });
+  }
   if (m.a !== "pega") return pasMostra(u);
   if (!u.ct || u.pasB) return;
   const l = (Array.isArray(m.l) ? m.l : []).slice(0, PSN * 2).map((x) => [x?.[0], x?.[1] ? 1 : 0]);
