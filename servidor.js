@@ -9535,7 +9535,7 @@ function vaquinha({ vendeu = () => {
   };
   const lim2 = /* @__PURE__ */ new Map();
   let gl = [];
-  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm, it, ct }) {
+  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm, it, ct, card }) {
     const ag = Date.now();
     if (!ativo()) return { erro: "As doa\xE7\xF5es ainda n\xE3o est\xE3o abertas." };
     v = Math.round(Number(v) * 100) / 100;
@@ -9551,33 +9551,60 @@ function vaquinha({ vendeu = () => {
     lim2.set(quem, A);
     lim2.set("i" + quemIp, B);
     const ref = "flocorios-" + (0, import_crypto2.randomUUID)();
+    const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
+    const guarda = (chave) => {
+      Q().pd[chave] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {}, ...card ? { card: 1 } : {} };
+      persist2();
+    };
+    if (card) {
+      let c;
+      try {
+        c = await chama("/checkout/preferences", { method: "POST", body: JSON.stringify({ items: [{ title: desc, quantity: 1, currency_id: "BRL", unit_price: v }], external_reference: ref, expires: true, expiration_date_to: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "atm" }, { id: "bank_transfer" }], installments: 1 }, .../^https:/.test(site || "") ? { back_urls: { success: site + "/pago", pending: site + "/pago", failure: site + "/pago" } } : {} }) });
+      } catch (e) {
+        log.error("Cart\xE3o:", e.message);
+        return { erro: "N\xE3o deu para abrir o pagamento com cart\xE3o agora. Tente de novo ou use o Pix." };
+      }
+      if (!/^https:\/\//.test(c?.init_point || "")) return { erro: "O Mercado Pago n\xE3o devolveu a p\xE1gina de pagamento. Tente de novo." };
+      guarda(ref);
+      return { ok: 1, v, url: String(c.init_point).slice(0, 600), ate: ag + DUR };
+    }
     let d;
     try {
-      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
+      d = await chama("/v1/payments", { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: v, description: desc, payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + DUR).toISOString().replace("Z", "+00:00"), payer: { email: "doacao@flocorios.onrender.com" }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
     } catch (e) {
       log.error("Pix:", e.message);
       return { erro: "N\xE3o deu para gerar o Pix agora. Tente de novo daqui a pouco." };
     }
     const p = d?.point_of_interaction?.transaction_data, id = String(d?.id || "");
     if (!/^\d{1,24}$/.test(id) || typeof p?.qr_code !== "string") return { erro: "O Mercado Pago n\xE3o devolveu o Pix. Tente de novo." };
-    Q().pd[id] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {} };
-    persist2();
+    guarda(id);
     return { ok: 1, id, v, cod: p.qr_code.slice(0, 1200), img: /^[A-Za-z0-9+/=]+$/.test(p.qr_code_base64 || "") ? p.qr_code_base64 : "", ate: ag + DUR };
   }
   const indo = /* @__PURE__ */ new Map();
-  const confere2 = (id) => {
-    id = String(id);
-    if (indo.has(id)) return indo.get(id);
+  const confere2 = (chave) => {
+    chave = String(chave);
+    if (indo.has(chave)) return indo.get(chave);
     const p = (async () => {
-      const q = Q(), x = q.pd[id];
-      if (!x) return q.ok.includes(id) ? "approved" : null;
-      const d = await chama("/v1/payments/" + id);
-      if (d.external_reference !== x.ref || String(d.id) !== id) return null;
+      const q = Q(), x = q.pd[chave];
+      if (!x) return q.ok.includes(chave) ? "approved" : null;
+      let d;
+      if (x.card) {
+        const r = await chama("/v1/payments/search?sort=date_created&criteria=desc&external_reference=" + encodeURIComponent(x.ref));
+        d = (r?.results || []).find((y) => y.external_reference === x.ref && y.status === "approved");
+        if (!d) return "pending";
+      } else {
+        d = await chama("/v1/payments/" + chave);
+        if (d.external_reference !== x.ref || String(d.id) !== chave) return null;
+      }
       if (d.status === "approved") {
-        if (!q.pd[id]) return "approved";
-        delete q.pd[id];
-        const v = cent(d.transaction_amount);
-        q.ok = [id, ...q.ok].slice(0, 3e3);
+        if (!q.pd[chave]) return "approved";
+        delete q.pd[chave];
+        const id = String(d.id), v = cent(d.transaction_amount);
+        if (q.ok.includes(id)) {
+          persist2();
+          return "approved";
+        }
+        q.ok = [.../* @__PURE__ */ new Set([id, chave, ...q.ok])].slice(0, 3e3);
         if (x.it) {
           if (v < x.v) {
             log.error("Venda com valor menor: " + id);
@@ -9601,18 +9628,18 @@ function vaquinha({ vendeu = () => {
         return "approved";
       }
       if (["cancelled", "rejected", "refunded", "charged_back"].includes(d.status)) {
-        delete q.pd[id];
+        delete q.pd[chave];
         persist2();
       }
       return d.status;
     })().catch((e) => {
-      if (e.st === 404) {
-        delete Q().pd[id];
+      if (e.st === 404 && !Q().pd[chave]?.card) {
+        delete Q().pd[chave];
         persist2();
-      } else log.error("Pix:", e.message);
+      } else log.error("Pagamento:", e.message);
       return null;
-    }).finally(() => indo.delete(id));
-    indo.set(id, p);
+    }).finally(() => indo.delete(chave));
+    indo.set(chave, p);
     return p;
   };
   let vez = 0, rod = false;
@@ -9625,7 +9652,7 @@ function vaquinha({ vendeu = () => {
       for (const [id, x] of Object.entries(Q().pd)) {
         const i = ag - x.t;
         if (i < 10 * 6e4 || vez % 12 === 0) await confere2(id);
-        if (i > DUR + 24 * 36e5 && Q().pd[id]) {
+        if (i > DUR + (x.card ? 72 : 24) * 36e5 && Q().pd[id]) {
           delete Q().pd[id];
           persist2();
         }
@@ -19827,7 +19854,7 @@ var pixMsg = async (u, m, ip) => {
     if (u.pxi) return;
     u.pxi = 1;
     try {
-      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: pk.p, nome: okName(u.p?.n), k: "c:" + ct, it: { k: pk.k, q: pk.q, ...pk.h ? { h: pk.h, nome: pk.nome } : {} }, pn: m.pn === 1, ct }) });
+      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: pk.p, nome: okName(u.p?.n), k: "c:" + ct, it: { k: pk.k, q: pk.q, ...pk.h ? { h: pk.h, nome: pk.nome } : {} }, pn: m.pn === 1, ct, card: m.card === 1 }) });
     } finally {
       u.pxi = 0;
     }
@@ -19843,7 +19870,7 @@ var pixMsg = async (u, m, ip) => {
   if (m.a !== "cria" || u.pxi) return;
   u.pxi = 1;
   try {
-    send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: m.v, tx: m.tx, nome: okName(u.p?.n), k: u.ct ? "c:" + u.ct : u.fc ? "f:" + u.fc : u.id, pn: m.pn === 1, pm: m.pm === 1 }) });
+    send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, card: m.card === 1, v: m.v, tx: m.tx, nome: okName(u.p?.n), k: u.ct ? "c:" + u.ct : u.fc ? "f:" + u.fc : u.id, pn: m.pn === 1, pm: m.pm === 1 }) });
   } finally {
     u.pxi = 0;
   }
@@ -19880,6 +19907,7 @@ var srv = import_http.default.createServer((q, s) => {
     });
     return;
   }
+  if (u === "/pago") return rlPag(s, "Pronto! Volte para o jogo. Quando o pagamento for aprovado, ele confirma sozinho.");
   if (u === "/mpvolta") {
     const p = new URLSearchParams(q.url.split("?")[1] || "");
     RM.volta(p.get("code"), p.get("state")).then((n2) => {
