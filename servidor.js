@@ -10635,7 +10635,7 @@ VEM.mago[3] = "Desenha um pentagrama no ch\xE3o por 15 segundos (recarrega em 60
     superCost: 4800,
     ideal: 5.6,
     desc: "Mochila de tanques, lan\xE7ador de sab\xE3o e bolhas para todo lado.",
-    atk: { name: "Bolhas de Sab\xE3o", kind: "spread", n: 3, arc: 0.42, speed: 11.5, range: 7.4, dmg: 430, r: 0.32, art: "bubble", txt: "Tr\xEAs bolhas em leque: machucam os rivais e curam os aliados." },
+    atk: { name: "Bolhas de Sab\xE3o", kind: "spread", n: 3, arc: 0.42, speed: 11.5, range: 7.4, dmg: 430, r: 0.32, art: "sabao", txt: "Tr\xEAs bolhas em leque: machucam os rivais e curam os aliados." },
     sup: { name: "Bolhas de Prote\xE7\xE3o", kind: "bolha", range: 0, r: 1.7, T: 3, txt: "Ela e cada amigo ganham uma bolha por 3 segundos, do tamanho do personagem: os tiros estouram nela." },
     pal,
     alt: { ...pal }
@@ -16152,7 +16152,7 @@ function misSoma(o, r, pro, t) {
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
 var clean = (v, n2) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n2);
-var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa", "bola", "bolao"];
+var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa", "bola", "bolao", "sabao"];
 var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 var X2 = (v) => Math.round(v * 100);
