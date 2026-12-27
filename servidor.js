@@ -9681,7 +9681,7 @@ var HEROES = {
     desc: "Vive atr\xE1s dos espelhos quebrados, com uma m\xE1scara que nunca muda. Corta com uma faca de espelho e entra no vidro quando quer sumir.",
     atk: { name: "Faca de Espelho", kind: "melee", range: 2.6, arc: 1.9, dmg: 1105, wind: 0.09, kb: 0.8, art: "claw", txt: "Corta quem est\xE1 na frente, s\xF3 de perto. Todo corte deixa lento e faz sangrar." },
     sup: { name: "Mundo do Avesso", kind: "mundo", range: 0, r: 5.4, T: 5.5, dmg: 110, txt: "Puxa todos os rivais da \xE1rea para o mundo de espelho. Eles n\xE3o conseguem sair, ficam lentos, batem mais fraco e perdem vida sem parar. Voc\xEA entra e sai da \xE1rea quando quiser, mais forte e mais r\xE1pido. Quem ficou de fora n\xE3o v\xEA nada." },
-    h2: { ac: 1, name: "Dimens\xE3o Espelhada", txt: "Acess\xF3rio: 3 usos por partida, um a cada 40 segundos. S\xF3 voc\xEA entra no espelho por 4 segundos e some para todo mundo. Ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada l\xE1 dentro. Aperte de novo para voltar antes. O primeiro corte na volta sai mais forte." },
+    h2: { ac: 1, name: "Dimens\xE3o Espelhada", txt: "Acess\xF3rio: sem limite de usos, recarrega em 40 segundos. S\xF3 voc\xEA entra no espelho por 4 segundos e some para todo mundo. Ningu\xE9m acerta voc\xEA, e voc\xEA n\xE3o ataca nem pega nada l\xE1 dentro. Aperte de novo para voltar antes. O primeiro corte na volta sai mais forte." },
     pal: { body: "#3b3848", dark: "#2a2733", light: "#f6ecd2", accent: "#e0302c", eye: "#bff0ff" },
     alt: { body: "#b3292c", dark: "#5a1a20", light: "#dfeaf2", accent: "#2f2c3a", eye: "#ff6a5c" }
   },
@@ -10086,7 +10086,7 @@ var EPI = { saci: ["Gorro de Redemoinho", { s: 1.06, r: 1.06 }], curupira: ["Peg
 var epiK = (f, k) => f && (f.pat === "epico" || f.arm === "epico") && EPI[f.h?.form ? f.key : f.key]?.[1]?.[k] || 1;
 var EXC = [800, 1200, 1800];
 var TQU = 3;
-var TQC = 11;
+var TQC = 15;
 var SOT = 4;
 var S3C = 40;
 var S3U = 3;
@@ -10461,7 +10461,7 @@ HEROES.rei = {
   desc: "Inspirado em Baldu\xEDno IV, o rei de Jerusal\xE9m que governou desde menino. Luta com a espada na m\xE3o esquerda, toca o sino do cinto e faz um juramento: quem ele marcar n\xE3o cai sozinho.",
   atk: { name: "Golpe de Esquerda", kind: "melee", range: 2.9, arc: 2.3, dmg: Math.round(1300 * GOLPE / 5) * 5, wind: 0.42, kb: 1.4, art: "claw", txt: "Corte largo e lento com a espada na m\xE3o esquerda. Acerta v\xE1rios rivais de uma vez, s\xF3 de perto." },
   sup: { name: "Juramento", kind: "rei", self: 1, range: 9, speed: 15, r: 0.5, txt: "S\xF3 funciona em aliado, nunca em rival. Toque r\xE1pido: marca voc\xEA mesmo. Mirando: uma espada de luz atravessa os rivais e marca o primeiro aliado. A espada brilha em cima do marcado por 5 segundos. Se ele cair nesse tempo, a espada estoura e ele volta ali mesmo com metade da vida, ligado ao Rei por um fio de ouro at\xE9 um dos dois cair: o Rei leva metade do dano dele, e o dano que o pr\xF3prio Rei leva vem em dobro. Se ningu\xE9m cair, a ult \xE9 perdida. D\xE1 para reviver quantas vezes quiser, \xE9 s\xF3 acertar a ult de novo, e cada aliado revivido fica ligado." },
-  h2: { ac: 1, name: "Sino do Rei", txt: "Acess\xF3rio: 3 usos por partida, um a cada 11 segundos. Toca o sino do cinto: os rivais em volta ficam lentos por 2 segundos." },
+  h2: { ac: 1, name: "Sino do Rei", txt: "Acess\xF3rio: sem limite de usos, recarrega em 15 segundos. Toca o sino do cinto: os rivais em volta ficam lentos por 2 segundos." },
   pal: { body: "#5e121d", dark: "#262838", light: "#d8ccb4", accent: "#c9973f", eye: "#ffd98a" },
   alt: { body: "#5e121d", dark: "#262838", light: "#d8ccb4", accent: "#c9973f", eye: "#ffd98a" }
 };
@@ -10592,8 +10592,8 @@ UNLOCK.mago = 1e9;
 CAT.mago = ["lendario", 4];
 TQD.mago = [3, 0];
 SKB.mago = 1;
-VEM.mago = ["Explos\xE3o Maior", "O estouro alcan\xE7a 20% mais longe.", "Recarnados Mortos", "Arranca partes do corpo e levanta dois soldados magos (at\xE9 seis). Vida e dano se dividem igual entre todos. Este j\xE1 vem com ele.", "Magia Roxa", "Com a F\xFAria cheia, o estouro fica bem maior."];
-EPI.mago = ["Cristal Antigo", { v: 1.05, u: 1.04 }];
+VEM.mago = ["Explos\xE3o Maior", "O estouro alcan\xE7a 20% mais longe.", "Recarnados Mortos", "Arranca partes do corpo e levanta dois soldados magos (at\xE9 seis). A vida se divide entre todos. Voc\xEA n\xE3o perde dano; cada soldado bate com uma parte. Este j\xE1 vem com ele.", "Magia Roxa", "Com a F\xFAria cheia, o estouro fica bem maior."];
+EPI.mago = ["Necromancia", {}, "Quando um aliado cai, ele levanta como zumbi: mais fraco que o original, corre atr\xE1s dos inimigos e estoura ao morrer."];
 EVP.mago = ["Noite das Almas", "O especial dele enche pela metade."];
 LUA.mago = { d: 1.08, c: 1.15 };
 LAN.mago = LAN0.mago = "e";
@@ -12281,7 +12281,7 @@ var Game = class {
     if (!noCrate && !q) for (const c of this.crates) yield c;
   }
   mul(f) {
-    return (f.lm || 1) * (1 + 0.1 * (f.power || 0)) / (f.ncor > 1 ? f.ncor : 1);
+    return (f.lm || 1) * (1 + 0.1 * (f.power || 0));
   }
   // ---------- dano e cura ----------
   hurt(t, d, src, o = {}) {
@@ -12563,7 +12563,7 @@ var Game = class {
     }
     if (d > 5) this.ev.push({ e: "heal", x: t.x, y: t.y, d: Math.round(d), id: t.id });
   }
-  // Mortalha: Recarnados Mortos. Arranca partes do corpo e monta até seis soldados magos; vida e dano se dividem igual entre os corpos
+  // Mortalha: Recarnados Mortos. Arranca partes do corpo e monta até seis soldados magos; a vida se divide igual entre os corpos; o original mantém o dano inteiro e cada soldado bate com uma parte
   meus(f) {
     return this.totems.filter((t) => t.rm && t.owner === f && t.alive);
   }
@@ -12656,7 +12656,7 @@ var Game = class {
       o.y += dy / d * v;
       for (const e of this.foes(f.team)) if (!o.hit.has(e.id) && hyp5(e.x - o.x, e.y - o.y) < 0.9 + e.r) {
         o.hit.add(e.id);
-        this.hurt(e, f.h.atk.dmg * 0.5 * this.mul(f) * (f.ncor || 1), f, { sup: true, knock: 3, ka: Math.atan2(dy, dx) });
+        this.hurt(e, f.h.atk.dmg * 0.5 * this.mul(f), f, { sup: true, knock: 3, ka: Math.atan2(dy, dx) });
       }
       return true;
     });
@@ -12693,14 +12693,97 @@ var Game = class {
         if (t.cd <= 0) {
           t.cd = f.h.reload;
           const k = f.h.atk;
-          this.shot(t, t.ang, { speed: k.speed, range: k.range, dmg: k.dmg * this.mul(f), r: k.r, art: k.art });
+          this.shot(t, t.ang, { speed: k.speed, range: k.range, dmg: k.dmg * this.mul(f) / (f.ncor || 1), r: k.r, art: k.art });
           this.ev.push({ e: "rmt", x: t.x, y: t.y, tid: t.id });
         }
       } else if (d <= 0.35) t.ang = f.ang;
     }
     for (const f of this.fs) if (f.key === "mago") f.nu = (f.ncor || 1) - 1;
   }
+  // Necromancia: o aliado caído levanta como zumbi a serviço da Mortalha
+  necro(t) {
+    const m = this.fs.find((g) => g !== t && g.alive && g.key === "mago" && g.team === t.team && tem(g, "epico"));
+    if (!m || this.totems.some((z) => z.zb && z.alive && z.de === t)) return;
+    const hp = Math.round(t.maxHp * 0.35);
+    this.totems.push({ id: UID++, type: "t", mk: 1, zb: 1, de: t, hk: t.key, sk: t.skin || 0, team: m.team, owner: m, x: t.x, y: t.y, r: t.r, hp, maxHp: hp, alive: true, life: 10, cd: 0.5, pc: 0, path: null, ang: t.ang, vx: 0, vy: 0 });
+    this.ev.push({ e: "osso", id: m.id, x: t.x, y: t.y, sai: 1 });
+  }
+  // corre no inimigo que dá para derrubar primeiro (perto e machucado), contorna parede, adianta a mira no alvo e morde; ao cair ou acabar o tempo, estoura
+  zumbis(dt) {
+    for (const z of this.totems) {
+      if (!z.zb || !z.alive) continue;
+      z.life -= dt;
+      z.cd -= dt;
+      z.pc -= dt;
+      if (z.life <= 0) {
+        this.zumbiEstoura(z);
+        continue;
+      }
+      let b = null, bs = 1e9;
+      for (const e of this.foes(z.team, 1)) {
+        if (!this.visible(e, z.team)) continue;
+        const d2 = hyp5(e.x - z.x, e.y - z.y), s = d2 + (e.type === "f" ? 4 * e.hp / e.maxHp : 6) - (e === z.tg ? 0.8 : 0);
+        if (s < bs) {
+          bs = s;
+          b = e;
+        }
+      }
+      z.tg = b;
+      const q = b || z.owner, d = hyp5(q.x - z.x, q.y - z.y);
+      if (!b && d < 1.8) continue;
+      const vel = (HEROES[z.hk]?.speed || 3) * SPD * 1.15;
+      let gx = q.x, gy = q.y;
+      if (b && b.px != null) {
+        const k = Math.min(0.45, d / vel);
+        gx += (b.x - b.px) * 30 * k;
+        gy += (b.y - b.py) * 30 * k;
+        if (this.wall(gx, gy)) {
+          gx = q.x;
+          gy = q.y;
+        }
+      }
+      if (!this.los(z.x, z.y, gx, gy, true)) {
+        if (z.pc <= 0) {
+          z.pc = 0.25;
+          z.path = this.field(q.x, q.y, z.x, z.y);
+        }
+        const p = z.path;
+        if (p?.length) {
+          while (p.length > 1 && hyp5(p[0][0] - z.x, p[0][1] - z.y) < 0.4) p.shift();
+          [gx, gy] = p[0];
+        }
+      }
+      const dx = gx - z.x, dy = gy - z.y, l = hyp5(dx, dy) || 1, perto = b ? z.r + b.r + 0.35 : 1.6;
+      z.ang = Math.atan2(dy, dx);
+      if (d > perto) {
+        const v = Math.min(l, vel * dt), nx = z.x + dx / l * v, ny = z.y + dy / l * v;
+        if (!this.solid(nx, z.y)) z.x = nx;
+        if (!this.solid(z.x, ny)) z.y = ny;
+      } else if (b && z.cd <= 0) {
+        z.cd = 0.8;
+        z.ang = Math.atan2(b.y - z.y, b.x - z.x);
+        this.ev.push({ e: "rmt", x: z.x, y: z.y, tid: z.id });
+        this.hurt(b, z.owner.h.atk.dmg * 0.2 * this.mul(z.owner), z.owner, { sup: true, knock: 1, ka: z.ang });
+      }
+    }
+  }
+  // estouro igual ao do especial, mais fraco e menor
+  zumbiEstoura(z) {
+    if (!z.alive) return;
+    z.alive = false;
+    z.hp = 0;
+    const m = z.owner, s = m.h.sup, r = s.r * 0.65, d = s.dmg * 0.45 * this.mul(m);
+    this.ev.push({ e: "boom", x: z.x, y: z.y, r, c: "quake" });
+    this.ev.push({ e: "roar", x: z.x, y: z.y, r });
+    for (const t of [...this.foes(z.team)]) if (t !== z && hyp5(t.x - z.x, t.y - z.y) < r + t.r) this.hurt(t, d, m, { sup: true, knock: 4, ka: Math.atan2(t.y - z.y, t.x - z.x) });
+  }
   kill(t, by) {
+    if (t.zb) {
+      if (!t.alive) return;
+      this.ev.push({ e: "ko", x: t.x, y: t.y, id: t.id, by: by?.id, tt: "t", team: t.team });
+      this.zumbiEstoura(t);
+      return;
+    }
     if (t.rm) {
       if (!t.alive) return;
       t.alive = false;
@@ -12759,6 +12842,7 @@ var Game = class {
       return;
     }
     if (t.type !== "f") return;
+    this.necro(t);
     t.st.d++;
     if (by && by !== t && by.type === "f" && by.team !== t.team) {
       by.st.k++;
@@ -13336,7 +13420,7 @@ var Game = class {
   // truque: botão novo, três vezes por partida, com um descanso no meio
   truque(f, ang, dist2) {
     if (f.key === "avesso") return this.some(f);
-    if (f.mundo?.so || !(f.ex & 2) || f.tu <= 0 || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
+    if (f.mundo?.so || !(f.ex & 2) || f.tc > 0 || !f.alive || f.stun > 0 || f.leap || f.dash || f.whirl > 0 || f.air || f.eng || f.cas || f.charm || f.jet || f.spin || this.ball?.dono === f && (f.h.form || f.key) !== "mula") return false;
     const k = f.h.form || f.key, m = this.mul(f), per = (r) => [...this.foes(f.team, 1)].filter((t) => t.type === "f" && !(t.inv > 0) && hyp5(t.x - f.x, t.y - f.y) < r + t.r);
     const D2 = clamp(dist2 ?? 3, 1, TQD[k][0]);
     if (k === "saci") {
@@ -13417,14 +13501,13 @@ var Game = class {
       f.reveal = 0;
       f.haste = Math.max(f.haste, 3);
     }
-    f.tu--;
     f.tc = TQC;
     f.combat = Math.min(f.combat, 2);
     this.ev.push({ e: "tru", id: f.id, x: f.x, y: f.y, k });
     return true;
   }
   // Avesso: some, duplica, troca de corpo e puxa para a outra dimensão
-  // acessório, 3 usos: só ele entra no espelho e some para todo mundo; apertar de novo volta antes
+  // acessório: só ele entra no espelho e some para todo mundo; apertar de novo volta antes
   some(f, c) {
     if (f.key === "adapta") return this.devolve(f);
     if (f.key === "mago") return this.retorna(f, c);
@@ -13435,9 +13518,8 @@ var Game = class {
       z.t = 0;
       return true;
     }
-    if (f.dim || f.tc > 0 || f.tu <= 0 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
+    if (f.dim || f.tc > 0 || f.leap || f.dash || f.charm || f.jet || f.wind || this.ball?.dono === f) return false;
     f.tc = S3C;
-    f.tu--;
     f.dim = f.mundo = { id: UID++, so: 1, t: SOT, T: SOT, l: [], x: f.x, y: f.y, r: 99 };
     f.burn = f.ven = f.corte = null;
     f.slowT = 0;
@@ -14668,7 +14750,8 @@ var Game = class {
     }
     this.zones = this.zones.filter((z) => z.left > 0);
     this.recarnados(dt);
-    for (const t of this.totems) if (t.mk && !t.rm) {
+    this.zumbis(dt);
+    for (const t of this.totems) if (t.mk && !t.rm && !t.zb) {
       t.cd -= dt;
       t.life -= dt;
       if (t.life <= 0 || !t.alive) {
@@ -15717,7 +15800,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     p: G.ps.slice(-60).map((p) => [p.id, ART.indexOf(p.art), p.team, X2(p.x), X2(p.y), R(p.vx * 10), R(p.vy * 10), X2(p.r), ix.get(p.src) ?? -1]),
     l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X2(l.x0), X2(l.y0), X2(l.x1), X2(l.y1), X2(l.t), X2(l.T), X2(l.r)]),
     z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X2(z.x), X2(z.y), X2(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
-    w: G.totems.map((t) => [t.id, t.team, X2(t.x), X2(t.y), R(t.hp / t.maxHp * 100), R(t.ang * 50), t.dom ? 4 : t.av ? 3 : t.rm ? 5 : t.mk ? 1 : t.cas ? 2 : 0, ...t.av || t.rm ? [ix.get(t.owner) ?? -1] : []]),
+    w: G.totems.map((t) => [t.id, t.team, X2(t.x), X2(t.y), R(t.hp / t.maxHp * 100), R(t.ang * 50), t.dom ? 4 : t.av ? 3 : t.zb ? 6 : t.rm ? 5 : t.mk ? 1 : t.cas ? 2 : 0, ...t.av || t.rm ? [ix.get(t.owner) ?? -1] : t.zb ? [ix.get(t.owner) ?? -1, Object.keys(HEROES).indexOf(t.hk), t.sk] : []]),
     i: G.items.map((i) => [i.id, i.k === "pres" ? 5 : i.k === "alma" ? 4 : i.k === "luz" ? 0 : i.k === "caju" ? 2 : i.k === "faca" ? 3 : 1, X2(i.x), X2(i.y), ...i.k === "pres" ? [i.team] : []]),
     bk: G.broken || ""
   };
