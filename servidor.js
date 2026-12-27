@@ -10129,11 +10129,11 @@ var TROF = { avesso: 1e3, adapta: 1500 };
 var UNLOCK = { saci: 0, iara: 0, mula: 0, curupira: 16, boitata: 40, mapinguari: 75, caipora: 120, boto: 180, lobis: 240, avesso: 1e9, adapta: 1e9, eclipse: 0 };
 var SECRET = "eclipse";
 var MODES = {
-  vagalumes: { name: "Vagalumes", team: true, time: 180, goal: 50, size: "3 contra 3", desc: "Junte vagalumes e leve at\xE9 a lanterna do seu time. Caiu, derrubou tudo.", win: "Primeiro time com 50 na lanterna" },
+  vagalumes: { name: "Vagalumes", semTempo: 1, team: true, time: 180, goal: 50, size: "3 contra 3", desc: "Junte vagalumes e leve at\xE9 a lanterna do seu time. Caiu, derrubou tudo.", win: "Primeiro time com 50 na lanterna" },
   fogueira: { name: "Fogueira Errante", team: true, time: 180, goal: 180, size: "3 contra 3", desc: "Fique no c\xEDrculo da fogueira para pontuar. Ela muda de lugar.", win: "Primeiro time com 180 pontos" },
   pelada: { name: "Futebol", team: true, time: 180, goal: 5, size: "3 contra 3", desc: "Encoste na bola e ela gruda no seu p\xE9. Atacar chuta, e o especial vira uma bomba.", win: "Primeiro time com 5 gols" },
   rabo: { name: "Arranca-Rabo", team: true, time: 180, goal: 20, size: "3 contra 3", desc: "S\xF3 porrada. Cada rival derrubado vale um ponto.", win: "Primeiro time com 20 derrubadas" },
-  duelo: { name: "Duelo", team: true, per: 1, time: 180, goal: 4, size: "1 contra 1", desc: "Voc\xEA e um rival, sem ajuda de ningu\xE9m.", win: "Quem derrubar 4 vezes primeiro" },
+  duelo: { name: "Duelo", semTempo: 1, team: true, per: 1, time: 180, goal: 4, size: "1 contra 1", desc: "Voc\xEA e um rival, sem ajuda de ningu\xE9m.", win: "Quem derrubar 4 vezes primeiro" },
   chefe: { name: "Chef\xE3o", team: true, time: 180, size: "3 contra o chefe", desc: "Junte o time contra um gigante que quebra paredes. Especial n\xE3o pega nele, e a cada minuto ele fica mais r\xE1pido e mais forte. Voc\xEAs t\xEAm 12 vidas.", win: "Derrubem o gigante antes do tempo acabar" },
   treino: { name: "Treino", team: true, time: 99999, size: "Sem press\xE3o", desc: "Alvos que n\xE3o revidam e especial carregando r\xE1pido. Bom para aprender cada um.", win: "Teste \xE0 vontade. Saia pelo bot\xE3o de pausa" },
   ultima: { name: "Combate Solo", team: false, sob: 1, time: 215, size: "10 sozinhos", desc: "Quebre caixas, pegue cubos e fuja do g\xE1s. S\xF3 um fica de p\xE9.", win: "Fique entre os 5 \xFAltimos" },
@@ -11031,7 +11031,7 @@ function reiPack(G, s) {
 }
 
 // src/natal_ev.js
-var NEV = { PT: 1, TK: 0.18, MAX: 10, OURO: 1e4, GEM: 100, FO: 1e3, FG: 10 };
+var NEV = { PT: 1, TK: 0.18, MAX: 10, OURO: 0, GEM: 0, FO: 1e3, FG: 10 };
 var nevAno = (d = /* @__PURE__ */ new Date()) => d.getFullYear() - (d.getMonth() === 0 ? 1 : 0);
 var nevNovo = () => ({ a: nevAno(), cx: 0, pt: 0, tk: 0, tg: 0, g: [] });
 var n = (v, x = 1e6) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
@@ -15464,7 +15464,7 @@ var Game = class {
         return this.end(w);
       }
     }
-    if (this.left <= 0) {
+    if (this.left <= 0 && !this.M.semTempo) {
       if (this.mode === "chefe") this.end(1);
       else if (this.M.team) this.end(this.score[0] === this.score[1] ? -1 : this.score[0] > this.score[1] ? 0 : 1);
       else {
@@ -15606,7 +15606,7 @@ var Game = class {
       let g = null;
       if (best?.type === "f") b.vi = { x: best.x + (best.vx || 0) * 0.5, y: best.y + (best.vy || 0) * 0.5, t: this.time };
       if (this.mode === "vagalumes") {
-        const l = this.lamp[f.team], want = this.score[f.team] + f.carry >= this.M.goal || this.left < 14 ? 1 : 3 + f.i % 3;
+        const l = this.lamp[f.team], want = this.score[f.team] + f.carry >= this.M.goal || !this.M.semTempo && this.left < 14 ? 1 : 3 + f.i % 3;
         if (f.carry && (f.carry >= want || low || b.home)) {
           b.home = f.carry > 0;
           g = [l.x, l.y];
