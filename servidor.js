@@ -10569,7 +10569,7 @@ LAN.domador = LAN0.domador = "a";
     name: "Mortalha",
     title: "O que se recusa a ficar morto",
     role: "Controle",
-    hp: 2700,
+    hp: 2300,
     speed: 3.6,
     reload: 1.6,
     cad: 0.45,
@@ -10580,7 +10580,7 @@ LAN.domador = LAN0.domador = "a";
     superCost: Math.round(1e4 * GOLPE),
     ideal: 6,
     desc: "Uma caveira de manto preto que guarda a pr\xF3pria magia para a hora da queda.",
-    atk: { name: "Fogo-f\xE1tuo", kind: "shot", speed: 12, range: 7.5, dmg: 900, r: 0.34, art: "bolaroxa", txt: "Uma bola de magia roxa, reta e de longe." },
+    atk: { name: "Fogo-f\xE1tuo", kind: "shot", speed: 12, range: 7.5, dmg: 760, r: 0.34, art: "bolaroxa", txt: "Uma bola de magia roxa, reta e de longe." },
     sup: { name: "Estouro das Almas", kind: "nova", range: 0, r: 3.5, dmg: 1500, txt: "Usando vivo: explos\xE3o em \xE1rea em volta dele, s\xF3 o dano. Guardado cheio: se ele cair, estoura sozinho, volta com 30% da vida e cura 20% do dano causado." },
     pal,
     alt: { ...pal }
@@ -10603,6 +10603,16 @@ for (const [k, hp, dm4, rl] of [["adapta", 0.95, 0.95, 1.05], ["lobis", 0.74, 0.
   h.atk.dmg = Math.round(h.atk.dmg * dm4);
   h.reload = +(h.reload * rl).toFixed(2);
 }
+var RPR = 12;
+var RPT = 30;
+var REB = 60;
+var ceifador = (h) => ({ ...h, fly: true, atk: { name: "Foice das Almas", kind: "melee", range: 2.1, arc: 2, wind: 0.18, dmg: h.atk.dmg, kb: 2, txt: "Golpe de foice de perto." } });
+HEROES.mago.atk.txt = "Bola roxa de fogo. Quem \xE9 atingido queima, bate 15% mais fraco, anda mais devagar e enche o especial pela metade por 3 segundos.";
+HEROES.mago.sup.txt = "Vira ceifador com foice por 30 segundos: voa e atravessa paredes, enquanto o corpo do mago fica com 3 esqueletos. Guardado cheio: se ele cair, estoura, volta com 30% da vida e cura 20% do dano.";
+HEROES.mago.mec = ["Ceifador", "O especial troca entre o mago de longe e o ceifador de perto, com o mesmo dano. Se o ceifador cair, ele volta para o corpo."];
+HEROES.mago.h3 = { name: "Voltar ao Corpo", txt: "Como ceifador. Toque: o corpo vem at\xE9 voc\xEA. Segure: voc\xEA volta at\xE9 o corpo." };
+VEM.mago[2] = "Rebobinar";
+VEM.mago[3] = "Marca o momento (recarrega em 60 segundos). Em 30 segundos, ou se cair antes, volta para onde estava, com a vida e o que tinha. S\xF3 ele volta no tempo. Este j\xE1 vem com ele.";
 
 // src/rei.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -12277,7 +12287,7 @@ var Game = class {
   *foes(team, noCrate) {
     const q = this.qd;
     for (const f of this.fs) if (f.alive && f.team !== team && !f.leap && !f.eng && (q == null || dm3(f) === q)) yield f;
-    for (const f of this.totems) if (f.team !== team && (q == null || dm3(f) === q)) yield f;
+    for (const f of this.totems) if (!f.cp && f.team !== team && (q == null || dm3(f) === q)) yield f;
     if (!noCrate && !q) for (const c of this.crates) yield c;
   }
   mul(f) {
@@ -12349,6 +12359,15 @@ var Game = class {
     }
     if (o.seco) d = o.seco;
     d = reiDano(this, t, d, src, o);
+    if (src?.mald > 0 || src?.owner?.mald > 0) d *= 0.85;
+    if (src && src.type === "f" && src.key === "mago" && !o.sup && !o.dot && t.type === "f" && t.team !== src.team) {
+      t.mald = 3;
+      if (!t.boss) {
+        t.slow = Math.max(t.slowT > 0 ? t.slow : 0, 0.25);
+        t.slowT = Math.max(t.slowT, 1.5);
+      }
+      t.burn = { t: 2.4, n: 0.4, d: src.h.atk.dmg * 0.022 * this.mul(src), src };
+    }
     d = Math.round(d);
     t.hp -= d;
     {
@@ -12413,7 +12432,7 @@ var Game = class {
       own.st.dmg += d;
       if (!o.sup) {
         if (own.ex & 4 && own.sc >= 1) own.fu = Math.min(1, (own.fu || 0) + d / (own.h.superCost * CARGA * own.lm) * (t.type === "f" ? 1 : 0.4));
-        own.sc = Math.min(1, own.sc + kitCarga(own) * (tem(own, "brava") ? 1.07 : 1) * epiK(own, "u") * d / (own.h.superCost * CARGA * own.lm) * (this.moon ? 2 : 1) * (t.type === "f" ? 1 : 0.4));
+        own.sc = Math.min(1, own.sc + (own.mald > 0 ? 0.5 : 1) * kitCarga(own) * (tem(own, "brava") ? 1.07 : 1) * epiK(own, "u") * d / (own.h.superCost * CARGA * own.lm) * (this.moon ? 2 : 1) * (t.type === "f" ? 1 : 0.4));
       }
     }
     if (t.type === "f" && t.hp > 0) {
@@ -12600,6 +12619,10 @@ var Game = class {
   }
   // tocar: todos os ossos voltam de uma vez. Segurar e escolher um soldado: troca de lugar com ele
   retorna(f, c) {
+    if (f.key === "mago") {
+      if (!f.rp || !f.alive || f.stun > 0 || f.eng || f.cas || f.air) return false;
+      return this.volta(f, c && c.a != null ? "vai" : "vem");
+    }
     if (f.s3 > 0 || !f.alive || f.stun > 0 || f.eng || f.cas || f.air || f.leap || f.dash || f.charm || f.boca) return false;
     const l = this.meus(f);
     if (!l.length) return false;
@@ -12698,7 +12721,7 @@ var Game = class {
         }
       } else if (d <= 0.35) t.ang = f.ang;
     }
-    for (const f of this.fs) if (f.key === "mago") f.nu = (f.ncor || 1) - 1;
+    for (const f of this.fs) if (f.key === "mago") f.nu = f.rp ? 1 : 0;
   }
   // Necromancia: o aliado caído levanta como zumbi a serviço da Mortalha
   necro(t) {
@@ -12777,7 +12800,156 @@ var Game = class {
     this.ev.push({ e: "roar", x: z.x, y: z.y, r });
     for (const t of [...this.foes(z.team)]) if (t !== z && hyp5(t.x - z.x, t.y - z.y) < r + t.r) this.hurt(t, d, m, { sup: true, knock: 4, ka: Math.atan2(t.y - z.y, t.x - z.x) });
   }
+  // o especial deixa o corpo do mago parado, com três esqueletos, e solta o ceifador
+  ceifa(f) {
+    f.sc = 0;
+    f.st.sup = (f.st.sup || 0) + 1;
+    f.rp = { t: RPT, x: f.x, y: f.y, hp: f.hp, h: f.h };
+    f.h = ceifador(f.h);
+    f.nu = 1;
+    f.wind = null;
+    f.inv = Math.max(f.inv || 0, 0.6);
+    f.combat = 0;
+    f.reveal = 1.2;
+    this.totems.push({ id: UID++, type: "t", mk: 1, cp: 1, team: f.team, owner: f, x: f.x, y: f.y, r: 0.45, hp: f.maxHp, maxHp: f.maxHp, alive: true, ang: f.ang, cd: 0, vx: 0, vy: 0 });
+    for (let i = 0; i < 3; i++) {
+      const a = i * TAU / 3 + 0.5, [x, y] = this.free(clamp(f.x + Math.cos(a) * 1.4, 0.6, this.W - 0.6), clamp(f.y + Math.sin(a) * 1.4, 0.6, this.H - 0.6)), hp = Math.round(f.maxHp * 0.2);
+      this.totems.push({ id: UID++, type: "t", mk: 1, gu: 1, team: f.team, owner: f, x, y, r: 0.4, hp, maxHp: hp, alive: true, cd: 0.5 + i * 0.3, ang: a, vx: 0, vy: 0 });
+      this.ev.push({ e: "osso", id: f.id, x, y, sai: 1 });
+    }
+    this.ev.push({ e: "sup", id: f.id, key: f.key, x: f.x, y: f.y, ang: f.ang });
+    return true;
+  }
+  // 'vem': o corpo vem até o ceifador. 'vai' e 'fim': o ceifador volta ao corpo. 'morte': volta ao corpo com a vida que o corpo tinha
+  volta(f, m) {
+    const r = f.rp;
+    if (!r) return false;
+    f.rp = null;
+    f.h = r.h;
+    f.nu = 0;
+    f.wind = null;
+    f.kx = f.ky = 0;
+    const ox = f.x, oy = f.y;
+    if (m !== "vem") {
+      f.x = r.x;
+      f.y = r.y;
+    }
+    [f.x, f.y] = this.solid(f.x, f.y) ? this.free(f.x, f.y) : [f.x, f.y];
+    f.px = f.x;
+    f.py = f.y;
+    f.tp = ((f.tp || 0) + 1) % 1e6;
+    f.s3 = 1;
+    if (f.ai) f.ai.path = null;
+    if (m === "morte") {
+      f.hp = Math.round(Math.max(r.hp, f.maxHp * 0.25));
+      f.inv = Math.max(f.inv || 0, 1.2);
+      Object.assign(f, { burn: null, ven: null, corte: null, kazo: null, stun: 0, slowT: 0 });
+    }
+    for (const t of this.totems) if ((t.cp || t.gu) && t.owner === f && t.alive) {
+      t.alive = false;
+      this.ossoVolta(f, t.x, t.y);
+    }
+    this.ev.push({ e: "troca", id: f.id, x: ox, y: oy, lx: f.x, ly: f.y });
+    return true;
+  }
+  // Rebobinar: só ele volta, pelo mesmo caminho que fez, e fica como estava
+  rebobina(f) {
+    const b = f.reb;
+    if (!b) return;
+    f.reb = null;
+    if (f.rp) this.volta(f, "fim");
+    const s = b.s;
+    if ((f.carry || 0) > s.carry) {
+      this.drop("luz", f.x, f.y, f.carry - s.carry);
+      f.carry = s.carry;
+    }
+    f.hp = Math.round(Math.max(1, Math.min(f.maxHp, s.hp)));
+    f.sc = s.sc;
+    f.power = s.power;
+    f.ammo = s.ammo;
+    f.alive = true;
+    f.inv = 1.6;
+    Object.assign(f, { burn: null, ven: null, corte: null, kazo: null, charm: null, slowT: 0, kx: 0, ky: 0, wind: null, dash: null, leap: null, mald: 0 });
+    f.rew = { t: 1.1, T: 1.1, path: [...b.path, [f.x, f.y]], x: s.x, y: s.y };
+    this.ev.push({ e: "troca", id: f.id, x: f.x, y: f.y, lx: s.x, ly: s.y });
+  }
+  ceifadores(dt) {
+    for (const f of this.fs) {
+      if (f.key !== "mago") continue;
+      if (f.rew) {
+        const w = f.rew;
+        w.t -= dt;
+        const k = Math.max(0, w.t / w.T) * (w.path.length - 1), i = Math.floor(k), a = w.path[i], b = w.path[Math.min(i + 1, w.path.length - 1)];
+        f.x = a[0] + (b[0] - a[0]) * (k - i);
+        f.y = a[1] + (b[1] - a[1]) * (k - i);
+        f.stun = Math.max(f.stun, 0.06);
+        f.inv = Math.max(f.inv || 0, 0.3);
+        if (w.t <= 0) {
+          f.x = w.x;
+          f.y = w.y;
+          f.rew = null;
+          f.tp = ((f.tp || 0) + 1) % 1e6;
+        }
+        f.px = f.x;
+        f.py = f.y;
+        continue;
+      }
+      if (f.reb) {
+        const b = f.reb;
+        b.t -= dt;
+        b.n -= dt;
+        if (b.n <= 0) {
+          b.n = 0.25;
+          b.path.push([f.x, f.y]);
+        }
+        if (b.t <= 0 && f.alive) this.rebobina(f);
+      }
+      const r = f.rp;
+      if (!r || r.net) continue;
+      if (!f.alive) {
+        this.volta(f, "fim");
+        continue;
+      }
+      r.t -= dt;
+      const d = hyp5(f.x - r.x, f.y - r.y);
+      if (d > RPR) {
+        f.x = r.x + (f.x - r.x) / d * RPR;
+        f.y = r.y + (f.y - r.y) / d * RPR;
+      }
+      if (r.t <= 0) this.volta(f, "fim");
+    }
+    for (const t of this.totems) {
+      if (!t.gu || !t.alive) continue;
+      const f = t.owner;
+      t.cd -= dt;
+      const k = f.rp?.h.atk;
+      if (!k) continue;
+      let b = null, bd = 7;
+      for (const e of this.foes(t.team, 1)) {
+        const d = hyp5(e.x - t.x, e.y - t.y);
+        if (d < bd && this.visible(e, t.team) && this.los(t.x, t.y, e.x, e.y)) {
+          bd = d;
+          b = e;
+        }
+      }
+      if (b) {
+        t.ang = Math.atan2(b.y - t.y, b.x - t.x);
+        if (t.cd <= 0) {
+          t.cd = f.rp.h.reload;
+          this.shot(t, t.ang, { speed: k.speed, range: k.range, dmg: k.dmg * this.mul(f) * 0.2, r: k.r, art: k.art });
+          this.ev.push({ e: "rmt", x: t.x, y: t.y, tid: t.id });
+        }
+      }
+    }
+  }
   kill(t, by) {
+    if (t.gu) {
+      if (!t.alive) return;
+      t.alive = false;
+      t.hp = 0;
+      this.ev.push({ e: "ko", x: t.x, y: t.y, id: t.id, by: by?.id, tt: "t", team: t.team });
+      return;
+    }
     if (t.zb) {
       if (!t.alive) return;
       this.ev.push({ e: "ko", x: t.x, y: t.y, id: t.id, by: by?.id, tt: "t", team: t.team });
@@ -12803,9 +12975,19 @@ var Game = class {
       t.ml = 0;
     }
     if (reiQueda(this, t, by)) return;
-    if (t.key === "mago" && t.type === "f" && t.sc >= 1) {
-      this.renasce(t);
-      return;
+    if (t.key === "mago" && t.type === "f") {
+      if (t.rp) {
+        this.volta(t, "morte");
+        return;
+      }
+      if (t.sc >= 1) {
+        this.renasce(t);
+        return;
+      }
+      if (t.reb) {
+        this.rebobina(t);
+        return;
+      }
     }
     if (t.ncor > 1) this.desmancha(t);
     if (t.merg) this.emerge(t, false);
@@ -13077,6 +13259,9 @@ var Game = class {
     this.lobs.push({ id: UID++, x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: o.T * (0.65 + 0.35 * d / 8), team: f.team, src: f, ...o, T0: o.T });
   }
   super(f, ang, dist2) {
+    if (f.rp) {
+      return f.alive && RPT - f.rp.t > 0.8 && f.stun <= 0 ? this.volta(f, "vai") : false;
+    }
     if (f.merg) {
       if (f.merg.T - f.merg.t < 0.8) return false;
       this.emerge(f, true);
@@ -13089,6 +13274,10 @@ var Game = class {
       return this.chuta(f, ang, CHUTE * 1.5);
     }
     if (f.h.sup.kind === "pacto" && !domPode(this, f)) return false;
+    if (f.key === "mago" && !f.boss && f.h.sup.kind === "nova") {
+      if (f.rew) return false;
+      return this.ceifa(f);
+    }
     const s = f.h.sup, m = this.mul(f), fz = f.ex & 4 && f.fu >= 1 && !["raiva", "uivo", "caos", "truque", "leap"].includes(s.kind) && (s.kind === "pacto" || !(f.key !== (f.h.form || f.key)));
     if (fz) {
       f.fu = 0;
@@ -13490,7 +13679,9 @@ var Game = class {
       }
       this.ev.push({ e: "roar", x: f.x, y: f.y, r: 5.2 });
     } else if (k === "mago") {
-      if (!this.recarna(f)) return false;
+      if (f.reb || f.rew) return false;
+      f.reb = { t: RPT, n: 0, path: [[f.x, f.y]], s: { x: f.x, y: f.y, hp: f.hp, sc: f.sc, carry: f.carry || 0, power: f.power || 0, ammo: f.ammo } };
+      this.ev.push({ e: "troca", id: f.id, x: f.x, y: f.y, lx: f.x, ly: f.y });
     } else if (k === "rei") reiSino(this, f);
     else if (k === "noel") {
       const [x, y] = this.free(clamp(f.x + Math.cos(ang) * D2, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * D2, 0.6, this.H - 0.6));
@@ -13501,7 +13692,7 @@ var Game = class {
       f.reveal = 0;
       f.haste = Math.max(f.haste, 3);
     }
-    f.tc = TQC;
+    f.tc = k === "mago" ? REB : TQC;
     f.combat = Math.min(f.combat, 2);
     this.ev.push({ e: "tru", id: f.id, x: f.x, y: f.y, k });
     return true;
@@ -13880,6 +14071,7 @@ var Game = class {
     if (f.sumi > 0) f.sumi -= dt;
     if (f.forte > 0) f.forte -= dt;
     if (f.adc > 0) f.adc -= dt;
+    if (f.mald > 0) f.mald -= dt;
     if (f.tot > 0) f.tot -= dt;
     if (f.raiva > 0) f.raiva -= dt;
     if (f.dance > 0) f.dance -= dt;
@@ -14226,6 +14418,7 @@ var Game = class {
           }
           continue;
         }
+        if (f.rew) continue;
         if (it.k === "luz" && f.carry >= 10 || it.k === "caju" && (f.hp >= f.maxHp || f.boss)) continue;
         it.got = f;
         if (it.k === "luz") f.carry++;
@@ -14750,8 +14943,9 @@ var Game = class {
     }
     this.zones = this.zones.filter((z) => z.left > 0);
     this.recarnados(dt);
+    this.ceifadores(dt);
     this.zumbis(dt);
-    for (const t of this.totems) if (t.mk && !t.rm && !t.zb) {
+    for (const t of this.totems) if (t.mk && !t.rm && !t.zb && !t.gu && !t.cp) {
       t.cd -= dt;
       t.life -= dt;
       if (t.life <= 0 || !t.alive) {
@@ -15477,7 +15671,7 @@ var Game = class {
       if (f.h.h3 && tg.type === "f" && !f.dim && !(f.s3 > 0) && (f.key === "adapta" ? f.nu > 55 && d < 6 : f.nu > 0 && b.low) && this.r() < dt * (0.6 + df)) out.su3 = 1;
       if (f.key === "adapta" && this.r() < dt * (1 + df * 2)) out.ada = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
-        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, cuca: d < 7.5, mula: d < 2.6, mago: (f.nu | 0) < 4 && f.hp > f.maxHp * 0.5 && d < 8, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4, rei: d < 3.1 }[K];
+        const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, cuca: d < 7.5, mula: d < 2.6, mago: !f.reb && !f.rew && f.hp > f.maxHp * 0.6 && d < 8, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4, rei: d < 3.1 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
       }
       if (f.dz === 1 && d < 7) out.deus = true;
@@ -15796,11 +15990,11 @@ function pack(G, meta, log, LIM2 = 3900) {
     s: G.score.map(R),
     o: G.over ? [G.over.w] : 0,
     mo: G.moon ? 1 + (G.ecl || 0) : 0,
-    f: G.fs.map((f) => [X2(f.x), X2(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.merg ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0) | (f.fan ? -2147483648 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X2(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : [], f.tp || 0]),
+    f: G.fs.map((f) => [X2(f.x), X2(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.merg ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0) | (f.fan ? -2147483648 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X2(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.rp ? 64 : 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : [], f.tp || 0]),
     p: G.ps.slice(-60).map((p) => [p.id, ART.indexOf(p.art), p.team, X2(p.x), X2(p.y), R(p.vx * 10), R(p.vy * 10), X2(p.r), ix.get(p.src) ?? -1]),
     l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X2(l.x0), X2(l.y0), X2(l.x1), X2(l.y1), X2(l.t), X2(l.T), X2(l.r)]),
     z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X2(z.x), X2(z.y), X2(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
-    w: G.totems.map((t) => [t.id, t.team, X2(t.x), X2(t.y), R(t.hp / t.maxHp * 100), R(t.ang * 50), t.dom ? 4 : t.av ? 3 : t.zb ? 6 : t.rm ? 5 : t.mk ? 1 : t.cas ? 2 : 0, ...t.av || t.rm ? [ix.get(t.owner) ?? -1] : t.zb ? [ix.get(t.owner) ?? -1, Object.keys(HEROES).indexOf(t.hk), t.sk] : []]),
+    w: G.totems.map((t) => [t.id, t.team, X2(t.x), X2(t.y), R(t.hp / t.maxHp * 100), R(t.ang * 50), t.dom ? 4 : t.av ? 3 : t.cp ? 8 : t.gu ? 7 : t.zb ? 6 : t.rm ? 5 : t.mk ? 1 : t.cas ? 2 : 0, ...t.av || t.rm || t.gu || t.cp ? [ix.get(t.owner) ?? -1] : t.zb ? [ix.get(t.owner) ?? -1, Object.keys(HEROES).indexOf(t.hk), t.sk] : []]),
     i: G.items.map((i) => [i.id, i.k === "pres" ? 5 : i.k === "alma" ? 4 : i.k === "luz" ? 0 : i.k === "caju" ? 2 : i.k === "faca" ? 3 : 1, X2(i.x), X2(i.y), ...i.k === "pres" ? [i.team] : []]),
     bk: G.broken || ""
   };
