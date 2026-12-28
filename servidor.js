@@ -9508,7 +9508,7 @@ function somaVq(a, b) {
   return r;
 }
 function vaquinha({ vendeu = () => {
-}, S: S2, salvo, persist: persist2, limpa, token, site, api = "https://api.mercadopago.com", avisa = () => {
+}, S: S2, salvo, persist: persist2, limpa: limpa2, token, site, api = "https://api.mercadopago.com", avisa = () => {
 }, log = console }) {
   token = String(token || "").trim();
   const Q = () => S2.vq || (S2.vq = zero()), cent = (v) => Math.round(v * 100);
@@ -9553,7 +9553,7 @@ function vaquinha({ vendeu = () => {
     const ref = "flocorios-" + (0, import_crypto2.randomUUID)();
     const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
     const guarda = (chave) => {
-      Q().pd[chave] = { ref, v: cent(v), tx: limpa(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {}, ...card ? { card: 1 } : {} };
+      Q().pd[chave] = { ref, v: cent(v), tx: limpa2(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {}, ...card ? { card: 1 } : {} };
       persist2();
     };
     if (card) {
@@ -9837,14 +9837,14 @@ var HEROES = {
     speed: 3.2,
     reload: 1.95,
     w: 3,
-    mec: ["Adapta\xE7\xE3o (tecla Tab)", "Cada golpe levado enche um medidor de 10. Cheio, aperte para adaptar o golpe recente (ou o que mais bateu). N\xEDvel 1 corta parte do efeito, n\xEDvel 2 deixa imune a fogo, veneno ou atordoamento, n\xEDvel 3 d\xE1 for\xE7a ou velocidade contra aquele rival. A zona tamb\xE9m adapta, mas pede 10 batidas dela e a ult cheia. Ao morrer, perde tudo."],
+    mec: ["Roda da Adapta\xE7\xE3o", "A roda na cabe\xE7a gira sozinha. A cada 20 golpes levados, ele se adapta a tudo que o feriu: 20%, 40%, 60% e, no quarto n\xEDvel, 75% a menos de dano, que fica mesmo depois de cair. A zona s\xF3 chega ao segundo n\xEDvel. Refazer (tecla Tab): sacrifica a adapta\xE7\xE3o mais fraca e cura 30% da vida."],
     pro: "Quanto mais a luta dura, mais dif\xEDcil \xE9 feri-lo.",
-    con: "Lento. Come\xE7a sem defesa nenhuma e perde as adapta\xE7\xF5es ao morrer.",
+    con: "Lento. Come\xE7a sem defesa nenhuma e, ao cair, s\xF3 guarda as adapta\xE7\xF5es do quarto n\xEDvel.",
     superCost: 1e4,
     ideal: 1.5,
     desc: "Uma urna de barro que acordou no fundo do rio. Quanto mais batem nele do mesmo jeito, menos ele sente.",
     atk: { name: "Soco de Barro", kind: "melee", range: 2.75, arc: 1.6, dmg: 1300, wind: 0.26, kb: 1.6, art: "claw", txt: "Um soco pesado, de perto, que empurra o rival." },
-    sup: { name: "Adapta\xE7\xE3o Total", kind: "total", range: 0, r: 2.4, T: 4, txt: "Por 4 segundos ele se adapta a tudo de uma vez: leva quase metade do dano e n\xE3o \xE9 empurrado. Atordoamento dura metade, mas lentid\xE3o ainda pega." },
+    sup: { name: "Adapta\xE7\xE3o Total", kind: "total", range: 0, r: 2.4, T: 4, txt: "Por 4 segundos ele se adapta a tudo de uma vez: leva 75% menos dano e nenhum efeito negativo pega nele." },
     h3: { name: "Estouro", txt: "Gasta todas as adapta\xE7\xF5es numa carga e estoura: cada rival leva de volta 100% do dano que causou nele desde o \xFAltimo estouro." },
     pal: { body: "#b8623a", dark: "#4a2018", light: "#f3e2c0", accent: "#8f2a1c", eye: "#ffb52e" },
     alt: { body: "#5a6f8f", dark: "#1c2638", light: "#e6f0f5", accent: "#2f8fa8", eye: "#7ff0ff" }
@@ -10139,7 +10139,7 @@ var lado = (ang) => {
   });
   return b;
 };
-var EVP = { cuca: ["Caldeir\xE3o Fervendo", "O time da Cuca enche metade do especial e recupera 15% da vida."], adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e adapta o \xFAltimo golpe na hora."], avesso: ["Espelho quebrado", "O especial do Avesso enche na hora, e ele corre mais por 5 segundos."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "A mata se fecha: os rivais da Caipora ficam lentos por 5 segundos e perdem um pouco de vida."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
+var EVP = { cuca: ["Caldeir\xE3o Fervendo", "O time da Cuca enche metade do especial e recupera 15% da vida."], adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e a roda gira na hora."], avesso: ["Espelho quebrado", "O especial do Avesso enche na hora, e ele corre mais por 5 segundos."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "A mata se fecha: os rivais da Caipora ficam lentos por 5 segundos e perdem um pouco de vida."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
 var LUA = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 1.08, c: 1.15 }, saci: { s: 1.06, c: 1.15 }, curupira: { d: 1.1, s: 1.04 }, mapinguari: { d: 1.1, c: 1.2 }, caipora: { s: 1.08, c: 1.2 }, avesso: { d: 1.12 }, adapta: { c: 1.3 }, cuca: { d: 1.1, c: 1.2 } };
 var formPick = (f, ang, d) => {
   const m = f.ml || 0;
@@ -11210,7 +11210,7 @@ var KIT = {
   boto: { d: ["Salto do Rio", "Recupera a \xE1gua e corre mais por 1,5 segundo.", { municao: 3, pressa: 1.5 }], p: ["Pele de Rio", "Come\xE7a a se regenerar mais cedo e o especial carrega 20% mais r\xE1pido.", { calma: 2, carga: 0.2 }] },
   lobis: { d: ["Faro", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Fome de Lobo", "Derrubar um rival cura 8% da vida.", { abate: 0.08 }] },
   avesso: { d: ["Passo do Avesso", "Fica invis\xEDvel por 0,7 segundo.", { some: 0.7 }], p: ["Golpe Frio", "Bate 10% mais forte em quem tem menos de 35% de vida.", { fim: 0.1 }] },
-  adapta: { d: ["Barro Duro", "Endurece por 0,8 segundo.", { casco: 0.8 }], p: ["Adapta\xE7\xE3o", "Adapta o golpe que levou quando voc\xEA manda (Tab).", {}] },
+  adapta: { d: ["Barro Duro", "Endurece por 0,8 segundo.", { casco: 0.8 }], p: ["Adapta\xE7\xE3o", "A roda gira sozinha a cada 20 golpes levados.", {}] },
   rei: { d: ["Marcha Real", "Endurece por 1 segundo.", { casco: 1 }], p: ["D\xEDzimo", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
   noel: { d: ["Tren\xF3 Ligeiro", "Cura 8% da vida dos aliados perto.", { aliados: 0.08 }], p: ["Esp\xEDrito de Natal", "De tempos em tempos cura os aliados perto.", { roda: 0.025 }] },
   domador: { d: ["Arrasto de Correntes", "Ganha um pouco de especial.", { carga: 0.08 }], p: ["Colheita", "O especial carrega 25% mais r\xE1pido.", { carga: 0.25 }] },
@@ -12228,8 +12228,9 @@ var clr = (f) => {
   f.amb = f.preso = f.gig = f.sumi = f.raiva = f.tot = 0;
   f.lama = null;
   if (f.key === "adapta") {
-    f.ux = 0;
-    f.ad = null;
+    const m = adFixas(f.ad?.m);
+    f.ux = Object.keys(m).length ? 4 : 0;
+    f.ad = f.ux ? { m, vel: 0, forca: {}, n: 0, lote: {}, cd: 0, dano: {} } : null;
     f.est = null;
     f.ml = 0;
   }
@@ -12241,6 +12242,13 @@ var clr = (f) => {
     setForm(f, f.h.form);
     f.sc = 0;
   }
+};
+var ADQ = [1, 0.8, 0.6, 0.4, 0.25];
+var adFixas = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, n2]) => n2 >= 4));
+var imune = (f) => f.key === "adapta" && f.tot > 0;
+var limpa = (f) => {
+  f.stun = f.slowT = f.conf = f.cego = f.gelo = f.lento = f.preso = f.kx = f.ky = 0;
+  f.burn = f.ven = f.corte = f.charm = null;
 };
 var EPI_V = (k) => EPI[k]?.[1]?.v || 1;
 var Game = class {
@@ -12604,13 +12612,13 @@ var Game = class {
         t.kx += Math.cos(a) * k;
         t.ky += Math.sin(a) * k;
       }
-      if (o.stun && this.adNv(t, "atordoar") < 2) {
-        t.stun = Math.max(t.stun, (t.boss ? o.stun * 0.35 : o.stun) * (t.tot > 0 ? 0.5 : 1) * (this.adNv(t, "atordoar") ? 0.5 : 1));
+      if (o.stun && !imune(t)) {
+        t.stun = Math.max(t.stun, (t.boss ? o.stun * 0.35 : o.stun) * ADQ[this.adNv(t, "atordoar")]);
         t.dash = t.wind = t.jet = null;
         t.q = [];
       }
-      if (o.burn && this.adNv(t, "fogo") < 2) t.burn = { t: 1.6, n: 0.4, d: o.burn / 4, src };
-      if (o.ven && this.adNv(t, "veneno") < 2) {
+      if (o.burn && !imune(t)) t.burn = { t: 1.6, n: 0.4, d: o.burn / 4, src };
+      if (o.ven && !imune(t)) {
         const k = o.stack ? Math.min(o.stack, t.ven && t.ven.k ? t.ven.k + 1 : 1) : 0;
         t.ven = { t: 3, n: t.ven ? t.ven.n : 0.6, d: o.ven / 5 * (k || 1), src, k };
         if (o.stack) {
@@ -12638,90 +12646,75 @@ var Game = class {
     }
     if (t.hp <= 0) this.kill(t, own);
   }
-  // Adaptador: cada golpe levado enche um medidor de 10. Cheio, o jogador manda adaptar: vale o golpe recente, ou o que mais bateu.
-  // Três níveis por tipo. A zona tem contagem própria, custa a ult cheia e nunca zera o dano
+  // Adaptador: a roda gira sozinha. A cada 20 golpes levados, sobe um nível contra tudo que o feriu nesse meio tempo.
+  // Quatro níveis (20%, 40%, 60% e 75% a menos de dano). O quarto é permanente: fica mesmo depois de cair
   adEst(f) {
-    return f.ad ||= { m: {}, vel: 0, forca: {}, z: 0, cd: 0, reg: {}, dano: {}, ult: null };
+    return f.ad ||= { m: {}, vel: 0, forca: {}, n: 0, lote: {}, cd: 0, dano: {} };
   }
   adNv(f, k) {
     return f.key === "adapta" && f.ad ? f.ad.m[k] || 0 : 0;
   }
-  adCheio(a) {
-    let n2 = 0;
-    for (const k in a.reg) n2 += a.reg[k].n;
-    return n2;
+  adCiclo(f) {
+    const a = this.adEst(f), l = Object.entries(a.lote);
+    a.n = 0;
+    a.lote = {};
+    f.ml = 0;
+    let top = 0;
+    for (const [k, hero] of l) {
+      const max = k === "zona" ? 2 : 4, n2 = Math.min(max, (a.m[k] || 0) + 1);
+      if (n2 === a.m[k]) continue;
+      a.m[k] = n2;
+      top = Math.max(top, n2);
+      if (n2 === 3 && hero) {
+        const h = HEROES[hero];
+        if (h && (h.speed > 3.6 || h.atk.range > 4)) a.vel = 1;
+        else a.forca[hero] = 1;
+      }
+    }
+    if (!top) return false;
+    f.ux = Math.max(f.ux || 0, top);
+    this.ev.push({ e: "placa", id: f.id, x: f.x, y: f.y, n: top, ad: 1 });
+    return true;
   }
   adapta(t, d, src, o) {
     const a = this.adEst(t), w = src?.owner || src;
-    if (!w) {
-      if (!o.zona) return d;
-      a.ult = { k: "zona", t: this.time };
-      a.z++;
-      return d * [1, 0.85, 0.72, 0.6][a.m.zona || 0] * (t.tot > 0 ? 0.55 : 1);
-    }
-    if (w === t || w.team === t.team) return d;
-    const bruto = d, hero = w.h?.form || w.key || w.type, k = hero + (o.sup ? "s" : "a"), el = o.el || (o.burn ? "fogo" : o.ven ? "veneno" : o.stun ? "atordoar" : null);
-    const alvo = el && (a.m[el] || 0) < 3 ? el : k;
-    if ((a.m[alvo] || 0) < 3 && this.adCheio(a) < 10) {
-      const r = a.reg[alvo] ||= { n: 0, hero };
-      r.n += o.dot ? 0.5 : 1;
-      r.hero = hero;
-    }
-    a.ult = { k: alvo, hero, t: this.time };
-    t.ml = Math.min(10, this.adCheio(a) | 0);
-    let q = [1, 0.75, 0.55, 0.55][a.m[k] || 0];
-    if (o.dot && el) q *= [1, 0.5, 0, 0][a.m[el] || 0];
-    if (t.tot > 0) q = Math.min(q, 0.55);
+    if (!w && !o.zona) return d;
+    if (w && (w === t || w.team === t.team)) return d;
+    const hero = w ? w.h?.form || w.key || w.type : null, el = o.el || (o.burn ? "fogo" : o.ven ? "veneno" : null), k = !w ? "zona" : o.dot && el ? el : hero + (o.sup ? "s" : "a");
+    let q = ADQ[a.m[k] || 0];
+    if (t.tot > 0) q = Math.min(q, 0.25);
     if (t.lama) {
       q *= 0.75;
-      if (!o.dot && bruto * q > t.maxHp * 0.18) {
+      if (!o.dot && d * q > t.maxHp * 0.18) {
         t.lama = null;
         this.ev.push({ e: "lama", id: t.id, x: t.x, y: t.y, fim: 1 });
       }
     }
-    t.dv = Math.min(1, (t.dv || 0) + bruto * (0.5 + 0.5 * q) / (t.maxHp * 0.5));
-    t.nu = Math.floor(t.dv * 99);
+    if (w) {
+      t.dv = Math.min(1, (t.dv || 0) + d * (0.5 + 0.5 * q) / (t.maxHp * 0.5));
+      t.nu = Math.floor(t.dv * 99);
+    }
+    a.lote[k] = hero;
+    if (o.stun) a.lote.atordoar = null;
+    a.n += o.dot || !w ? 0.25 : 1;
+    t.ml = Math.min(19, a.n | 0);
+    if (a.n >= 20) this.adCiclo(t);
     return d * q;
   }
+  // Refazer (tecla Tab): sacrifica a adaptação mais fraca e cura 30% da vida
   adaptar(f, livre2) {
     if (f.key !== "adapta" || !f.alive || f.stun > 0 && !livre2 || f.eng || f.cas || f.air) return false;
-    const a = this.adEst(f), u = a.ult;
-    if (!u || !livre2 && a.cd > this.time) return false;
-    const recente = this.time - u.t <= 3, cheio2 = livre2 || this.adCheio(a) >= 10;
-    let k = null, hero = u.hero;
-    if (recente && u.k === "zona" && (a.m.zona || 0) < 3 && a.z >= 10 && (f.sc >= 1 || livre2)) {
-      k = "zona";
-      if (!livre2) f.sc = 0;
-      a.z = 0;
-    } else {
-      if (!cheio2) return false;
-      if (recente && u.k !== "zona" && (a.m[u.k] || 0) < 3) k = u.k;
-      else {
-        const l = Object.entries(a.reg).filter(([x]) => (a.m[x] || 0) < 3), top = Math.max(0, ...l.map(([, r]) => r.n)), c = l.filter(([, r]) => r.n === top);
-        if (c.length) {
-          const [x, r] = c[this.r() * c.length | 0];
-          k = x;
-          hero = r.hero;
-        }
-      }
-      if (!k) return false;
-      a.reg = {};
-      f.ml = 0;
-    }
-    const n2 = a.m[k] = (a.m[k] || 0) + 1;
-    a.cd = this.time + 1;
-    if (n2 === 3 && k !== "zona") {
-      const h = HEROES[hero];
-      if (h && (h.speed > 3.6 || h.atk.range > 4)) a.vel = 1;
-      else a.forca[hero] = 1;
-    }
-    if (n2 >= 2) {
-      if (k === "fogo") f.burn = null;
-      if (k === "veneno") f.ven = null;
-      if (k === "atordoar") f.stun = 0;
-    }
-    f.ux = Math.max(f.ux || 0, n2);
-    this.ev.push({ e: "placa", id: f.id, x: f.x, y: f.y, n: n2, ad: 1 });
+    const a = this.adEst(f);
+    if (livre2) return this.adCiclo(f);
+    if (a.cd > this.time || f.hp >= f.maxHp) return false;
+    const l = Object.entries(a.m).filter(([, n2]) => n2 > 0).sort((x, y) => x[1] - y[1]);
+    if (!l.length) return false;
+    delete a.m[l[0][0]];
+    a.cd = this.time + 8;
+    f.ux = Math.max(0, ...Object.values(a.m));
+    f.burn = f.ven = null;
+    this.heal(f, f.maxHp * 0.3, f);
+    this.ev.push({ e: "placa", id: f.id, x: f.x, y: f.y, n: 0, ad: 1 });
     return true;
   }
   // Estouro: carrega, gasta todas as adaptações e devolve a cada um 100% do dano que ele causou
@@ -12739,14 +12732,13 @@ var Game = class {
   adEstoura(f) {
     const a = this.adEst(f), l = a.dano;
     a.dano = {};
-    a.m = {};
-    a.reg = {};
+    a.m = adFixas(a.m);
+    a.lote = {};
+    a.n = 0;
     a.forca = {};
     a.vel = 0;
-    a.z = 0;
-    a.ult = null;
     f.est = null;
-    f.ux = 0;
+    f.ux = Object.keys(a.m).length ? 4 : 0;
     f.ml = 0;
     f.dv = 0;
     f.nu = 0;
@@ -13653,8 +13645,7 @@ var Game = class {
     } else if (s.kind === "total") {
       f.tot = s.T * (fz ? 1.4 : 1) * (f.h.tb?.su || 1);
       f.ux = 3;
-      f.stun = f.slowT = f.conf = 0;
-      f.burn = f.ven = f.corte = null;
+      limpa(f);
       if (fz) {
         f.dv = 1;
         f.nu = 99;
@@ -14239,6 +14230,7 @@ var Game = class {
     f.y = clamp(f.y, f.r, this.H - f.r);
   }
   fighter(f, dt, inp) {
+    if (imune(f)) limpa(f);
     if (f.lento > 0) f.lento -= dt;
     if (!f.alive) {
       if (this.M.sob > 1 && !f.place && !this.over) {
@@ -14343,10 +14335,6 @@ var Game = class {
         f.regT = 0;
         this.heal(f, f.maxHp * 0.06);
       }
-    }
-    if (f.key === "adapta" && f.ad) {
-      if (this.adNv(f, "fogo") > 1) f.burn = null;
-      if (this.adNv(f, "veneno") > 1) f.ven = null;
     }
     if (f.burn) {
       const b = f.burn;
@@ -15895,7 +15883,7 @@ var Game = class {
         if (use) out.sup = { ang: s.kind === "form" ? f.hp < f.maxHp * 0.4 ? 0 : d > 4 ? -1.57 : this.r() < 0.5 ? 3.14 : 1.57 : a, dist: s.kind === "totem" ? 1.6 : d };
       }
       if (f.h.h3 && tg.type === "f" && !f.dim && !(f.s3 > 0) && (f.key === "adapta" ? f.nu > 55 && d < 6 : f.nu > 0 && b.low) && this.r() < dt * (0.6 + df)) out.su3 = 1;
-      if (f.key === "adapta" && this.r() < dt * (1 + df * 2)) out.ada = 1;
+      if (f.key === "adapta" && f.hp < f.maxHp * 0.5 && this.r() < dt * (1 + df * 2)) out.ada = 1;
       if (f.ex & 2 && f.tu > 0 && !(f.tc > 0) && tg.type === "f" && this.r() < dt * (0.3 + df)) {
         const K = f.h.form || f.key, u = { avesso: !f.dim && b.low && d < 7, saci: b.low && d > 3 || d > 3.5 && f.ammo >= 2, iara: d < 5, cuca: d < 7.5, mula: d < 2.6, mago: !f.pen && f.hp > f.maxHp * 0.6 && d < 5, lila: f.hp < f.maxHp * 0.6, goleador: d > 4, curupira: d < 8, boitata: d < 5, mapinguari: d < 2.8, caipora: f.hp < f.maxHp * 0.6, boto: d > 2 && d < 5.5, lobis: d < 4.6, adapta: f.hp < f.maxHp * 0.5, eclipse: b.low || d > 4, rei: d < 3.1 }[K];
         if (u) out.tru = { ang: K === "boto" && b.low ? Math.atan2(-dy, -dx) : Math.atan2(dy, dx), dist: d };
