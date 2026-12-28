@@ -10706,6 +10706,39 @@ for (const [k, r] of Object.entries({ lila: "mitico", cuca: "epico", mapinguari:
 VEM.lila = ["Sab\xE3o M\xE1gico", "A cura do ataque sobe de 200 para 320 por acerto.", "Estouro R\xE1pido", "Estoura as bolhas perto dela e cura 800 de vida. Recarrega sozinho.", "Bolha Maior", "Com a F\xFAria cheia, as bolhas ficam maiores e duram mais."];
 VEM.goleador = ["Defesa de Ouro", "Ganha um escudo por 4 segundos quando usa o especial.", "Velocidade M\xE1xima", "Corre muito mais por alguns segundos.", "Gol Supremo", "Com a F\xFAria cheia, a bola do bicudo fica gigante e pega uma \xE1rea maior."];
 EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o ataque cura o dobro e o Estouro R\xE1pido cura 1.600."];
+{
+  const pal = { body: "#1d1614", dark: "#100b0a", light: "#ffb02e", accent: "#ff5a14", eye: "#ffd257" };
+  HEROES.magma = {
+    name: "Magma",
+    title: "O punho do vulc\xE3o",
+    role: "Tanque",
+    hp: 5600,
+    speed: 3.7,
+    reload: 1.35,
+    cad: 0.45,
+    w: 2,
+    mec: ["Sangue de Lava", "Corpo a corpo que deixa queimando. O especial joga uma po\xE7a gigante, ele salta at\xE9 ela, racha o ch\xE3o e atordoa. Quanto mais tempo o rival fica na lava, mais dano toma."],
+    pro: "Fogo quase n\xE3o machuca ele, e o salto prende o rival dentro da lava.",
+    con: "\xC1gua d\xF3i muito nele e, de longe, n\xE3o alcan\xE7a.",
+    superCost: 6e3,
+    ideal: 1.8,
+    desc: "Um brig\xE3o de touca com o bra\xE7o de magma.",
+    atk: { name: "Punho de Magma", kind: "melee", range: 2.15, arc: 1.9, wind: 0.18, dmg: 1500, kb: 3, burn: 240, txt: "Soco de perto com o punho gigante. Quem leva fica queimando." },
+    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 0.75, dmg: 1800, stun: 1.7, zone: { kind: "lava", r: 2.8, t: 5, dmg: 180 }, txt: "Mire por cima: ele joga uma po\xE7a gigante de lava, salta at\xE9 ela e racha o ch\xE3o. Atordoa por 1,7 segundo, e a lava d\xF3i cada vez mais em quem ficar." },
+    pal,
+    alt: { ...pal }
+  };
+}
+ORDER.push("magma");
+UNLOCK.magma = 1e9;
+CAT.magma = ["lendario", 3];
+TQD.magma = [5, 0];
+SKB.magma = 1;
+VEM.magma = ["Lava Grossa", "A queimadura do soco fica 50% mais forte.", "Passo de Lava", "Deixa uma po\xE7a de brasa onde est\xE1 e corre mais por 3 segundos.", "Vulc\xE3o Ativo", "Com a F\xFAria cheia, a po\xE7a do salto fica bem maior."];
+EPI.magma = ["N\xFAcleo Ardente", {}, "A queimadura dele vale o dobro."];
+EVP.magma = ["Chuva de Cinzas", "O especial dele enche pela metade."];
+LUA.magma = { d: 1.1, s: 1.05 };
+LAN.magma = LAN0.magma = "a";
 
 // src/novos.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -11214,6 +11247,7 @@ var KIT = {
   rei: { d: ["Marcha Real", "Endurece por 1 segundo.", { casco: 1 }], p: ["D\xEDzimo", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
   noel: { d: ["Tren\xF3 Ligeiro", "Cura 8% da vida dos aliados perto.", { aliados: 0.08 }], p: ["Esp\xEDrito de Natal", "De tempos em tempos cura os aliados perto.", { roda: 0.025 }] },
   domador: { d: ["Arrasto de Correntes", "Ganha um pouco de especial.", { carga: 0.08 }], p: ["Colheita", "O especial carrega 25% mais r\xE1pido.", { carga: 0.25 }] },
+  magma: { d: ["Passo de Magma", "Vira magma e sai escorrendo. Quem est\xE1 perto da sa\xEDda leva dano e queima.", { dano: 260, raio: 1.6, queima: 160 }], p: ["Pele de Lava", "N\xE3o queima. Golpe de personagem de fogo d\xF3i 25% menos, mas o de \xE1gua d\xF3i 75% mais.", { semFogo: 1, fogo: 0.25, agua: 0.75 }] },
   mago: { d: ["Ossos ao Vento", "Os ossos que ficam para tr\xE1s machucam quem estiver perto.", { dano: 260, raio: 1.6 }], p: ["Morto-Vivo", "Veneno e fogo n\xE3o afetam um esqueleto.", { semFogo: 1, semVeneno: 1 }] },
   eclipse: { d: ["Sombra da Lua", "Fica invis\xEDvel por 0,8 segundo.", { some: 0.8 }], p: ["Lua Cheia", "O especial carrega 8% mais r\xE1pido.", { carga: 0.08 }] }
 };
@@ -11244,10 +11278,14 @@ function kitDash(G, f) {
     }
   }
 }
+var FOGO = /* @__PURE__ */ new Set(["mula", "boitata", "magma"]);
+var AGUA = /* @__PURE__ */ new Set(["iara", "boto", "lila"]);
 function kitDano(a, t) {
-  const p = a && de(a)?.p[2];
-  if (!p || t.type !== "f") return 1;
+  if (!a || t.type !== "f") return 1;
+  const p = de(a)?.p[2] || {}, q = de(t)?.p[2] || {}, ka = a.h?.form || a.key;
   let k = 1;
+  if (q.fogo && FOGO.has(ka)) k *= 1 - q.fogo;
+  if (q.agua && AGUA.has(ka)) k *= 1 + q.agua;
   if (p.longe && hyp4(t.x - a.x, t.y - a.y) > 6) k += p.longe;
   if (p.fim && t.hp < t.maxHp * 0.35) k += p.fim;
   if (p.preso && (t.slowT > 0 || t.stun > 0)) k += p.preso;
@@ -13398,7 +13436,7 @@ var Game = class {
       return this.chuta(f, ang, CHUTE);
     }
     if (f.h.atk.kind === "corrente" && !domPodeAtk(this, f)) return false;
-    const a = f.key === "lila" ? { ...f.h.atk, heal: (f.ex & 1 ? 320 : 200) * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) } : f.h.atk;
+    const a = f.key === "lila" ? { ...f.h.atk, heal: (f.ex & 1 ? 320 : 200) * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) } : f.key === "magma" ? { ...f.h.atk, burn: f.h.atk.burn * (f.ex & 1 ? 1.5 : 1) * (f.pat === "epico" || f.arm === "epico" ? 2 : 1) } : f.h.atk;
     f.ammo -= 1;
     f.shootT = Math.max(f.h.cad || 0.3, a.kind === "seq" ? a.n * a.gap + 0.05 : 0.15);
     f.ang = ang;
@@ -13415,7 +13453,7 @@ var Game = class {
     else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
     else if (a.kind === "corrente") domAtk(this, f, ang);
-    else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote };
+    else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote, ...f.key === "magma" ? { a } : {} };
     else if (a.kind === "lob") {
       const o = { T: a.T, r: a.r, dmg: a.dmg * this.mul(f), art: a.art };
       if (a.pocao) {
@@ -13502,13 +13540,20 @@ var Game = class {
       this.zone_(f, f.x, f.y, s.zone);
       this.ev.push({ e: "song", x: f.x, y: f.y, r: s.r });
     } else if (s.kind === "jet") f.jet = { t: s.T, n: 0, e: 0.5 };
-    else if (s.kind === "roar") {
-      if (s.breaks) this.brk(f.x, f.y, s.r * 0.75);
-      for (const t of this.foes(f.team)) if (hyp6(t.x - f.x, t.y - f.y) < s.r + t.r) this.hurt(t, s.dmg * m, f, { sup: true, stun: s.stun, knock: 3, ka: Math.atan2(t.y - f.y, t.x - f.x) });
-      this.blast(f.x, f.y, s.r, 10, f);
+    else if (s.kind === "salto") {
+      const R2 = s.r * (fz ? 1.3 : 1), [x, y] = this.free(clamp(f.x + Math.cos(ang) * d, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * d, 0.6, this.H - 0.6));
+      this.zone_(f, x, y, { ...s.zone, r: R2, t: s.zone.t + s.T });
+      Object.assign(this.zones.at(-1), { n: s.T, qt: {} });
+      f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: s.T, s: { r: R2, dmg: s.dmg, stun: s.stun, lava: 1 } };
+      this.ev.push({ e: "lava", id: f.id, x: f.x, y: f.y, lx: x, ly: y, r: R2, T: s.T });
+    } else if (s.kind === "roar") {
+      const R2 = s.r * (fz && s.lava ? 1.35 : 1);
+      if (s.breaks) this.brk(f.x, f.y, R2 * 0.75);
+      for (const t of this.foes(f.team)) if (hyp6(t.x - f.x, t.y - f.y) < R2 + t.r) this.hurt(t, s.dmg * m, f, { sup: true, stun: s.stun, burn: s.burn, knock: 3, ka: Math.atan2(t.y - f.y, t.x - f.x) });
+      this.blast(f.x, f.y, R2, 10, f);
       f.armor = s.armor;
       this.zone_(f, f.x, f.y, s.zone);
-      this.ev.push({ e: "roar", x: f.x, y: f.y, r: s.r });
+      this.ev.push({ e: "roar", x: f.x, y: f.y, r: R2, c: s.lava ? "lava" : void 0 });
     } else if (s.kind === "totem") {
       const [x, y] = this.free(clamp(f.x + Math.cos(ang) * d, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * d, 0.6, this.H - 0.6));
       for (const t of this.totems) if (t.owner === f) {
@@ -13860,6 +13905,9 @@ var Game = class {
       if (f.pen) return false;
       f.pen = { t: PENT, x: f.x, y: f.y };
       this.ev.push({ e: "troca", id: f.id, x: f.x, y: f.y, lx: f.x, ly: f.y });
+    } else if (k === "magma") {
+      this.zone_(f, f.x, f.y, { kind: "ember", r: 1.7, t: 3, dmg: 260 });
+      f.haste = Math.max(f.haste, 3);
     } else if (k === "rei") reiSino(this, f);
     else if (k === "lila") {
       if (!estouroRapido(this, f)) return false;
@@ -14141,7 +14189,7 @@ var Game = class {
         this.heal(g, g.maxHp * 0.15, f);
       }
       else if (k === "rei") reiJura(this, f);
-      else if (k === "mago") f.sc = Math.min(1, f.sc + 0.5);
+      else if (k === "mago" || k === "magma") f.sc = Math.min(1, f.sc + 0.5);
       else if (k === "noel") noelFeliz(this, f);
       else if (k === "caipora") {
         for (const g of this.fs) if (g.alive && g.team !== f.team && !g.boss) {
@@ -14447,7 +14495,7 @@ var Game = class {
           const d = hyp6(t.x - f.x, t.y - f.y);
           if (d < a.range * al * (f.boss ? 1.5 : 1) + t.r && (d < 0.7 || Math.abs(adiff(Math.atan2(t.y - f.y, t.x - f.x), g)) < a.arc / 2 + 0.15) && this.los(f.x, f.y, t.x, t.y)) {
             if (t.type === "f" && t.team !== f.team) ac = 1;
-            this.hurt(t, a.dmg * bt * this.mul(f), f, { knock: a.kb ?? 2.5, ka: g, ven: a.ven ? a.ven * this.mul(f) : 0, stack: a.stack });
+            this.hurt(t, a.dmg * bt * this.mul(f), f, { knock: a.kb ?? 2.5, ka: g, ven: a.ven ? a.ven * this.mul(f) : 0, stack: a.stack, burn: a.burn ? a.burn * this.mul(f) : 0 });
           }
         }
         if (ac && f.key === "noel") noelGolpe(this, f, g);
@@ -14475,6 +14523,7 @@ var Game = class {
         if (s.moons) this.moons(f, s.moons, f.h.atk);
         if (!s.nb) this.brk(f.x, f.y, s.r * 0.8);
         this.ev.push({ e: "boom", x: f.x, y: f.y, r: s.r, c: "quake" });
+        if (s.lava) this.ev.push({ e: "racha", x: f.x, y: f.y, r: s.r });
         for (const t of this.foes(f.team)) {
           const d = hyp6(t.x - f.x, t.y - f.y);
           if (d < s.r + t.r) this.hurt(t, s.dmg * this.mul(f), f, { sup: true, stun: s.stun, knock: 4, ka: Math.atan2(t.y - f.y, t.x - f.x) });
@@ -15125,6 +15174,16 @@ var Game = class {
           if (!z.den.has(t.id) && t.alive) this.hurt(t, z.ent || z.dmg, z.src, { sup: true });
         }
         z.den = ag;
+      }
+      if (z.n <= 0 && z.kind === "lava") {
+        z.n += 0.5;
+        const q = {};
+        for (const t of this.foes(z.team)) if (hyp6(t.x - z.x, t.y - z.y) < z.r + t.r * 0.5) {
+          const n2 = z.qt?.[t.id] || 0;
+          q[t.id] = n2 + 1;
+          this.hurt(t, z.dmg * (1 + 0.35 * n2), z.src, { sup: true, dot: true });
+        }
+        z.qt = q;
       }
       if (z.n <= 0) {
         z.n += 0.5;
@@ -15848,6 +15907,7 @@ var Game = class {
         else if (s.kind === "bicudo") use = d < s.range * 0.7 && ok;
         else if (s.kind === "rei") use = false;
         else if (s.kind === "nova") use = d < s.r * 0.8;
+        else if (s.kind === "salto") use = d < s.range * 0.85;
         else if (s.kind === "treno") use = d < 9 && d > 1.5;
         else if (s.kind === "mundo") use = d < 4.6;
         else if (s.kind === "total") use = d < 4 && f.hp < f.maxHp * 0.75;
@@ -16167,8 +16227,8 @@ function misSoma(o, r, pro, t) {
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
 var clean = (v, n2) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n2);
-var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa", "bola", "bolao", "sabao"];
-var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura"];
+var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa", "bola", "bolao", "sabao", "magma"];
+var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura", "lava"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 var X2 = (v) => Math.round(v * 100);
 var R = Math.round;
