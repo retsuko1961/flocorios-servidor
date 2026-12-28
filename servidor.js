@@ -17555,7 +17555,7 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
   }
   function painel() {
     const a = A();
-    return { n: Object.keys(a.m).length, abertos: a.s.filter((s) => !s.pago && valor2(s) > 0).map((s) => ({ id: s.id, nome: s.af, pix: a.m[s.af]?.pix || "", v: valor2(s), cedo: c2(a.v.filter((y) => y.sq === s.id && !y.est && agora() - y.t < AF_ESPERA).reduce((n2, y) => n2 + y.g, 0)), t: s.t, ja: s.ja })), vendas: a.v.slice(-30).reverse().map((y) => ({ id: y.id, nome: y.af, de: y.de, v: y.v, g: y.g, t: y.t, est: y.est ? 1 : 0, pg: a.s.find((s) => s.id === y.sq)?.pago ? 1 : 0 })) };
+    return { n: Object.keys(a.m).length, abertos: a.s.filter((s) => !s.pago && valor2(s) > 0).map((s) => ({ id: s.id, nome: s.af, pix: a.m[s.af]?.pix || "", v: valor2(s), cedo: c2(a.v.filter((y) => y.sq === s.id && !y.est && agora() - y.t < AF_ESPERA).reduce((n2, y) => n2 + y.g, 0)), t: s.t, ja: s.ja })), vendas: a.v.slice(-30).reverse().map((y) => ({ id: y.id, nome: y.af, de: y.de, item: y.item, v: y.v, g: y.g, t: y.t, est: y.est ? 1 : 0, pg: a.s.find((s) => s.id === y.sq)?.pago ? 1 : 0 })) };
   }
   function cfg(m) {
     const a = A(), d = Math.round(+m.desc), c = Math.round(+m.com);
@@ -17609,7 +17609,7 @@ const pede=async o=>{try{await liga()}catch{return{erro:'fora'}}return new Promi
 const manda=async m=>{if(ws?.readyState!==1){abre=null;const r=await pede({op:'ver',n,tok});if(!r.ok)return say('Sem conex\xE3o. Tente de novo.')}ws.send(JSON.stringify(m))};
 const ERR={senha:'Senha errada.',nao:'N\xE3o achei essa conta.',nome:'Nome de conta inv\xE1lido.',muitas:'Muitas tentativas. Espere um pouco.',bloq:'Essa conta est\xE1 bloqueada.',fora:'Sem conex\xE3o com o servidor.'};
 const REGRA='Saque pedido das 12h \xE0s 13h30 ou das 18h \xE0s 20h sai na hora. Fora desses hor\xE1rios, s\xF3 no pr\xF3ximo dia.';
-function tela(){$('lg').hidden=!!X;const d=$('in');if(!X){d.innerHTML='';return}const e=X.eu;let h=\`<p>Conta: <b>\${esc(n)}</b></p>\`;
+function tela(){$('lg').hidden=!!X;const d=$('in');if(!X){d.innerHTML='';return}const e=X.eu;let h=\`<p>Conta: <b>\${esc(n)}</b></p>\`;if(e)h+=\`<p style="color:#7be08a;font:800 30px system-ui;margin:4px 0">Saldo: \${rs(e.livre+e.preso)}</p>\`;
 if(pix){h+=\`<h2>\${pix.url?'Cart\xE3o':'Pix'}: \${rs(pix.v)}</h2>\${pix.url?\`<p><a href="\${esc(pix.url)}">Abrir o pagamento</a></p>\`:\`\${pix.img?\`<img src="data:image/png;base64,\${pix.img}" alt="QR code do Pix">\`:''}<p>Pix copia e cola:</p><pre>\${esc(pix.cod)}</pre><button data-a="copia">Copiar c\xF3digo</button>\`}<p>Depois de pagar, espere aqui a confirma\xE7\xE3o.</p><button class="n" data-a="volta">Voltar</button>\`}
 else if(!X.on)h+='<p>O programa de afiliados ainda n\xE3o est\xE1 aberto.</p>';
 else{h+=\`<p><b>Para quem \xE9 afiliado os itens saem muito mais baratos: \${X.desc}% menos.</b>\${X.meta&&X.bonus?\` Vendeu \${rs(X.meta)} no m\xEAs, ganha bonifica\xE7\xE3o de \${rs(X.bonus)}.\`:''}</p><p>\${REGRA}</p><p>Quem compra com o seu c\xF3digo paga <b>\${X.desc}% menos</b>, e voc\xEA ganha <b>\${X.com}%</b> do que a pessoa pagar.\${X.taxa&&!e?\` Para entrar h\xE1 uma taxa \xFAnica de <b>\${rs(X.taxa)}</b>. O ganho vem s\xF3 de venda de item, nunca de trazer outro afiliado. D\xE1 para desistir em at\xE9 7 dias.\`:''}</p>\`;
@@ -19967,7 +19967,19 @@ var VQ = vaquinha({
       }
       return console.log("Entrada de afiliado: R$ " + v);
     }
-    if (x.af) AF.venda(id, x.af, x.ct, v, pro ? "Pro Pass" : per ? x.it.nome : x.it.q + " " + VDK[x.it.k]);
+    if (x.af) {
+      const item = pro ? "Pro Pass" : per ? x.it.nome : x.it.q + " " + VDK[x.it.k];
+      AF.venda(id, x.af, x.ct, v, item);
+      (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "#dono", tx: `${x.ct} comprou pelo afiliado ${x.af}: ${item} por R$ ${v.toFixed(2).replace(".", ",")}.`, x: {}, t: Date.now(), pg: [] });
+      persist();
+      for (const y of users.values()) if (y.ws) {
+        if (y.ct === x.af) afVe(y);
+        if (ehDono(y)) {
+          mailMan(y);
+          afVe(y);
+        }
+      }
+    }
     if (per) {
       const l = (S.comp ||= {})[x.ct] ||= [];
       if (!l.includes(per)) l.push(per);
