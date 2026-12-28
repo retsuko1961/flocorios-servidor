@@ -10723,8 +10723,8 @@ EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o ataque cura o dob
     superCost: 6e3,
     ideal: 1.8,
     desc: "Um brig\xE3o de touca com o bra\xE7o de magma.",
-    atk: { name: "Punho de Magma", kind: "melee", range: 2.15, arc: 1.9, wind: 0.18, dmg: 1500, kb: 3, burn: 240, txt: "Soco de perto com o punho gigante. Quem leva fica queimando." },
-    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 0.75, dmg: 1800, stun: 1.7, zone: { kind: "lava", r: 2.8, t: 5, dmg: 180 }, txt: "Mire por cima: ele joga uma po\xE7a gigante de lava, salta at\xE9 ela e racha o ch\xE3o. Atordoa por 1,7 segundo, e a lava d\xF3i cada vez mais em quem ficar." },
+    atk: { name: "Punho de Magma", kind: "melee", range: 2.15, arc: 1.9, wind: 0.18, dmg: 1500, kb: 3, burn: 240, txt: "Combo de 3: direita, esquerda e uma pancada com as duas m\xE3os que estoura lava. Quem leva fica queimando." },
+    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 0.95, dmg: 1800, stun: 1.7, zone: { kind: "lava", r: 2.8, t: 5, dmg: 180 }, txt: "Mire por cima: ele joga uma po\xE7a gigante de lava, salta at\xE9 ela e racha o ch\xE3o. Atordoa por 1,7 segundo, e a lava d\xF3i cada vez mais em quem ficar." },
     pal,
     alt: { ...pal }
   };
@@ -12289,6 +12289,7 @@ var limpa = (f) => {
   f.burn = f.ven = f.corte = f.charm = null;
 };
 var EPI_V = (k) => EPI[k]?.[1]?.v || 1;
+var COMBO = [{ dmg: 1200, arc: 1.7, wind: 0.16 }, { dmg: 1300, arc: 1.9, range: 2.3, wind: 0.16 }, { dmg: 2e3, arc: 2.7, range: 2.55, wind: 0.3, kb: 5, burn: 400 }];
 var Game = class {
   constructor(o) {
     this.o = o;
@@ -13453,8 +13454,17 @@ var Game = class {
     else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
     else if (a.kind === "corrente") domAtk(this, f, ang);
-    else if (a.kind === "melee") f.wind = { t: a.wind, ang, m: bote, ...f.key === "magma" ? { a } : {} };
-    else if (a.kind === "lob") {
+    else if (a.kind === "melee") {
+      let g;
+      if (f.key === "magma") {
+        const n2 = f.cbt > 0 ? f.cb || 0 : 0;
+        g = { ...a, ...COMBO[n2], n: n2 };
+        f.cb = (n2 + 1) % 3;
+        f.cbt = 2.5;
+        this.ev.push({ e: "combo", id: f.id, n: n2, ang });
+      }
+      f.wind = { t: g?.wind || a.wind, ang, m: bote, ...g ? { a: g } : {} };
+    } else if (a.kind === "lob") {
       const o = { T: a.T, r: a.r, dmg: a.dmg * this.mul(f), art: a.art };
       if (a.pocao) {
         f.pel = ((f.pel ?? -1) + 1) % 3;
@@ -13999,6 +14009,11 @@ var Game = class {
     f.dvx = Math.cos(ang) * DV[f.h.w];
     f.dvy = Math.sin(ang) * DV[f.h.w];
     f.wind = null;
+    if (f.key === "magma") {
+      f.dodgeT = 0.38;
+      f.dvx *= 0.6;
+      f.dvy *= 0.6;
+    }
     if (f.key === "saci") f.ammo = Math.min(3, f.ammo + 1);
     if (ex(f, 1, "saci")) {
       this.ev.push({ e: "launch", x: f.x, y: f.y, r: 1.9, id: f.id });
@@ -14480,12 +14495,13 @@ var Game = class {
         f.q.splice(i--, 1);
       }
     }
+    if (f.cbt > 0) f.cbt -= dt;
     if (f.wind) {
       f.wind.t -= dt;
       if (f.wind.t <= 0) {
         const a = f.wind.a || f.h.atk, g = f.wind.ang, bt = f.wind.m || 1, al = f.gig > 0 ? 1.35 : 1;
         f.wind = null;
-        this.ev.push({ e: "claw", x: f.x, y: f.y, ang: g, r: a.range * al, arc: a.arc, id: f.id });
+        this.ev.push({ e: "claw", x: f.x, y: f.y, ang: g, r: a.range * al, arc: a.arc, id: f.id, n: a.n });
         if (this.ball) {
           const B = this.ball, d = hyp6(B.x - f.x, B.y - f.y);
           if (d < a.range + 0.5 && Math.abs(adiff(Math.atan2(B.y - f.y, B.x - f.x), g)) < a.arc / 2 + 0.2) this.kick(g, 9, f);
