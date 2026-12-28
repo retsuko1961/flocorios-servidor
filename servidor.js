@@ -20002,6 +20002,7 @@ var srv = import_http.default.createServer((q, s) => {
   s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...CAB, vary: "accept-encoding", ...gz ? { "content-encoding": "gzip" } : {} });
   s.end(gz ? PGZ : PAGE);
 });
+var ler = (d) => /toString|valueOf|\\u/.test(d) ? JSON.parse(d, (k, v) => k === "toString" || k === "valueOf" ? void 0 : v) : JSON.parse(d);
 var ipN = /* @__PURE__ */ new Map();
 var wss = new import_websocket_server.default({ server: srv, path: "/jogo", maxPayload: 24576, perMessageDeflate: false });
 wss.on("connection", (ws, q) => {
@@ -20042,7 +20043,7 @@ wss.on("connection", (ws, q) => {
     if (++n2 > 90) return ws.close(1008, "muitas mensagens");
     let m;
     try {
-      m = JSON.parse(d);
+      m = ler(d);
     } catch {
       return;
     }
