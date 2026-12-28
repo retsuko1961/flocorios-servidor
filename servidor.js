@@ -2335,7 +2335,7 @@ var require_websocket = __commonJS({
     var net = require("net");
     var querystring = require("querystring");
     var tls = require("tls");
-    var { randomBytes: randomBytes4, createHash: createHash4 } = require("crypto");
+    var { randomBytes: randomBytes5, createHash: createHash4 } = require("crypto");
     var { Duplex, Readable } = require("stream");
     var { URL: URL2 } = require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -2889,7 +2889,7 @@ var require_websocket = __commonJS({
         }
       }
       const defaultPort = isSecure ? 443 : 80;
-      const key2 = randomBytes4(16).toString("base64");
+      const key2 = randomBytes5(16).toString("base64");
       const request = isSecure ? https.request : http2.request;
       const protocolSet = /* @__PURE__ */ new Set();
       let perMessageDeflate;
@@ -4985,7 +4985,7 @@ var require_utils2 = __commonJS({
     var nodeCrypto = require("crypto");
     module2.exports = {
       postgresMd5PasswordHash,
-      randomBytes: randomBytes4,
+      randomBytes: randomBytes5,
       deriveKey,
       sha256,
       hashByName,
@@ -4995,7 +4995,7 @@ var require_utils2 = __commonJS({
     var webCrypto = nodeCrypto.webcrypto || globalThis.crypto;
     var subtleCrypto = webCrypto.subtle;
     var textEncoder = new TextEncoder();
-    function randomBytes4(length) {
+    function randomBytes5(length) {
       return webCrypto.getRandomValues(Buffer.alloc(length));
     }
     async function md5(string) {
@@ -9527,7 +9527,7 @@ function vaquinha({ vendeu = () => {
     }
     return d;
   };
-  const lista = (q) => q.l.filter((x) => x.it || x.pn || x.pm && x.tx).slice(0, 40).map((x) => [x.pn ? x.n : "", x.v, x.t, x.pm ? x.tx : "", ...x.it ? [x.it] : []]);
+  const lista = (q) => q.l.filter((x) => x.it && x.it.k !== "af" || x.pn || x.pm && x.tx).slice(0, 40).map((x) => [x.pn ? x.n : "", x.v, x.t, x.pm ? x.tx : "", ...x.it ? [x.it] : []]);
   const rank = (q) => Object.values(q.rk || {}).sort((a, b) => b.v - a.v).slice(0, 50).map((x) => [x.n, x.v / 100, x.c]);
   const pub = (dono) => {
     const q = S2.vq || zero();
@@ -9535,7 +9535,7 @@ function vaquinha({ vendeu = () => {
   };
   const lim2 = /* @__PURE__ */ new Map();
   let gl = [];
-  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm, it, ct, card }) {
+  async function cria({ quem, quemIp, v, tx, nome, k, pn, pm, it, ct, card, af }) {
     const ag = Date.now();
     if (!ativo()) return { erro: "As doa\xE7\xF5es ainda n\xE3o est\xE3o abertas." };
     v = Math.round(Number(v) * 100) / 100;
@@ -9551,9 +9551,9 @@ function vaquinha({ vendeu = () => {
     lim2.set(quem, A);
     lim2.set("i" + quemIp, B);
     const ref = "flocorios-" + (0, import_crypto2.randomUUID)();
-    const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
+    const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : it.k === "af" ? "Flocorios: entrada de afiliado" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
     const guarda = (chave) => {
-      Q().pd[chave] = { ref, v: cent(v), tx: limpa2(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {}, ...card ? { card: 1 } : {} };
+      Q().pd[chave] = { ref, v: cent(v), tx: limpa2(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {}, ...af ? { af } : {}, ...card ? { card: 1 } : {} };
       persist2();
     };
     if (card) {
@@ -9678,7 +9678,7 @@ var import_zlib = require("zlib");
 var import_util = require("util");
 var import_fs2 = __toESM(require("fs"), 1);
 var import_path = __toESM(require("path"), 1);
-var import_crypto4 = require("crypto");
+var import_crypto5 = require("crypto");
 
 // node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
@@ -17316,28 +17316,28 @@ async function contas(arq) {
       return uma(n2, async () => {
         if (m.op === "novo" || m.op === "entrar") {
           if (typeof m.p !== "string" || !/^[0-9a-f]{64}$/.test(m.p)) return { erro: "senha" };
-          const c2 = await get(n2);
+          const c3 = await get(n2);
           if (m.op === "novo") {
-            if (c2) return { erro: "existe" };
+            if (c3) return { erro: "existe" };
             if (!dadosOk(m.d)) return { erro: "dados" };
             confere(null, m.d);
             const s = (0, import_crypto3.randomBytes)(16).toString("hex"), x = { s, h: (await sc(m.p, s)).toString("hex"), d: m.d, zg1: 1, tk: [] }, t2 = novoTok(x);
             return await put(n2, x, true) ? { ok: 1, tok: t2, d: x.d } : { erro: "existe" };
           }
-          if (!c2) {
+          if (!c3) {
             await sc(m.p, "00");
             return { erro: "nao" };
           }
-          zera(c2);
-          if (!(0, import_crypto3.timingSafeEqual)(await sc(m.p, c2.s), Buffer.from(c2.h, "hex"))) return { erro: "senha" };
-          if (c2.bl) return { erro: "bloq" };
-          if (c2.d?.sec || nn(c2.d?.sem) >= 999990) {
-            confere(null, c2.d, c2.tt || 0);
-            c2.d.t = Date.now();
+          zera(c3);
+          if (!(0, import_crypto3.timingSafeEqual)(await sc(m.p, c3.s), Buffer.from(c3.h, "hex"))) return { erro: "senha" };
+          if (c3.bl) return { erro: "bloq" };
+          if (c3.d?.sec || nn(c3.d?.sem) >= 999990) {
+            confere(null, c3.d, c3.tt || 0);
+            c3.d.t = Date.now();
           }
-          const t = novoTok(c2);
-          await put(n2, c2);
-          return { ok: 1, tok: t, d: c2.d, tr: c2.tr || {} };
+          const t = novoTok(c3);
+          await put(n2, c3);
+          return { ok: 1, tok: t, d: c3.d, tr: c3.tr || {} };
         }
         const c = await get(n2);
         if (c) zera(c);
@@ -17453,6 +17453,179 @@ async function contas(arq) {
   };
 }
 
+// src/afiliado.js
+var import_crypto4 = require("crypto");
+var AF_ESPERA = 7 * 864e5;
+var naHora = (t) => {
+  const d = new Date(t - 3 * 36e5), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return m >= 720 && m <= 810 || m >= 1080 && m <= 1200;
+};
+var mes = (t) => new Date(t - 3 * 36e5).toISOString().slice(0, 7);
+var LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var c2 = (v) => Math.round(v * 100) / 100;
+function juntaAf(a, b) {
+  if (!b) return a;
+  if (!a) return b;
+  const cfg = (a.cfgT || 0) > (b.cfgT || 0) ? a : b, por = (x, y, f) => {
+    const m = new Map((y || []).map((o) => [o.id, o]));
+    for (const o of x || []) m.set(o.id, m.has(o.id) ? f(o, m.get(o.id)) : o);
+    return [...m.values()].sort((p, q) => p.t - q.t);
+  };
+  const r = { ...cfg, m: { ...b.m, ...a.m }, p: { ...b.p, ...a.p }, v: por(a.v, b.v, (o, n2) => ({ ...n2, ...o, est: o.est || n2.est, sq: o.sq || n2.sq })), s: por(a.s, b.s, (o, n2) => ({ ...n2, ...o, pago: o.pago || n2.pago })) };
+  for (const k in r.m) delete r.p[k];
+  return r;
+}
+function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
+  const A = () => S2.af || (S2.af = { on: 0, desc: 15, com: 10, taxa: 50, meta: 0, bonus: 0, m: {}, p: {}, v: [], s: [] });
+  const codigo = () => {
+    let c;
+    do
+      c = Array.from({ length: 6 }, () => LETRAS[(0, import_crypto4.randomInt)(LETRAS.length)]).join("");
+    while (dono(c));
+    return c;
+  };
+  const dono = (cod) => {
+    const k = String(cod || "").toUpperCase().trim();
+    return k && Object.keys(A().m).find((n2) => A().m[n2].cod === k) || "";
+  };
+  const saldo = (ct) => {
+    const l = A().v.filter((x) => x.af === ct && !x.est && !x.sq), t = agora();
+    return { livre: c2(l.filter((x) => t - x.t >= AF_ESPERA).reduce((s, x) => s + x.g, 0)), preso: c2(l.filter((x) => t - x.t < AF_ESPERA).reduce((s, x) => s + x.g, 0)) };
+  };
+  function aplica(cod, comprador, p) {
+    const a = A(), menos = () => Math.max(1, c2(p * (100 - a.desc) / 100)), socio = a.on && !!a.m[comprador];
+    if (!String(cod || "").trim() || socio && dono(cod) === comprador) return { v: socio ? menos() : p };
+    if (!A().on) return { erro: "Os c\xF3digos de afiliado est\xE3o desligados agora." };
+    const af = dono(cod);
+    if (!af) return { erro: "Esse c\xF3digo de afiliado n\xE3o existe." };
+    if (af === comprador) return { erro: "Voc\xEA n\xE3o pode usar o seu pr\xF3prio c\xF3digo." };
+    return { v: menos(), af };
+  }
+  function venda(id, af, comprador, v, item) {
+    const a = A();
+    if (!a.m[af] || a.v.some((x) => x.id === id)) return;
+    const t = agora();
+    a.v.push({ id, af, de: comprador, v, g: c2(v * a.com / 100), item, t });
+    const bid = "bonus-" + af + "-" + mes(t);
+    if (a.meta > 0 && a.bonus > 0 && !a.v.some((x) => x.id === bid) && a.v.filter((x) => x.af === af && !x.est && x.v > 0 && mes(x.t) === mes(t)).reduce((s, x) => s + x.v, 0) >= a.meta) a.v.push({ id: bid, af, de: "", v: 0, g: a.bonus, item: "Bonifica\xE7\xE3o da meta", t });
+    persist2();
+  }
+  function entrar(ct, m) {
+    const k = String(m.pix || "").trim().slice(0, 80);
+    if (!A().on) return "O programa de afiliados est\xE1 desligado agora.";
+    if (m.ok !== 1) return "\xC9 preciso ter 18 anos, ou um respons\xE1vel autorizar.";
+    if (k.length < 5 || /[<>\n]/.test(k)) return "Escreva uma chave Pix v\xE1lida.";
+    const a = A(), x = a.m[ct];
+    if (x) x.pix = k;
+    else if (a.taxa > 0) {
+      a.p[ct] = k;
+      persist2();
+      return "PAGAR";
+    } else a.m[ct] = { cod: codigo(), pix: k, t: agora() };
+    persist2();
+    return "";
+  }
+  function paga(ct, v) {
+    const a = A();
+    if (a.m[ct]) return false;
+    a.m[ct] = { cod: codigo(), pix: a.p[ct] || "", t: agora(), taxa: v };
+    delete a.p[ct];
+    persist2();
+    return true;
+  }
+  const taxaDe = (ct) => {
+    const a = A();
+    return a.on && a.taxa > 0 && a.p[ct] && !a.m[ct] ? a.taxa : 0;
+  };
+  function sacar(ct) {
+    const x = A().m[ct];
+    if (!x) return { erro: "Entre no programa primeiro." };
+    const t = agora(), l = A().v.filter((y) => y.af === ct && !y.est && !y.sq), v = c2(l.reduce((s2, y) => s2 + y.g, 0));
+    if (v < 1) return { erro: "O saque \xE9 a partir de R$ 1,00." };
+    const s = { id: (0, import_crypto4.randomBytes)(6).toString("hex"), af: ct, t, ja: naHora(t) ? 1 : 0 };
+    for (const y of l) y.sq = s.id;
+    A().s.push(s);
+    persist2();
+    return { v, ja: s.ja };
+  }
+  const valor2 = (s) => c2(A().v.filter((y) => y.sq === s.id && !y.est).reduce((n2, y) => n2 + y.g, 0));
+  function meu(ct) {
+    const a = A(), x = a.m[ct];
+    return { on: a.on, desc: a.desc, com: a.com, taxa: a.taxa, meta: a.meta, bonus: a.bonus, pend: a.p[ct] || "", eu: x ? { cod: x.cod, pix: x.pix, ...saldo(ct), vendas: a.v.filter((y) => y.af === ct).slice(-30).reverse().map((y) => ({ v: y.v, g: y.g, t: y.t, item: y.item, est: y.est ? 1 : 0 })), saques: a.s.filter((s) => s.af === ct).slice(-10).reverse().map((s) => ({ v: valor2(s), t: s.t, pago: s.pago || 0 })) } : null };
+  }
+  function painel() {
+    const a = A();
+    return { n: Object.keys(a.m).length, abertos: a.s.filter((s) => !s.pago && valor2(s) > 0).map((s) => ({ id: s.id, nome: s.af, pix: a.m[s.af]?.pix || "", v: valor2(s), cedo: c2(a.v.filter((y) => y.sq === s.id && !y.est && agora() - y.t < AF_ESPERA).reduce((n2, y) => n2 + y.g, 0)), t: s.t, ja: s.ja })), vendas: a.v.slice(-30).reverse().map((y) => ({ id: y.id, nome: y.af, de: y.de, v: y.v, g: y.g, t: y.t, est: y.est ? 1 : 0, pg: a.s.find((s) => s.id === y.sq)?.pago ? 1 : 0 })) };
+  }
+  function cfg(m) {
+    const a = A(), d = Math.round(+m.desc), c = Math.round(+m.com);
+    if (!(d >= 0 && d <= 50 && c >= 0 && c <= 50)) return "Desconto e comiss\xE3o v\xE3o de 0 a 50%.";
+    const tx = m.taxa === void 0 ? a.taxa : Math.round(+m.taxa);
+    if (!(tx >= 0 && tx <= 100)) return "A taxa vai de R$ 0 a R$ 100.";
+    const me = m.meta === void 0 ? a.meta : Math.round(+m.meta), bo = m.bonus === void 0 ? a.bonus : Math.round(+m.bonus);
+    if (!(me >= 0 && me <= 1e5 && bo >= 0 && bo <= 1e3)) return "Meta ou bonifica\xE7\xE3o fora do limite.";
+    a.meta = me;
+    a.bonus = bo;
+    a.taxa = tx;
+    a.desc = d;
+    a.com = c;
+    a.on = m.on ? 1 : 0;
+    a.cfgT = agora();
+    persist2();
+    return "";
+  }
+  function pago(id) {
+    const s = A().s.find((x) => x.id === id && !x.pago);
+    if (!s) return false;
+    s.pago = agora();
+    persist2();
+    return true;
+  }
+  function estorna(id) {
+    const y = A().v.find((x) => x.id === id);
+    if (!y || y.est || A().s.find((s) => s.id === y.sq)?.pago) return false;
+    y.est = 1;
+    persist2();
+    return true;
+  }
+  return { aplica, venda, paga, taxaDe, entrar, sacar, meu, painel, cfg, pago, estorna, dono, ligado: () => A().on, dados: A };
+}
+
+// src/afiliados.html
+var afiliados_default = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afiliados Flocorios</title>
+<style>body{margin:0;background:#14100f;color:#fff1d2;font:17px/1.45 system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:20px}h1{color:#ffb23e;margin:8px 0}input[type=text],input[type=password],input:not([type]){width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #6d5a44;background:#fff1d2;color:#14100f;font:inherit}button{width:100%;padding:13px;margin:8px 0;border:0;border-radius:10px;background:#ffb23e;color:#14100f;font:800 17px system-ui,sans-serif}button.n{background:#3a302a;color:#fff1d2}button:disabled{opacity:.45}label{display:block;margin:8px 0}.m{background:#5a3a16;padding:10px;border-radius:10px}a{color:#ffb23e}pre{white-space:pre-wrap;word-break:break-all;background:#2a221d;padding:10px;border-radius:10px;user-select:all}img{display:block;width:240px;margin:10px auto;background:#fff;padding:8px}</style></head><body><main>
+<h1>Afiliados Flocorios</h1><p id="msg" class="m" role="status" hidden></p>
+<form id="lg"><p>Entre com a sua conta do jogo.</p><input id="ln" placeholder="Nome da conta" autocomplete="username" required maxlength="14"><input id="ls" type="password" placeholder="Senha" autocomplete="current-password" required><button>Entrar</button></form>
+<div id="in"></div><p><a href="/">Baixar o jogo</a></p></main>
+<script>
+(()=>{const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rs=v=>'R$ '+(+v||0).toFixed(2).replace('.',','),dia=t=>new Date(t).toLocaleDateString('pt-BR'),say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+let ws,abre,n='',tok='',X=null,pix=null,rq=0;const W=new Map;
+const liga=()=>abre||(abre=new Promise((ok,no)=>{ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/jogo');ws.onopen=()=>ws.send(JSON.stringify({t:'hi',sid:'afil'+hx(crypto.getRandomValues(new Uint8Array(20))),v:9999,p:{}}));
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='id')ok();else if(m.t==='conta'&&W.has(m.r)){W.get(m.r)(m);W.delete(m.r)}else if(m.t==='af'){X=m;say(m.erro||m.aviso);tela()}else if(m.t==='pix'){if(!m.ok)return say(m.erro||'N\xE3o deu para gerar o Pix.');pix=m;say('');tela()}else if(m.t==='pixok'){pix=null;say('Pagamento confirmado!');manda({t:'af',a:'ver'})}};
+ws.onclose=()=>{abre=null;no();for(const f of W.values())f({erro:'fora'});W.clear()}}));
+const pede=async o=>{try{await liga()}catch{return{erro:'fora'}}return new Promise(r=>{const i=++rq;W.set(i,r);ws.send(JSON.stringify({t:'conta',r:i,...o}))})};
+// se a conex\xE3o caiu, liga a conta de novo antes de pedir
+const manda=async m=>{if(ws?.readyState!==1){abre=null;const r=await pede({op:'ver',n,tok});if(!r.ok)return say('Sem conex\xE3o. Tente de novo.')}ws.send(JSON.stringify(m))};
+const ERR={senha:'Senha errada.',nao:'N\xE3o achei essa conta.',nome:'Nome de conta inv\xE1lido.',muitas:'Muitas tentativas. Espere um pouco.',bloq:'Essa conta est\xE1 bloqueada.',fora:'Sem conex\xE3o com o servidor.'};
+const REGRA='Saque pedido das 12h \xE0s 13h30 ou das 18h \xE0s 20h sai na hora. Fora desses hor\xE1rios, s\xF3 no pr\xF3ximo dia.';
+function tela(){$('lg').hidden=!!X;const d=$('in');if(!X){d.innerHTML='';return}const e=X.eu;let h=\`<p>Conta: <b>\${esc(n)}</b></p>\`;
+if(pix){h+=\`<h2>\${pix.url?'Cart\xE3o':'Pix'}: \${rs(pix.v)}</h2>\${pix.url?\`<p><a href="\${esc(pix.url)}">Abrir o pagamento</a></p>\`:\`\${pix.img?\`<img src="data:image/png;base64,\${pix.img}" alt="QR code do Pix">\`:''}<p>Pix copia e cola:</p><pre>\${esc(pix.cod)}</pre><button data-a="copia">Copiar c\xF3digo</button>\`}<p>Depois de pagar, espere aqui a confirma\xE7\xE3o.</p><button class="n" data-a="volta">Voltar</button>\`}
+else if(!X.on)h+='<p>O programa de afiliados ainda n\xE3o est\xE1 aberto.</p>';
+else{h+=\`<p><b>Para quem \xE9 afiliado os itens saem muito mais baratos: \${X.desc}% menos.</b>\${X.meta&&X.bonus?\` Vendeu \${rs(X.meta)} no m\xEAs, ganha bonifica\xE7\xE3o de \${rs(X.bonus)}.\`:''}</p><p>\${REGRA}</p><p>Quem compra com o seu c\xF3digo paga <b>\${X.desc}% menos</b>, e voc\xEA ganha <b>\${X.com}%</b> do que a pessoa pagar.\${X.taxa&&!e?\` Para entrar h\xE1 uma taxa \xFAnica de <b>\${rs(X.taxa)}</b>. O ganho vem s\xF3 de venda de item, nunca de trazer outro afiliado. D\xE1 para desistir em at\xE9 7 dias.\`:''}</p>\`;
+if(e)h+=\`<h2>Seu c\xF3digo: \${e.cod}</h2><pre>\${location.origin}/a/\${e.cod}</pre><p>Liberado: <b>\${rs(e.livre)}</b><br>Ainda nos 7 dias: \${rs(e.preso)}</p><button data-a="sacar" \${e.livre+e.preso>=1?'':'disabled'}>Pedir saque de \${rs(e.livre+e.preso)}</button>\`;
+h+=\`<input id="pix" placeholder="Sua chave Pix" maxlength="80" value="\${esc(e?.pix||X.pend||'')}"><label><input type="checkbox" id="ok" \${e?'checked':''}> Tenho 18 anos ou mais, ou um respons\xE1vel autorizou.</label><button data-a="entrar">\${e?'Trocar a chave':'Virar afiliado'}</button>\`;
+if(!e&&X.taxa&&X.pend)h+=\`<button data-a="taxa">Pagar a taxa de \${rs(X.taxa)} com Pix</button>\`;
+if(e?.saques.length)h+='<h3>Saques</h3>'+e.saques.map(s=>\`<p>\${dia(s.t)}: \${rs(s.v)}, \${s.pago?'pago':'aguardando o Pix'}</p>\`).join('');
+if(e?.vendas.length)h+='<h3>Vendas</h3>'+e.vendas.map(v=>\`<p>\${dia(v.t)}: \${esc(v.item)} por \${rs(v.v)}, voc\xEA ganha \${rs(v.g)}\${v.est?' (reembolsada)':''}</p>\`).join('')}
+d.innerHTML=h+'<button class="n" data-a="sair">Sair</button>'}
+$('in').onclick=ev=>{const a=ev.target.dataset?.a;if(!a)return;if(a==='entrar')manda({t:'af',a:'entrar',pix:$('pix').value,ok:$('ok').checked?1:0});else if(a==='sacar')manda({t:'af',a:'sacar'});else if(a==='taxa'){if(!$('ok').checked)return say('Marque a autoriza\xE7\xE3o.');say('Gerando o Pix\u2026');manda({t:'vaq',a:'compra',aft:1,ok:1})}else if(a==='copia')navigator.clipboard?.writeText(pix.cod).then(()=>say('Copiado!'));else if(a==='volta'){pix=null;tela()}else if(a==='sair'){X=pix=null;tok='';sessionStorage.removeItem('flaf');say('');tela()}};
+$('lg').onsubmit=async e=>{e.preventDefault();say('Entrando\u2026');n=$('ln').value.trim().toLowerCase();const k=await crypto.subtle.importKey('raw',new TextEncoder().encode($('ls').value),'PBKDF2',false,['deriveBits']),p=hx(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('flocorios|'+n),iterations:120000},k,256));const r=await pede({op:'entrar',n,p});$('ls').value='';if(!r.ok)return say(ERR[r.erro]||'N\xE3o deu para entrar.');tok=r.tok;sessionStorage.setItem('flaf',JSON.stringify([n,tok]));say('');manda({t:'af',a:'ver'})};
+(async()=>{let v;try{v=JSON.parse(sessionStorage.getItem('flaf'))}catch{}if(!v)return;[n,tok]=v;const r=await pede({op:'ver',n,tok});if(r.ok)manda({t:'af',a:'ver'})})();
+})();
+</script></body></html>
+`;
+
 // src/server.js
 var gunzipP = (0, import_util.promisify)(import_zlib.gunzip);
 var PORT = +process.env.PORT || 3e3;
@@ -17506,7 +17679,7 @@ var soma = (a, b) => {
   o.ap = { ...a.ap || {}, ...b.ap };
   return o;
 };
-var disp = (c) => (0, import_crypto4.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
+var disp = (c) => (0, import_crypto5.createHash)("sha256").update("flocorios|" + c).digest("hex").slice(0, 10);
 var evP = () => ({ id: S.evt.id, n: S.evt.n, p: S.evt.p, t: S.evt.t });
 var sv = null;
 var salvaArq = () => {
@@ -17546,6 +17719,7 @@ var sobe = async (c) => {
     }
     trJunta("tro", at.tro);
     trJunta("trc", at.trc);
+    if (at.af) S.af = juntaAf(S.af, at.af);
   }
   const l = [c.geral.por(semFcs())];
   if (fcsM) {
@@ -17609,6 +17783,10 @@ CT.then(async (c) => {
         S.vq = somaVq(S.vq, x.vq);
         continue;
       }
+      if (k === "af") {
+        S.af = juntaAf(S.af, x.af);
+        continue;
+      }
       if (k === "tro" || k === "trc") {
         trJunta(k, x[k]);
         continue;
@@ -17654,7 +17832,7 @@ var V = { refit() {
 }, event() {
 } };
 var ub = (s) => Buffer.from(s, "base64");
-var impK = (p) => import_crypto4.webcrypto.subtle.importKey("raw", ub(p), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+var impK = (p) => import_crypto5.webcrypto.subtle.importKey("raw", ub(p), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
 var SD = String(process.env.SENHA_DONO || "").trim();
 var dn = null;
 var key = (async () => {
@@ -17663,7 +17841,7 @@ var key = (async () => {
     console.log("SENHA_DONO fraca: use 12 letras e n\xFAmeros ou mais");
     return impK(PUB0);
   }
-  const a = (await new Promise((f, x) => (0, import_crypto4.pbkdf2)(SD, "flocorios-dono|cofre", 1e6, 32, "sha256", (e, k2) => e ? x(e) : f(k2)))).toString("hex"), h = (k2, x) => (0, import_crypto4.createHmac)("sha256", k2).update(x).digest(), seg = h(a, "flocorios|segredo").toString("hex"), ec = (0, import_crypto4.createECDH)("prime256v1");
+  const a = (await new Promise((f, x) => (0, import_crypto5.pbkdf2)(SD, "flocorios-dono|cofre", 1e6, 32, "sha256", (e, k2) => e ? x(e) : f(k2)))).toString("hex"), h = (k2, x) => (0, import_crypto5.createHmac)("sha256", k2).update(x).digest(), seg = h(a, "flocorios|segredo").toString("hex"), ec = (0, import_crypto5.createECDH)("prime256v1");
   let d;
   for (let i = 0; ; i++) try {
     d = h(seg, "chave-dono|" + a + "|" + i);
@@ -17671,7 +17849,7 @@ var key = (async () => {
     break;
   } catch {
   }
-  const pk = ec.getPublicKey(), b = (x) => x.toString("base64url"), der = (0, import_crypto4.createPrivateKey)({ key: { kty: "EC", crv: "P-256", d: b(d), x: b(pk.subarray(1, 33)), y: b(pk.subarray(33)) }, format: "jwk" }).export({ type: "pkcs8", format: "der" }), k = h(seg, "chave|" + a).toString("hex"), iv = (0, import_crypto4.randomBytes)(12), c = (0, import_crypto4.createCipheriv)("aes-256-gcm", (0, import_crypto4.createHash)("sha256").update(a + "|" + k).digest(), iv);
+  const pk = ec.getPublicKey(), b = (x) => x.toString("base64url"), der = (0, import_crypto5.createPrivateKey)({ key: { kty: "EC", crv: "P-256", d: b(d), x: b(pk.subarray(1, 33)), y: b(pk.subarray(33)) }, format: "jwk" }).export({ type: "pkcs8", format: "der" }), k = h(seg, "chave|" + a).toString("hex"), iv = (0, import_crypto5.randomBytes)(12), c = (0, import_crypto5.createCipheriv)("aes-256-gcm", (0, import_crypto5.createHash)("sha256").update(a + "|" + k).digest(), iv);
   const ct = Buffer.concat([c.update(der), c.final(), c.getAuthTag()]);
   dn = { v: h(seg, "ver|" + a), seg, k, iv: iv.toString("base64"), c: ct.toString("base64"), pk: pk.toString("base64") };
   console.log("Conta do dono pronta");
@@ -17679,7 +17857,7 @@ var key = (async () => {
 })();
 var check = async (txt, sig) => {
   try {
-    return await import_crypto4.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
+    return await import_crypto5.webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, await key, ub(sig), new TextEncoder().encode(txt));
   } catch {
     return false;
   }
@@ -17723,7 +17901,7 @@ var L = (r) => (vagas(r), semfim(r, { mode: r.mode, own: r.own, pl: r.mem.map((u
 var FIXO = 4242;
 var SEMFIM = 177;
 var VMIN = 30;
-var sh = (t) => (0, import_crypto4.createHash)("sha256").update(t).digest("hex").slice(0, 20);
+var sh = (t) => (0, import_crypto5.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
 var travaFcs = () => {
   if (!S.adl?.l) return;
@@ -17734,7 +17912,7 @@ var travaFcs = () => {
   }
   if (m) fcsM = true;
 };
-var cteq = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && (0, import_crypto4.timingSafeEqual)(Buffer.from(a), Buffer.from(b));
+var cteq = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && (0, import_crypto5.timingSafeEqual)(Buffer.from(a), Buffer.from(b));
 var prOk = (p) => typeof p === "string" && (p === "egito" || HEROES[p] && p !== "eclipse" || /^s:[a-z]+$/.test(p) && HEROES[p.slice(2)]);
 var prX = (p) => p === "egito" ? { h: Object.fromEntries([...ORDER, "eclipse"].map((k) => [k, { sk: [6] }])), mais: 1 } : p.startsWith("s:") ? { h: { [p.slice(2)]: { sk: [6] } }, mais: 1 } : { h: { [p]: { on: 1 } }, mais: 1 };
 var prT = (p) => p === "egito" ? "a cole\xE7\xE3o Egito inteira" : p.startsWith("s:") ? "o visual do Egito de " + HEROES[p.slice(2)].name : HEROES[p].name;
@@ -17751,7 +17929,7 @@ function abAdd(k) {
   if (a.n >= a.meta) {
     a.fim = 1;
     const pr = prOk(a.pr) ? a.pr : "egito", x = prX(pr);
-    (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [], cta: 1 });
+    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "*", tx: "Evento Ca\xE7a aos Bots completo! Todo mundo ganhou " + prT(pr) + ".", x, t: Date.now(), pg: [], cta: 1 });
     const nx = (S.abq || []).shift();
     if (nx) setTimeout(() => {
       S.ab = { n: 0, meta: nx.meta, pr: nx.pr, fim: 0, id: (a.id || 1) + 1 };
@@ -17961,7 +18139,7 @@ var mandaAcs = (u) => {
   send(u, m);
 };
 var ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var novaChave = () => [...(0, import_crypto4.randomBytes)(12)].map((b) => ABC[b % 32]).join("");
+var novaChave = () => [...(0, import_crypto5.randomBytes)(12)].map((b) => ABC[b % 32]).join("");
 var chaves = () => Object.entries(S.chv || {}).sort((a, b) => b[1].t - a[1].t).slice(0, 60).map(([k, c]) => ({ k, hs: c.hs, dias: c.dias, usos: c.usos, m: c.m, n: c.u.length }));
 async function resgata(u, m) {
   const diz = (erro, x) => send(u, { t: "chave", erro, ...x }), ag = Date.now();
@@ -18051,7 +18229,7 @@ var trSoma = (...l) => {
     S.trd.n[ct] = (S.trd.n[ct] | 0) + 1;
   }
 };
-var trNovo = () => (0, import_crypto4.randomBytes)(8).toString("hex");
+var trNovo = () => (0, import_crypto5.randomBytes)(8).toString("hex");
 var trVis = /* @__PURE__ */ new Set();
 var trVisAdd = (id) => {
   trVis.add(id);
@@ -18132,7 +18310,7 @@ var trOutros = (u) => {
   for (const y of users.values()) if (y !== u && y.ws && y.trv) trMostra(y);
 };
 var trCorreio = (to, tx) => {
-  (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to, tx: tx.slice(0, 400), x: {}, t: Date.now(), pg: [] });
+  (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to, tx: tx.slice(0, 400), x: {}, t: Date.now(), pg: [] });
   for (const y of users.values()) if (y.ws && tct(y) === to) mailMan(y);
 };
 var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", mp: "Essa conta tem an\xFAncio em dinheiro ou Mercado Pago ligado. Desligue antes.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
@@ -18354,8 +18532,8 @@ var tpMsg = async (u, m) => {
   if (!o) return diz("Esse an\xFAncio j\xE1 acabou.");
   const meu = o.ct === ct || o.n === ct, T = S.tcv?.[id], b = meu ? Object.keys(T?.q || {}).find((k) => T.q[k].c === m.b) : ct, c = b && T ? T.q[b] : null;
   if (meu && !c) return diz("Essa conversa j\xE1 acabou.");
-  let c2 = c;
-  const mostra = (y, seu, ev4) => send(y, { t: "tpc", id, b: seu ? c2.c : "", n: seu ? c2.n : o.nk, f: c2.f ? 1 : 0, ev: ev4 ? 1 : 0, l: c2.l.map((x) => [x[0] === (seu ? 1 : 0) ? 1 : 0, x[1], x[2]]) });
+  let c22 = c;
+  const mostra = (y, seu, ev4) => send(y, { t: "tpc", id, b: seu ? c22.c : "", n: seu ? c22.n : o.nk, f: c22.f ? 1 : 0, ev: ev4 ? 1 : 0, l: c22.l.map((x) => [x[0] === (seu ? 1 : 0) ? 1 : 0, x[1], x[2]]) });
   if (m.a === "ver") {
     if (!c) return send(u, { t: "tpc", id, b: "", n: o.nk, f: 0, l: [] });
     if (meu) c.nv = 0;
@@ -18381,18 +18559,18 @@ var tpMsg = async (u, m) => {
   if (c?.f) return diz("Essa conversa foi encerrada.");
   const tx = limpaPapo(m.tx);
   if (!tx) return diz("Essa mensagem n\xE3o pode ser enviada.");
-  if (!c2) {
+  if (!c22) {
     if (o.rl && !await RM.adulto(ct)) return;
     const Q = ((S.tcv ||= {})[id] ||= { ct: o.ct, nk: o.nk, q: {} }).q;
     if (Object.keys(Q).length >= 30) return diz("Esse an\xFAncio j\xE1 tem conversas demais agora.");
     if (Object.values(S.tcv).reduce((s, T2) => s + (T2.q[ct] ? 1 : 0), 0) >= 15) return diz("Voc\xEA j\xE1 tem conversas demais abertas.");
-    c2 = Q[ct] ??= { c: trNovo().slice(0, 8), n: okName(u.p?.n), l: [], nv: 0, nb: 0, av: 0 };
+    c22 = Q[ct] ??= { c: trNovo().slice(0, 8), n: okName(u.p?.n), l: [], nv: 0, nb: 0, av: 0 };
   }
-  c2.l.push([meu ? 1 : 0, tx, ag]);
-  if (c2.l.length > 40) c2.l.shift();
+  c22.l.push([meu ? 1 : 0, tx, ag]);
+  if (c22.l.length > 40) c22.l.shift();
   const pa = meu ? b : o.ct;
-  if (meu) c2.nb++;
-  else c2.nv++;
+  if (meu) c22.nb++;
+  else c22.nv++;
   persist();
   mostra(u, meu);
   let on = 0;
@@ -18400,8 +18578,8 @@ var tpMsg = async (u, m) => {
     on = 1;
     mostra(y, !meu, 1);
   }
-  if (!on && ag - (c2.av || 0) > 36e5) {
-    c2.av = ag;
+  if (!on && ag - (c22.av || 0) > 36e5) {
+    c22.av = ag;
     trCorreio(pa, (meu ? o.nk + " respondeu voc\xEA" : okName(u.p?.n) + " perguntou sobre o seu an\xFAncio") + ". Veja em Trocas, na aba Minhas.");
   }
 };
@@ -18730,7 +18908,7 @@ async function setAdl(u, a) {
   console.log("Lista de admins:", l.length);
 }
 var SEG = process.env.SEGREDO_DONO || "";
-var hm = (x) => (0, import_crypto4.createHmac)("sha256", SEG).update(x).digest("hex");
+var hm = (x) => (0, import_crypto5.createHmac)("sha256", SEG).update(x).digest("hex");
 var cofre = () => {
   const p = String(S.cofre || process.env.COFRE_DONO || "").split(".");
   return SEG.length >= 32 && p.length === 3 ? p : null;
@@ -18744,8 +18922,8 @@ function abre(u, m, ip) {
   if (c > 6 || cfN >= 40) return no("muitas");
   cfT.set(k, c);
   cfN++;
-  const v = Buffer.from(dn ? (0, import_crypto4.createHmac)("sha256", dn.seg).update("ver|" + m.a).digest("hex") : hm("ver|" + m.a)), w = Buffer.from(p[0]);
-  if (v.length !== w.length || !(0, import_crypto4.timingSafeEqual)(v, w)) {
+  const v = Buffer.from(dn ? (0, import_crypto5.createHmac)("sha256", dn.seg).update("ver|" + m.a).digest("hex") : hm("ver|" + m.a)), w = Buffer.from(p[0]);
+  if (v.length !== w.length || !(0, import_crypto5.timingSafeEqual)(v, w)) {
     console.log("SENHA DE DONO ERRADA", c);
     return no("senha");
   }
@@ -19394,7 +19572,7 @@ function grava_rp(r) {
   const G = r.G, q = r.rec;
   r.rec = null;
   if (!G || !q || q.length < 20) return null;
-  const id = Date.now().toString(36) + (0, import_crypto4.randomBytes)(2).toString("hex"), p = gzAos(q);
+  const id = Date.now().toString(36) + (0, import_crypto5.randomBytes)(2).toString("hex"), p = gzAos(q);
   RP.set(id, p);
   while (RP.size > 12) RP.delete(RP.keys().next().value);
   p.then((gz) => {
@@ -19519,7 +19697,7 @@ function denuncia(u, m) {
   (S.rep ||= []).unshift(it);
   S.rep.length = Math.min(S.rep.length, 200);
   const para = "#dono";
-  (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
+  (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: para, tx: "Den\xFAncia de " + quem + " contra " + al + " (" + (mo || "sem motivo") + (r ? " \xB7 " + (MODES[r.mode]?.name || r.mode) : "") + "): " + (tx || "sem texto"), x: {}, t: ag, pg: [] });
   persist();
   for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
@@ -19530,7 +19708,7 @@ function suporte(u, m) {
   if (ag - (u.supT || 0) < 6e4) return send(u, { t: "aviso", tx: "Espere um minuto para enviar outra mensagem." });
   if ((S.mail || []).filter((x) => x.sup).length >= 100) return send(u, { t: "aviso", tx: "A caixa do suporte est\xE1 cheia. Tente mais tarde." });
   u.supT = ag;
-  (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "#dono", sup: 1, tx: "Suporte de " + (okName(u.rp?.n || u.p?.n || "") || "algu\xE9m") + (u.ct ? " (conta " + u.ct + ")" : "") + (u.fc ? " [c\xF3digo " + u.fc + "]" : "") + ": " + tx, x: {}, t: ag, pg: [] });
+  (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "#dono", sup: 1, tx: "Suporte de " + (okName(u.rp?.n || u.p?.n || "") || "algu\xE9m") + (u.ct ? " (conta " + u.ct + ")" : "") + (u.fc ? " [c\xF3digo " + u.fc + "]" : "") + ": " + tx, x: {}, t: ag, pg: [] });
   persist();
   for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   send(u, { t: "aviso", tx: "Mensagem enviada ao suporte. Obrigado!" });
@@ -19754,6 +19932,11 @@ var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
 var APK = arqv("flocorios.apk");
 var IOS = arqv("flocorios.mobileconfig");
 var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
+var SP = new Proxy({}, { get: (_, k) => S[k], set: (_, k, v) => {
+  S[k] = v;
+  return true;
+} });
+var AF = afiliados({ S: SP, persist: () => persist() });
 var VQ = vaquinha({
   S: new Proxy({}, { get: (_, k) => S[k], set: (_, k, v) => {
     S[k] = v;
@@ -19768,6 +19951,23 @@ var VQ = vaquinha({
   // venda paga: o item vai pelo Correio da conta que comprou. Cada Pix só passa aqui uma vez
   vendeu: (id, x, v) => {
     const d = S.vd || (S.vd = VD0()), pro = x.it.k === "pro", per = x.it.k === "per" ? x.it.h : "";
+    if (x.it.k === "af") {
+      AF.paga(x.ct, v);
+      d.l = [{ id, ct: x.ct, k: "af", q: 1, v, t: Date.now() }, ...d.l].slice(0, 1e3);
+      d.tot += Math.round(v * 100);
+      d.n++;
+      (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: x.ct, tx: `Entrada de afiliado confirmada: R$ ${String(v).replace(".", ",")}. Seu c\xF3digo est\xE1 no painel de afiliados. N\xFAmero do Pix: ${id}.`, x: {}, t: Date.now() });
+      persist();
+      for (const y of users.values()) if (y.ws) {
+        if (y.ct === x.ct) {
+          mailMan(y);
+          afVe(y);
+        }
+        if (y.id === x.q) send(y, { t: "pixok", v, it: x.it });
+      }
+      return console.log("Entrada de afiliado: R$ " + v);
+    }
+    if (x.af) AF.venda(id, x.af, x.ct, v, pro ? "Pro Pass" : per ? x.it.nome : x.it.q + " " + VDK[x.it.k]);
     if (per) {
       const l = (S.comp ||= {})[x.ct] ||= [];
       if (!l.includes(per)) l.push(per);
@@ -19783,7 +19983,7 @@ var VQ = vaquinha({
     d.l = [{ id, ct: x.ct, k: x.it.k, q: x.it.q, v, t: Date.now() }, ...d.l].slice(0, 1e3);
     d.tot += Math.round(v * 100);
     d.n++;
-    (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${per ? "personagem " + x.it.nome : pro ? "Pro Pass da temporada" : x.it.q + " " + VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: pro || per ? {} : { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
+    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: x.ct, tx: `Compra confirmada: ${per ? "personagem " + x.it.nome : pro ? "Pro Pass da temporada" : x.it.q + " " + VDK[x.it.k]} por R$ ${String(v).replace(".", ",")}. N\xFAmero do Pix: ${id}.`, x: pro || per ? {} : { m: { [x.it.k]: x.it.q }, mais: 1 }, t: Date.now() });
     for (const y of users.values()) if (y.ws) {
       if (y.ct === x.ct || x.ct === "#dono" && ehDono(y)) mailMan(y);
       if ((pro || per) && y.ct === x.ct) {
@@ -19980,7 +20180,7 @@ function cartasVq() {
   for (const x of [...S.vq?.l || []].reverse()) if (!x.cm) {
     x.cm = 1;
     n2++;
-    (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.pn ? "" : " (nome privado)") + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
+    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "#dono", tx: "Doa\xE7\xE3o de R$ " + String(x.v).replace(".", ",") + " de " + okName(x.n) + (x.pn ? "" : " (nome privado)") + (x.tx ? ": " + x.tx : " (sem recado)."), x: {}, t: x.t, pg: [] });
   }
   if (n2) {
     persist();
@@ -19991,25 +20191,55 @@ var vdPub = (dono) => {
   const d = S.vd || VD0();
   return { t: "vend", on: d.on && VQ.ativo() ? 1 : 0, pk: d.pk, per: VQ.ativo() ? perVenda() : [], mes: VD_MES, ...dono ? { lig: d.on, ch: d.ch || {}, tk: process.env.MP_ACCESS_TOKEN ? 1 : 0, tot: d.tot / 100, n: d.n, l: d.l.slice(0, 100) } : {} };
 };
+var afVe = (u, erro, aviso) => send(u, { t: "af", ...AF.meu(u.ct || ""), conta: u.ct ? 1 : 0, ...ehDono(u) ? { dono: AF.painel() } : {}, ...erro ? { erro } : {}, ...aviso ? { aviso } : {} });
+var afMsg = (u, m) => {
+  const ag = Date.now();
+  if (m.a === "ver") {
+    if (ag - (u.afT || 0) < 300) return;
+    u.afT = ag;
+  }
+  if (m.a === "entrar") {
+    if (!u.ct) return afVe(u, "Entre numa conta para ser afiliado.");
+    const r = AF.entrar(u.ct, m);
+    return r === "PAGAR" ? afVe(u, "", "Chave salva. Falta pagar a taxa de entrada.") : afVe(u, r);
+  }
+  if (m.a === "sacar") {
+    if (!u.ct) return afVe(u, "Entre numa conta primeiro.");
+    const r = AF.sacar(u.ct);
+    if (r.erro) return afVe(u, r.erro);
+    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "#dono", tx: "Afiliado " + u.ct + " pediu saque de R$ " + r.v.toFixed(2).replace(".", ",") + ". A chave Pix est\xE1 no painel de afiliados.", x: {}, t: ag, pg: [] });
+    persist();
+    for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
+    return afVe(u, "", r.ja ? "Saque pedido. Sai agora no seu Pix." : "Saque pedido fora do hor\xE1rio. O Pix sai no pr\xF3ximo dia.");
+  }
+  if (ehDono(u)) {
+    if (m.a === "cfg") return afVe(u, AF.cfg(m));
+    if (m.a === "pago") return afVe(u, AF.pago(String(m.id)) ? "" : "Esse saque j\xE1 foi marcado.");
+    if (m.a === "est") return afVe(u, AF.estorna(String(m.id)) ? "" : "Essa venda j\xE1 foi paga ao afiliado ou j\xE1 saiu.");
+  }
+  afVe(u);
+};
 var pixMsg = async (u, m, ip) => {
   if (m.a === "vver") return send(u, vdPub(ehDono(u)));
   if (m.a === "compra") {
-    const d = S.vd || (S.vd = VD0()), ph = m.per ? perVenda().find((x) => x.h === String(m.per)) : null, pk = m.per ? ph && { k: "per", h: ph.h, nome: HEROES[ph.h].name, q: 1, p: ph.p } : m.pro ? S.pas?.v > 0 ? { k: "pro", q: 1, p: S.pas.v } : null : d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
+    const d = S.vd || (S.vd = VD0()), ph = m.per ? perVenda().find((x) => x.h === String(m.per)) : null, tx = m.aft === 1 ? AF.taxaDe(u.ct || "") : 0, pk = m.aft === 1 ? tx > 0 && { k: "af", q: 1, p: tx } : m.per ? ph && { k: "per", h: ph.h, nome: HEROES[ph.h].name, q: 1, p: ph.p } : m.pro ? S.pas?.v > 0 ? { k: "pro", q: 1, p: S.pas.v } : null : d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
     if (m.per && !u.ct) return no("Entre em uma conta normal para comprar o personagem.");
     if (m.per && pk && (comprou(u, pk.h) || acsU(u, pk.h) || u.pos?.hx?.[pk.h] === 1)) return no("Voc\xEA j\xE1 tem esse personagem.");
     if (m.per && pk && Object.values(S.vq?.pd || {}).some((x) => x.it?.h === pk.h && x.ct === u.ct && Date.now() - x.t < 5 * 6e4)) return no("Voc\xEA j\xE1 gerou um Pix para ele. Espere uns minutos antes de gerar outro.");
     if (m.pro && vipU(u)) return no("Voc\xEA j\xE1 tem o Pro Pass desta temporada.");
     if (m.pro && !u.ct) return no("Entre em uma conta normal para comprar o passe.");
-    if (!m.pro && !m.per && !d?.on || !pk) return no("A venda est\xE1 desligada.");
+    if (!m.pro && !m.per && m.aft !== 1 && !d?.on || !pk) return no(m.aft === 1 ? "Cadastre a chave Pix primeiro." : "A venda est\xE1 desligada.");
     const ct = u.ct || (ehDono(u) ? "#dono" : "");
     if (!ct) return no("Sua conta n\xE3o est\xE1 conectada. Saia e entre nela de novo para comprar.");
     if (m.ok !== 1) return no("Falta a autoriza\xE7\xE3o de um adulto.");
+    const ds = pk.k === "af" ? { v: pk.p } : AF.aplica(m.af, ct, pk.p);
+    if (ds.erro) return no(ds.erro);
     const lim2 = Date.now() - 30 * 864e5, g = d.l.filter((x) => x.ct === ct && x.t > lim2).reduce((s, x) => s + x.v, 0) + Object.values(S.vq?.pd || {}).filter((x) => x.it && x.ct === ct && Date.now() - x.t < 36e5).reduce((s, x) => s + x.v / 100, 0);
     if (g + pk.p > VD_MES) return no(`O limite \xE9 de R$ ${VD_MES} por m\xEAs em cada conta.`);
     if (u.pxi) return;
     u.pxi = 1;
     try {
-      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: pk.p, nome: okName(u.p?.n), k: "c:" + ct, it: { k: pk.k, q: pk.q, ...pk.h ? { h: pk.h, nome: pk.nome } : {} }, pn: m.pn === 1, ct, card: m.card === 1 }) });
+      send(u, { t: "pix", ...await VQ.cria({ quem: u.id, quemIp: ip, v: ds.v, af: ds.af, nome: okName(u.p?.n), k: "c:" + ct, it: { k: pk.k, q: pk.q, ...pk.h ? { h: pk.h, nome: pk.nome } : {} }, pn: m.pn === 1, ct, card: m.card === 1 }) });
     } finally {
       u.pxi = 0;
     }
@@ -20071,6 +20301,20 @@ var srv = import_http.default.createServer((q, s) => {
       s.writeHead(404);
       return s.end();
     }
+  }
+  const ind = u.match(/^\/a\/([A-Za-z0-9]{6})$/);
+  if (ind) {
+    const d = S.vd || VD0(), a = AF.dados(), ok = a.on && AF.dono(ind[1]), x = d.pk?.[+(q.url.split("?i=")[1] || 0)];
+    if (!ok) {
+      s.writeHead(302, { location: "/" });
+      return s.end();
+    }
+    const rs = (v) => "R$ " + v.toFixed(2).replace(".", ","), de2 = x ? Math.max(1, Math.round(x.p * (100 - a.desc)) / 100) : 0;
+    return rlPag(s, "Indica\xE7\xE3o Flocorios. C\xF3digo: " + ind[1].toUpperCase() + ". " + (x ? x.q + " " + VDK[x.k] + " sai por " + rs(de2) + " em vez de " + rs(x.p) + ". " : "") + "Abra o jogo, escolha o item na loja e digite o c\xF3digo na hora de pagar. Quer pagar menos sempre? Veja o programa em " + (process.env.RENDER_EXTERNAL_URL || "") + "/afiliados");
+  }
+  if (u === "/afiliados") {
+    s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" });
+    return s.end(afiliados_default);
   }
   if (u === "/pago") return rlPag(s, "Pronto! Volte para o jogo. Quando o pagamento for aprovado, ele confirma sozinho.");
   if (u === "/mpvolta") {
@@ -20182,7 +20426,7 @@ wss.on("connection", (ws, q) => {
         u.acK = u.mk = u.abS = u.vqs = u.pap = u.pcg = u.fz = u.pasB = void 0;
         if (o && o !== ws) o.close(4e3, "outra aba");
       } else {
-        u = { id: "p" + (0, import_crypto4.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
+        u = { id: "p" + (0, import_crypto5.createHash)("sha256").update(m.sid).digest("hex").slice(0, 14), ws, p: {}, rp: {}, fr: /* @__PURE__ */ new Set(), fc: "", room: null };
         users.set(m.sid, u);
       }
       u.lm = "";
@@ -20394,7 +20638,7 @@ wss.on("connection", (ws, q) => {
           }
           papel(u);
           mailMan(u);
-          if (x.av && !S.trc?.some((o) => o.n === n3)) CT.then((c2) => c2.anuncia(n3, null)).catch(() => {
+          if (x.av && !S.trc?.some((o) => o.n === n3)) CT.then((c3) => c3.anuncia(n3, null)).catch(() => {
           });
           if (m.op !== "salvar" && S.tro?.some((o) => o.p && o.p === u.fc && o.ct !== n3)) trMostra(u);
           mandaAcs(u);
@@ -20708,7 +20952,7 @@ wss.on("connection", (ws, q) => {
           if (!alvo || alvo.length > 14) return no("op");
           const tx = String(j.tx || "").replace(/[<>&]/g, "").slice(0, 200), x2 = j.x && typeof j.x === "object" ? { ...j.x, mais: 1 } : {};
           if ((S.mail || []).length >= 2e3) return no("full");
-          const id = (0, import_crypto4.randomBytes)(6).toString("hex");
+          const id = (0, import_crypto5.randomBytes)(6).toString("hex");
           (S.mail ||= []).push({ id, to: alvo, tx, x: x2, t: Date.now() });
           persist();
           anot("mandou correio para", alvo);
@@ -20756,7 +21000,7 @@ wss.on("connection", (ws, q) => {
         }
         const x = await (await CT).dono_(j);
         if (j.op === "todos" && j.x && typeof j.x === "object") {
-          (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [], cta: 1 });
+          (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "*", tx: "Presente para todos os jogadores!", x: { ...j.x, mais: 1 }, t: Date.now(), pg: [], cta: 1 });
           if (S.mail.length > 2e3) S.mail.shift();
           persist();
           for (const y of users.values()) if (y.ws) mailMan(y);
@@ -20838,6 +21082,7 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "pp") papo(u, m);
     else if (m.t === "clube") clube(u, m);
+    else if (m.t === "af") afMsg(u, m);
     else if (m.t === "chave") resgata(u, m).catch((e) => console.error("Chave:", e.message));
     else if (m.t === "tro") trMsg(u, m);
     else if (m.t === "rl") rlMsg(u, m);
