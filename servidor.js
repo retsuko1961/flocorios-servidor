@@ -10437,7 +10437,7 @@ for (const k in HEROES) {
   h.cad = r ? r[1] : 0.32;
 }
 var MAPA_OK = (h) => Array.isArray(h) && h.length === 23 && typeof h[0] === "string" && (h[0].length === 19 || h[0].length === 23) && h.every((r) => typeof r === "string" && r.length === h[0].length && /^[.#T~gcQpAVS]+$/.test(r));
-var MAPA_ESC = (v) => typeof v === "string" && /^(r|b\d|c\d{1,2})$/.test(v);
+var MAPA_ESC = (v) => typeof v === "string" && /^(r|b\d|c\d{1,2}|s[0-2])$/.test(v);
 var CHC0 = { s: [40, 30, 20, 10], m: [4, 8], o: 25, g: 8, e: 8, cu: 4 };
 var chcOk = (c) => {
   const n2 = (v, a, b) => Number.isFinite(+v) && +v >= a && +v <= b;
@@ -17412,7 +17412,7 @@ async function contas(arq) {
             return { ok: 1, d };
           }
           if (k === "bau") {
-            const t = String(m.t || "");
+            const t = String(m.bt || "");
             if (!Object.hasOwn(BC, t)) return { erro: "item" };
             const custo = BC[t], moeda = BM[t];
             if (nn(d[moeda]) < custo) return { erro: "caro" };
@@ -17708,10 +17708,20 @@ var send = (u, m) => {
     else w.send(x);
   }
 };
-var L = (r) => (vagas(r), { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
+var semfim = (r, o) => {
+  if (o.semfim) {
+    const s = Math.max(0, Math.floor(now() - (r.c0 ?? now())));
+    if (r.rap) o.rap = s;
+    if (r.rk) o.rk = s;
+  }
+  return o;
+};
+var L = (r) => (vagas(r), semfim(r, { mode: r.mode, own: r.own, pl: r.mem.map((u) => {
   const h = rh(r, u);
   return [u.id, okName(u.rp.n), h, temS(u, h, okSkin(u.rp.k)), u.fc, u.vg ?? -1];
-}), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {}, nb: r.nb ? 1 : 0, ...r.rk ? { rk: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {} });
+}), pv: r.pv ? 1 : 0, srv: 1, ...r.rap ? { rap: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {}, nb: r.nb ? 1 : 0, ...(r.rap || r.rk) && !r.velho ? { semfim: 1, ask: r.ask || 0, soz: r.soz || 0, nq: r.mem.filter((u) => u.quer === r.name).length } : {}, ...r.rk ? { rk: Math.max(0, Math.ceil(r.esp ? (r.c0 ?? 0) + (+process.env.ESPERA_MAX || 60) - now() : r.t0 - now())), ...r.esp ? { esp: 1 } : {} } : {} }));
+var FIXO = 4242;
+var SEMFIM = 177;
 var VMIN = 30;
 var sh = (t) => (0, import_crypto4.createHash)("sha256").update(t).digest("hex").slice(0, 20);
 var segOk = (x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x);
@@ -19049,8 +19059,7 @@ function begin(r) {
       pl.forEach((p, i) => p.team = i % 2);
     } else if (!M2.team && !r.rap) pl.length = n2;
   }
-  const seed = 1 + Math.random() * 1e8 | 0;
-  let map = Math.random() * 6 | 0;
+  let seed = 1 + Math.random() * 1e8 | 0, map = Math.random() * 6 | 0;
   r.lado = /* @__PURE__ */ new Map();
   if (M2.team && !M2.per && r.mode !== "chefe") lados(r, pl.filter((p) => !p.team).length)?.forEach((l, i) => l.forEach((u) => r.lado.set(u.id, i)));
   if (!r.rap && !r.rk) {
@@ -19070,7 +19079,8 @@ function begin(r) {
     r.cm = null;
     if (ms[0] === "c" && cs[mi]) r.cm = cs[mi];
     else if (ms[0] === "b" && MAPS[r.mode] && mi < MAPS[r.mode].length) map = mi;
-    else r.cm = cs.length && Math.random() < cs.length / (cs.length + (MAPS[r.mode]?.length || 1)) ? cs[Math.random() * cs.length | 0] : null;
+    else r.cm = ms[0] !== "s" && cs.length && Math.random() < cs.length / (cs.length + (MAPS[r.mode]?.length || 1)) ? cs[Math.random() * cs.length | 0] : null;
+    if (ms[0] === "s" && MODES[r.mode].sob) seed = FIXO + mi;
   }
   r.G = new Game({ mode: r.mode, players: pl, dif: 1, net: true, seed, map, count: 4, rank: !!r.rk, cmap: r.cm?.h, cmn: r.cm?.n });
   r.log = [];
@@ -19547,20 +19557,16 @@ setInterval(() => {
   for (const r of rooms.values()) try {
     for (const u of r.mem) if (!u.ws && t - u.off > 20) leave(u);
     if (!rooms.has(r.name)) continue;
-    if (r.rk && r.st === "lobby") {
-      if (r.mem.length >= 6) begin(r);
-      else if (t > r.t0) {
-        const outros = [...users.values()].some((x) => x.ws && x.room !== r && !(x.room && x.room.st === "play" && x.room.G && !x.room.G.over && x.room.G.left > 60));
-        if (!outros || t - (r.c0 ?? 0) >= (+process.env.ESPERA_MAX || 60)) begin(r);
-        else {
-          r.t0 = t + 1;
-          r.esp = 1;
-        }
-      }
-    }
-    if (r.rap && r.st === "lobby") {
-      if (r.mem.length >= cap(r.mode)) begin(r);
-      else if (t > r.t0) {
+    if ((r.rk || r.rap) && r.st === "lobby") {
+      const n2 = r.rk ? 6 : cap(r.mode), v = r.mem.filter((u) => u.ws);
+      r.velho = v.some((u) => u.vs_ < SEMFIM);
+      if (r.mem.length >= n2) begin(r);
+      else if (!r.velho) {
+        const livres = [...users.values()].some((x) => x.ws && !x.room);
+        r.soz = !livres && r.mem.length < 2 ? 1 : 0;
+        r.ask = t - (r.c0 ?? 0) >= (+process.env.PERGUNTA || (livres ? 30 : 10)) ? 1 : 0;
+        if (r.ask && v.length && v.every((u) => u.quer === r.name)) begin(r);
+      } else if (t > r.t0) {
         const outros = [...users.values()].some((x) => x.ws && x.room !== r && !(x.room && x.room.st === "play" && x.room.G && !x.room.G.over && x.room.G.left > 60));
         if (!outros || t - (r.c0 ?? 0) >= (+process.env.ESPERA_MAX || 60)) begin(r);
         else {
@@ -20055,6 +20061,16 @@ var srv = import_http.default.createServer((q, s) => {
     q.on("error", () => {
     });
     return;
+  }
+  if (u === "/loja" && process.env.LOJA_ARQ) {
+    try {
+      const h = import_fs2.default.readFileSync(process.env.LOJA_ARQ);
+      s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" });
+      return s.end(h);
+    } catch {
+      s.writeHead(404);
+      return s.end();
+    }
   }
   if (u === "/pago") return rlPag(s, "Pronto! Volte para o jogo. Quando o pagamento for aprovado, ele confirma sozinho.");
   if (u === "/mpvolta") {
@@ -20896,7 +20912,13 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "vaq") pixMsg(u, m, ip);
     else if (m.t === "rep") denuncia(u, m);
     else if (m.t === "sup") suporte(u, m);
-    else if (m.t === "rech") {
+    else if (m.t === "bots") {
+      const r = u.room;
+      if (r && (r.rap || r.rk) && r.st === "lobby" && r.ask) {
+        u.quer = r.name;
+        lob(r);
+      }
+    } else if (m.t === "rech") {
       if (ehAdm(u)) send(u, { t: "rech", l: (S.rech || []).slice(0, 150), n: REC_N, rep: ehDono(u) ? (S.rep || []).slice(0, 100) : [] });
     } else if (m.t === "pnl") {
       if (ehDono(u) && u.fc && S.dfc !== u.fc) {
