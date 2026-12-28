@@ -10394,7 +10394,7 @@ var SKN = ["Original", "Noite de Lua", "Gelo", "Brasa", "Ouro"];
 var SKP = [0, 80, 130, 220, 400];
 var ESK = { saci: ["Saci Noel", 300], boto: ["Boto Presenteiro", 300], curupira: ["Curupira Duende", 300], mapinguari: ["Mapinguari Rena", 300], boitata: ["Boitat\xE1 Pisca-Pisca", 300], iara: ["Iara Estrela", 300], mula: ["Mula de Tren\xF3", 300], caipora: ["Caipora Ajudante", 300], lobis: ["Lobisomem das Neves", 350], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 500] };
 var FAR = { saci: "Saci Fara\xF3", iara: "Iara do Nilo", mula: "Mula de Ouro", curupira: "Curupira R\xE1", boitata: "Boitat\xE1 Naja", mapinguari: "Mapinguari Esfinge", caipora: "Caipora Bastet", boto: "Boto do Nilo", lobis: "Lobisomem An\xFAbis", avesso: "Avesso H\xF3rus", adapta: "Colosso de Areia", eclipse: "Eclipse R\xE1" };
-var XSK = { magma: { 7: ["Magma de Areia", 500, "Lend\xE1rio"] }, eclipse: { 7: ["Eclipse Cavaleiro", 500, "Lend\xE1rio"], 8: ["Eclipse Le\xE3o-Rei", 500, "Lend\xE1rio"] } };
+var XSK = { magma: { 7: ["Magma de Areia", 500, "Lend\xE1rio"], 8: ["Magma de Metal", 500, "Lend\xE1rio"] }, eclipse: { 7: ["Eclipse Cavaleiro", 500, "Lend\xE1rio"], 8: ["Eclipse Le\xE3o-Rei", 500, "Lend\xE1rio"] } };
 var SKE = {};
 var SKEP = { 5: 300, 6: 400 };
 var skeOk = (k, e, p) => {
@@ -14077,6 +14077,10 @@ var Game = class {
     }
     this.time += dt;
     this.left -= dt;
+    for (const f of this.fs) if (f.emq != null) {
+      if (f.alive) this.ev.push({ e: "emote", id: f.id, k: f.emq });
+      f.emq = null;
+    }
     if (!this.moon) {
       const tr = this.mode === "treino";
       let on = tr ? this.time > 45 && !this.tut : this.left < 60;
@@ -16502,6 +16506,14 @@ function readInput(f, pr, dt, G) {
       const an = f.an || (f.an = { v: 0, p: 0, t: 0 });
       if (d >= lim2 * 1.6) an.v++;
       else if (!f.fan && (G.solid(x, y) || !G.los(f.x, f.y, x, y))) an.p++;
+    }
+  }
+  {
+    const n2 = q[21] | 0;
+    if (f.emn == null) f.emn = n2;
+    else if (n2 !== f.emn) {
+      f.emn = n2;
+      f.emq = q[22] | 0;
     }
   }
   c.mx = num(q[0], -100, 100) / 100;
