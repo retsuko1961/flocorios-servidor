@@ -10394,7 +10394,7 @@ var SKN = ["Original", "Noite de Lua", "Gelo", "Brasa", "Ouro"];
 var SKP = [0, 80, 130, 220, 400];
 var ESK = { saci: ["Saci Noel", 300], boto: ["Boto Presenteiro", 300], curupira: ["Curupira Duende", 300], mapinguari: ["Mapinguari Rena", 300], boitata: ["Boitat\xE1 Pisca-Pisca", 300], iara: ["Iara Estrela", 300], mula: ["Mula de Tren\xF3", 300], caipora: ["Caipora Ajudante", 300], lobis: ["Lobisomem das Neves", 350], eclipse: ["Eclipse Natalina", 0], avesso: ["Espelho", 500] };
 var FAR = { saci: "Saci Fara\xF3", iara: "Iara do Nilo", mula: "Mula de Ouro", curupira: "Curupira R\xE1", boitata: "Boitat\xE1 Naja", mapinguari: "Mapinguari Esfinge", caipora: "Caipora Bastet", boto: "Boto do Nilo", lobis: "Lobisomem An\xFAbis", avesso: "Avesso H\xF3rus", adapta: "Colosso de Areia", eclipse: "Eclipse R\xE1" };
-var XSK = { eclipse: { 7: ["Eclipse Cavaleiro", 500, "Lend\xE1rio"], 8: ["Eclipse Le\xE3o-Rei", 500, "Lend\xE1rio"] } };
+var XSK = { magma: { 7: ["Magma de Areia", 500, "Lend\xE1rio"] }, eclipse: { 7: ["Eclipse Cavaleiro", 500, "Lend\xE1rio"], 8: ["Eclipse Le\xE3o-Rei", 500, "Lend\xE1rio"] } };
 var SKE = {};
 var SKEP = { 5: 300, 6: 400 };
 var skeOk = (k, e, p) => {
@@ -13885,7 +13885,7 @@ var Game = class {
       f.haste = Math.max(f.haste, 2);
     } else if (k === "boitata") {
       for (const t of per(6)) {
-        t.cego = Math.max(t.cego || 0, t.boss ? 1 : 2.6);
+        if (t.key !== "magma") t.cego = Math.max(t.cego || 0, t.boss ? 1 : 2.6);
         if (!t.human) t.ai.tg = null;
       }
       this.ev.push({ e: "flash", x: f.x, y: f.y, r: 6 });
