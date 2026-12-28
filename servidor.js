@@ -10724,7 +10724,7 @@ EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o ataque cura o dob
     ideal: 1.8,
     desc: "Um brig\xE3o de touca com o bra\xE7o de magma.",
     atk: { name: "Punho de Magma", kind: "melee", range: 2.15, arc: 1.9, wind: 0.18, dmg: 1500, kb: 3, burn: 240, txt: "Combo de 3: direita, esquerda e uma pancada com as duas m\xE3os que estoura lava. Quem leva fica queimando." },
-    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 0.95, dmg: 1800, stun: 1.7, zone: { kind: "lava", r: 2.8, t: 5, dmg: 180 }, txt: "Mire por cima: ele joga uma po\xE7a gigante de lava, salta at\xE9 ela e racha o ch\xE3o. Atordoa por 1,7 segundo, e a lava d\xF3i cada vez mais em quem ficar." },
+    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 0.95, dmg: 1800, stun: 2.5, zone: { kind: "lava", r: 2.8, t: 5, dmg: 180 }, txt: "Mire por cima: ele salta, racha o ch\xE3o, mergulha na pr\xF3pria po\xE7a de lava e sai 1 segundo depois. Atordoa por 2,5 segundos, e a lava d\xF3i cada vez mais em quem ficar." },
     pal,
     alt: { ...pal }
   };
@@ -13552,10 +13552,7 @@ var Game = class {
     } else if (s.kind === "jet") f.jet = { t: s.T, n: 0, e: 0.5 };
     else if (s.kind === "salto") {
       const R2 = s.r * (fz ? 1.3 : 1), [x, y] = this.free(clamp(f.x + Math.cos(ang) * d, 0.6, this.W - 0.6), clamp(f.y + Math.sin(ang) * d, 0.6, this.H - 0.6));
-      this.zone_(f, x, y, { ...s.zone, r: R2, t: s.zone.t + s.T });
-      Object.assign(this.zones.at(-1), { n: s.T, qt: {} });
-      f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: s.T, s: { r: R2, dmg: s.dmg, stun: s.stun, lava: 1 } };
-      this.ev.push({ e: "lava", id: f.id, x: f.x, y: f.y, lx: x, ly: y, r: R2, T: s.T });
+      f.leap = { x0: f.x, y0: f.y, x1: x, y1: y, t: 0, T: s.T, s: { r: R2, dmg: s.dmg, stun: s.stun, lava: 1, zona: { ...s.zone, r: R2 } } };
     } else if (s.kind === "roar") {
       const R2 = s.r * (fz && s.lava ? 1.35 : 1);
       if (s.breaks) this.brk(f.x, f.y, R2 * 0.75);
@@ -14539,7 +14536,12 @@ var Game = class {
         if (s.moons) this.moons(f, s.moons, f.h.atk);
         if (!s.nb) this.brk(f.x, f.y, s.r * 0.8);
         this.ev.push({ e: "boom", x: f.x, y: f.y, r: s.r, c: "quake" });
-        if (s.lava) this.ev.push({ e: "racha", x: f.x, y: f.y, r: s.r });
+        if (s.lava) {
+          this.zone_(f, f.x, f.y, s.zona);
+          Object.assign(this.zones.at(-1), { n: 0, qt: {} });
+          f.stun = 1;
+          this.ev.push({ e: "racha", id: f.id, x: f.x, y: f.y, r: s.r });
+        }
         for (const t of this.foes(f.team)) {
           const d = hyp6(t.x - f.x, t.y - f.y);
           if (d < s.r + t.r) this.hurt(t, s.dmg * this.mul(f), f, { sup: true, stun: s.stun, knock: 4, ka: Math.atan2(t.y - f.y, t.x - f.x) });
