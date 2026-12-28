@@ -19514,6 +19514,17 @@ function denuncia(u, m) {
   for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   send(u, { t: "aviso", tx: "Den\xFAncia enviada. Obrigado!" });
 }
+function suporte(u, m) {
+  const ag = Date.now(), tx = String(m.tx || "").replace(/[<>]/g, "").trim().slice(0, 300);
+  if (tx.length < 5) return;
+  if (ag - (u.supT || 0) < 6e4) return send(u, { t: "aviso", tx: "Espere um minuto para enviar outra mensagem." });
+  if ((S.mail || []).filter((x) => x.sup).length >= 100) return send(u, { t: "aviso", tx: "A caixa do suporte est\xE1 cheia. Tente mais tarde." });
+  u.supT = ag;
+  (S.mail ||= []).push({ id: (0, import_crypto4.randomBytes)(6).toString("hex"), to: "#dono", sup: 1, tx: "Suporte de " + (okName(u.rp?.n || u.p?.n || "") || "algu\xE9m") + (u.ct ? " (conta " + u.ct + ")" : "") + (u.fc ? " [c\xF3digo " + u.fc + "]" : "") + ": " + tx, x: {}, t: ag, pg: [] });
+  persist();
+  for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
+  send(u, { t: "aviso", tx: "Mensagem enviada ao suporte. Obrigado!" });
+}
 var nmL = (n2) => {
   const o = okName(n2), l = limpaPapo(o);
   return l && l === o ? o : "Jogador";
@@ -20884,6 +20895,7 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "hist") histMsg(u);
     else if (m.t === "vaq") pixMsg(u, m, ip);
     else if (m.t === "rep") denuncia(u, m);
+    else if (m.t === "sup") suporte(u, m);
     else if (m.t === "rech") {
       if (ehAdm(u)) send(u, { t: "rech", l: (S.rech || []).slice(0, 150), n: REC_N, rep: ehDono(u) ? (S.rep || []).slice(0, 100) : [] });
     } else if (m.t === "pnl") {
