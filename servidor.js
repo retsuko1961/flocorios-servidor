@@ -16412,7 +16412,7 @@ function readInput(f, pr, dt, G) {
     const v = f.spd || f.h.speed * SPD;
     f.qb = Math.min(v * 0.3 + 0.3, (f.qb ?? 0.5) + v * 0.25 * dt);
   }
-  if (G && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
+  if (G && !(G.count > 0) && !f.mvS && (q[18] | 0) === (f.tp || 0) && q[16] != null && (q[16] !== f.qx || q[17] !== f.qy)) {
     f.qx = q[16];
     f.qy = q[17];
     const x = num(q[16], 0, 1e5) / 100, y = num(q[17], 0, 1e5) / 100, d = hyp6(x - f.x, y - f.y), lim2 = f.qb + 0.12;
