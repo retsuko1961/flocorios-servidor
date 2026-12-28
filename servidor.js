@@ -9672,28 +9672,6 @@ function vaquinha({ vendeu = () => {
   }, tem: (id) => !!Q().pd[String(id)] };
 }
 
-// src/sentry.js
-var DSN = process.env.SENTRY_DSN;
-if (DSN) try {
-  const d = new URL(DSN), url = d.protocol + "//" + d.host + "/api/" + d.pathname.slice(1) + "/envelope/", orig = console.error.bind(console);
-  let n2 = 0;
-  setInterval(() => n2 = 0, 6e4).unref();
-  console.error = (...a) => {
-    orig(...a);
-    if (!d.username || n2 >= 20) return;
-    n2++;
-    try {
-      const e = a.find((x) => x instanceof Error), txt = a.map((x) => x instanceof Error ? x.message : String(x)).join(" ").slice(0, 500);
-      const id = crypto.randomUUID().replace(/-/g, ""), ev4 = { event_id: id, timestamp: Date.now() / 1e3, platform: "node", level: "error", logger: "servidor", message: { formatted: txt }, extra: { pilha: String(e?.stack || "").slice(0, 4e3) } };
-      fetch(url, { method: "POST", headers: { "content-type": "application/x-sentry-envelope", "x-sentry-auth": "Sentry sentry_version=7, sentry_key=" + d.username }, body: JSON.stringify({ event_id: id }) + '\n{"type":"event"}\n' + JSON.stringify(ev4) + "\n", signal: AbortSignal.timeout(5e3) }).catch(() => {
-      });
-    } catch {
-    }
-  };
-} catch {
-  console.log("SENTRY_DSN inv\xE1lido: erros n\xE3o ser\xE3o enviados");
-}
-
 // src/server.js
 var import_http = __toESM(require("http"), 1);
 var import_zlib = require("zlib");
@@ -20024,7 +20002,6 @@ var srv = import_http.default.createServer((q, s) => {
   s.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...CAB, vary: "accept-encoding", ...gz ? { "content-encoding": "gzip" } : {} });
   s.end(gz ? PGZ : PAGE);
 });
-var testeOk = (q) => Date.now() < 1798427611e3 && (0, import_crypto4.createHash)("sha256").update(String(q.headers["x-teste"] || "")).digest("hex") === "ad5993d027e6dcddeb9fa1a30d55b5b2ee710a437fe72908d8604b80fdd0293c";
 var ipN = /* @__PURE__ */ new Map();
 var wss = new import_websocket_server.default({ server: srv, path: "/jogo", maxPayload: 24576, perMessageDeflate: false });
 wss.on("connection", (ws, q) => {
@@ -20042,7 +20019,7 @@ wss.on("connection", (ws, q) => {
       const k = (ipN.get(ip) || 1) - 1;
       k ? ipN.set(ip, k) : ipN.delete(ip);
     });
-    if (c > 24 && !testeOk(q)) return ws.close(1013, "muitas conex\xF5es");
+    if (c > 24) return ws.close(1013, "muitas conex\xF5es");
   }
   ws.on("pong", () => ws.live = true);
   ws.on("error", () => {
