@@ -14002,6 +14002,8 @@ var Game = class {
     if (f.merg || f.arr) return false;
     if (f.dodge > 0 || f.stun > 0 || f.preso > 0 || f.eng || f.charm || f.air || f.dash || f.leap || f.whirl > 0 || !f.alive) return false;
     f.dodge = DCD[f.h.w];
+    f.st.dg = (f.st.dg || 0) + 1;
+    if (f.combat < 0.9) f.st.dgc = (f.st.dgc || 0) + 1;
     f.dodgeT = 0.2;
     f.dvx = Math.cos(ang) * DV[f.h.w];
     f.dvy = Math.sin(ang) * DV[f.h.w];
@@ -20837,6 +20839,63 @@ wss.on("connection", (ws, q) => {
           persist();
           anot("trocou a senha de dono", "");
           return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "jarvis") {
+          if (ad) return no("dono");
+          const J = S.jv || (S.jv = { n: [], h: [], dia: 0, d: "" }), tx = (v) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim();
+          if (j.a === "lista") return send(u, { t: "conta", r, ok: 1, n: J.n, h: J.h.slice(-12), key: !!String(process.env.ANTHROPIC_API_KEY || "").trim() });
+          if (j.a === "ensina") {
+            const x2 = tx(j.x).slice(0, 600);
+            if (!x2) return no("op");
+            if (J.n.length >= 80) return no("full");
+            J.n.push({ x: x2, t: Date.now() });
+            anot("ensinou o Jarvis", x2.slice(0, 40));
+            persist();
+            return send(u, { t: "conta", r, ok: 1, n: J.n });
+          }
+          if (j.a === "esquece") {
+            const i = +j.i;
+            if (!Number.isInteger(i) || !J.n[i]) return no("op");
+            J.n.splice(i, 1);
+            persist();
+            return send(u, { t: "conta", r, ok: 1, n: J.n });
+          }
+          if (j.a === "limpa") {
+            J.h = [];
+            persist();
+            return send(u, { t: "conta", r, ok: 1, h: [] });
+          }
+          if (j.a === "pergunta") {
+            const key2 = String(process.env.ANTHROPIC_API_KEY || "").trim(), q2 = tx(j.q).slice(0, 800), cx = tx(j.cx).slice(0, 3e3);
+            if (!q2) return no("op");
+            if (!key2) return send(u, { t: "conta", r, ok: 1, sem: 1 });
+            const hoje2 = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+            if (J.d !== hoje2) {
+              J.d = hoje2;
+              J.dia = 0;
+            }
+            if (J.dia >= 200) return no("limite");
+            J.dia++;
+            const sis = "Voc\xEA \xE9 o Jarvis, o assistente do dono do jogo Flocorios (arena online com personagens da mitologia brasileira). Voc\xEA estuda partidas, jogadores e rivais e ajuda o dono a decidir. Responda em portugu\xEAs do Brasil, simples e curto, sem enrolar. Se n\xE3o souber, diga que n\xE3o sabe. Aprenda com as li\xE7\xF5es do dono e use sempre que ajudarem:\n" + (J.n.length ? J.n.map((n3, i) => i + 1 + ". " + n3.x).join("\n") : "(ainda sem li\xE7\xF5es)");
+            const ms = [...J.h.slice(-10), { role: "user", content: q2 + (cx ? "\n\nResumo da partida:\n" + cx : "") }];
+            try {
+              const rs = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key2, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify({ model: process.env.JARVIS_MODELO || "claude-sonnet-5-5", max_tokens: 700, system: sis, messages: ms }), signal: AbortSignal.timeout(45e3) });
+              if (!rs.ok) {
+                console.error("Jarvis:", rs.status);
+                return no("ia");
+              }
+              const d2 = await rs.json(), ans = tx((d2.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n")).slice(0, 3e3);
+              if (!ans) return no("ia");
+              J.h.push({ role: "user", content: q2.slice(0, 800) }, { role: "assistant", content: ans });
+              J.h = J.h.slice(-20);
+              persist();
+              return send(u, { t: "conta", r, ok: 1, a: ans });
+            } catch (e) {
+              console.error("Jarvis:", e.message);
+              return no("ia");
+            }
+          }
+          return no("op");
         }
         if (j.op === "jogs") {
           const q2 = String(j.q || "").toLowerCase().slice(0, 14), on = new Set([...users.values()].filter((x2) => x2.ws).map((x2) => x2.fc)), l = Object.values(S.vis || {}).filter((v) => !q2 || v.n.toLowerCase().includes(q2) || v.fc.toLowerCase().includes(q2) || (v.ct || "").includes(q2)).sort((a, b) => b.t - a.t), p = Math.max(0, +j.p | 0);
