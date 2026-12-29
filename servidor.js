@@ -21127,6 +21127,18 @@ wss.on("connection", (ws, q) => {
           anot("trocou a senha de dono", "");
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "dperf") {
+          if (ad) return no("dono");
+          if (typeof j.d === "string") {
+            if (j.d.length > 21e3 || !/^[A-Za-z0-9_-]+$/.test(j.d)) return no("op");
+            const t3 = +j.t || 0;
+            if (S.dperf?.d && S.dperf.d !== j.d) S.dperfV = S.dperf;
+            S.dperf = { d: j.d, t: t3, g: +j.g | 0 };
+            persist();
+            return send(u, { t: "conta", r, ok: 1 });
+          }
+          return send(u, { t: "conta", r, ok: 1, d: S.dperf?.d || "", pt: S.dperf?.t || 0, g: S.dperf?.g || 0 });
+        }
         if (j.op === "jarvis") {
           if (ad) return no("dono");
           const J = S.jv || (S.jv = { n: [], h: [], dia: 0, d: "" }), tx = (v) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim();
@@ -21183,8 +21195,9 @@ wss.on("connection", (ws, q) => {
             try {
               const rs = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": key2, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify({ model: process.env.JARVIS_MODELO || "claude-sonnet-5-5", max_tokens: 700, system: sis, messages: ms }), signal: AbortSignal.timeout(45e3) });
               if (!rs.ok) {
-                console.error("Jarvis:", rs.status);
-                return no("ia");
+                const eb = await rs.text().catch(() => "");
+                console.error("Jarvis:", rs.status, eb.slice(0, 300));
+                return no(/credit|billing|balance/i.test(eb) ? "credito" : rs.status === 401 ? "chave" : "ia");
               }
               const d2 = await rs.json(), ans = tx((d2.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n")).slice(0, 3e3);
               if (!ans) return no("ia");
