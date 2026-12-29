@@ -16355,7 +16355,16 @@ function pack(G, meta, log, LIM2 = 3900) {
   };
   enc();
   while (L2 > LIM2 && s.ev.length > 6) {
-    s.ev.splice(0, 4);
+    let r = 4;
+    for (let i = 0; i < s.ev.length && r > 0; ) {
+      if (s.ev[i].e === "emote") {
+        i++;
+        continue;
+      }
+      s.ev.splice(i, 1);
+      r--;
+    }
+    if (r === 4) break;
     enc();
   }
   while (L2 > LIM2 && s.p.length) {
@@ -16479,7 +16488,8 @@ function logEvents(G, log, now2, seq) {
     }
     log.push({ t: now2, j: o });
   }
-  while (log.length && now2 - log[0].t > 0.6) log.shift();
+  for (let i = 0; i < log.length; ) if (now2 - log[i].t > (log[i].j.e === "emote" ? 2.5 : 0.6)) log.splice(i, 1);
+  else i++;
 }
 function readInput(f, pr, dt, G) {
   const q = Array.isArray(pr?.q) ? pr.q : null;
@@ -16977,6 +16987,24 @@ async function contas(arq) {
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
         return { ok: 1, v: { h, d, tr, sq: c.sq, us } };
       })).then((x) => x.v || null);
+    },
+    // compra de personagem com gemas, ouro e almas: confere o saldo e desconta tudo de uma vez, ou não faz nada
+    compraRec(n2, h, c) {
+      n2 = String(n2 || "").toLowerCase();
+      if (!ORDER.includes(h)) return Promise.resolve({ erro: "op" });
+      return uma(n2, () => tx([n2], (R2) => {
+        const x = R2[n2];
+        if (!x?.d || x.bl) return { erro: "nao" };
+        const d = x.d;
+        if (d.hx?.[h] === 1) return { erro: "ja" };
+        for (const k of ["esm", "sem", "ped"]) if ((d[k] | 0) < (c[k] | 0)) return { erro: "falta" };
+        const aj = { h: { [h]: { on: 1 } }, m: { esm: -(c.esm | 0), sem: -(c.sem | 0), ped: -(c.ped | 0) }, mais: 1 };
+        x.tr ||= {};
+        poe(d, x.tr, aj);
+        d.t = Math.max(Date.now(), (+d.t || 0) + 1);
+        d.sv = (d.sv | 0) + 1;
+        return { ok: 1, aj, tr: x.tr };
+      }));
     },
     // só o dono, com pedido assinado. A senha nunca aparece: só dá para trocar por outra
     // troca entre duas contas, tudo ou nada: a dá A e recebe B; b dá B e recebe A. O número id só vale uma vez por conta
@@ -20255,9 +20283,10 @@ function cartasVq() {
     for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
   }
 }
+var recVenda = () => Object.entries(S.vd?.rc || {}).filter(([h]) => LAN[h] === "e" || LAN[h] === "v").map(([h, c]) => ({ h, ...c }));
 var vdPub = (dono) => {
   const d = S.vd || VD0();
-  return { t: "vend", on: d.on && VQ.ativo() ? 1 : 0, pk: d.pk, per: VQ.ativo() ? perVenda() : [], mes: VD_MES, ...dono ? { lig: d.on, ch: d.ch || {}, tk: process.env.MP_ACCESS_TOKEN ? 1 : 0, tot: d.tot / 100, n: d.n, l: d.l.slice(0, 100) } : {} };
+  return { t: "vend", rec: recVenda(), on: d.on && VQ.ativo() ? 1 : 0, pk: d.pk, per: VQ.ativo() ? perVenda() : [], mes: VD_MES, ...dono ? { lig: d.on, ch: d.ch || {}, tk: process.env.MP_ACCESS_TOKEN ? 1 : 0, tot: d.tot / 100, n: d.n, l: d.l.slice(0, 100) } : {} };
 };
 var catalogo = () => {
   const d = S.vd || VD0();
@@ -20304,6 +20333,33 @@ var afMsg = (u, m) => {
 };
 var pixMsg = async (u, m, ip) => {
   if (m.a === "vver") return send(u, vdPub(ehDono(u)));
+  if (m.a === "rec") {
+    const h = String(m.h), c = (S.vd?.rc || {})[h], no = (e) => send(u, { t: "recok", erro: e });
+    if (!u.ct) return no("Entre em uma conta normal para comprar o personagem.");
+    if (!c || !(LAN[h] === "e" || LAN[h] === "v")) return no("Esse personagem n\xE3o est\xE1 \xE0 venda por recursos.");
+    if (comprou(u, h) || acsU(u, h) || u.pos?.hx?.[h] === 1) return no("Voc\xEA j\xE1 tem esse personagem.");
+    if (u.recB) return;
+    u.recB = 1;
+    try {
+      const r = await (await CT).compraRec(u.ct, h, c);
+      if (!r?.ok) return no(r?.erro === "falta" ? "Faltam recursos para comprar." : r?.erro === "ja" ? "Voc\xEA j\xE1 tem esse personagem." : "N\xE3o deu para comprar agora.");
+      const l = (S.comp ||= {})[u.ct] ||= [];
+      if (!l.includes(h)) l.push(h);
+      darAcesso(u.ct, { [h]: { on: 1 } });
+      persist();
+      console.log("Compra com recursos:", u.ct, h, JSON.stringify(c));
+      for (const y of users.values()) if (y.ws && y.ct === u.ct) {
+        send(y, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
+        send(y, { t: "recok", h, ok: 1 });
+      }
+    } catch (e) {
+      console.error("Compra com recursos:", e.message);
+      no("N\xE3o deu para comprar agora.");
+    } finally {
+      u.recB = 0;
+    }
+    return;
+  }
   if (m.a === "compra") {
     const d = S.vd || (S.vd = VD0()), ph = m.per ? perVenda().find((x) => x.h === String(m.per)) : null, tx = m.aft === 1 ? AF.taxaDe(u.ct || "") : 0, pk = m.aft === 1 ? tx > 0 && { k: "af", q: 1, p: tx } : m.per ? ph && { k: "per", h: ph.h, nome: HEROES[ph.h].name, q: 1, p: ph.p } : m.pro ? S.pas?.v > 0 ? { k: "pro", q: 1, p: S.pas.v } : null : d?.pk?.[m.i | 0], no = (e) => send(u, { t: "pix", erro: e });
     if (m.per && !u.ct) return no("Entre em uma conta normal para comprar o personagem.");
@@ -20911,6 +20967,24 @@ wss.on("connection", (ws, q) => {
             for (const y of users.values()) if (y.ws && y.fc === c) mandaAcs(y);
           }
           return send(u, { t: "conta", r, ok: 1, l: { l: Object.entries(S.ant || {}), vip: Object.keys(S.vip || {}).length } });
+        }
+        if (j.op === "precorec") {
+          const k = String(j.k);
+          if (!ORDER.includes(k)) return no("op");
+          const c = {};
+          for (const q2 of ["esm", "sem", "ped"]) {
+            const v = Math.floor(+j[q2] || 0);
+            if (v < 0 || v > 999999) return no("op");
+            if (v) c[q2] = v;
+          }
+          const d2 = S.vd || (S.vd = VD0());
+          d2.rc = { ...d2.rc };
+          if (Object.keys(c).length) d2.rc[k] = c;
+          else delete d2.rc[k];
+          anot(Object.keys(c).length ? "p\xF4s \xE0 venda por recursos" : "tirou da venda por recursos", HEROES[k].name);
+          persist();
+          for (const y of users.values()) if (y.ws) send(y, vdPub(ehDono(y)));
+          return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "preco") {
           const k = String(j.k), p = Math.round(+j.p * 100) / 100;
