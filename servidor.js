@@ -18357,6 +18357,7 @@ var papel = (u) => {
     send(u, { t: "mapas", m: S.mapas || {} });
     send(u, { t: "csk", m: S.csk || {} });
     send(u, { t: "lan", m: S.lan || {} });
+    send(u, { t: "vzcfg", off: S.vozOff ? 1 : 0 });
     if (MANU) send(u, { t: "manu", ate: MANU });
     send(u, { t: "evs", m: evsPub(ehDono(u)) });
     send(u, { t: "ske", m: SKE });
@@ -19614,6 +19615,7 @@ function seats(r) {
   r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0, f.ex || 0, f.level || 1]);
 }
 function leave(u, why) {
+  vozSai(u);
   if (u.rv) {
     u.rv = null;
     clearTimeout(u.rvT);
@@ -20536,6 +20538,42 @@ var afMsg = (u, m) => {
   }
   afVe(u);
 };
+var vozMsg = (u, m) => {
+  const no = (tx) => send(u, { t: "vzno", tx });
+  if (S.vozOff) return no("A voz est\xE1 desligada no momento.");
+  if (!u.ct) return no("A voz \xE9 s\xF3 para quem tem conta.");
+  const b = S.vozBan?.[u.ct];
+  if (b && b > Date.now()) return no("Sua voz est\xE1 desligada.");
+  const ag = Date.now();
+  if (ag - (u.vzT || 0) > 1e3) {
+    u.vzT = ag;
+    u.vzN = 0;
+  }
+  if (++u.vzN > 80) return;
+  const r = u.room;
+  if (!r) return;
+  if (m.a === "join") {
+    u.voz = 1;
+    return send(u, { t: "vz", a: "lista", l: r.mem.filter((x) => x !== u && x.voz).map((x) => x.id) });
+  }
+  if (m.a === "leave") {
+    vozSai(u);
+    return;
+  }
+  if (m.a === "sig" && u.voz) {
+    const to = r.mem.find((x) => x.id === String(m.to) && x.voz && x !== u), d = m.d;
+    if (!to || !d || typeof d !== "object" || JSON.stringify(d).length > 8e3) return;
+    send(to, { t: "vz", a: "sig", de: u.id, d });
+  }
+};
+var vozSai = (u) => {
+  if (!u.voz) return;
+  u.voz = 0;
+  const r = u.room;
+  if (r) {
+    for (const x of r.mem) if (x !== u && x.voz) send(x, { t: "vz", a: "saiu", de: u.id });
+  }
+};
 var evN = (v, x) => Math.max(0, Math.min(x, Math.floor(+v) || 0));
 var evT = (v, x) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, x);
 var evR = (o) => ({ esm: evN(o?.esm, 999999), sem: evN(o?.sem, 999999), ped: evN(o?.ped, 999999), tkv: evN(o?.tkv, 999999) });
@@ -21093,6 +21131,21 @@ wss.on("connection", (ws, q) => {
           if (ad) return no("dono");
           const J = S.jv || (S.jv = { n: [], h: [], dia: 0, d: "" }), tx = (v) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim();
           if (j.a === "lista") return send(u, { t: "conta", r, ok: 1, n: J.n, h: J.h.slice(-12), key: !!String(process.env.ANTHROPIC_API_KEY || "").trim() });
+          if (j.a === "ouve") {
+            const key2 = String(process.env.DEEPGRAM_API_KEY || "").trim();
+            if (!key2) return send(u, { t: "conta", r, ok: 1, sem: 1 });
+            const buf = Buffer.from(String(j.b || ""), "base64");
+            if (buf.length < 500 || buf.length > 2e4) return no("op");
+            J.ou = (J.ou || 0) + 1;
+            try {
+              const rs = await fetch("https://api.deepgram.com/v1/listen?model=nova-2&language=pt-BR&smart_format=true&keywords=Jarvis:3", { method: "POST", headers: { Authorization: "Token " + key2, "Content-Type": "audio/webm" }, body: buf, signal: AbortSignal.timeout(12e3) });
+              if (!rs.ok) return no("ia");
+              const d2 = await rs.json();
+              return send(u, { t: "conta", r, ok: 1, tx: String(d2?.results?.channels?.[0]?.alternatives?.[0]?.transcript || "").slice(0, 400) });
+            } catch {
+              return no("ia");
+            }
+          }
           if (j.a === "ensina") {
             const x2 = tx(j.x).slice(0, 600);
             if (!x2) return no("op");
@@ -21329,6 +21382,26 @@ wss.on("connection", (ws, q) => {
             persist();
           }
           return send(u, { t: "conta", r, ok: 1, l: chaves() });
+        }
+        if (j.op === "vozoff") {
+          S.vozOff = j.off ? 1 : 0;
+          if (S.vozOff) for (const y of users.values()) vozSai(y);
+          anot(S.vozOff ? "desligou o chat de voz" : "ligou o chat de voz", "");
+          persist();
+          const x2 = JSON.stringify({ t: "vzcfg", off: S.vozOff ? 1 : 0 });
+          for (const y of users.values()) if (y.ws) send(y, x2);
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "vozban") {
+          const c = String(j.ct || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 30), min = Math.max(0, Math.min(525600, Math.floor(+j.min) || 0));
+          if (!c) return no("op");
+          S.vozBan ||= {};
+          if (min) S.vozBan[c] = Date.now() + min * 6e4;
+          else delete S.vozBan[c];
+          for (const y of users.values()) if (y.ct === c && min) vozSai(y);
+          anot(min ? "tirou a voz de " + c : "devolveu a voz de " + c, "");
+          persist();
+          return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "manu") {
           manuPoe(Math.max(0, Math.floor(+j.min) || 0));
@@ -21644,6 +21717,7 @@ wss.on("connection", (ws, q) => {
       send(u, { t: "aviso", tx: okName(y.rp?.n || y.p?.n || "") + " est\xE1 entrando na sua sala." });
     } else if (m.t === "fps") fpsMsg(u, m);
     else if (m.t === "hist") histMsg(u);
+    else if (m.t === "vz") vozMsg(u, m);
     else if (m.t === "vaq") pixMsg(u, m, ip);
     else if (m.t === "rep") denuncia(u, m);
     else if (m.t === "sup") suporte(u, m);
