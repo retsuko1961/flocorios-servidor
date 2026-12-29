@@ -18357,6 +18357,7 @@ var papel = (u) => {
     send(u, { t: "mapas", m: S.mapas || {} });
     send(u, { t: "csk", m: S.csk || {} });
     send(u, { t: "lan", m: S.lan || {} });
+    if (MANU) send(u, { t: "manu", ate: MANU });
     send(u, { t: "evs", m: evsPub(ehDono(u)) });
     send(u, { t: "ske", m: SKE });
     send(u, { t: "chc", c: S.chc || CHC0 });
@@ -19465,7 +19466,25 @@ function visto(u, jogou) {
     for (const x of k.slice(0, k.length - 1500)) delete V2[x];
   }
 }
+var MANU_H = "ba8f3fec9bd50b836da5fb1eaa9bd5d349c33e29bbd259a73e9485def2b67952";
+var MANU = 0;
+var manuEnvia = () => {
+  const x = JSON.stringify({ t: "manu", ate: MANU });
+  for (const y of users.values()) if (y.ws) send(y, x);
+};
+var manuPoe = (min) => {
+  MANU = min > 0 ? Date.now() + Math.min(240, min) * 6e4 : 0;
+  manuEnvia();
+  console.log("Bloqueio de partidas:", MANU ? new Date(MANU).toISOString() : "desligado");
+};
 function begin(r) {
+  if (MANU && !r.adm) {
+    for (const x of [...r.mem]) {
+      send(x, { t: "aviso", tx: "O jogo vai ser atualizado. Novas partidas est\xE3o bloqueadas at\xE9 o update." });
+      leave(x);
+    }
+    return;
+  }
   r.rec = [];
   r.recN = 0;
   r.evN = 0;
@@ -20624,6 +20643,16 @@ var pixMsg = async (u, m, ip) => {
 };
 var srv = import_http.default.createServer((q, s) => {
   const u = q.url.split("?")[0];
+  if (u === "/manu") {
+    const p = new URL(q.url, "http://x").searchParams, h = (0, import_crypto5.createHash)("sha256").update(String(p.get("k") || "")).digest("hex");
+    if (h !== MANU_H) {
+      s.writeHead(404);
+      return s.end();
+    }
+    manuPoe(Math.max(0, +p.get("min") || 0));
+    s.writeHead(200, { "content-type": "application/json" });
+    return s.end(JSON.stringify({ ok: 1, ate: MANU, jogadores: [...users.values()].filter((y) => y.ws).length }));
+  }
   if (u === "/pixaviso") {
     if (q.method !== "POST") {
       s.writeHead(404);
@@ -21300,6 +21329,11 @@ wss.on("connection", (ws, q) => {
             persist();
           }
           return send(u, { t: "conta", r, ok: 1, l: chaves() });
+        }
+        if (j.op === "manu") {
+          manuPoe(Math.max(0, Math.floor(+j.min) || 0));
+          anot(MANU ? "bloqueou novas partidas para o update" : "liberou as partidas", "");
+          return send(u, { t: "conta", r, ok: 1 });
         }
         if (j.op === "evsave") {
           const e = evLimpa(j.e || {});
