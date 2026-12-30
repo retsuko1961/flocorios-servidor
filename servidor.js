@@ -20103,7 +20103,7 @@ setInterval(() => {
       else if (!r.velho) {
         const livres = [...users.values()].some((x) => x.ws && !x.room);
         r.soz = !livres && r.mem.length < 2 ? 1 : 0;
-        r.ask = t - (r.c0 ?? 0) >= (+process.env.PERGUNTA || (livres ? 20 : 3)) ? 1 : 0;
+        r.ask = t - (r.c0 ?? 0) >= (+process.env.PERGUNTA || (r.mem.length < 2 ? 2 : livres ? 20 : 3)) ? 1 : 0;
         if (r.ask && v.length && v.every((u) => u.quer === r.name)) begin(r);
       } else if (t > r.t0) {
         const outros = [...users.values()].some((x) => x.ws && x.room !== r && !(x.room && x.room.st === "play" && x.room.G && !x.room.G.over && x.room.G.left > 60));
