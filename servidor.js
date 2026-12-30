@@ -16843,6 +16843,19 @@ var esm_default = import_lib.default;
 // src/contas.js
 var sc = (p, s) => new Promise((r, j) => (0, import_crypto3.scrypt)(p, s, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? j(e) : r(k)));
 var sha2 = (t) => (0, import_crypto3.createHash)("sha256").update(t).digest("hex");
+var EMR = { t: 0, n: 0 };
+async function mandaEmail(para, cod) {
+  const k = process.env.BREVO_KEY, de2 = process.env.BREVO_FROM;
+  if (!k || !de2) return false;
+  try {
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": k, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ sender: { email: de2, name: "Flocorios" }, to: [{ email: para }], subject: "Seu c\xF3digo do Flocorios: " + cod, textContent: "Seu c\xF3digo para confirmar o e-mail no Flocorios \xE9 " + cod + ". Ele vale por 15 minutos. Se n\xE3o foi voc\xEA, ignore esta mensagem." }), signal: AbortSignal.timeout(15e3) });
+    if (!r.ok) console.error("E-mail:", r.status, (await r.text().catch(() => "")).slice(0, 200));
+    return r.ok;
+  } catch (e) {
+    console.error("E-mail:", e.message);
+    return false;
+  }
+}
 var tokOk = (l, tok) => {
   if (typeof tok !== "string") return false;
   const h = sha2(tok), hb = Buffer.from(h);
@@ -16957,7 +16970,7 @@ function confere(v, d, tt = 0) {
   return sus;
 }
 async function contas(arq) {
-  let get, put, tx, top, busca, nomes, snap, hist, velha, geral = null, tipo = "arquivo";
+  let emAchar, get, put, tx, top, busca, nomes, snap, hist, velha, geral = null, tipo = "arquivo";
   const sb = String(process.env.SENHA_BANCO || "").trim().replace(/^\[(.*)\]$/, "$1"), bc = String(process.env.BANCO || "").trim();
   let cru = process.env.DATABASE_URL || "";
   if (sb && bc) cru = bc.replace("@", ":" + encodeURIComponent(sb) + "@");
@@ -17020,6 +17033,7 @@ async function contas(arq) {
       const L2 = "%" + q.replace(/[%_\\]/g, "") + "%", r = await P.query(`select nome,c from flocorios_contas where nome like $1 and nome<>'#dono' order by em desc limit 30 offset $2`, [L2, p * 30]), t = await P.query(`select count(*)::int n from flocorios_contas where nome like $1 and nome<>'#dono'`, [L2]);
       return { l: r.rows, t: t.rows[0].n };
     };
+    emAchar = async (e) => (await P.query("select nome from flocorios_contas where c->>'em'=$1 and c->>'emv'='1' limit 1", [e])).rows[0]?.nome || null;
     nomes = async () => (await P.query(`select nome from flocorios_contas where nome<>'#dono' limit 20000`)).rows.map((r) => r.nome);
     tipo = "banco de dados";
   } else {
@@ -17071,6 +17085,7 @@ async function contas(arq) {
       const l = Object.entries(A).filter(([n2]) => n2 !== "#dono" && n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
       return { l: l.slice(p * 30, p * 30 + 30).map(([nome, c]) => ({ nome, c })), t: l.length };
     };
+    emAchar = async (e) => Object.keys(A).find((k) => A[k].emv && A[k].em === e) || null;
     nomes = async () => Object.keys(A).filter((n2) => n2 !== "#dono");
     process.on("exit", () => t && grava2());
     for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
@@ -17524,6 +17539,16 @@ async function contas(arq) {
     },
     async fazer(m, vip) {
       if (m.op === "rank") return { ok: 1, l: await lista() };
+      if (m.op === "emailnome") {
+        const e = String(m.e || "").trim().toLowerCase().slice(0, 80), ag = Date.now();
+        if (ag - EMR.t > 6e4) {
+          EMR.t = ag;
+          EMR.n = 0;
+        }
+        if (++EMR.n > 40) return { erro: "muitas" };
+        const nm = await emAchar(e);
+        return nm ? { ok: 1, n: nm } : { erro: "nao" };
+      }
       const n2 = typeof m.n === "string" ? m.n.toLowerCase() : "";
       if (!nomeOk(n2)) return { erro: "nome" };
       return uma(n2, async () => {
@@ -17557,6 +17582,51 @@ async function contas(arq) {
         if (!c) return { erro: "nao" };
         if (!tokOk(c.tk, m.tok)) return { erro: "tok" };
         if (c.bl && m.op !== "sair") return { erro: "bloq" };
+        if (m.op === "emailver") return { ok: 1, em: c.em || "", v: c.emv ? 1 : 0 };
+        if (m.op === "emailpede") {
+          const e = String(m.e || "").trim().toLowerCase();
+          if (!/^[a-z0-9._+-]{3,60}@(gmail|googlemail)\.com$/.test(e)) return { erro: "email" };
+          {
+            const o = await emAchar(e);
+            if (o && o !== n2) return { erro: "emuso" };
+          }
+          const ag = Date.now();
+          if (c.emc && ag - c.emc.t < 6e4) return { erro: "espere" };
+          c.emh = (c.emh || []).filter((t) => ag - t < 36e5);
+          if (c.emh.length >= 5) return { erro: "muitas" };
+          const k = String((0, import_crypto3.randomBytes)(4).readUInt32BE() % 9e5 + 1e5);
+          if (!await mandaEmail(e, k)) return { erro: "envio" };
+          c.emh.push(ag);
+          c.emc = { e, h: sha2(k + n2), t: ag, n: 0 };
+          await put(n2, c);
+          return { ok: 1 };
+        }
+        if (m.op === "emailok") {
+          const x = c.emc, ag = Date.now();
+          if (!x || ag - x.t > 9e5) return { erro: "venceu" };
+          if (++x.n > 5) {
+            c.emc = null;
+            await put(n2, c);
+            return { erro: "muitas" };
+          }
+          if (sha2(String(m.k || "").trim() + n2) !== x.h) {
+            await put(n2, c);
+            return { erro: "codigo" };
+          }
+          {
+            const o = await emAchar(x.e);
+            if (o && o !== n2) {
+              c.emc = null;
+              await put(n2, c);
+              return { erro: "emuso" };
+            }
+          }
+          c.em = x.e;
+          c.emv = 1;
+          c.emc = null;
+          await put(n2, c);
+          return { ok: 1, em: c.em };
+        }
         if (m.op === "ver") {
           if (c.d?.sec || nn(c.d?.sem) >= 999990) {
             confere(null, c.d, c.tt || 0);
@@ -20554,7 +20624,14 @@ var vozMsg = (u, m) => {
   if (!r) return;
   if (m.a === "join") {
     u.voz = 1;
-    return send(u, { t: "vz", a: "lista", l: r.mem.filter((x) => x !== u && x.voz).map((x) => x.id) });
+    u.vzm = "a";
+    const ov = r.mem.filter((x) => x !== u && x.voz);
+    return send(u, { t: "vz", a: "lista", l: ov.map((x) => x.id), ms: Object.fromEntries(ov.map((x) => [x.id, x.vzm || "a"])) });
+  }
+  if (m.a === "modo" && u.voz) {
+    u.vzm = m.m === "t" ? "t" : "a";
+    for (const x of r.mem) if (x !== u && x.voz) send(x, { t: "vz", a: "modo", de: u.id, m: u.vzm });
+    return;
   }
   if (m.a === "leave") {
     vozSai(u);
@@ -20566,6 +20643,20 @@ var vozMsg = (u, m) => {
     send(to, { t: "vz", a: "sig", de: u.id, d });
   }
 };
+setTimeout(async () => {
+  try {
+    if (S.avisoEm) return;
+    const ns = await (await CT).nomes();
+    if (!ns.length) return;
+    S.avisoEm = 1;
+    const tx = 'Importante: cadastre um Gmail no seu Perfil at\xE9 amanh\xE3 (30 de dezembro) para n\xE3o perder a sua conta. Voc\xEA confirma com um c\xF3digo que chega no e-mail e depois pode entrar com Gmail e senha. Quem n\xE3o cadastrar fica s\xF3 marcado como "sem e-mail". Nada \xE9 apagado.', t = Date.now();
+    for (const n2 of ns) (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: n2, tx, x: {}, t, pg: [] });
+    persist();
+    for (const y of users.values()) if (y.ws) mailMan(y);
+  } catch (e) {
+    console.error("Aviso e-mail:", e.message);
+  }
+}, 25e3);
 var vozSai = (u) => {
   if (!u.voz) return;
   u.voz = 0;
@@ -21047,7 +21138,7 @@ wss.on("connection", (ws, q) => {
       lob(r);
       send(u, { t: "ok", rm: r.name });
     } else if (m.t === "conta") {
-      const r = +m.r || 0, log = m.op === "novo" || m.op === "entrar", k = ip + (log ? "L" : "S"), c = (tries.get(k) || 0) + 1;
+      const r = +m.r || 0, log = m.op === "novo" || m.op === "entrar" || m.op === "emailnome", k = ip + (log ? "L" : "S"), c = (tries.get(k) || 0) + 1;
       tries.set(k, c);
       if (c > (log ? 12 : 600)) return send(u, { t: "conta", r, erro: "muitas" });
       CT.then((x) => x.fazer(m, m.op === "bot" ? vipU(u) : null)).then((x) => {
@@ -21056,7 +21147,7 @@ wss.on("connection", (ws, q) => {
           persist();
           mandaAcs(u);
         }
-        if (x.ok && m.op !== "rank") {
+        if (x.ok && m.op !== "rank" && m.op !== "emailnome") {
           const n3 = String(m.n).toLowerCase();
           if (m.op === "sair" || u.ct !== n3) vivFim(u, "trocou de conta");
           u.ct = m.op === "sair" ? null : n3;
@@ -21129,11 +21220,12 @@ wss.on("connection", (ws, q) => {
         }
         if (j.op === "dperf") {
           if (ad) return no("dono");
+          if (j.v) return send(u, { t: "conta", r, ok: 1, d: S.dperfB?.d || "", pt: S.dperfB?.t || 0, g: S.dperfB?.g || 0 });
           if (typeof j.d === "string") {
             if (j.d.length > 21e3 || !/^[A-Za-z0-9_-]+$/.test(j.d)) return no("op");
             const t3 = +j.t || 0;
-            if (S.dperf?.d && S.dperf.d !== j.d) S.dperfV = S.dperf;
             S.dperf = { d: j.d, t: t3, g: +j.g | 0 };
+            if (!S.dperfB || S.dperf.g >= (S.dperfB.g | 0)) S.dperfB = { ...S.dperf };
             persist();
             return send(u, { t: "conta", r, ok: 1 });
           }
