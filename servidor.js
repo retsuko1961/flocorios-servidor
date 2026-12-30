@@ -10360,7 +10360,7 @@ var trofs = (t, r) => {
 };
 var vitS = (r) => r.p ? r.p === 1 ? 1 : (r.p - 1) / Math.max(1, r.n - 1) >= 0.5 ? -1 : 0 : r.win ? 1 : r.draw ? 0 : -1;
 var sqB = (sq, bot) => {
-  const b = Math.min(5, sq | 0);
+  const b = Math.min(2, sq | 0);
   return bot ? Math.ceil(b / 2) : b;
 };
 var sqN = (sq, r) => {
@@ -10370,7 +10370,7 @@ var sqN = (sq, r) => {
 var rankPts = (t, win, draw, k) => {
   if (draw) return 1;
   const r = rankOf(t);
-  return win ? Math.max(6, 12 - r) + Math.min(3, k / 3 | 0) : -Math.min(t, [0, 2, 4, 6, 8, 9][r]);
+  return win ? Math.max(3, 7 - r) + Math.min(2, k / 5 | 0) : -Math.min(t, [0, 2, 4, 6, 8, 9][r]);
 };
 MAPS.duelo = [MAPS.rabo[0], MAPS.fogueira[0]];
 MAPS.chefe = [MAPS.fogueira[0], MAPS.fogueira[1]];
