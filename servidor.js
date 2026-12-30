@@ -17151,9 +17151,10 @@ async function contas(arq) {
         c.sq = sq;
         c.pas = psOk(c.pas);
         c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(r) + misSoma(c.pas, r, !!vip));
-        tr[h] = Math.max(0, (tr[h] || 0) + d);
+        const t0 = Object.values(tr).reduce((a, b) => a + (+b || 0), 0), dd = d > 0 ? Math.min(d, Math.max(0, 15e3 - t0)) : d;
+        tr[h] = Math.max(0, (tr[h] || 0) + dd);
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
-        return { ok: 1, v: { h, d, tr, sq: c.sq, us } };
+        return { ok: 1, v: { h, d: dd, tr, sq: c.sq, us } };
       })).then((x) => x.v || null);
     },
     // compra de personagem com gemas, ouro e almas: confere o saldo e desconta tudo de uma vez, ou não faz nada
@@ -19516,6 +19517,21 @@ function eqMsg(u, m) {
     } else if (a === "vai") eqVai(u);
   }
 }
+function balLog(u, old, nw, how) {
+  try {
+    const ch = [];
+    for (const k of /* @__PURE__ */ new Set([...Object.keys(old || {}), ...Object.keys(nw || {})])) {
+      const a = old?.[k] || {}, b = nw?.[k] || {}, d = [];
+      for (const f of /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)])) {
+        const x = a[f] ?? 100, y = b[f] ?? 100;
+        if (x !== y) d.push(f + " " + x + "\u2192" + y);
+      }
+      if (d.length) ch.push((HEROES[k]?.name || k) + ": " + d.join(", "));
+    }
+    console.log(how + " por " + (u?.ct || okName(u?.rp?.n || u?.p?.n || "") || "?") + " [" + (u?.id || "?") + "]: " + (ch.join(" | ").slice(0, 600) || "sem mudan\xE7a"));
+  } catch {
+  }
+}
 function bal(r) {
   const b = r ? r.bl : S.bal;
   if (bal.last !== b) {
@@ -20234,6 +20250,7 @@ async function setBal(u, m) {
   if (!ok && cgo(u) <= 1) ok = true;
   if (!ok) return send(u, { t: "balno" });
   const ts = Math.max(t, (S.balT || 0) + 1);
+  balLog(u, S.bal, b, "Balanceamento atualizado");
   S.bal = b;
   S.balT = ts;
   for (const r of rooms.values()) {
@@ -21788,6 +21805,7 @@ wss.on("connection", (ws, q) => {
     else if (m.t === "pnlx" && ehAdm(u) && cgo(u) <= 2) {
       if (m.a === "balf" && cgo(u) <= 1) {
         const b = cleanBal(m.b);
+        balLog(u, S.bal, b, "Buff for\xE7ado pelo painel");
         S.bal = b;
         S.balT = Math.max(Date.now(), (S.balT || 0) + 1);
         for (const r of rooms.values()) {
