@@ -10746,19 +10746,19 @@ LAN.magma = LAN0.magma = "a";
     name: "Falc\xE3o Verde",
     title: "O olho que n\xE3o pisca",
     role: "Atirador",
-    hp: 2200,
-    speed: 3.6,
-    reload: 1.75,
+    hp: 2300,
+    speed: 3.8,
+    reload: 1.7,
     cad: 0.5,
     w: 1,
-    mec: ["Mira parada", "Parada, ela carrega a mira: o tiro vai mais longe e bate mais forte. Se andar, a carga cancela."],
-    pro: "Alcance enorme e um especial que n\xE3o perdoa.",
-    con: "Fr\xE1gil e lenta de mirar: precisa de um canto seguro para carregar.",
-    superCost: 9500,
-    ideal: 9,
-    desc: "Atirador de jaqueta escura e \xF3culos verdes. Fica parado, respira fundo e s\xF3 atira quando a mira est\xE1 perfeita.",
-    atk: { name: "Tiro Estelar", kind: "mira", speed: 25, range: 10.2, dmg: 1350, r: 0.22, mz: 1.15, art: "falcaob", txt: "Parada, a barra enche em 1,5 segundo: o tiro vai 55% mais longe e bate at\xE9 mais que o dobro. Andar cancela a carga." },
-    sup: { name: "Estrela Partida", kind: "bala", range: 16, speed: 19, r: 0.9, dmg: 99999, art: "falcaou", txt: "Uma bala gigante de luz em linha reta que derruba qualquer rival que atravessar. N\xE3o quebra parede nem nada: s\xF3 pega em gente." },
+    mec: ["Rajada longa", "Tr\xEAs tiros juntos, de longe, em linha. Quanto mais acerta, mais o especial enche."],
+    pro: "Alcance grande e dano constante, bom para ca\xE7ar quem foge.",
+    con: "Se errar a mira perde muito dano, e de perto ele sofre.",
+    superCost: 9e3,
+    ideal: 8,
+    desc: "Atirador de jaqueta escura e \xF3culos verdes. Calmo, de longe, e quase nunca erra.",
+    atk: { name: "Rajada Verde", kind: "spread", n: 3, arc: 0.07, speed: 20, range: 9.2, dmg: 520, r: 0.2, art: "falcaob", txt: "Tr\xEAs tiros quase juntos, de longo alcance. Todos no mesmo alvo d\xE3o dano cheio." },
+    sup: { name: "M\xEDssil do Falc\xE3o", kind: "missil", range: 12, speed: 10, r: 0.7, er: 2.4, dmg: 3e3, art: "falcaou", txt: "Um m\xEDssil grande e vis\xEDvel que explode em \xE1rea onde acertar." },
     pal: pv,
     alt: { ...pv }
   };
@@ -10766,19 +10766,19 @@ LAN.magma = LAN0.magma = "a";
     name: "Fragmenta\xE7\xE3o",
     title: "A estrela que se partiu",
     role: "Atirador",
-    hp: 2350,
-    speed: 3.7,
-    reload: 1.7,
+    hp: 2100,
+    speed: 3.5,
+    reload: 1.8,
     cad: 0.5,
     w: 1,
-    mec: ["Mira parada", "Parado, ele carrega a mira: o tiro vai mais longe e bate mais forte. Se andar, atirar ou tomar atordoamento, a carga cancela."],
-    pro: "Um tiro bem carregado acerta de muito longe e derruba quase qualquer um.",
-    con: "Em movimento \xE9 fraco, e quem chega perto dele tem vida f\xE1cil.",
-    superCost: 9e3,
-    ideal: 8,
+    mec: ["Mira parada", "Parada, ela carrega a mira: o tiro vai mais longe e bate mais forte. Se andar, a carga cancela."],
+    pro: "Alcance enorme e um especial que atravessa tudo.",
+    con: "Fr\xE1gil e lenta de mirar: precisa de um canto seguro para carregar.",
+    superCost: 10500,
+    ideal: 9,
     desc: "Uma celestial milenar, de lenda mais antiga que o pr\xF3prio c\xE9u. Ela tem tr\xEAs formas, mas s\xF3 mostra uma: a que atira estrelas.",
-    atk: { name: "Tiro de Mira", kind: "mira", speed: 24, range: 9.6, dmg: 1450, r: 0.2, mz: 1, art: "fragb", txt: "Parado, a barra enche em 1,5 segundo: o tiro vai 55% mais longe e bate at\xE9 o dobro. Andar cancela a carga." },
-    sup: { name: "Tiro Falc\xE3o", kind: "bala", range: 15, speed: 19, r: 0.8, dmg: 99999, art: "fragu", txt: "Uma bala enorme em linha reta que derruba qualquer rival que atravessar. N\xE3o quebra parede nem caixa: s\xF3 pega em gente." },
+    atk: { name: "Tiro Estelar", kind: "mira", speed: 25, range: 10.2, dmg: 1050, r: 0.22, mz: 1, art: "fragb", txt: "Parada, a barra enche em 1,5 segundo: o tiro vai 55% mais longe e bate o dobro. Andar cancela a carga." },
+    sup: { name: "Estrela Partida", kind: "bala", range: 16, speed: 19, r: 0.9, dmg: 4200, art: "fragu", txt: "Uma bala gigante de luz em linha reta que atravessa e castiga todos os rivais no caminho. N\xE3o quebra parede nem nada: s\xF3 pega em gente." },
     pal: pf,
     alt: { ...pf }
   };
@@ -18541,13 +18541,17 @@ var vipK = (u) => {
   return k;
 };
 var vipR = (u) => S.vip?.[vipK(u)];
+var proU = (u) => {
+  const o = vipR(u);
+  return o && o.pg === vipS() ? vipOk(o) : null;
+};
 var vipU = (u) => {
   const o = vipR(u);
   return o && (!(S.pas?.v > 0) || o.pg === vipS()) ? vipOk(o) : null;
 };
-var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "p" && S.pas?.v > 0 && !!vipU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h) || comprou(u, h));
+var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "p" && !!proU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h) || comprou(u, h));
 var mandaAcs = (u) => {
-  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, pp: o && S.pas?.v > 0 ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: [...o?.hs || [], ...u.ct && S.comp?.[u.ct] || [], ...Object.keys(u.ct && S.tmp?.[u.ct] || {}).filter((h) => comTemp(u, h))], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
+  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, pp: proU(u) ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: [...o?.hs || [], ...u.ct && S.comp?.[u.ct] || [], ...Object.keys(u.ct && S.tmp?.[u.ct] || {}).filter((h) => comTemp(u, h))], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
   if (u.acK === k) return;
   u.acK = k;
   send(u, m);
@@ -19143,7 +19147,7 @@ var anotaAlfa = () => {
 var pasTab = () => psTab(S.pas?.l) || psPad();
 var pasMostra = (u) => {
   if (!u.ws) return;
-  const e = (pas, erro) => send(u, { t: "pas", pas, pro: vipU(u) ? 1 : 0, v: S.pas?.v || 0, pix: VQ.ativo() ? 1 : 0, l: pasTab(), ...erro ? { erro } : {} });
+  const e = (pas, erro) => send(u, { t: "pas", pas, pro: proU(u) ? 1 : 0, v: S.pas?.v || 0, pix: VQ.ativo() ? 1 : 0, l: pasTab(), ...erro ? { erro } : {} });
   if (!u.ct) return e(null);
   CT.then((c) => c.passe(u.ct)).then((p) => e(p)).catch(() => e(null, 1));
 };
@@ -19171,7 +19175,7 @@ var pasMsg = (u, m) => {
     pasMostra(u);
   }, 12e3);
   const ct = u.ct;
-  CT.then((c) => c.pegaPasse(ct, l, pasTab(), !!vipU(u))).then((r) => {
+  CT.then((c) => c.pegaPasse(ct, l, pasTab(), !!proU(u))).then((r) => {
     if (u.pasB !== pbT) return;
     if (!r.ok) return send(u, { t: "pasr", erro: r.erro });
     for (const y of users.values()) if (y.ws && y.ct === ct) send(y, { t: "pasr", n: ct, l: r.l, tv: r.tv });
@@ -19388,7 +19392,7 @@ function ponto(r, u, saiu) {
   const win = !saiu && w === f.team, draw = empateAoSair || !saiu && w < 0, p = sob ? f.place || (saiu ? G.vivos() : 1) : 0;
   if (x.t0 > 25 && (sob ? p > 5 : !win && !draw)) return;
   const bot = !r.rk && !G.fs.some((g) => g.ctl && g.team !== f.team) && !x.gente;
-  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, vipU(u))).then((m) => {
+  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, proU(u))).then((m) => {
     if (!m) return;
     send(u, { t: "rk", ...m });
     pasMostra(u);
@@ -20829,7 +20833,7 @@ var pixMsg = async (u, m, ip) => {
     if (m.per && !u.ct) return no("Entre em uma conta normal para comprar o personagem.");
     if (m.per && pk && (comprou(u, pk.h) || acsU(u, pk.h) || u.pos?.hx?.[pk.h] === 1)) return no("Voc\xEA j\xE1 tem esse personagem.");
     if (m.per && pk && Object.values(S.vq?.pd || {}).some((x) => x.it?.h === pk.h && x.ct === u.ct && Date.now() - x.t < 5 * 6e4)) return no("Voc\xEA j\xE1 gerou um Pix para ele. Espere uns minutos antes de gerar outro.");
-    if (m.pro && vipU(u)) return no("Voc\xEA j\xE1 tem o Pro Pass desta temporada.");
+    if (m.pro && proU(u)) return no("Voc\xEA j\xE1 tem o Pro Pass desta temporada.");
     if (m.pro && !u.ct) return no("Entre em uma conta normal para comprar o passe.");
     if (!m.pro && !m.per && m.aft !== 1 && !d?.on || !pk) return no(m.aft === 1 ? "Cadastre a chave Pix primeiro." : "A venda est\xE1 desligada.");
     const ct = u.ct || (ehDono(u) ? "#dono" : "");
@@ -21491,7 +21495,10 @@ wss.on("connection", (ws, q) => {
           if (!(v === 0 || v >= 1 && v <= 100) || !l) return no("op");
           const era = S.pas?.v || 0;
           S.pas = { v, l };
-          if (v > 0 && !era) for (const k in S.vip || {}) S.vip[k].pg ??= vipS();
+          if (v > 0 && !era) for (const k in S.vip || {}) {
+            const o = S.vip[k];
+            if (o.hs?.length || o.p || o.k) o.pg ??= vipS();
+          }
           anot("mudou o passe", v ? "R$ " + v : "gr\xE1tis");
           persist();
           for (const y of users.values()) if (y.ws) {
