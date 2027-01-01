@@ -10789,7 +10789,7 @@ CAT.falcao = ["lendario", 3];
 CAT.fragmenta = ["lendario", 4];
 SKB.falcao = SKB.fragmenta = 1;
 LAN.falcao = LAN0.falcao = "p";
-LAN.fragmenta = LAN0.fragmenta = "a";
+LAN.fragmenta = LAN0.fragmenta = "g";
 {
   const pal = { body: "#343a47", dark: "#1b1f29", light: "#e9c9a0", accent: "#ffc62e", eye: "#5b3a22" };
   HEROES.tony = {
@@ -17583,6 +17583,41 @@ async function contas(arq) {
         const r = await busca(String(m.q || "").toLowerCase().slice(0, 14), nu3(m.p, 1e4));
         return { ok: 1, tot: r.t, l: r.l.map((x) => res(x.nome, x.c)) };
       }
+      if (m.op === "tirahero") {
+        const h = String(m.h || "");
+        if (!ORDER.includes(h)) return { erro: "heroi" };
+        let q = 0;
+        const T = { o: 0, a: 0, g: 0 };
+        for (const n3 of await nomes()) await uma(n3, async () => {
+          const c = await get(n3);
+          const d = c?.d;
+          if (!d) return;
+          const lv = nn(ob4(d.lv)[h], MAXLV) || 1, ex2 = nn(ob4(d.ex)[h], 7), en = chv(ob4(d.eng)[h]), sk = chv(ob4(d.sk)[h]);
+          if (!(ob4(d.own)[h] || ob4(d.hx)[h] || lv > 1 || ex2 || en || sk)) return;
+          await snap(n3, "antes de tirar " + h, true);
+          let o = 0, a = 0;
+          for (let i = 1; i < lv; i++) {
+            o += lvCost(i);
+            a += lvPed(i);
+          }
+          for (let i = 0; i < 3; i++) if (ex2 >> i & 1) o += EXC[i];
+          o += PATC * en;
+          const g = 40 * sk;
+          d.sem = nn(nn(d.sem) + o);
+          d.ped = nn(nn(d.ped) + a);
+          d.esm = nn(nn(d.esm) + g);
+          for (const k of ["lv", "own", "ex", "hx", "sk", "eng"]) if (d[k] && typeof d[k] === "object") delete d[k][h];
+          T.o += o;
+          T.a += a;
+          T.g += g;
+          d.t = Math.max(Date.now(), (d.t || 0) + 1);
+          d.tv = (d.tv | 0) + 1;
+          if (!dadosOk(d)) return;
+          await put(n3, c);
+          q++;
+        });
+        return { ok: 1, q, ...T };
+      }
       if (m.op === "todos") {
         let q = 0;
         const x = { ...m.x, mais: 1 };
@@ -18149,6 +18184,13 @@ var persist = () => {
   if (!sv) sv = setTimeout(salvaArq, 4e3);
   grava();
 };
+if (!S.f204) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
+  console.log("FALCAO tirado", JSON.stringify(r));
+  if (r?.ok) {
+    S.f204 = 1;
+    persist();
+  }
+}).catch((e) => console.error("tirahero", e.message));
 process.on("exit", () => {
   if (!sv) return;
   clearTimeout(sv);
