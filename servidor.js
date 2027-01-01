@@ -10741,6 +10741,56 @@ EVP.magma = ["Chuva de Cinzas", "O especial dele enche pela metade."];
 LUA.magma = { d: 1.1, s: 1.05 };
 LAN.magma = LAN0.magma = "a";
 {
+  const pv = { body: "#1b2440", dark: "#0d1226", light: "#7dff3a", accent: "#35ff6a", eye: "#8dffc0" }, pf = { body: "#2a56d8", dark: "#122a78", light: "#bfe6ff", accent: "#7fd0ff", eye: "#ffffff" };
+  HEROES.falcao = {
+    name: "Falc\xE3o Verde",
+    title: "O olho que n\xE3o pisca",
+    role: "Atirador",
+    hp: 2350,
+    speed: 3.7,
+    reload: 1.7,
+    cad: 0.5,
+    w: 1,
+    mec: ["Mira parada", "Parado, ele carrega a mira: o tiro vai mais longe e bate mais forte. Se andar, atirar ou tomar atordoamento, a carga cancela."],
+    pro: "Um tiro bem carregado acerta de muito longe e derruba quase qualquer um.",
+    con: "Em movimento \xE9 fraco, e quem chega perto dele tem vida f\xE1cil.",
+    superCost: 9e3,
+    ideal: 8,
+    desc: "Atirador de jaqueta escura e \xF3culos verdes. Fica parado, respira fundo e s\xF3 atira quando a mira est\xE1 perfeita.",
+    atk: { name: "Tiro de Mira", kind: "mira", speed: 24, range: 9.6, dmg: 1450, r: 0.2, mz: 1, art: "falcaob", txt: "Parado, a barra enche em 1,5 segundo: o tiro vai 55% mais longe e bate at\xE9 o dobro. Andar cancela a carga." },
+    sup: { name: "Tiro Falc\xE3o", kind: "bala", range: 15, speed: 19, r: 0.8, dmg: 99999, art: "falcaou", txt: "Uma bala enorme em linha reta que derruba qualquer rival que atravessar. N\xE3o quebra parede nem caixa: s\xF3 pega em gente." },
+    pal: pv,
+    alt: { ...pv }
+  };
+  HEROES.fragmenta = {
+    name: "Fragmenta\xE7\xE3o",
+    title: "A estrela que se partiu",
+    role: "Atirador",
+    hp: 2200,
+    speed: 3.6,
+    reload: 1.75,
+    cad: 0.5,
+    w: 1,
+    mec: ["Mira parada", "Parada, ela carrega a mira: o tiro vai mais longe e bate mais forte. Se andar, a carga cancela."],
+    pro: "Alcance enorme e um especial que n\xE3o perdoa.",
+    con: "Fr\xE1gil e lenta de mirar: precisa de um canto seguro para carregar.",
+    superCost: 9500,
+    ideal: 9,
+    desc: "Uma celestial milenar, de lenda mais antiga que o pr\xF3prio c\xE9u. Ela tem tr\xEAs formas, mas s\xF3 mostra uma: a que atira estrelas.",
+    atk: { name: "Tiro Estelar", kind: "mira", speed: 25, range: 10.2, dmg: 1350, r: 0.22, mz: 1.15, art: "fragb", txt: "Parada, a barra enche em 1,5 segundo: o tiro vai 55% mais longe e bate at\xE9 mais que o dobro. Andar cancela a carga." },
+    sup: { name: "Estrela Partida", kind: "bala", range: 16, speed: 19, r: 0.9, dmg: 99999, art: "fragu", txt: "Uma bala gigante de luz em linha reta que derruba qualquer rival que atravessar. N\xE3o quebra parede nem nada: s\xF3 pega em gente." },
+    pal: pf,
+    alt: { ...pf }
+  };
+}
+ORDER.push("falcao", "fragmenta");
+UNLOCK.falcao = UNLOCK.fragmenta = 1e9;
+CAT.falcao = ["lendario", 3];
+CAT.fragmenta = ["lendario", 4];
+SKB.falcao = SKB.fragmenta = 1;
+LAN.falcao = LAN0.falcao = "p";
+LAN.fragmenta = LAN0.fragmenta = "a";
+{
   const pal = { body: "#343a47", dark: "#1b1f29", light: "#e9c9a0", accent: "#ffc62e", eye: "#5b3a22" };
   HEROES.tony = {
     name: "Tony",
@@ -11381,6 +11431,8 @@ var KIT = {
   rei: { d: ["Marcha Real", "Endurece por 1 segundo.", { casco: 1 }], p: ["D\xEDzimo", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
   noel: { d: ["Tren\xF3 Ligeiro", "Cura 8% da vida dos aliados perto.", { aliados: 0.08 }], p: ["Esp\xEDrito de Natal", "De tempos em tempos cura os aliados perto.", { roda: 0.025 }] },
   domador: { d: ["Arrasto de Correntes", "Ganha um pouco de especial.", { carga: 0.08 }], p: ["Colheita", "O especial carrega 25% mais r\xE1pido.", { carga: 0.25 }] },
+  falcao: { d: ["Passo de Ca\xE7a", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Olho de \xC1guia", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
+  fragmenta: { d: ["Passo Estelar", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Luz Antiga", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
   magma: { d: ["Passo de Magma", "Vira magma e sai escorrendo. Quem est\xE1 perto da sa\xEDda leva dano e queima.", { dano: 260, raio: 1.6, queima: 160 }], p: ["Pele de Lava", "N\xE3o queima. Golpe de personagem de fogo d\xF3i 25% menos, mas o de \xE1gua d\xF3i 75% mais.", { semFogo: 1, fogo: 0.25, agua: 0.75 }] },
   mago: { d: ["Ossos ao Vento", "Os ossos que ficam para tr\xE1s machucam quem estiver perto.", { dano: 260, raio: 1.6 }], p: ["Morto-Vivo", "Veneno e fogo n\xE3o afetam um esqueleto.", { semFogo: 1, semVeneno: 1 }] },
   eclipse: { d: ["Sombra da Lua", "Fica invis\xEDvel por 0,8 segundo.", { some: 0.8 }], p: ["Lua Cheia", "O especial carrega 8% mais r\xE1pido.", { carga: 0.08 }] }
@@ -13450,7 +13502,7 @@ var Game = class {
   // ---------- ataques ----------
   shot(f, ang, s, o = {}) {
     const x = f.x + Math.cos(ang) * 0.45, y = f.y + Math.sin(ang) * 0.45;
-    this.ps.push({ id: UID++, x: this.wall(x, y) ? f.x : x, y: this.wall(x, y) ? f.y : y, px: f.x, py: f.y, vx: Math.cos(ang) * s.speed * PSP, vy: Math.sin(ang) * s.speed * PSP, r: s.r * (f.boss ? 1.7 : 1), left: s.range, range: s.range, go: 0, team: f.team, src: f, dmg: s.dmg * this.mul(f), art: s.art, bounce: s.bounce || 0, pierce: s.pierce, boomer: s.boomer, back: false, burn: s.burn ? s.burn * this.mul(f) : 0, ven: s.ven ? s.ven * this.mul(f) : 0, far: s.far, heal: s.heal ? s.heal * this.mul(f) : 0, knock: s.knock || 0, sup: o.sup, breaks: o.breaks, stun: s.stun, hit: /* @__PURE__ */ new Set(), ang });
+    this.ps.push({ id: UID++, x: this.wall(x, y) ? f.x : x, y: this.wall(x, y) ? f.y : y, px: f.x, py: f.y, vx: Math.cos(ang) * s.speed * PSP, vy: Math.sin(ang) * s.speed * PSP, r: s.r * (f.boss ? 1.7 : 1), left: s.range, range: s.range, go: 0, team: f.team, src: f, dmg: s.dmg * this.mul(f), art: s.art, bounce: s.bounce || 0, pierce: s.pierce, boomer: s.boomer, back: false, burn: s.burn ? s.burn * this.mul(f) : 0, ven: s.ven ? s.ven * this.mul(f) : 0, far: s.far, heal: s.heal ? s.heal * this.mul(f) : 0, knock: s.knock || 0, sup: o.sup, breaks: o.breaks, fonly: o.fonly, stun: s.stun, hit: /* @__PURE__ */ new Set(), ang });
   }
   faltam(f) {
     if (f.sc >= 1) return 0;
@@ -13588,7 +13640,12 @@ var Game = class {
     const am = f.amb >= 0.7 ? 1.4 : 1;
     f.amb = 0;
     if (a.kind === "shot") this.shot(f, ang, am > 1 ? { ...a, dmg: a.dmg * am } : a);
-    else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
+    else if (a.kind === "mira") {
+      const c = f.mz || 0;
+      f.mz = 0;
+      this.shot(f, ang, { ...a, dmg: a.dmg * am * (1 + c * a.mz), range: a.range * (1 + c * 0.55), speed: a.speed * (1 + c * 0.25), r: a.r * (1 + c * 0.4) });
+      this.ev.push({ e: "mira", id: f.id, c });
+    } else if (a.kind === "seq") for (let i = 0; i < a.n; i++) f.q.push({ t: i * a.gap, ang, s: a });
     else if (a.kind === "spread") for (let i = 0; i < a.n; i++) this.shot(f, ang + (i / (a.n - 1) - 0.5) * a.arc, { ...a, speed: a.speed * (1 + (i * 7 % 3 - 1) * 0.05) });
     else if (a.kind === "corrente") domAtk(this, f, ang);
     else if (a.kind === "melee") {
@@ -13880,7 +13937,11 @@ var Game = class {
     } else if (s.kind === "rei") reiUlt(this, f, ang, dist2, fz);
     else if (s.kind === "nova") this.nova(f, fz);
     else if (s.kind === "treno") noelUlt(this, f, ang, dist2, fz);
-    else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
+    else if (s.kind === "bala") {
+      this.shot(f, ang, { ...s, pierce: true }, { sup: true, fonly: 1 });
+      f.mz = 0;
+      f.kb = Math.max(f.kb || 0, 0);
+    } else if (s.kind === "ciranda") f.spin = { t: s.T, n: 0 };
     else if (s.kind === "bolha") bolhaUlt(this, f, fz);
     else if (s.kind === "armadura") tonyVeste(this, f);
     else if (s.kind === "missil") tonyMissil(this, f, ang);
@@ -15052,6 +15113,12 @@ var Game = class {
       f.haste = Math.max(f.haste, 0.12);
     }
     if (k === "curupira") f.amb = f.bush && f.face <= 0 ? Math.min(1, (f.amb || 0) + dt) : 0;
+    if (f.h.atk.kind === "mira") {
+      const mv = f.lx == null || hyp7(f.x - f.lx, f.y - f.ly) > 4e-3 || f.stun > 0 || f.leap || f.dash || f.merg;
+      f.lx = f.x;
+      f.ly = f.y;
+      f.mz = mv ? 0 : Math.min(1, (f.mz || 0) + dt / 1.5);
+    }
     if (f.form > 0) {
       f.form -= dt;
       if (f.form <= 0 && !f.h.perm && !f.dash && !f.jet && !f.leap && !(f.whirl > 0)) {
@@ -15215,6 +15282,7 @@ var Game = class {
         this.kick(Math.atan2(p.vy, p.vx), p.sup ? 14 : 11 / (p.src.h?.atk.n > 1 && p.src.h.atk.kind !== "shot" ? 1.9 : 1) * 0.6, p.src);
       }
       for (const t of this.foes(p.team)) {
+        if (p.fonly && t.type !== "f") continue;
         if (p.hit.has(t.id) || hyp7(t.x - p.x, t.y - p.y) > t.r + p.r + 0.05 || p.src && dm3(p.src) !== dm3(t)) continue;
         p.hit.add(t.id);
         const d = p.dmg * (p.far ? 1 + (p.far - 1) * Math.min(1, p.go / p.range) : 1);
@@ -16079,6 +16147,7 @@ var Game = class {
         let use;
         if (s.kind === "bolha") use = d < 4 || f.hp < f.maxHp * 0.5;
         else if (s.kind === "bicudo") use = d < s.range * 0.7 && ok;
+        else if (s.kind === "bala") use = d < s.range * 0.8 && ok;
         else if (s.kind === "rei") use = false;
         else if (s.kind === "nova") use = d < s.r * 0.8;
         else if (s.kind === "salto") use = d < s.range * 0.85;
@@ -16352,23 +16421,24 @@ var ctVale = (f, d, tr) => {
 };
 
 // src/passe.js
-var PSN = 30;
+var PSN = 40;
 var PSX = 100;
+var PSS = "dragao-2027";
 var psItem = (c) => !!c && typeof c === "object" && (c.t === "bau" ? ["m", "a", "s"].includes(c.k) && c.q >= 1 && c.q <= 10 && Number.isInteger(c.q) : c.t === "tkv" ? Number.isInteger(c.q) && c.q >= 1 && c.q <= 5 : trOk(c));
 var psLimpa = (c) => c.t === "bau" ? { t: "bau", k: c.k, q: c.q } : c.t === "tkv" ? { t: "tkv", q: c.q } : trLimpa(c);
 var psPro = (n2) => {
-  if (n2 % 10 === 0) return { t: "sk", h: n2 === 10 ? "saci" : n2 === 20 ? "iara" : "lobis", i: n2 === 10 ? 3 : 4 };
+  if (n2 % 10 === 0) return n2 === 40 ? { t: "tkv", q: 3 } : { t: "sk", h: n2 === 10 ? "curupira" : n2 === 20 ? "boto" : "mapinguari", i: 4 };
   if (n2 % 5 === 0) return { t: "tkv", q: 1 };
   const r = n2 % 4;
-  return r === 1 ? { t: "sem", q: 800 + n2 * 40 } : r === 2 ? { t: "ped", q: 40 + n2 * 2 } : r === 3 ? { t: "bau", k: n2 % 8 === 7 ? "s" : "a", q: n2 > 20 ? 2 : 1 } : { t: "esm", q: 30 };
+  return r === 1 ? { t: "sem", q: 1e3 + n2 * 50 } : r === 2 ? { t: "ped", q: 50 + n2 * 2 } : r === 3 ? { t: "bau", k: n2 % 8 === 7 ? "s" : "a", q: n2 > 24 ? 2 : 1 } : { t: "esm", q: 35 };
 };
 var psPad = () => Array.from({ length: PSN }, (_, i) => {
   const n2 = i + 1;
-  return [n2 === 25 ? { t: "bau", k: "m", q: 1 } : n2 % 5 === 0 ? { t: "esm", q: n2 === 30 ? 20 : 5 } : n2 % 2 ? { t: "sem", q: 150 + n2 * 10 } : { t: "ped", q: 8 + n2 }, psPro(n2)];
+  return [n2 === 40 ? { t: "bau", k: "m", q: 2 } : n2 % 10 === 0 ? { t: "bau", k: "a", q: 1 } : n2 % 5 === 0 ? { t: "esm", q: 10 } : n2 % 2 ? { t: "sem", q: 200 + n2 * 12 } : { t: "ped", q: 10 + n2 }, psPro(n2)];
 });
 var psTab = (l) => Array.isArray(l) && l.length === PSN && l.every((x) => Array.isArray(x) && x.length === 2 && x.every((c) => c === null || psItem(c))) ? l.map((x) => [x[0] && x[0].t !== "tkv" ? psLimpa(x[0]) : null, x[1] && psLimpa(x[1])]) : null;
 var psOk = (o) => {
-  const s = vipS();
+  const s = PSS;
   if (!o || typeof o !== "object" || o.s !== s) return { s, xp: 0, g: [], p: [] };
   return o;
 };
@@ -16401,7 +16471,7 @@ function misSoma(o, r, pro, t) {
 var AB = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var code = (n2) => Array.from(crypto.getRandomValues(new Uint8Array(n2)), (b) => AB[b % AB.length]).join("");
 var clean = (v, n2) => String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n2);
-var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa", "bola", "bolao", "sabao", "magma", "laser", "laser2", "missil"];
+var ART = ["gust", "bubble", "spark", "spear", "flame", "hat", "boar", "jaca", "jar", "seed", "lua", "rocha", "folha", "raio", "nota", "cobra", "esp", "barro", "pocao0", "pocao1", "pocao2", "caldeirao", "cipo", "claw", "espada", "bolaroxa", "bola", "bolao", "sabao", "magma", "laser", "laser2", "missil", "falcaob", "falcaou", "fragb", "fragu"];
 var ZK = ["pool", "fire", "void", "trail", "song", "tracks", "stench", "ember", "pisada", "redemoinho", "mistura", "lava"];
 var B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 var X2 = (v) => Math.round(v * 100);
@@ -16477,7 +16547,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     s: G.score.map(R),
     o: G.over ? [G.over.w] : 0,
     mo: G.moon ? 1 + (G.ecl || 0) : 0,
-    f: G.fs.map((f) => [X2(f.x), X2(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.merg ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0) | (f.fan ? -2147483648 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X2(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.rp ? 64 : 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : [], f.tp || 0]),
+    f: G.fs.map((f) => [X2(f.x), X2(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.merg ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0) | (f.fan ? -2147483648 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X2(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.rp ? 64 : 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : [], ...f.h.atk.kind === "mira" ? [R((f.mz || 0) * 100)] : [], f.tp || 0]),
     p: G.ps.slice(-60).map((p) => [p.id, ART.indexOf(p.art), p.team, X2(p.x), X2(p.y), R(p.vx * 10), R(p.vy * 10), X2(p.r), ix.get(p.src) ?? -1]),
     l: G.lobs.map((l) => [l.id, ART.indexOf(l.art), l.team, X2(l.x0), X2(l.y0), X2(l.x1), X2(l.y1), X2(l.t), X2(l.T), X2(l.r)]),
     z: G.zones.filter((z) => z.kind !== "trail").concat(G.zones.filter((z) => z.kind === "trail").slice(-14)).map((z) => [z.id, ZK.indexOf(z.kind), z.team, X2(z.x), X2(z.y), X2(z.r), R(z.left * 10), R(z.t * 10), ...z.a != null ? [R(z.a * 20)] : []]),
