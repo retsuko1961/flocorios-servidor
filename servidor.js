@@ -18184,6 +18184,13 @@ var persist = () => {
   if (!sv) sv = setTimeout(salvaArq, 4e3);
   grava();
 };
+if (!S.m205) {
+  S.m205 = 1;
+  for (const k in S.vip || {}) delete S.vip[k].pg;
+  S.pas = { ...S.pas || {}, v: 15 };
+  persist();
+  console.log("PASSE: Pro Pass tirado de todos, pre\xE7o R$ 15");
+}
 if (!S.f204) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
   console.log("FALCAO tirado", JSON.stringify(r));
   if (r?.ok) {
