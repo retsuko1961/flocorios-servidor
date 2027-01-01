@@ -10751,14 +10751,14 @@ LAN.magma = LAN0.magma = "a";
     reload: 1.7,
     cad: 0.5,
     w: 1,
-    mec: ["Rajada longa", "Tr\xEAs tiros juntos, de longe, em linha. Quanto mais acerta, mais o especial enche."],
+    mec: ["Rajada longa", "Rajada de tr\xEAs tiros de longe. O especial marca o rival mais pr\xF3ximo e n\xE3o erra."],
     pro: "Alcance grande e dano constante, bom para ca\xE7ar quem foge.",
     con: "Se errar a mira perde muito dano, e de perto ele sofre.",
     superCost: 9e3,
     ideal: 8,
     desc: "Atirador de jaqueta escura e \xF3culos verdes. Calmo, de longe, e quase nunca erra.",
     atk: { name: "Rajada Verde", kind: "spread", n: 3, arc: 0.07, speed: 20, range: 9.2, dmg: 520, r: 0.2, art: "falcaob", txt: "Tr\xEAs tiros quase juntos, de longo alcance. Todos no mesmo alvo d\xE3o dano cheio." },
-    sup: { name: "M\xEDssil do Falc\xE3o", kind: "missil", range: 12, speed: 10, r: 0.7, er: 2.4, dmg: 3e3, art: "falcaou", txt: "Um m\xEDssil grande e vis\xEDvel que explode em \xE1rea onde acertar." },
+    sup: { name: "Olho do Falc\xE3o", kind: "marca", range: 16, speed: 40, dmg: 1750, art: "falcaou", txt: "Marca o rival mais pr\xF3ximo e acerta 2 tiros certeiros, um de cada vez. Os tiros atravessam paredes e tudo que estiver no caminho." },
     pal: pv,
     alt: { ...pv }
   };
@@ -13504,6 +13504,39 @@ var Game = class {
     const x = f.x + Math.cos(ang) * 0.45, y = f.y + Math.sin(ang) * 0.45;
     this.ps.push({ id: UID++, x: this.wall(x, y) ? f.x : x, y: this.wall(x, y) ? f.y : y, px: f.x, py: f.y, vx: Math.cos(ang) * s.speed * PSP, vy: Math.sin(ang) * s.speed * PSP, r: s.r * (f.boss ? 1.7 : 1), left: s.range, range: s.range, go: 0, team: f.team, src: f, dmg: s.dmg * this.mul(f), art: s.art, bounce: s.bounce || 0, pierce: s.pierce, boomer: s.boomer, back: false, burn: s.burn ? s.burn * this.mul(f) : 0, ven: s.ven ? s.ven * this.mul(f) : 0, far: s.far, heal: s.heal ? s.heal * this.mul(f) : 0, knock: s.knock || 0, sup: o.sup, breaks: o.breaks, fonly: o.fonly, stun: s.stun, hit: /* @__PURE__ */ new Set(), ang });
   }
+  marcaAlvo(f) {
+    const R2 = f.h.sup.range || 16;
+    let b = null, bd = 1e9;
+    for (const t of this.foes(f.team)) {
+      if (t.type !== "f" || !t.alive) continue;
+      const d = hyp7(t.x - f.x, t.y - f.y);
+      if (d <= R2 && d < bd) {
+        bd = d;
+        b = t;
+      }
+    }
+    return b;
+  }
+  marcaTiro(f, dt) {
+    const k = f.mk;
+    if (!k) return;
+    if (!f.alive || f.stun > 0 || !k.t.alive) {
+      f.mk = null;
+      return;
+    }
+    k.cd -= dt;
+    if (k.cd > 0) return;
+    const t = k.t, ang = Math.atan2(t.y - f.y, t.x - f.x), d = hyp7(t.x - f.x, t.y - f.y), v = k.v * PSP, h = /* @__PURE__ */ new Set();
+    for (const g of this.fs) h.add(g.id);
+    this.ps.push({ id: UID++, x: f.x, y: f.y, px: f.x, py: f.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 0.3, left: d, range: d, go: 0, team: f.team, src: f, dmg: 0, art: k.art, bounce: 0, back: false, burn: 0, ven: 0, far: 0, heal: 0, knock: 0, sup: true, hit: h, thru: true, ang });
+    this.hurt(t, k.d, f, { pj: true, sup: true, ka: ang, vinc: false });
+    f.ang = ang;
+    f.face = 0.4;
+    this.ev.push({ e: "mira", id: f.id, c: 1 });
+    k.n--;
+    k.cd = 0.5;
+    if (k.n <= 0) f.mk = null;
+  }
   faltam(f) {
     if (f.sc >= 1) return 0;
     const a = f.h.atk, n2 = a.kind === "seq" ? a.n : a.n ? Math.ceil(a.n * 0.6) : 1, g = (a.dmg * n2 * (f.lm || 1) + (a.burn || 0) + (a.ven || 0)) * (this.moon ? 2 : 1) / (f.h.superCost * CARGA * (f.lm || 1));
@@ -13700,6 +13733,7 @@ var Game = class {
       return this.chuta(f, ang, CHUTE * 1.5);
     }
     if (f.h.sup.kind === "pacto" && !domPode(this, f)) return false;
+    if (f.h.sup.kind === "marca" && !this.marcaAlvo(f)) return false;
     if (f.key === "mago" && !f.boss && f.h.sup.kind === "nova") {
       return this.ceifa(f);
     }
@@ -13937,7 +13971,10 @@ var Game = class {
     } else if (s.kind === "rei") reiUlt(this, f, ang, dist2, fz);
     else if (s.kind === "nova") this.nova(f, fz);
     else if (s.kind === "treno") noelUlt(this, f, ang, dist2, fz);
-    else if (s.kind === "bala") {
+    else if (s.kind === "marca") {
+      const t = this.marcaAlvo(f);
+      if (t) f.mk = { t, n: 2, cd: 0.2, d: s.dmg * m, art: s.art, v: s.speed || 40 };
+    } else if (s.kind === "bala") {
       this.shot(f, ang, { ...s, pierce: true }, { sup: true, fonly: 1 });
       f.mz = 0;
       f.kb = Math.max(f.kb || 0, 0);
@@ -15113,6 +15150,7 @@ var Game = class {
       f.haste = Math.max(f.haste, 0.12);
     }
     if (k === "curupira") f.amb = f.bush && f.face <= 0 ? Math.min(1, (f.amb || 0) + dt) : 0;
+    if (f.mk) this.marcaTiro(f, dt);
     if (f.h.atk.kind === "mira") {
       const mv = f.lx == null || hyp7(f.x - f.lx, f.y - f.ly) > 4e-3 || f.stun > 0 || f.leap || f.dash || f.merg;
       f.lx = f.x;
@@ -15255,7 +15293,7 @@ var Game = class {
       p.left -= L2;
       const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
       if (p.breaks) this.brk(nx, ny, 0.55);
-      else if (!p.back && this.wall(nx, ny)) {
+      else if (!p.back && !p.thru && this.wall(nx, ny)) {
         if (p.bounce > 0) {
           p.bounce--;
           const bx = this.wall(nx, p.y), by = this.wall(p.x, ny);
@@ -16148,6 +16186,7 @@ var Game = class {
         if (s.kind === "bolha") use = d < 4 || f.hp < f.maxHp * 0.5;
         else if (s.kind === "bicudo") use = d < s.range * 0.7 && ok;
         else if (s.kind === "bala") use = d < s.range * 0.8 && ok;
+        else if (s.kind === "marca") use = ok && !!this.marcaAlvo(f);
         else if (s.kind === "rei") use = false;
         else if (s.kind === "nova") use = d < s.r * 0.8;
         else if (s.kind === "salto") use = d < s.range * 0.85;
@@ -18072,6 +18111,14 @@ try {
 } catch {
 }
 S.papo ||= { g: [] };
+if (!S.m203) {
+  S.m203 = 1;
+  if (!(S.pas?.v > 0)) {
+    const ks = /* @__PURE__ */ new Set();
+    for (const c of Object.values(S.chv || {})) if (c.pro) for (const x of c.u || []) ks.add("c:" + x);
+    for (const k in S.vip || {}) if (!ks.has(k)) delete S.vip[k].pg;
+  }
+}
 setLan(S.lan);
 setSke(S.ske);
 var estN = () => ({ desde: Date.now(), n: 0, seg: 0, pico: 0, bar: 0, mod: {}, her: {}, ult: [], ten: [], ap: {} });
