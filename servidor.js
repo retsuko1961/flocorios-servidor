@@ -10724,7 +10724,7 @@ EPI.lila = ["Espuma Dobrada", {}, "A cura dela vale o dobro: o ataque cura o dob
     ideal: 1.8,
     desc: "Um brig\xE3o de touca com o bra\xE7o de magma.",
     atk: { name: "Punho de Magma", kind: "melee", range: 2.15, arc: 1.9, wind: 0.18, dmg: 1500, kb: 3, burn: 240, txt: "Combo de 3: direita, esquerda e uma pancada com as duas m\xE3os que estoura lava. Quem leva fica queimando." },
-    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 1.7, dmg: 1300, stun: 1.8, zone: { kind: "lava", r: 2.8, t: 5, dmg: 150 }, txt: "Mire por cima: ele salta devagar, racha o ch\xE3o, mergulha na pr\xF3pria po\xE7a de lava e sai 1 segundo depois. Atordoa por 1,8 segundo, e a lava d\xF3i cada vez mais em quem ficar." },
+    sup: { name: "Salto Vulc\xE2nico", kind: "salto", range: 9, r: 2.8, T: 1, dmg: 1300, stun: 1.8, zone: { kind: "lava", r: 2.8, t: 5, dmg: 150 }, txt: "Mire por cima: ele salta r\xE1pido, racha o ch\xE3o, mergulha na pr\xF3pria po\xE7a de lava e sai 1 segundo depois. Atordoa por 1,8 segundo, e a lava d\xF3i cada vez mais em quem ficar." },
     pal,
     alt: { ...pal }
   };
