@@ -10402,10 +10402,11 @@ var skeOk = (k, e, p) => {
   return Object.hasOwn(HEROES, h) && !HEROES[h].form && /^[1-9]$/.test(i) && skL(h).includes(+i) && ["l", "n", "x"].includes(e) && Number.isInteger(p) && p >= 1 && p <= 99999;
 };
 var skE = (h, i) => SKE[h + ":" + i]?.[0] || "n";
+var skeT = (h, i) => !!SKE[h + ":" + i]?.[2];
 function setSke(m) {
   for (const k in SKE) delete SKE[k];
   if (m && typeof m === "object") {
-    for (const k in m) if (Array.isArray(m[k]) && skeOk(k, m[k][0], +m[k][1])) SKE[k] = [m[k][0], +m[k][1]];
+    for (const k in m) if (Array.isArray(m[k]) && skeOk(k, m[k][0], +m[k][1])) SKE[k] = [m[k][0], +m[k][1], m[k][2] ? 1 : 0];
   }
 }
 var CSK = {};
@@ -10542,7 +10543,7 @@ var setLan = (m) => {
     for (const k in m) if (Object.hasOwn(HEROES, k) && !HEROES[k].form && LANE[m[k]]) LAN[k] = m[k];
   }
 };
-var LANE = { g: ["Global", "#7be08a"], e: ["Antecipado", "#7be0ff"], v: ["VIP", "#ffc933"], a: ["S\xF3 admins", "#ff9a5c"] };
+var LANE = { g: ["Global", "#7be08a"], e: ["Antecipado", "#7be0ff"], v: ["VIP", "#ffc933"], p: ["Passe pago", "#e0312b"], a: ["S\xF3 admins", "#ff9a5c"] };
 var soAdm = (k) => k === SECRET || !!LAN[k] && LAN[k] !== "g";
 var ordG = () => ORDER.filter((k) => !soAdm(k));
 LAN0.rei = "a";
@@ -16365,7 +16366,7 @@ var psPad = () => Array.from({ length: PSN }, (_, i) => {
   const n2 = i + 1;
   return [n2 === 25 ? { t: "bau", k: "m", q: 1 } : n2 % 5 === 0 ? { t: "esm", q: n2 === 30 ? 20 : 5 } : n2 % 2 ? { t: "sem", q: 150 + n2 * 10 } : { t: "ped", q: 8 + n2 }, psPro(n2)];
 });
-var psTab = (l) => Array.isArray(l) && l.length === PSN && l.every((x) => Array.isArray(x) && x.length === 2 && x.every((c) => c === null || psItem(c))) ? l.map((x) => x.map((c) => c && psLimpa(c))) : null;
+var psTab = (l) => Array.isArray(l) && l.length === PSN && l.every((x) => Array.isArray(x) && x.length === 2 && x.every((c) => c === null || psItem(c))) ? l.map((x) => [x[0] && x[0].t !== "tkv" ? psLimpa(x[0]) : null, x[1] && psLimpa(x[1])]) : null;
 var psOk = (o) => {
   const s = vipS();
   if (!o || typeof o !== "object" || o.s !== s) return { s, xp: 0, g: [], p: [] };
@@ -17150,7 +17151,7 @@ async function contas(arq) {
         const tr = c.tr ||= {}, { d, sq, us } = vipPonto(tr[h] || 0, h, c.sq | 0, r, vip);
         c.sq = sq;
         c.pas = psOk(c.pas);
-        c.pas.xp = Math.min(PSN * PSX, c.pas.xp + psPt(r) + misSoma(c.pas, r, !!vip));
+        c.pas.xp = Math.min(PSN * PSX, c.pas.xp + Math.round(psPt(r) * (vip ? 1.2 : 1)) + misSoma(c.pas, r, !!vip));
         const t0 = Object.values(tr).reduce((a, b) => a + (+b || 0), 0), dd = d > 0 ? Math.min(d, Math.max(0, 15e3 - t0)) : d;
         tr[h] = Math.max(0, (tr[h] || 0) + dd);
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
@@ -17258,7 +17259,7 @@ async function contas(arq) {
         const c = R2[n2];
         if (!c?.d || c.bl) return { erro: "nao" };
         if (!(c.d.tkv > 0)) return { erro: "semtk" };
-        if (!(i >= 1 && i <= 4) || !trOk(x)) return { erro: "nao" };
+        if (!(i >= 1 && i <= 4) || !trOk(x) || skeT(h, i)) return { erro: "nao" };
         if (trTemL(c.d, [x])) return { erro: "tem" };
         const L2 = [{ t: "tkv", q: -1 }, x];
         trAplica(c.d, [], L2);
@@ -18474,16 +18475,16 @@ var vipU = (u) => {
   const o = vipR(u);
   return o && (!(S.pas?.v > 0) || o.pg === vipS()) ? vipOk(o) : null;
 };
-var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h) || comprou(u, h));
+var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "p" && S.pas?.v > 0 && !!vipU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h) || comprou(u, h));
 var mandaAcs = (u) => {
-  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: [...o?.hs || [], ...u.ct && S.comp?.[u.ct] || [], ...Object.keys(u.ct && S.tmp?.[u.ct] || {}).filter((h) => comTemp(u, h))], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
+  const o = vipU(u), m = { t: "acs", v: o ? 1 : 0, pp: o && S.pas?.v > 0 ? 1 : 0, e: u.fc && S.ant?.[u.fc] ? 1 : 0, n: o?.e || 0, p: o?.p || "", k: o?.k || "", hs: [...o?.hs || [], ...u.ct && S.comp?.[u.ct] || [], ...Object.keys(u.ct && S.tmp?.[u.ct] || {}).filter((h) => comTemp(u, h))], c: u.ct || "", al: u.ct && S.alf?.includes(u.ct) ? S.pn?.[u.ct] ? 2 : 1 : 0 }, k = JSON.stringify(m) + u.fc;
   if (u.acK === k) return;
   u.acK = k;
   send(u, m);
 };
 var ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var novaChave = () => [...(0, import_crypto5.randomBytes)(12)].map((b) => ABC[b % 32]).join("");
-var chaves = () => Object.entries(S.chv || {}).sort((a, b) => b[1].t - a[1].t).slice(0, 60).map(([k, c]) => ({ k, hs: c.hs, dias: c.dias, usos: c.usos, m: c.m, n: c.u.length }));
+var chaves = () => Object.entries(S.chv || {}).sort((a, b) => b[1].t - a[1].t).slice(0, 60).map(([k, c]) => ({ k, hs: c.hs, dias: c.dias, usos: c.usos, m: c.m, pro: c.pro ? 1 : 0, n: c.u.length }));
 async function resgata(u, m) {
   const diz = (erro, x) => send(u, { t: "chave", erro, ...x }), ag = Date.now();
   if (ag - (u.chT || 0) < 3e3) return diz("Espere um instante e tente de novo.");
@@ -18518,6 +18519,12 @@ async function resgata(u, m) {
   } else {
     darAcesso(ct, h);
     for (const x of c.hs) premio.push(HEROES[x].name);
+  }
+  if (c.pro) {
+    const kk = "c:" + ct, o = vipOk(S.vip?.[kk] || { t: ag, hs: [] });
+    o.pg = vipS();
+    (S.vip ||= {})[kk] = o;
+    premio.push("Pro Pass do m\xEAs");
   }
   const N = { sem: "de ouro", esm: "gemas", ped: "almas" };
   for (const x in c.m) premio.push(c.m[x] + " " + N[x]);
@@ -21427,10 +21434,10 @@ wss.on("connection", (ws, q) => {
           const l = Array.isArray(j.l) ? j.l.slice(0, 300) : [];
           if (!l.length || !l.every((x3) => Array.isArray(x3) && skeOk(x3[0], x3[1], x3[2]))) return no("op");
           const o = { ...SKE };
-          for (const [k, e, p] of l) o[k] = [e, p];
+          for (const [k, e, p, t3] of l) o[k] = [e, p, t3 === void 0 ? o[k]?.[2] || 0 : t3 ? 1 : 0];
           setSke(o);
           S.ske = { ...SKE };
-          anot(j.pr ? "mudou pre\xE7o de skins" : { l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
+          anot(j.pr ? "mudou pre\xE7o de skins" : l[0][3] !== void 0 ? l[0][3] ? "tirou do token (skins)" : "p\xF4s no token (skins)" : { l: "p\xF4s na loja", n: "tirou da loja", x: "tirou do servidor" }[l[0][1]] + " (skins)", l.length > 1 ? l.length + " skins" : l[0][0]);
           persist();
           const x2 = JSON.stringify({ t: "ske", m: SKE });
           for (const y of users.values()) if (y.ws) send(y, x2);
@@ -21490,11 +21497,12 @@ wss.on("connection", (ws, q) => {
               const v = Math.min(999999, Math.floor(+j.m?.[k2]) || 0);
               if (v > 0) m2[k2] = v;
             }
-            if (!hs.length && !Object.keys(m2).length) return no("vazia");
+            const pro = j.pro ? 1 : 0;
+            if (!hs.length && !Object.keys(m2).length && !pro) return no("vazia");
             if (Object.keys(C).length >= 500) return no("full");
             const k = novaChave();
-            C[k] = { hs, dias, usos, m: m2, u: [], t: Date.now() };
-            anot("criou chave", (hs.map((h) => HEROES[h].name).join(", ") || "recursos") + (dias ? " por " + dias + " dias" : ""));
+            C[k] = { hs, dias, usos, m: m2, pro, u: [], t: Date.now() };
+            anot("criou chave", ((pro ? "Pro Pass " : "") + hs.map((h) => HEROES[h].name).join(", ") || "recursos") + (dias ? " por " + dias + " dias" : ""));
             persist();
             return send(u, { t: "conta", r, ok: 1, k, l: chaves() });
           }
