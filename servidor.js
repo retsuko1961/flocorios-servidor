@@ -18640,11 +18640,11 @@ var vipK = (u) => {
 var vipR = (u) => S.vip?.[vipK(u)];
 var proU = (u) => {
   const o = vipR(u);
-  return o && o.pg === vipS() ? vipOk(o) : null;
+  return o && o.pp === vipS() ? vipOk(o) : null;
 };
 var vipU = (u) => {
   const o = vipR(u);
-  return o && (!(S.pas?.v > 0) || o.pg === vipS()) ? vipOk(o) : null;
+  return o && (!(S.pas?.v > 0) || o.pp === vipS()) ? vipOk(o) : null;
 };
 var acsU = (u, h) => !!u.fc && LAN[h] !== "a" && (LAN[h] === "v" && !!vipU(u) || LAN[h] === "p" && !!proU(u) || LAN[h] === "e" && !!S.ant?.[u.fc] || !!vipR(u)?.hs?.includes(h) || comprou(u, h));
 var mandaAcs = (u) => {
@@ -18693,7 +18693,7 @@ async function resgata(u, m) {
   }
   if (c.pro) {
     const kk = "c:" + ct, o = vipOk(S.vip?.[kk] || { t: ag, hs: [] });
-    o.pg = vipS();
+    o.pg = o.pp = vipS();
     (S.vip ||= {})[kk] = o;
     premio.push("Pro Pass do m\xEAs");
   }
@@ -20546,7 +20546,7 @@ var VQ = vaquinha({
     }
     if (pro) {
       const k = "c:" + x.ct, o = vipOk((S.vip ||= {})[k] ||= { t: Date.now(), hs: [] });
-      o.pg = vipS();
+      o.pg = o.pp = vipS();
     }
     d.l = [{ id, ct: x.ct, k: x.it.k, q: x.it.q, v, t: Date.now() }, ...d.l].slice(0, 1e3);
     d.tot += Math.round(v * 100);
