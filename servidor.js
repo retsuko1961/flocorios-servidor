@@ -16466,7 +16466,7 @@ var PSS = "dragao-2027";
 var psItem = (c) => !!c && typeof c === "object" && (c.t === "bau" ? ["m", "a", "s"].includes(c.k) && c.q >= 1 && c.q <= 10 && Number.isInteger(c.q) : c.t === "tkv" ? Number.isInteger(c.q) && c.q >= 1 && c.q <= 5 : trOk(c));
 var psLimpa = (c) => c.t === "bau" ? { t: "bau", k: c.k, q: c.q } : c.t === "tkv" ? { t: "tkv", q: c.q } : trLimpa(c);
 var psPro = (n2) => {
-  if (n2 % 10 === 0) return n2 === 40 ? { t: "tkv", q: 3 } : { t: "sk", h: n2 === 10 ? "curupira" : n2 === 20 ? "boto" : "mapinguari", i: 4 };
+  if (n2 % 10 === 0) return n2 === 40 ? { t: "tkv", q: 3 } : n2 === 30 ? { t: "tkv", q: 1 } : { t: "sk", h: n2 === 10 ? "curupira" : "boto", i: 4 };
   if (n2 % 5 === 0) return { t: "tkv", q: 1 };
   const r = n2 % 4;
   return r === 1 ? { t: "sem", q: 1e3 + n2 * 50 } : r === 2 ? { t: "ped", q: 50 + n2 * 2 } : r === 3 ? { t: "bau", k: n2 % 8 === 7 ? "s" : "a", q: n2 > 24 ? 2 : 1 } : { t: "esm", q: 35 };
