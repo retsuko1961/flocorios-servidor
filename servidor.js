@@ -13534,7 +13534,8 @@ var Game = class {
     f.face = 0.4;
     this.ev.push({ e: "mira", id: f.id, c: 1 });
     k.n--;
-    k.cd = 0.5;
+    k.cd = 0.22;
+    f.shootT = Math.max(f.shootT || 0, k.n > 0 ? 0.6 : 0.05);
     if (k.n <= 0) f.mk = null;
   }
   faltam(f) {
@@ -13973,7 +13974,13 @@ var Game = class {
     else if (s.kind === "treno") noelUlt(this, f, ang, dist2, fz);
     else if (s.kind === "marca") {
       const t = this.marcaAlvo(f);
-      if (t) f.mk = { t, n: 2, cd: 0.2, d: s.dmg * m, art: s.art, v: s.speed || 40 };
+      if (t) {
+        f.mk = { t, n: 2, cd: 0.8, d: s.dmg * m, art: s.art, v: s.speed || 40 };
+        f.ammo = Math.max(0, f.ammo - 2);
+        f.shootT = Math.max(f.shootT || 0, 1.2);
+        f.rlDeb = 4.2;
+        this.ev.push({ e: "marca", id: f.id, tid: t.id, T: 1.3 });
+      }
     } else if (s.kind === "bala") {
       this.shot(f, ang, { ...s, pierce: true }, { sup: true, fonly: 1 });
       f.mz = 0;
@@ -14626,11 +14633,12 @@ var Game = class {
       f.ammo = 3;
       f.sc = 1;
     }
+    if (f.rlDeb > 0) f.rlDeb -= dt;
     f.combat += dt;
     if (f.h.atk.one) {
       if (f.ammo > 1) f.ammo = 1;
       if (f.ammo < 1 && f.shootT <= 0 && !this.ps.some((p) => p.src === f && p.boomer)) f.ammo = 1;
-    } else if (f.ammo < 3 && f.shootT <= 0) f.ammo = Math.min(3, f.ammo + dt * (this.fart > 0 ? 2 : 1) / f.h.reload * (tem(f, "cheia") ? 1.07 : 1) * epiK(f, "r") * (f.bush && ex(f, 1, "curupira") ? 1.35 : 1));
+    } else if (f.ammo < 3 && f.shootT <= 0) f.ammo = Math.min(3, f.ammo + dt * (this.fart > 0 ? 2 : 1) * (f.rlDeb > 0 && !f.mk ? 0.5 : 1) / f.h.reload * (tem(f, "cheia") ? 1.07 : 1) * epiK(f, "r") * (f.bush && ex(f, 1, "curupira") ? 1.35 : 1));
     this.mech(f, dt);
     kitPasso(this, f, dt);
     if (f.rzT > 0) {
@@ -16744,7 +16752,7 @@ function logEvents(G, log, now2, seq) {
     if (DROP.has(e.e) || e.e === "hit" && e.dot && e.d < 60) continue;
     const o = { n: ++seq.n, ...e };
     for (const k of ["x", "y", "ang", "lx", "ly", "r", "arc", "v"]) if (o[k] != null) o[k] = R(o[k] * 100) / 100;
-    for (const k of ["id", "src", "by"]) if (o[k] != null) {
+    for (const k of ["id", "src", "by", "tid"]) if (o[k] != null) {
       const i = G.fs.findIndex((f) => f.id === o[k]);
       if (i < 0) delete o[k];
       else o[k] = i;
