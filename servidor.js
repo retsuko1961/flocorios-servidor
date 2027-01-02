@@ -17587,6 +17587,20 @@ async function contas(arq) {
         return { ok: 1, tv: [V2.d.tv, B.d.tv], tok, d: C.d, tr: C.tr || {} };
       }));
     },
+    async zeraPasse(n2) {
+      const L2 = n2 ? [String(n2)] : await nomes();
+      let q = 0;
+      for (const x of L2) {
+        const r = await uma(x, () => tx([x], (R2) => {
+          const k = R2[x];
+          if (!k) return 0;
+          k.pas = { s: psOk(null).s, xp: 0, g: [], p: [] };
+          return 1;
+        }));
+        q += r ? 1 : 0;
+      }
+      return q;
+    },
     ver_: async (n2) => {
       const c = await get(n2);
       return c?.d || null;
@@ -21871,6 +21885,27 @@ wss.on("connection", (ws, q) => {
           const x2 = JSON.stringify({ t: "val", m: S.val });
           for (const y of users.values()) if (y.ws) send(y, x2);
           return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "zpasse") {
+          if (ad) return no("dono");
+          const um = j.todos ? null : String(j.n || "").toLowerCase().replace(/[^\p{L}\p{N} _.-]/gu, "").slice(0, 14);
+          if (!j.todos && !um) return no("op");
+          return CT.then((c) => c.zeraPasse(um)).then((q2) => {
+            if (!j.todos && !q2) return send(u, { t: "conta", r, erro: "nao" });
+            for (const k in S.vip || {}) if (j.todos || k.toLowerCase() === "c:" + um) {
+              const o = S.vip[k];
+              if (o) {
+                o.pp = "";
+                o.pg = "";
+              }
+            }
+            anot(j.todos ? "zerou o passe de todo mundo" : "zerou o passe de uma conta", j.todos ? q2 + " contas" : um);
+            persist();
+            return send(u, { t: "conta", r, ok: 1, zq: q2 });
+          }).catch((e) => {
+            console.error("zpasse:", e.message);
+            no("fora");
+          });
         }
         if (j.op === "lun") {
           if (ad) return no("dono");
