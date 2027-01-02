@@ -18633,7 +18633,10 @@ function clube(u, m) {
   }
 }
 var minha = (x, u) => x.to === "#dono" ? ehDono(u) : x.to === "*" ? u.ct ? !!x.cta && !(x.pg || []).includes("c:" + u.ct) : !(x.pg || []).includes(u.fc) : !!u.fc && x.to === u.fc || !!u.ct && x.to === u.ct;
-var meuMail = (u) => (S.mail || []).filter((x) => minha(x, u)).map((x) => x.to === "*" && u.ct ? [x.id, x.tx + " O presente j\xE1 est\xE1 na sua conta.", {}, x.t] : [x.id, x.tx, x.x, x.t]);
+var meuMail = (u) => (S.mail || []).filter((x) => minha(x, u)).map((x) => {
+  if (x.x && !x.x.m && !x.x.mais && (x.x.sem || x.x.esm) && /skins Ouro/.test(x.tx || "")) x.x = { m: { sem: x.x.sem | 0, esm: x.x.esm | 0 }, mais: 1 };
+  return x;
+}).map((x) => x.to === "*" && u.ct ? [x.id, x.tx + " O presente j\xE1 est\xE1 na sua conta.", {}, x.t] : [x.id, x.tx, x.x, x.t]);
 var mailMan = (u) => {
   const l = meuMail(u), k = JSON.stringify(l);
   if (u.mk === k) return;
@@ -22013,6 +22016,7 @@ wss.on("connection", (ws, q) => {
       const i = (S.mail || []).findIndex((x2) => x2.id === m.id && minha(x2, u));
       if (i < 0) return mailMan(u);
       const x = S.mail[i];
+      if (x.x && !x.x.m && !x.x.mais && (x.x.sem || x.x.esm) && /skins Ouro/.test(x.tx || "")) x.x = { m: { sem: x.x.sem | 0, esm: x.x.esm | 0 }, mais: 1 };
       if (x.to === "*") {
         if (x.pg.length > 5e3) x.pg.shift();
         (x.pg ||= []).push(u.ct ? "c:" + u.ct : u.fc);
