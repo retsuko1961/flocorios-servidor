@@ -10325,10 +10325,10 @@ var trofs = (t, r) => {
   return d || 0;
 };
 var vitS = (r) => r.p ? r.p === 1 ? 1 : (r.p - 1) / Math.max(1, r.n - 1) >= 0.5 ? -1 : 0 : r.win ? 1 : r.draw ? 0 : -1;
-var sqB = (sq, t = 0) => t >= 2e3 ? 0 : Math.max(0, Math.min(10, sq | 0));
+var sqB = (sq, t = 0) => t >= 2e3 ? 0 : Math.max(0, Math.min(5, sq | 0));
 var sqN = (sq, r) => {
   const v = vitS(r);
-  return v > 0 ? Math.min(99, (sq | 0) + 1) : v < 0 ? 0 : sq | 0;
+  return v > 0 ? (sq | 0) + 1 : v < 0 ? 0 : sq | 0;
 };
 var TROFT = {
   ganho: [10, 10, 8, 8, 8],
@@ -17269,7 +17269,7 @@ async function contas(arq) {
     // usa tx() (select ... for update + transação de verdade), não só get/put: antes, duas partidas
     // terminando quase junto para a mesma conta podiam ler o mesmo saldo antigo e uma delas sobrescrevia
     // o troféu/XP que a outra tinha acabado de somar. tx() trava a linha no banco até gravar.
-    ponto(n2, h, r, vip) {
+    ponto(n2, h, r, vip, livre2) {
       if (!ORDER.includes(h) && h !== "eclipse") return Promise.resolve(null);
       return uma(n2, () => tx([n2], (R2) => {
         const c = R2[n2];
@@ -17278,7 +17278,7 @@ async function contas(arq) {
         c.sq = sq;
         c.pas = psOk(c.pas);
         c.pas.xp = Math.min(PSN * PSX, c.pas.xp + Math.round(psPt(r) * (vip ? 1.2 : 1)) + misSoma(c.pas, r, !!vip));
-        const t0 = Object.values(tr).reduce((a, b) => a + (+b || 0), 0), dd = d > 0 ? Math.min(d, Math.max(0, 15e3 - t0)) : d;
+        const t0 = Object.values(tr).reduce((a, b) => a + (+b || 0), 0), dd = d > 0 && !livre2 ? Math.min(d, Math.max(0, 15e3 - t0)) : d;
         tr[h] = Math.max(0, (tr[h] || 0) + dd);
         if (r.win && !r.bot) (c.hw ||= {})[h] = (c.hw[h] | 0) + 1;
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
@@ -19719,13 +19719,14 @@ function ponto(r, u, saiu) {
   r.rkp.delete(u.id);
   r.rkf.add(u.id);
   const f = G.fs.find((f2) => f2.ctl === u.id);
-  if (!f || G.poder) return;
+  const livre2 = ehAdm(u);
+  if (!f || G.poder && !livre2) return;
   const sob = G.M.sob, w = G.over?.w;
   const empateAoSair = saiu && G.M.team && !sob && G.mode !== "chefe" && Array.isArray(G.score) && G.fs.some((g) => g.team !== f.team) && G.score[f.team] >= G.score[1 - f.team];
   const win = !saiu && w === f.team, draw = empateAoSair || !saiu && w < 0, p = sob ? f.place || (saiu ? G.vivos() : 1) : 0;
   if (x.t0 > 25 && (sob ? p > 5 : !win && !draw)) return;
   const bot = !r.rk && !G.fs.some((g) => g.ctl && g.team !== f.team) && !x.gente;
-  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, proU(u) || proN(x.n))).then((m) => {
+  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, proU(u) || proN(x.n), livre2)).then((m) => {
     if (!m) return;
     send(u, { t: "rk", ...m, bot });
     pasMostra(u);
