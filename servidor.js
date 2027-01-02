@@ -9148,17 +9148,20 @@ function limpaPapo(t) {
   return /^[*\s]*$/.test(s) ? "" : s;
 }
 
+// src/lua_skins.js
+var LUA = { "saci": [{ "n": "Saci Drag\xE3o", "c": { "body": "#a61f1f", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Saci Jade", "c": { "body": "#317e56", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "iara": [{ "n": "Iara Drag\xE3o", "c": { "body": "#c13129", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Iara Jade", "c": { "body": "#4d9162", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "mula": [{ "n": "Mula Drag\xE3o", "c": { "body": "#a71f1e", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Mula Jade", "c": { "body": "#317e56", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "curupira": [{ "n": "Curupira Drag\xE3o", "c": { "body": "#bc2d26", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Curupira Jade", "c": { "body": "#488d5e", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "boitata": [{ "n": "Boitat\xE1 Drag\xE3o", "c": { "body": "#d02e1a", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Boitat\xE1 Jade", "c": { "body": "#5e8e52", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "mapinguari": [{ "n": "Mapinguari Drag\xE3o", "c": { "body": "#b42120", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Mapinguari Jade", "c": { "body": "#408158", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "cuca": [{ "n": "Cuca Drag\xE3o", "c": { "body": "#a83824", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Cuca Jade", "c": { "body": "#32995c", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "caipora": [{ "n": "Caipora Drag\xE3o", "c": { "body": "#bb2a24", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Caipora Jade", "c": { "body": "#478a5c", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "boto": [{ "n": "Boto Drag\xE3o", "c": { "body": "#d23846", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Boto Jade", "c": { "body": "#5f9980", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "lobis": [{ "n": "Lobisomem Drag\xE3o", "c": { "body": "#ab2726", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Lobisomem Jade", "c": { "body": "#36865e", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "avesso": [{ "n": "Avesso Drag\xE3o", "c": { "body": "#9e2028", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Avesso Jade", "c": { "body": "#277f61", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "adapta": [{ "n": "Adaptador Drag\xE3o", "c": { "body": "#c12b24", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Adaptador Jade", "c": { "body": "#4d8b5c", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "rei": [{ "n": "Rei Leproso Drag\xE3o", "c": { "body": "#a7151c", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Rei Leproso Jade", "c": { "body": "#327354", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "noel": [{ "n": "Papai Noel de 2026 Drag\xE3o", "c": { "body": "#c1151c", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Papai Noel de 2026 Jade", "c": { "body": "#4d7453", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "domador": [{ "n": "Domador das Almas Drag\xE3o", "c": { "body": "#92141a", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Domador das Almas Jade", "c": { "body": "#1b7352", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "mago": [{ "n": "Mortalha Drag\xE3o", "c": { "body": "#94161c", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Mortalha Jade", "c": { "body": "#1d7454", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "lila": [{ "n": "Lila Drag\xE3o", "c": { "body": "#9e1831", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Lila Jade", "c": { "body": "#27776a", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "goleador": [{ "n": "Goleador Drag\xE3o", "c": { "body": "#93151b", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Goleador Jade", "c": { "body": "#1c7453", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "magma": [{ "n": "Magma Drag\xE3o", "c": { "body": "#95161a", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Magma Jade", "c": { "body": "#1e7551", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "falcao": [{ "n": "Falc\xE3o Verde Drag\xE3o", "c": { "body": "#951a26", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Falc\xE3o Verde Jade", "c": { "body": "#1e795e", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "fragmenta": [{ "n": "Fragmenta\xE7\xE3o Drag\xE3o", "c": { "body": "#992851", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Fragmenta\xE7\xE3o Jade", "c": { "body": "#22888c", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }], "tony": [{ "n": "Tony Drag\xE3o", "c": { "body": "#9c2028", "dark": "#6e0a10", "light": "#ffe9a8", "accent": "#ffc928" } }, { "n": "Tony Jade", "c": { "body": "#257f60", "dark": "#0d4a3a", "light": "#fff2c2", "accent": "#ffd34d" } }] };
+
 // src/mercado.js
 var import_crypto = require("crypto");
-var RL = { MIN: 200, MAX: 2e4, MES: 2e4, ATE: 30 * 6e4, RES: 45 * 6e4, DIAS: 7, MAXA: 5, PC: 10 };
+var RL = { MIN: 200, MAX: 2e4, MES: 2e4, ATE: 30 * 6e4, RES: 70 * 6e4, DIAS: 7, MAXA: 5, PC: 10 };
 var sha = (t) => (0, import_crypto.createHash)("sha256").update(t);
-var EMC = "doacao@flocorios.onrender.com";
 var rlCfg = (c) => ({ on: c?.on ? 1 : 0, auto: c?.auto ? 1 : 0, pc: Number.isInteger(c?.pc) && c.pc >= 0 && c.pc <= 30 ? c.pc : RL.PC });
 var taxa = (v, pc) => Math.floor(v * pc / 100);
 function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof idade === "function", banco = () => true, env = {}, site, api = "https://api.mercadopago.com", aut = "https://auth.mercadopago.com.br/authorization", avisa = () => {
+}, pagaPix = async () => ({ erro: "Pix desligado." }), ativoPix = () => false, credita = () => {
 }, log = console }) {
   const id = String(env.MP_APP_ID || "").trim(), seg = String(env.MP_APP_SECRET || "").trim(), chv2 = String(env.MP_CHAVE_CONTAS || "").trim(), K = chv2.length >= 24 ? sha(chv2).digest() : null;
-  const falta = () => [.../^\d{4,24}$/.test(id) && seg.length >= 16 ? [] : ["app"], ...K ? [] : ["chave"], ...banco() ? [] : ["banco"], ...temIdade() ? [] : ["idade"]], lig = () => rlCfg(cfg()).on && !falta().length;
+  const falta = () => [...ativoPix() ? [] : ["pix"], ...banco() ? [] : ["banco"], ...temIdade() ? [] : ["idade"]], lig = () => rlCfg(cfg()).on && !falta().length;
   const adulto = async (n2) => {
     try {
       return typeof idade === "function" && await idade(n2) === true;
@@ -9267,7 +9270,7 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
         if ((d0?.games | 0) < 10) return { erro: x === ct ? "Para vender em dinheiro, jogue pelo menos 10 partidas." : "A conta que voc\xEA quer vender precisa ter jogado pelo menos 10 partidas." };
       }
     }
-    if (!await loja.lk("rt:" + ct)) return { erro: "Ligue a sua conta do Mercado Pago em Config antes de vender." };
+    ;
     if ((await todos()).filter((a2) => a2.ct === ct).length >= RL.MAXA) return { erro: "Voc\xEA j\xE1 tem " + RL.MAXA + " an\xFAncios em dinheiro." };
     const c = await CT2(), a = { id: (0, import_crypto.randomUUID)(), k, ct, nk, n: k === "ct" ? n2 : ct, da: k === "sk" ? da : null, v, t: Date.now() };
     if (k === "sk") {
@@ -9314,8 +9317,6 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
     if (P.some((p2) => p2.b === ct && p2.st !== "dev" && ag - p2.t < RL.ATE)) return { erro: "Voc\xEA j\xE1 tem um Pix esperando. Pague ou espere ele vencer." };
     const M2 = (await loja.lp("rv:")).filter((x2) => x2.v.b === ct && ag - x2.v.t < 30 * 864e5).reduce((s, x2) => s + x2.v.v, 0);
     if (M2 + a.v > RL.MES) return { erro: "O limite \xE9 de R$ " + RL.MES / 100 + " por m\xEAs em cada conta." };
-    const tk = await token(a.ct).catch(() => null);
-    if (!tk) return { erro: "Esse vendedor precisa ligar o Mercado Pago de novo." };
     const ref = "fl-" + (0, import_crypto.randomUUID)(), c = await CT2(), r = await c.reserva(a.n, a.id, ct, ref, ag + RL.RES, a.k === "ct" ? a.f : null);
     if (!r.ok) {
       if (["feita", "mudou"].includes(r.erro)) {
@@ -9329,96 +9330,56 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
       await c.livra(a.n, a.id, ref, a.k);
       throw e;
     });
-    let d;
-    try {
-      d = await chama("/v1/payments", tk, { method: "POST", headers: { "x-idempotency-key": ref }, body: JSON.stringify({ transaction_amount: a.v / 100, ...p.tx ? { application_fee: p.tx / 100 } : {}, description: a.k === "ct" ? "Flocorios: conta de jogo" : "Flocorios: visual de personagem", payment_method_id: "pix", external_reference: ref, date_of_expiration: new Date(ag + RL.ATE).toISOString().replace("Z", "+00:00"), payer: { email: EMC }, .../^https:/.test(site || "") ? { notification_url: site + "/pixaviso" } : {} }) });
-    } catch (e) {
+    const x = await pagaPix({ quem: uid || ct, ct, v: a.v / 100, nome: a.nk, it: { k: "rl", ref } }).catch((e) => {
       log.error("Venda em reais:", e.message);
-      if (e.st >= 400 && e.st < 500) {
-        await c.livra(a.n, a.id, ref, a.k);
-        await loja.dk(ach);
-      }
       return { erro: "N\xE3o deu para gerar o Pix agora. Tente de novo daqui a pouco." };
+    });
+    if (!x.ok) {
+      await c.livra(a.n, a.id, ref, a.k);
+      await loja.dk(ach);
+      return { erro: x.erro || "N\xE3o deu para gerar o Pix agora." };
     }
-    const x = d.point_of_interaction?.transaction_data, pid = String(d.id || "");
-    if (!/^\d{1,24}$/.test(pid) || typeof x?.qr_code !== "string") return { erro: "O Mercado Pago n\xE3o devolveu o Pix. Tente de novo." };
-    p.pid = pid;
+    p.pid = String(x.id);
     p.st = "pend";
-    pids.set(pid, ref);
+    pids.set(p.pid, ref);
     await loja.pk(ach, p);
-    return { ok: 1, v: a.v / 100, cod: x.qr_code.slice(0, 1200), img: /^[A-Za-z0-9+/=]+$/.test(x.qr_code_base64 || "") ? x.qr_code_base64 : "", ate: ag + RL.ATE, rl: 1 };
+    return { ok: 1, v: a.v / 100, cod: x.cod, img: x.img || "", ate: x.ate, rl: 1 };
   }
   const pids = /* @__PURE__ */ new Map(), indo = /* @__PURE__ */ new Map();
+  const entrega2 = async (ref, pid, cents) => {
+    const k = "rp:" + ref, p = await loja.lk(k);
+    if (!p) return null;
+    const a = p.a, c = await CT2(), fim = async (st) => {
+      const { sh: sh2, ...o } = p;
+      await loja.pk("rv:" + ref, { ...o, st, f: Date.now(), pid });
+      await loja.dk(k);
+      pids.delete(p.pid);
+    };
+    let r = { erro: "valor" };
+    if (cents >= p.v) r = a.k === "sk" ? await c.entregaVis(a.n, p.b, a.id, ref) : await c.vendeReal(a.n, p.b, a.id, ref, a.f, p.sh);
+    if (r.ok) {
+      await loja.dk("ra:" + a.id);
+      await fim("ok");
+      credita(p.ct, p.v - p.tx, "Venda: " + (a.nk || ""), ref);
+      avisa("ok", { ...p, pid }, r);
+      return "ok";
+    }
+    await c.livra(a.n, a.id, ref, a.k);
+    await fim("devolvido");
+    credita(p.b, cents, "Compra que n\xE3o deu certo", ref);
+    avisa("devolvido", { ...p, pid }, r);
+    return "devolvido";
+  };
   const confere2 = (ref) => {
     if (indo.has(ref)) return indo.get(ref);
     const f = (async () => {
       const p = await loja.lk("rp:" + ref);
-      if (!p) return null;
-      const a = p.a, c = await CT2(), k = "rp:" + ref, tk = await token(p.ct);
-      if (!tk) return null;
-      if (!p.pid) {
-        const l = (await chama("/v1/payments/search?external_reference=" + encodeURIComponent(ref), tk)).results || [], x = l.find((x2) => x2.external_reference === ref);
-        if (!x) {
-          if (Date.now() - p.t > RL.RES) {
-            await c.livra(a.n, a.id, ref, a.k);
-            await loja.dk(k);
-          }
-          return null;
-        }
-        p.pid = String(x.id);
-        p.st = "pend";
-        pids.set(p.pid, ref);
-        await loja.pk(k, p);
-      }
-      const d = await chama("/v1/payments/" + p.pid, tk);
-      if (d.external_reference !== ref || String(d.id) !== p.pid) return null;
-      const fim = async (st) => {
-        const { sh: sh2, ...o } = p;
-        await loja.pk("rv:" + ref, { ...o, st, f: Date.now() });
-        await loja.dk(k);
-        pids.delete(p.pid);
-      };
-      if (d.status === "approved") {
-        if (p.st !== "dev") {
-          const certo = Math.round(d.transaction_amount * 100) === p.v && (d.currency_id || "BRL") === "BRL", r = !certo ? { erro: "valor" } : a.k === "sk" ? await c.entregaVis(a.n, p.b, a.id, ref) : await c.vendeReal(a.n, p.b, a.id, ref, a.f, p.sh);
-          if (r.ok) {
-            await loja.dk("ra:" + a.id);
-            await fim("ok");
-            avisa("ok", p, r);
-            return "ok";
-          }
-          p.st = "dev";
-          p.pq = r.erro;
-          await loja.pk(k, p);
-          await c.livra(a.n, a.id, ref, a.k);
-        }
-        try {
-          await chama("/v1/payments/" + p.pid + "/refunds", tk, { method: "POST", headers: { "x-idempotency-key": "dev-" + ref }, body: "{}" });
-        } catch (e) {
-          log.error("Devolu\xE7\xE3o pendente:", ref, e.message);
-          if (!p.av) {
-            p.av = 1;
-            await loja.pk(k, p);
-            avisa("falhou", p);
-          }
-          return "dev";
-        }
-        await fim("devolvido");
-        avisa("devolvido", p);
-        return "devolvido";
-      }
-      if (["refunded", "charged_back"].includes(d.status) && p.st === "dev") {
-        await fim("devolvido");
-        avisa("devolvido", p);
-        return "devolvido";
-      }
-      if (["cancelled", "rejected", "refunded", "charged_back"].includes(d.status)) {
-        await c.livra(a.n, a.id, ref, a.k);
-        await loja.dk(k);
-        pids.delete(p.pid);
-        return "fim";
-      }
-      return d.status;
+      if (!p || Date.now() - p.t <= RL.RES) return null;
+      const c = await CT2();
+      await c.livra(p.a.n, p.a.id, ref, p.a.k);
+      await loja.dk("rp:" + ref);
+      pids.delete(p.pid);
+      return "fim";
     })().catch((e) => {
       log.error("Venda em reais:", e.message);
       return null;
@@ -9428,14 +9389,13 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
   };
   let vez = 0, rod = false;
   const ronda = async (tudo) => {
-    if (rod || !K) return;
+    if (rod) return;
     rod = true;
     try {
       vez++;
       for (const p of await pend()) {
         if (p.pid) pids.set(p.pid, p.ref);
-        const i = Date.now() - p.t;
-        if (tudo || (i < RL.RES ? p.st !== "dev" || vez % 12 === 0 : vez % 60 === 0)) await confere2(p.ref);
+        if (Date.now() - p.t > RL.RES) await confere2(p.ref);
       }
       if (tudo || vez % 60 === 0) {
         const c = await CT2();
@@ -9451,7 +9411,7 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
   };
   const tm = setInterval(() => ronda(), 5e3);
   tm.unref?.();
-  return { falta, lig, liga: liga2, titular, volta: volta2, desliga, ver, anuncia, tira, compra, confere: confere2, ronda, adulto, pid: (x) => pids.get(String(x)), vendas: async () => (await loja.lp("rv:")).map((x) => x.v).sort((a, b) => b.f - a.f).slice(0, 60).map((p) => ({ st: p.st, v: p.v, tx: p.tx, k: p.a.k, t: p.f, ct: p.ct, b: p.b, pid: p.pid })) };
+  return { falta, lig, liga: liga2, titular, volta: volta2, desliga, ver, anuncia, tira, compra, confere: confere2, entrega: entrega2, ronda, adulto, pid: (x) => pids.get(String(x)), vendas: async () => (await loja.lp("rv:")).map((x) => x.v).sort((a, b) => b.f - a.f).slice(0, 60).map((p) => ({ st: p.st, v: p.v, tx: p.tx, k: p.a.k, t: p.f, ct: p.ct, b: p.b, pid: p.pid })) };
 }
 
 // src/idade.js
@@ -9534,7 +9494,7 @@ function vaquinha({ vendeu = () => {
     }
     return d;
   };
-  const lista = (q) => q.l.filter((x) => x.it && x.it.k !== "af" || x.pn || x.pm && x.tx).slice(0, 40).map((x) => [x.pn ? x.n : "", x.v, x.t, x.pm ? x.tx : "", ...x.it ? [x.it] : []]);
+  const lista = (q) => q.l.filter((x) => x.it && x.it.k !== "af" && x.it.k !== "rl" || x.pn || x.pm && x.tx).slice(0, 40).map((x) => [x.pn ? x.n : "", x.v, x.t, x.pm ? x.tx : "", ...x.it ? [x.it] : []]);
   const rank = (q) => Object.values(q.rk || {}).sort((a, b) => b.v - a.v).slice(0, 50).map((x) => [x.n, x.v / 100, x.c]);
   const pub = (dono) => {
     const q = S2.vq || zero();
@@ -9558,7 +9518,7 @@ function vaquinha({ vendeu = () => {
     lim2.set(quem, A);
     lim2.set("i" + quemIp, B);
     const ref = "flocorios-" + (0, import_crypto2.randomUUID)();
-    const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : it.k === "af" ? "Flocorios: entrada de afiliado" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
+    const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : it.k === "af" ? "Flocorios: entrada de afiliado" : it.k === "rl" ? "Flocorios: compra entre jogadores" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
     const guarda = (chave) => {
       Q().pd[chave] = { ref, v: cent(v), tx: limpa2(String(tx || "")).slice(0, 200), n: nome, q: quem, t: ag, k, pn: pn ? 1 : 0, pm: pm ? 1 : 0, ...it ? { it, ct } : {}, ...af ? { af, afb } : {}, ...card ? { card: 1 } : {} };
       persist2();
@@ -10147,7 +10107,7 @@ var lado = (ang) => {
   return b;
 };
 var EVP = { cuca: ["Caldeir\xE3o Fervendo", "O time da Cuca enche metade do especial e recupera 15% da vida."], adapta: ["Barro fresco", "O Adaptador recupera 25% da vida e a roda gira na hora."], avesso: ["Espelho quebrado", "O especial do Avesso enche na hora, e ele corre mais por 5 segundos."], saci: ["P\xE9 de moleque", "Os rivais ficam sem muni\xE7\xE3o, o Saci corre mais e a ult dele enche."], iara: ["Canto das \xE1guas", "Os aliados da Iara recuperam 30% da vida, e o time dela ganha um pouco de ult."], mula: ["Noite de quinta", "A Mula dispara, protegida pelo fogo, com meia ult a mais."], curupira: ["Mata enganada", "Os rivais do Curupira ficam confusos por 3 segundos, e ele corre mais."], boitata: ["Fogo-f\xE1tuo", "O ch\xE3o pega fogo embaixo dos rivais do Boitat\xE1. Saia de cima!"], mapinguari: ["Fome antiga", "O Mapinguari fica bem mais duro e mais r\xE1pido por 9 segundos."], caipora: ["Assobio da mata", "A mata se fecha: os rivais da Caipora ficam lentos por 5 segundos e perdem um pouco de vida."], boto: ["Noite de baile", "O time do Boto corre mais, e os aliados recuperam 20% da vida."], lobis: ["Sexta-feira", "O Lobisomem fareja sangue: ult cheia, mais r\xE1pido por 7 segundos e mais duro por 4."], eclipse: ["C\xE9u aberto", "Uma chuva de luas sai da Eclipse para todo lado, e ela ganha meia ult."] };
-var LUA = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 1.08, c: 1.15 }, saci: { s: 1.06, c: 1.15 }, curupira: { d: 1.1, s: 1.04 }, mapinguari: { d: 1.1, c: 1.2 }, caipora: { s: 1.08, c: 1.2 }, avesso: { d: 1.12 }, adapta: { c: 1.3 }, cuca: { d: 1.1, c: 1.2 } };
+var LUA2 = { eclipse: { d: 1.15, s: 1.05 }, mula: { d: 1.15, s: 1.06 }, boto: { s: 1.12, c: 1.25 }, iara: { c: 1.3, s: 1.05 }, boitata: { d: 1.08, c: 1.15 }, saci: { s: 1.06, c: 1.15 }, curupira: { d: 1.1, s: 1.04 }, mapinguari: { d: 1.1, c: 1.2 }, caipora: { s: 1.08, c: 1.2 }, avesso: { d: 1.12 }, adapta: { c: 1.3 }, cuca: { d: 1.1, c: 1.2 } };
 var formPick = (f, ang, d) => {
   const m = f.ml || 0;
   if (f.h.sup.to) return f.h.sup.to;
@@ -10349,17 +10309,15 @@ MAPS.simples = [M("Ro\xE7a Aberta", `
 ...................
 ...................
 ...................`)];
-var RANKS = [[0, "Semente", "#b98a5a"], [40, "Broto", "#8fbf4a"], [100, "Cip\xF3", "#3fae7a"], [180, "Jatob\xE1", "#c9693f"], [280, "Brasa", "#ff7a1a"], [400, "Lua Cheia", "#ffd23a"]];
-var rankOf = (t) => {
-  let i = 0;
-  while (i + 1 < RANKS.length && t >= RANKS[i + 1][0]) i++;
-  return i;
-};
 var trofs = (t, r) => {
   let d;
   if (r.p) {
-    const q = (r.p - 1) / Math.max(1, r.n - 1), w = rankPts(t, true, false, r.k);
-    d = r.p === 1 ? w : q < 0.25 ? Math.round(w * 0.6) : q < 0.5 ? Math.round(w * 0.3) : q < 0.7 ? 0 : Math.ceil(rankPts(t, false, false, 0) * (q > 0.9 ? 1 : 0.5));
+    const c = tColoc(t, r.p, r.n);
+    if (c != null) d = c;
+    else {
+      const q = (r.p - 1) / Math.max(1, r.n - 1), w = rankPts(t, true, false, r.k);
+      d = r.p === 1 ? w : q < 0.25 ? Math.round(w * 0.6) : q < 0.5 ? Math.round(w * 0.3) : q < 0.7 ? 0 : Math.ceil(rankPts(t, false, false, 0) * (q > 0.9 ? 1 : 0.5));
+    }
   } else d = rankPts(t, r.win, r.draw, r.k);
   if (r.bot) d = d > 0 ? Math.max(1, Math.round(d * 0.4)) : Math.ceil(d * 0.5);
   if (r.sq > 0 && vitS(r) > 0) d += sqB(r.sq, r.bot);
@@ -10374,10 +10332,47 @@ var sqN = (sq, r) => {
   const v = vitS(r);
   return v > 0 ? Math.min(99, (sq | 0) + 1) : v < 0 ? 0 : sq | 0;
 };
+var TROFT = {
+  ganho: [8, 8, 7, 6, 5],
+  faixa: [0, 1e3, 2e3, 3e3, 4e3],
+  perdaIni: 50,
+  perdaPasso: 100,
+  perdaMax: 12,
+  solo: [10, 8, 6, 4, 2, 0, -2, -4, -6, -8],
+  dupla: [10, 7, 3, -3, -7],
+  trio: [8, 1, -6],
+  corte: { solo: 8, dupla: 4, trio: 3 }
+};
+var VIPC = { h: 4 };
+function setVal(o) {
+  if (!o || typeof o !== "object") return;
+  const ar = (l, n2, mn, mx) => Array.isArray(l) && l.length === n2 && l.every((x2) => Number.isFinite(+x2) && +x2 >= mn && +x2 <= mx) ? l.map((x2) => Math.round(+x2)) : null;
+  let x;
+  if (x = ar(o.ganho, 5, 0, 50)) TROFT.ganho = x;
+  if (x = ar(o.solo, 10, -50, 50)) TROFT.solo = x;
+  if (x = ar(o.dupla, 5, -50, 50)) TROFT.dupla = x;
+  if (x = ar(o.trio, 3, -50, 50)) TROFT.trio = x;
+  if (Number.isInteger(+o.perdaMax) && +o.perdaMax >= 0 && +o.perdaMax <= 50) TROFT.perdaMax = +o.perdaMax;
+  if (Number.isFinite(+o.viph) && +o.viph >= 0.1 && +o.viph <= 168) VIPC.h = +o.viph;
+}
+var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h });
+var tGanho = (t) => {
+  let i = 0;
+  while (i + 1 < TROFT.faixa.length && t >= TROFT.faixa[i + 1]) i++;
+  return TROFT.ganho[i];
+};
+var tPerda = (t) => t < TROFT.perdaIni ? 0 : Math.min(TROFT.perdaMax, 1 + Math.floor((t - TROFT.perdaIni) / TROFT.perdaPasso));
+var tColoc = (t, p, n2) => {
+  const T = n2 >= TROFT.corte.solo ? TROFT.solo : n2 >= TROFT.corte.dupla ? TROFT.dupla : n2 >= TROFT.corte.trio ? TROFT.trio : null;
+  if (!T) return null;
+  const v = T[Math.round((p - 1) / Math.max(1, n2 - 1) * (T.length - 1))], b = Math.min(10, Math.floor(t / 100));
+  if (v > 0) return Math.max(1, Math.round(v * Math.max(0.6, 1 - 0.04 * b)));
+  if (v === 0) return 0;
+  return -Math.min(t, Math.min(TROFT.perdaMax + 4, Math.round(-v * (t < TROFT.perdaIni ? 0 : 1 + 0.12 * b))));
+};
 var rankPts = (t, win, draw, k) => {
   if (draw) return 1;
-  const r = rankOf(t);
-  return win ? Math.max(3, 7 - r) + Math.min(2, k / 5 | 0) : -Math.min(t, [0, 2, 4, 6, 8, 9][r]);
+  return win ? tGanho(t) + Math.min(2, k / 5 | 0) : -Math.min(t, tPerda(t));
 };
 MAPS.duelo = [MAPS.rabo[0], MAPS.fogueira[0]];
 MAPS.chefe = [MAPS.fogueira[0], MAPS.fogueira[1]];
@@ -10508,7 +10503,7 @@ SKB.rei = 1;
 VEM.rei = ["Estandarte Rasgado", "Os aliados perto do Rei andam 10% mais r\xE1pido.", "Sino do Rei", "Toca o sino do cinto: os rivais em volta ficam lentos por 2 segundos. Este j\xE1 vem com ele.", "Ouro na Rachadura", "Com a F\xFAria cheia, o v\xEDnculo da ult n\xE3o dobra o dano que o Rei leva."];
 EPI.rei = ["Sino Rachado", { v: 1.02 }, "O Sino do Rei tamb\xE9m interrompe quem est\xE1 armando um golpe. E +2% de vida."];
 EVP.rei = ["\xDAltimo juramento", "Por 3 segundos o Rei n\xE3o cai: a vida dele n\xE3o passa de 1. E a ult dele enche pela metade."];
-LUA.rei = { d: 1.08, s: 1.06 };
+LUA2.rei = { d: 1.08, s: 1.06 };
 {
   const pal = { body: "#b8141c", dark: "#191619", light: "#fff8f2", accent: "#e8b93a", eye: "#4f9fe0" };
   HEROES.noel = {
@@ -10540,7 +10535,7 @@ SKB.noel = 1;
 VEM.noel = ["Presente Caprichado", "Os presentes do ch\xE3o curam 20% em vez de 15% (13% no pr\xF3prio Noel).", "Chamin\xE9", "Entra numa chamin\xE9, some numa nuvem de fuligem e sai de outra perto dali, empurrando quem estiver em volta.", "Noite de Natal", "Dois tren\xF3s se cruzam em X no lugar mirado, e a neve deixa lento quem for atingido."];
 EPI.noel = ["Fivela de Ouro", { v: 1.05, u: 1.04 }];
 EVP.noel = ["Noite feliz", "Cai um presente do lado de cada aliado do Papai Noel, e o especial dele enche um pouco."];
-LUA.noel = { c: 1.15, s: 1.04 };
+LUA2.noel = { c: 1.15, s: 1.04 };
 var LAN0 = {};
 var LAN = {};
 var setLan = (m) => {
@@ -10596,7 +10591,7 @@ TQD.domador = [6.5, 0];
 VEM.domador = ["Faro de Alma", "Puxa para ele as almas do ch\xE3o que estiverem a at\xE9 3 quadrados.", "Grilh\xE3o", "Prende no lugar o rival mais perto por pouco mais de 1 segundo e mostra onde ele est\xE1 por 4 segundos.", "Contrato Selado", "O Pacto das Correntes pega rivais de mais longe, e o totem nasce com 15.000 de vida. Se ele derrubar algu\xE9m com a F\xFAria ligada, a transforma\xE7\xE3o fica permanente at\xE9 ele cair, mesmo com gol ou subindo de forma."];
 EPI.domador = ["Rubi Rachado", { v: 1.05, u: 1.05 }];
 EVP.domador = ["Colheita de Almas", "Cai uma alma do lado de cada rival do Domador, e ele corre mais por 5 segundos."];
-LUA.domador = { d: 1.1, s: 1.05 };
+LUA2.domador = { d: 1.1, s: 1.05 };
 LAN.domador = LAN0.domador = "a";
 {
   const pal = { body: "#17151d", dark: "#0c0a10", light: "#e6dcc3", accent: "#b06bff", eye: "#c99bff" };
@@ -10630,7 +10625,7 @@ SKB.mago = 1;
 VEM.mago = ["Explos\xE3o Maior", "O estouro alcan\xE7a 20% mais longe.", "Recarnados Mortos", "Arranca partes do corpo e levanta dois soldados magos (at\xE9 seis). A vida se divide entre todos. Voc\xEA n\xE3o perde dano; cada soldado bate com uma parte. Este j\xE1 vem com ele.", "Magia Roxa", "Com a F\xFAria cheia, o estouro fica bem maior."];
 EPI.mago = ["Necromancia", {}, "Quando um aliado cai, ele levanta como zumbi: mais fraco que o original, corre atr\xE1s dos inimigos e estoura ao morrer."];
 EVP.mago = ["Noite das Almas", "O especial dele enche pela metade."];
-LUA.mago = { d: 1.08, c: 1.15 };
+LUA2.mago = { d: 1.08, c: 1.15 };
 LAN.mago = LAN0.mago = "e";
 for (const [k, hp, dm4, rl] of [["adapta", 0.95, 0.95, 1.05], ["lobis", 0.74, 0.77, 1], ["caipora", 0.92, 0.85, 1], ["mapinguari", 0.92, 0.97, 1], ["boto", 1.1, 1.3, 0.85], ["mago", 1.14, 1.25, 0.86], ["domador", 1.25, 1.25, 0.9], ["curupira", 1.14, 1.15, 0.92], ["boitata", 1, 1.02, 1], ["cuca", 1.08, 1.08, 0.97], ["avesso", 0.9, 0.9, 1], ["rei", 1.08, 1.07, 1]]) {
   const h = HEROES[k];
@@ -10745,7 +10740,7 @@ SKB.magma = 1;
 VEM.magma = ["Lava Grossa", "A queimadura do soco fica 50% mais forte.", "Passo de Lava", "Deixa uma po\xE7a de brasa onde est\xE1 e corre mais por 3 segundos.", "Vulc\xE3o Ativo", "Com a F\xFAria cheia, a po\xE7a do salto fica bem maior."];
 EPI.magma = ["N\xFAcleo Ardente", {}, "A queimadura dele vale o dobro."];
 EVP.magma = ["Chuva de Cinzas", "O especial dele enche pela metade."];
-LUA.magma = { d: 1.1, s: 1.05 };
+LUA2.magma = { d: 1.1, s: 1.05 };
 LAN.magma = LAN0.magma = "a";
 {
   const pv = { body: "#1b2440", dark: "#0d1226", light: "#7dff3a", accent: "#35ff6a", eye: "#8dffc0" }, pf = { body: "#2a56d8", dark: "#122a78", light: "#bfe6ff", accent: "#7fd0ff", eye: "#ffffff" };
@@ -10853,7 +10848,7 @@ LAN.tony = LAN0.tony = "a";
 VEM.tony = ["M\xE3os R\xE1pidas", "Os socos saem mais r\xE1pido.", "Sucata Forte", "A barra da armadura aguenta mais.", "Ferro Velho", "A F\xFAria deixa os lasers mais fortes."];
 EPI.tony = ["N\xFAcleo de Sucata", {}, "A armadura dele aguenta o dobro."];
 EVP.tony = ["Oficina Aberta", "O especial do Tony enche pela metade."];
-LUA.tony = { d: 1.1, s: 1.05 };
+LUA2.tony = { d: 1.1, s: 1.05 };
 
 // src/tony.js
 var hyp = (x, y) => Math.sqrt(x * x + y * y);
@@ -14510,7 +14505,7 @@ var Game = class {
     return true;
   }
   lua(f) {
-    return this.moon ? LUA[f.h?.form || f.key] : null;
+    return this.moon ? LUA2[f.h?.form || f.key] : null;
   }
   // alvos de um golpe: a fera da lua cheia não separa amigo de rival
   *alvos(f) {
@@ -16407,8 +16402,13 @@ var vipOk = (o) => {
   if (o.s !== s) {
     o.s = s;
     o.e = VIPE;
+    o.et = 0;
     o.p = "";
     o.k = "";
+  }
+  if (o.e < VIPE && o.et && Date.now() - o.et >= VIPC.h * 36e5) {
+    o.e = VIPE;
+    o.et = 0;
   }
   return o;
 };
@@ -16417,6 +16417,7 @@ function vipPonto(tr, h, sq, r, vip) {
   if (vip && d > 0) d *= VIPT;
   let q = sqN(sq, r), us = 0;
   if (vip && vip.e > 0 && sq > 0 && q < sq) {
+    if (vip.e >= VIPE) vip.et = Date.now();
     vip.e--;
     q = sq;
     us = 1;
@@ -16915,7 +16916,7 @@ function poe(d, tr, m) {
       for (const i of Array.isArray(l) ? l.slice(0, 12) : []) if (ok(i)) o[i] = 1;
       t[h] = o;
     };
-    if (x.sk) li("sk", x.sk, (i) => i > 0 && i < 10 && Number.isInteger(i));
+    if (x.sk) li("sk", x.sk, (i) => i > 0 && i < 20 && Number.isInteger(i));
     if (x.eg) li("eng", x.eg, (i) => typeof i === "string" && Object.hasOwn(PAT, i));
   }
   if (typeof m.nick === "string") {
@@ -17278,8 +17279,9 @@ async function contas(arq) {
         c.pas.xp = Math.min(PSN * PSX, c.pas.xp + Math.round(psPt(r) * (vip ? 1.2 : 1)) + misSoma(c.pas, r, !!vip));
         const t0 = Object.values(tr).reduce((a, b) => a + (+b || 0), 0), dd = d > 0 ? Math.min(d, Math.max(0, 15e3 - t0)) : d;
         tr[h] = Math.max(0, (tr[h] || 0) + dd);
+        if (r.win && !r.bot) (c.hw ||= {})[h] = (c.hw[h] | 0) + 1;
         c.tt = Object.values(tr).reduce((a, b) => a + b, 0);
-        return { ok: 1, v: { h, d: dd, tr, sq: c.sq, us } };
+        return { ok: 1, v: { h, d: dd, tr, hw: c.hw || {}, sq: c.sq, us } };
       })).then((x) => x.v || null);
     },
     // compra de personagem com gemas, ouro e almas: confere o saldo e desconta tudo de uma vez, ou não faz nada
@@ -17824,7 +17826,7 @@ async function contas(arq) {
             c.d.sv = (c.d.sv | 0) + 1;
             await put(n2, c);
           }
-          return { ok: 1, d: c.d, tr: c.tr || {}, av: c.av ? 1 : void 0 };
+          return { ok: 1, d: c.d, tr: c.tr || {}, hw: c.hw || {}, av: c.av ? 1 : void 0 };
         }
         if (m.op === "salvar") {
           if (!dadosOk(m.d)) return { erro: "dados" };
@@ -17949,7 +17951,16 @@ function juntaAf(a, b) {
   return r;
 }
 function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
-  const A = () => S2.af || (S2.af = { on: 0, desc: 15, com: 10, taxa: 50, meta: 0, bonus: 0, m: {}, p: {}, v: [], s: [] });
+  const A = () => S2.af || (S2.af = { on: 0, desc: 15, com: 10, taxa: 10, graca: 2, meta: 0, bonus: 0, m: {}, p: {}, v: [], s: [] });
+  const DIA = 864e5, MES = 30 * DIA, vale = (x) => !!x && (x.ate || 0) + (A().graca ?? 2) * DIA >= agora(), norm = () => {
+    const a = A();
+    let m = 0;
+    for (const k in a.m) if (!a.m[k].ate) {
+      a.m[k].ate = agora() + MES;
+      m = 1;
+    }
+    if (m) persist2();
+  };
   const codigo = () => {
     let c;
     do
@@ -17970,8 +17981,10 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     const a = A(), socio = a.on && !!a.m[comprador];
     if (!String(cod || "").trim() || socio && dono(cod) === comprador) return { v: p };
     if (!a.on) return { erro: "Os c\xF3digos de afiliado est\xE3o desligados agora." };
+    norm();
     const af = dono(cod);
     if (!af) return { erro: "Esse c\xF3digo de afiliado n\xE3o existe." };
+    if (!vale(a.m[af])) return { v: p };
     if (af === comprador) return { erro: "Voc\xEA n\xE3o pode usar o seu pr\xF3prio c\xF3digo." };
     return { v: lk ? precoDe(a.m[af], c, p) : p, af, base: p };
   }
@@ -18005,26 +18018,38 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     if (m.ok !== 1) return "\xC9 preciso ter 18 anos, ou um respons\xE1vel autorizar.";
     if (k.length < 5 || /[<>\n]/.test(k)) return "Escreva uma chave Pix v\xE1lida.";
     const a = A(), x = a.m[ct];
+    if (x && m.renova === 1 && a.taxa > 0) {
+      x.pix = k;
+      a.p[ct] = k;
+      persist2();
+      return "PAGAR";
+    }
     if (x) x.pix = k;
     else if (a.taxa > 0) {
       a.p[ct] = k;
       persist2();
       return "PAGAR";
-    } else a.m[ct] = { cod: codigo(), pix: k, t: agora() };
+    } else a.m[ct] = { cod: codigo(), pix: k, t: agora(), ate: agora() + MES };
     persist2();
     return "";
   }
   function paga(ct, v) {
-    const a = A();
-    if (a.m[ct]) return false;
-    a.m[ct] = { cod: codigo(), pix: a.p[ct] || "", t: agora(), taxa: v };
+    const a = A(), x = a.m[ct];
+    if (x) {
+      x.ate = Math.max(x.ate || 0, agora()) + MES;
+      x.taxa = v;
+      delete a.p[ct];
+      persist2();
+      return true;
+    }
+    a.m[ct] = { cod: codigo(), pix: a.p[ct] || "", t: agora(), taxa: v, ate: agora() + MES };
     delete a.p[ct];
     persist2();
     return true;
   }
   const taxaDe = (ct) => {
     const a = A();
-    return a.on && a.taxa > 0 && a.p[ct] && !a.m[ct] ? a.taxa : 0;
+    return a.on && a.taxa > 0 && a.p[ct] ? a.taxa : 0;
   };
   function sacar(ct) {
     const x = A().m[ct];
@@ -18039,8 +18064,9 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
   }
   const valor2 = (s) => c2(A().v.filter((y) => y.sq === s.id && !y.est).reduce((n2, y) => n2 + y.g, 0));
   function meu(ct) {
+    norm();
     const a = A(), x = a.m[ct];
-    return { on: a.on, desc: a.desc, com: a.com, taxa: a.taxa, meta: a.meta, bonus: a.bonus, pend: a.p[ct] || "", eu: x ? { cod: x.cod, pix: x.pix, pr: x.pr || {}, ...saldo(ct), vendas: a.v.filter((y) => y.af === ct).slice(-30).reverse().map((y) => ({ v: y.v, g: y.g, t: y.t, item: y.item, est: y.est ? 1 : 0 })), saques: a.s.filter((s) => s.af === ct).slice(-10).reverse().map((s) => ({ v: valor2(s), t: s.t, pago: s.pago || 0 })) } : null };
+    return { on: a.on, desc: a.desc, com: a.com, taxa: a.taxa, graca: a.graca ?? 2, mensal: 1, meta: a.meta, bonus: a.bonus, pend: a.p[ct] || "", eu: x ? { cod: x.cod, pix: x.pix, ate: x.ate, ativo: vale(x) ? 1 : 0, renovar: (x.ate || 0) - agora() < 7 * DIA ? 1 : 0, pr: x.pr || {}, ...saldo(ct), vendas: a.v.filter((y) => y.af === ct).slice(-30).reverse().map((y) => ({ v: y.v, g: y.g, t: y.t, item: y.item, est: y.est ? 1 : 0 })), saques: a.s.filter((s) => s.af === ct).slice(-10).reverse().map((s) => ({ v: valor2(s), t: s.t, pago: s.pago || 0 })) } : null };
   }
   function painel() {
     const a = A();
@@ -18053,6 +18079,9 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     if (!(tx >= 0 && tx <= 100)) return "A taxa vai de R$ 0 a R$ 100.";
     const me = m.meta === void 0 ? a.meta : Math.round(+m.meta), bo = m.bonus === void 0 ? a.bonus : Math.round(+m.bonus);
     if (!(me >= 0 && me <= 1e5 && bo >= 0 && bo <= 1e3)) return "Meta ou bonifica\xE7\xE3o fora do limite.";
+    const gr = m.graca === void 0 ? a.graca ?? 2 : Math.round(+m.graca);
+    if (!(gr >= 0 && gr <= 30)) return "Os dias extras v\xE3o de 0 a 30.";
+    a.graca = gr;
     a.meta = me;
     a.bonus = bo;
     a.taxa = tx;
@@ -18277,6 +18306,38 @@ if (!S.m211) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
   for (const y of users.values()) if (y.ws) mailMan(y);
   console.log("OURO tirado", r.q, "contas,", r.sk, "skins");
 }).catch((e) => console.error("tiraouro", e.message));
+setTimeout(() => {
+  try {
+    if (S.m219) return;
+    S.m219 = 1;
+    const C = S.csk ||= {};
+    for (const h in LUA) {
+      const l = C[h] || (C[h] = []);
+      for (const e of LUA[h]) if (l.length < 10 && !l.some((x2) => x2.n === e.n)) l.push({ n: e.n, c: e.c, t: Date.now() });
+    }
+    setCsk(S.csk);
+    S.lun = { on: 1, fim: Date.UTC(2027, 3, 2, 3, 0), ch: 3, pity: 50, dbl: 50 };
+    persist();
+    const x = JSON.stringify({ t: "csk", m: S.csk });
+    for (const y of users.values()) if (y.ws) send(y, x);
+    console.log("EVENTO LUNAR ligado");
+  } catch (e) {
+    console.error("m219", e.message);
+  }
+}, 95e3);
+setTimeout(() => {
+  try {
+    if (S.m218) return;
+    S.m218 = 1;
+    const a = AF.dados();
+    a.taxa = 10;
+    a.cfgT = Date.now();
+    persist();
+    console.log("AFILIADO mensal R$ 10");
+  } catch (e) {
+    console.error("m218", e.message);
+  }
+}, 9e4);
 if (!S.f204) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
   console.log("FALCAO tirado", JSON.stringify(r));
   if (r?.ok) {
@@ -18394,6 +18455,10 @@ CT.then(async (c) => {
     }
     if (S.csk) try {
       setCsk(S.csk);
+    } catch {
+    }
+    if (S.val) try {
+      setVal(S.val);
     } catch {
     }
     setLan(S.lan);
@@ -18570,7 +18635,7 @@ var clManda = (id) => {
   for (const y of users.values()) if (y.ws) {
     const mm = c.m.find((z) => z.fc === y.fc);
     if (!mm) continue;
-    send(y, { t: "cl", c: info, h: (S.papo["c" + id] || []).filter((it) => it[0] >= (mm.j || 0)).slice(-40) });
+    send(y, { t: "cl", c: info, h: (S.papo["c" + id] || []).slice(-60) });
   }
 };
 function papo(u, m) {
@@ -18643,7 +18708,7 @@ function clube(u, m) {
   if (m.a === "ver") {
     if (my) {
       const mm = S.cl[my].m.find((z) => z.fc === u.fc);
-      send(u, { t: "cl", c: clInfo(my), h: (S.papo["c" + my] || []).filter((it) => it[0] >= (mm?.j || 0)).slice(-40) });
+      send(u, { t: "cl", c: clInfo(my), h: (S.papo["c" + my] || []).slice(-60) });
     } else send(u, { t: "cl", c: null });
     send(u, { t: "ppg", h: S.papo.g.slice(-40) });
   }
@@ -18683,6 +18748,7 @@ var papel = (u) => {
     send(u, abInfo());
     send(u, { t: "mapas", m: S.mapas || {} });
     send(u, { t: "csk", m: S.csk || {} });
+    send(u, { t: "val", m: valAtual() });
     send(u, { t: "lan", m: S.lan || {} });
     send(u, { t: "vzcfg", off: S.vozOff ? 1 : 0 });
     if (MANU) send(u, { t: "manu", ate: MANU });
@@ -20250,9 +20316,26 @@ function histAnota(r) {
     return [okName(f.name), f.h.form || f.key, G.M.sob ? f.place === 1 ? 1 : 0 : w === f.team ? 1 : 0, f.st?.k | 0, f.st?.d | 0, x?.fc || "", f.ctl ? 1 : 0, f.team, f.skin | 0];
   }), it = { id: id || "", t: Date.now(), m: r.mode, s: Math.round(G.time), tp: r.rk ? "rk" : r.rap ? "rap" : "sala", ps };
   (S.hist ||= []).unshift(it);
-  const fora = S.hist.slice(60);
-  S.hist.length = Math.min(S.hist.length, 60);
-  const rpd = S.hist.filter((h) => h.id).slice(25);
+  const fora = S.hist.slice(120);
+  S.hist.length = Math.min(S.hist.length, 120);
+  const guarda = /* @__PURE__ */ new Set();
+  {
+    const cont = /* @__PURE__ */ new Map();
+    for (const h of S.hist) {
+      if (!h.id) continue;
+      let ok = false;
+      for (const p of h.ps) {
+        if (!p[5]) continue;
+        const n2 = cont.get(p[5]) || 0;
+        if (n2 < 10) {
+          cont.set(p[5], n2 + 1);
+          ok = true;
+        }
+      }
+      if (ok) guarda.add(h.id);
+    }
+  }
+  const rpd = S.hist.filter((h) => h.id && !guarda.has(h.id));
   for (const h of [...fora, ...rpd]) if (h.id) {
     const k = h.id;
     h.id = "";
@@ -20267,10 +20350,16 @@ function histAnota(r) {
   }
   persist();
 }
-var podeRever = (u, h) => ehAdm(u) || h.ps.some((p) => p[5] && (p[5] === u.fc || u.fr?.has(p[5]) && [...users.values()].some((y) => y.fc === p[5] && y.fr?.has(u.fc))));
-function histMsg(u) {
-  const l = (S.hist || []).filter((h) => podeRever(u, h)).slice(0, 40);
-  send(u, { t: "hist", l });
+var podeRever = (u, h) => ehAdm(u) || h.ps.some((p) => p[5] && (p[5] === u.fc || S.rpub?.[p[5]] === 1 || u.fr?.has(p[5]) && [...users.values()].some((y) => y.fc === p[5] && y.fr?.has(u.fc))));
+function histMsg(u, m) {
+  m = m || {};
+  if (u.fc && (m.pub === 0 || m.pub === 1)) {
+    (S.rpub ||= {})[u.fc] = m.pub;
+    if (!m.pub) delete S.rpub[u.fc];
+    persist();
+  }
+  const fc = typeof m.fc === "string" ? m.fc.slice(0, 6) : "", l = (S.hist || []).filter((h) => podeRever(u, h) && (!fc || h.ps.some((p) => p[5] === fc))).slice(0, 40);
+  send(u, { t: "hist", l, pub: u.fc && S.rpub?.[u.fc] === 1 ? 1 : 0 });
 }
 function velho(x, st) {
   if (!x.includes('"q":')) return x;
@@ -20602,6 +20691,7 @@ var VQ = vaquinha({
   api: process.env.MP_API || void 0,
   // venda paga: o item vai pelo Correio da conta que comprou. Cada Pix só passa aqui uma vez
   vendeu: (id, x, v) => {
+    if (x.it.k === "rl") return RM.entrega(x.it.ref, id, Math.round(v * 100)).catch((e) => console.error("Entrega da venda:", e.message));
     const d = S.vd || (S.vd = VD0()), pro = x.it.k === "pro", per = x.it.k === "per" ? x.it.h : "";
     if (x.it.k === "af") {
       AF.paga(x.ct, v);
@@ -20683,6 +20773,64 @@ var rlaSai = (n2) => {
     persist();
   }
 };
+var lunPool = () => {
+  const o = [];
+  for (const h in S.csk || {}) (S.csk[h] || []).forEach((e, i) => {
+    if (/ (Dragão|Jade)$/.test(e.n || "")) o.push([h, 10 + i, e.n]);
+  });
+  return o;
+};
+var lunCfg = () => {
+  const L2 = S.lun || {};
+  return { on: L2.on ? 1 : 0, fim: +L2.fim || 0, ch: Math.max(0, Math.min(100, +L2.ch || 0)), pity: Math.max(1, Math.min(1e3, Math.floor(+L2.pity) || 50)), dbl: Math.max(0, Math.min(100, +L2.dbl || 0)) };
+};
+var lunCx = /* @__PURE__ */ new Map();
+async function lunMsg(u, m) {
+  if (!u.ct) return;
+  const L2 = lunCfg();
+  if (!L2.on || Date.now() > L2.fim) return;
+  let n2 = Math.floor(+m.n) || 0;
+  n2 = Math.max(0, Math.min(30, n2));
+  if (!n2) return;
+  const ag = Date.now(), q = (lunCx.get(u.ct) || []).filter((x2) => ag - x2[0] < 36e5);
+  if (q.reduce((s, x2) => s + x2[1], 0) + n2 > 120) return;
+  lunCx.set(u.ct, [...q, [ag, n2]]);
+  if (lunCx.size > 5e3) lunCx.clear();
+  const P = S.lunp ||= {}, o = P[u.ct] || (P[u.ct] = { p: 0, t: 0 }), pool = lunPool(), c = await CT, d = await c.ver_(u.ct);
+  const tem3 = (h, i) => !!d?.sk?.[h]?.[i], got = [], rnd = () => (0, import_crypto5.randomBytes)(4).readUInt32BE() / 4294967296;
+  for (let k = 0; k < n2; k++) {
+    o.t++;
+    const lim2 = o.p + 1 >= L2.pity, hit = lim2 || rnd() * 100 < L2.ch;
+    if (!hit) {
+      o.p++;
+      continue;
+    }
+    const livre2 = pool.filter((x2) => !tem3(x2[0], x2[1]) && !got.some((g) => g[0] === x2[0] && g[1] === x2[1]));
+    if (!livre2.length) {
+      o.p = 0;
+      continue;
+    }
+    const nq = lim2 && rnd() * 100 < L2.dbl ? 2 : 1;
+    for (let z = 0; z < nq && livre2.length; z++) {
+      const i = Math.floor(rnd() * livre2.length), x2 = livre2.splice(i, 1)[0];
+      got.push(x2);
+    }
+    o.p = 0;
+  }
+  persist();
+  if (!got.length) return send(u, { t: "lunr", p: o.p, pity: L2.pity, g: [] });
+  const por = {};
+  for (const [h, i] of got) (por[h] ||= []).push(i);
+  const x = { h: Object.fromEntries(Object.entries(por).map(([h, l]) => [h, { sk: l }])), mais: 1 };
+  const r = await c.dono_({ op: "ajusta", n: u.ct, x });
+  if (!r?.ok) {
+    for (const g of got) console.error("Evento lunar: n\xE3o deu a skin", u.ct, g[0], g[1]);
+    return;
+  }
+  for (const y of users.values()) if (y.ws && y.ct === u.ct) send(y, { t: "contaN", n: u.ct, aj: r.aj, tr: r.tr });
+  send(u, { t: "lunr", p: o.p, pity: L2.pity, g: got.map((g) => [g[0], g[1], g[2]]) });
+  console.log("EVENTO LUNAR:", u.ct, got.map((g) => g[2]).join(","));
+}
 var rlMem = () => S.rlm || (S.rlm = {});
 var rlLoja = { pk: (k, v) => CT.then((c) => c.geral ? c.geral.pk(k, v) : void (rlMem()[k] = JSON.parse(JSON.stringify(v)), persist())), lk: (k) => CT.then((c) => c.geral ? c.geral.lk(k) : rlMem()[k] ? JSON.parse(JSON.stringify(rlMem()[k])) : null), dk: (k) => CT.then((c) => c.geral ? c.geral.dk(k) : void (delete rlMem()[k], persist())), lp: (p) => CT.then((c) => c.geral ? c.geral.lp(p) : Object.keys(rlMem()).filter((k) => k.startsWith(p)).map((k) => ({ k, v: JSON.parse(JSON.stringify(rlMem()[k])) }))) };
 var ctTrocaDono = (n2) => {
@@ -20697,7 +20845,14 @@ var ctTrocaDono = (n2) => {
 };
 var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
 var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
-var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || S.real?.auto === 1 || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0 || (S.adl?.l || []).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
+var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || S.real?.auto === 1 || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0 || (S.adl?.l || []).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, pagaPix: async ({ quem, ct, v, nome, it }) => VQ.cria({ quem, quemIp: "rl" + ct, v, nome: String(nome || "").slice(0, 20), k: "rl", pn: 0, pm: 0, it, ct }), ativoPix: () => VQ.ativo(), credita: (ct, cents, tx, ref) => {
+  const o = (S.rls ||= {})[ct] ||= { s: 0, h: [] };
+  if (o.h.some((x) => x.r === ref && ref)) return;
+  o.s += cents;
+  o.h = [{ t: Date.now(), v: cents, tx, r: ref }, ...o.h].slice(0, 40);
+  persist();
+  for (const y of users.values()) if (y.ws && y.ct === ct) send(y, { t: "rls", sinc: 1 });
+}, avisa: (st, p, r) => {
   const a = p.a;
   console.log("VENDA EM REAIS", st, a.id, p.ref || "");
   const on = (ct, m) => {
@@ -20722,12 +20877,12 @@ var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe
       }
     }
     trCorreio(p.b, "Compra confirmada: " + rlNome(a) + " por " + reais(p.v) + ". " + (a.k === "ct" ? "Entre com o nome " + a.n + " e a senha que voc\xEA criou. " : "J\xE1 est\xE1 na sua conta. ") + "N\xFAmero do Pix: " + p.pid + ".");
-    trCorreio(p.ct, "Vendido: " + rlNome(a) + " por " + reais(p.v) + ". O dinheiro caiu na sua conta do Mercado Pago, j\xE1 sem as taxas.");
+    trCorreio(p.ct, "Vendido: " + rlNome(a) + " por " + reais(p.v) + ". O valor, j\xE1 sem a comiss\xE3o do jogo, entrou no seu saldo.");
     on(p.b, { sinc: 1, ok: 1, tx: "Compra confirmada: " + rlNome(a) + "." });
     on(p.ct, { sinc: 1, tx: "Voc\xEA vendeu " + rlNome(a) + " por " + reais(p.v) + "." });
   } else if (st === "devolvido") {
-    trCorreio(p.b, "N\xE3o deu para entregar " + rlNome(a) + ". O valor de " + reais(p.v) + " foi devolvido para quem pagou. N\xFAmero do Pix: " + p.pid + ".");
-    on(p.b, { tx: "A compra n\xE3o deu certo e o dinheiro foi devolvido." });
+    trCorreio(p.b, "N\xE3o deu para entregar " + rlNome(a) + ". O valor de " + reais(p.v) + " foi para o seu saldo. N\xFAmero do Pix: " + p.pid + ".");
+    on(p.b, { sinc: 1, tx: "A compra n\xE3o deu certo. O valor foi para o seu saldo." });
   } else if (st === "falhou") trCorreio(DN, "Aten\xE7\xE3o: uma devolu\xE7\xE3o de " + reais(p.v) + " n\xE3o passou. O jogo continua tentando. Vendedor: " + p.ct + ". Comprador: " + p.b + ". N\xFAmero do Pix: " + p.pid + ".");
   else if (st === "venceu") {
     trCorreio(p.ct, "Seu an\xFAncio em dinheiro venceu. " + (a.k === "ct" ? "A conta " + a.n + " voltou ao normal." : trNomes(a.da) + " voltou para a sua conta."));
@@ -20736,7 +20891,7 @@ var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe
   persist();
   rlTodos();
 } });
-var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, idv: idvTem(u.ct) ? 1 : 0, vi: RM.lig() && CPFK.length >= 12 && !!u.ct && !rlaTem(u.ct) && !idvTem(u.ct) ? 1 : 0, ...ehDono(u) ? { cfg: rlCfg(S.real), falta: RM.falta(), rla: Object.keys(S.rla || {}), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
+var rlVe = (u) => RM.ver(u.ct || null).then(async (x) => send(u, { t: "rl", ...x, idv: idvTem(u.ct) ? 1 : 0, vi: RM.lig() && CPFK.length >= 12 && !!u.ct && !rlaTem(u.ct) && !idvTem(u.ct) ? 1 : 0, sld: u.ct ? { s: S.rls?.[u.ct]?.s | 0, h: (S.rls?.[u.ct]?.h || []).slice(0, 15).map((x2) => ({ t: x2.t, v: x2.v, tx: x2.tx })), sq: (S.rlq || []).filter((q) => q.ct === u.ct).slice(-5).reverse().map((q) => ({ t: q.t, v: q.v, pago: q.pago || 0 })) } : null, ...ehDono(u) ? { lun: lunCfg(), saq: (S.rlq || []).filter((q) => !q.pago).map((q) => ({ id: q.id, ct: q.ct, v: q.v, pix: q.pix, t: q.t })), cfg: rlCfg(S.real), falta: RM.falta(), rla: Object.keys(S.rla || {}), vd: await RM.vendas() } : {} })).catch((e) => console.error("Vendas em reais:", e.message));
 var rlTodos = () => {
   for (const y of users.values()) if (y.ws && y.rlv) rlVe(y);
 };
@@ -20754,6 +20909,22 @@ var rlMsg = async (u, m) => {
   u.rlB = 1;
   const ct = u.ct;
   try {
+    if (m.a === "sacar") {
+      const o = S.rls?.[ct], pix = String(m.pix || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 77);
+      if (pix.length < 5) return diz("Escreva a sua chave Pix.");
+      if (!o || o.s < 100) return diz("O saque \xE9 a partir de R$ 1,00.");
+      if ((S.rlq || []).some((q) => q.ct === ct && !q.pago)) return diz("Voc\xEA j\xE1 tem um saque esperando. Espere ele ser pago.");
+      const v = o.s;
+      o.s = 0;
+      o.h = [{ t: Date.now(), v: -v, tx: "Saque pedido" }, ...o.h].slice(0, 40);
+      (S.rlq ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), ct, v, pix, t: Date.now() });
+      S.rlq = S.rlq.slice(-500);
+      persist();
+      (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: "#dono", tx: "Saque do mercado: " + reais(v) + " para " + ct + ". Pix: " + pix, x: {}, t: Date.now(), pg: [] });
+      for (const y of users.values()) if (y.ws && ehDono(y)) mailMan(y);
+      rlTodos();
+      return diz("Saque pedido: " + reais(v) + ". O dono paga por Pix.", { ok: 1, sinc: 1 });
+    }
     if (m.a === "liga") {
       if (!RM.lig()) return diz("A venda em dinheiro est\xE1 desligada.");
       if (CPFK.length < 12 && !await RM.adulto(ct)) return diz("Confirme a sua idade antes.");
@@ -21688,6 +21859,39 @@ wss.on("connection", (ws, q) => {
           rlTodos();
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "valores") {
+          if (ad) return no("dono");
+          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph };
+          const a0 = JSON.stringify(valAtual());
+          setVal(o);
+          if (JSON.stringify(valAtual()) === a0 && JSON.stringify(o) !== JSON.stringify(valAtual())) return no("op");
+          S.val = valAtual();
+          anot("mudou os valores do jogo", "trof\xE9us e escudo");
+          persist();
+          const x2 = JSON.stringify({ t: "val", m: S.val });
+          for (const y of users.values()) if (y.ws) send(y, x2);
+          return send(u, { t: "conta", r, ok: 1 });
+        }
+        if (j.op === "lun") {
+          if (ad) return no("dono");
+          const on = j.on ? 1 : 0, ch = +j.ch, pity = Math.floor(+j.pity), dbl = +j.dbl, fim = Date.parse(String(j.fim || "").slice(0, 10) + "T23:59:59-03:00");
+          if (!(ch >= 0 && ch <= 100 && pity >= 1 && pity <= 1e3 && dbl >= 0 && dbl <= 100 && fim > 0)) return no("op");
+          S.lun = { on, ch, pity, dbl, fim };
+          anot(on ? "configurou o evento lunar" : "desligou o evento lunar", "chance " + ch + "%, garantia " + pity + ", dupla " + dbl + "%");
+          persist();
+          return send(u, { t: "conta", r, ok: 1, lun: lunCfg() });
+        }
+        if (j.op === "rpago") {
+          if (ad) return no("dono");
+          const q2 = (S.rlq || []).find((x2) => x2.id === String(j.id) && !x2.pago);
+          if (!q2) return no("op");
+          q2.pago = Date.now();
+          anot("marcou um saque do mercado como pago", "R$ " + (q2.v / 100).toFixed(2) + " para " + q2.ct);
+          trCorreio(q2.ct, "Seu saque de " + reais(q2.v) + " foi pago por Pix.");
+          persist();
+          rlTodos();
+          return send(u, { t: "conta", r, ok: 1 });
+        }
         if (j.op === "rauto") {
           if (ad) return no("dono");
           S.real = { ...S.real || {}, auto: j.on ? 1 : 0 };
@@ -22069,6 +22273,7 @@ wss.on("connection", (ws, q) => {
     } else if (m.t === "pi") {
       send(u, { t: "po", n: +m.n || 0 });
     } else if (m.t === "pp") papo(u, m);
+    else if (m.t === "lun") lunMsg(u, m);
     else if (m.t === "clube") clube(u, m);
     else if (m.t === "af") afMsg(u, m);
     else if (m.t === "chave") resgata(u, m).catch((e) => console.error("Chave:", e.message));
@@ -22142,7 +22347,7 @@ wss.on("connection", (ws, q) => {
       send(y, { t: "vai", rm: r.name, f: 1 });
       send(u, { t: "aviso", tx: okName(y.rp?.n || y.p?.n || "") + " est\xE1 entrando na sua sala." });
     } else if (m.t === "fps") fpsMsg(u, m);
-    else if (m.t === "hist") histMsg(u);
+    else if (m.t === "hist") histMsg(u, m);
     else if (m.t === "vz") vozMsg(u, m);
     else if (m.t === "vaq") pixMsg(u, m, ip);
     else if (m.t === "rep") denuncia(u, m);
