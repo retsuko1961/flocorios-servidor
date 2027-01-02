@@ -9153,7 +9153,7 @@ var import_crypto = require("crypto");
 var RL = { MIN: 200, MAX: 2e4, MES: 2e4, ATE: 30 * 6e4, RES: 45 * 6e4, DIAS: 7, MAXA: 5, PC: 10 };
 var sha = (t) => (0, import_crypto.createHash)("sha256").update(t);
 var EMC = "doacao@flocorios.onrender.com";
-var rlCfg = (c) => ({ on: c?.on ? 1 : 0, pc: Number.isInteger(c?.pc) && c.pc >= 0 && c.pc <= 30 ? c.pc : RL.PC });
+var rlCfg = (c) => ({ on: c?.on ? 1 : 0, auto: c?.auto ? 1 : 0, pc: Number.isInteger(c?.pc) && c.pc >= 0 && c.pc <= 30 ? c.pc : RL.PC });
 var taxa = (v, pc) => Math.floor(v * pc / 100);
 function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof idade === "function", banco = () => true, env = {}, site, api = "https://api.mercadopago.com", aut = "https://auth.mercadopago.com.br/authorization", avisa = () => {
 }, log = console }) {
@@ -9260,6 +9260,13 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
     if (!lig()) return { erro: "A venda em dinheiro est\xE1 desligada." };
     if (!preco(v)) return { erro: "O pre\xE7o vai de R$ " + RL.MIN / 100 + " a R$ " + RL.MAX / 100 + "." };
     if (!await adulto(ct)) return { erro: "Confirme a sua idade antes de vender em dinheiro." };
+    {
+      const c0 = await CT2(), q = [ct, ...k === "ct" && n2 && n2 !== ct ? [n2] : []];
+      for (const x of q) {
+        const d0 = await c0.ver_(x);
+        if ((d0?.games | 0) < 10) return { erro: x === ct ? "Para vender em dinheiro, jogue pelo menos 10 partidas." : "A conta que voc\xEA quer vender precisa ter jogado pelo menos 10 partidas." };
+      }
+    }
     if (!await loja.lk("rt:" + ct)) return { erro: "Ligue a sua conta do Mercado Pago em Config antes de vender." };
     if ((await todos()).filter((a2) => a2.ct === ct).length >= RL.MAXA) return { erro: "Voc\xEA j\xE1 tem " + RL.MAXA + " an\xFAncios em dinheiro." };
     const c = await CT2(), a = { id: (0, import_crypto.randomUUID)(), k, ct, nk, n: k === "ct" ? n2 : ct, da: k === "sk" ? da : null, v, t: Date.now() };
@@ -16418,7 +16425,7 @@ function vipPonto(tr, h, sq, r, vip) {
 }
 
 // src/trocas.js
-var TRC = { MAX: 5, DIA: 20, JOGOS: 0, HORAS: 72, ITENS: 5, CONTAS: 2, SEM: 2e5, PED: 2e4, ESM: 5e4, VIVO: 3 };
+var TRC = { MAX: 5, DIA: 20, JOGOS: 0, VENDA: 10, HORAS: 72, ITENS: 5, CONTAS: 2, SEM: 2e5, PED: 2e4, ESM: 5e4, VIVO: 3 };
 var DIN = ["esm", "sem", "ped"];
 var MX = { sem: TRC.SEM, ped: TRC.PED, esm: TRC.ESM };
 var trDin = (c) => DIN.includes(c?.t);
@@ -17417,6 +17424,7 @@ async function contas(arq) {
           if (c.av && c.av !== av) return { erro: "venda" };
           if (c.mp || chv(c.esc)) return { erro: "mp" };
           if ((c.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
+          if ((c.d.games | 0) < TRC.VENDA) return { erro: "poucas" };
           c.av = av;
         } else {
           delete c.av;
@@ -18919,7 +18927,7 @@ var trCorreio = (to, tx) => {
   (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to, tx: tx.slice(0, 400), x: {}, t: Date.now(), pg: [] });
   for (const y of users.values()) if (y.ws && tct(y) === to) mailMan(y);
 };
-var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", mp: "Essa conta tem an\xFAncio em dinheiro ou Mercado Pago ligado. Desligue antes.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
+var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", poucas: "Para vender, a conta precisa ter jogado " + TRC.VENDA + " partidas.", mp: "Essa conta tem an\xFAncio em dinheiro ou Mercado Pago ligado. Desligue antes.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
 var trPronta = (a, b, A, B, tv, na, nb, k) => {
   trSoma(a, b);
   persist();
@@ -20667,7 +20675,7 @@ var idvTem = (n2) => !!n2 && Object.hasOwn(S.idv || {}, n2);
 var admGeralTem = (n2) => !!n2 && (S.adl?.l || []).some((g) => typeof g[4] === "string" && g[4] === n2 && (!(+g[3] >= 1 && +g[3] <= 3) || +g[3] === 1));
 var RLA = 20;
 var rlaTem = (n2) => !!n2 && Object.hasOwn(S.rla || {}, n2);
-var idadeDe = (n2) => IDADE ? IDADE(n2) : rlaTem(n2) || idvTem(n2) || admGeralTem(n2);
+var idadeDe = (n2) => IDADE ? IDADE(n2) : S.real?.auto === 1 || rlaTem(n2) || idvTem(n2) || admGeralTem(n2);
 var rlaSai = (n2) => {
   if (rlaTem(n2) || idvTem(n2)) {
     delete S.rla?.[n2];
@@ -20689,7 +20697,7 @@ var ctTrocaDono = (n2) => {
 };
 var reais = (v) => "R$ " + (v / 100).toFixed(2).replace(".", ",");
 var rlNome = (a) => a.k === "ct" ? "a conta " + a.n : trNomes(a.da);
-var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0 || (S.adl?.l || []).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
+var RM = mercado({ CT: () => CT, cfg: () => S.real, loja: rlLoja, idade: idadeDe, temIdade: () => !!IDADE || S.real?.auto === 1 || CPFK.length >= 12 || Object.keys(S.rla || {}).length > 0 || (S.adl?.l || []).length > 0, banco: () => gp && ctT === "banco de dados", env: process.env, site: process.env.RENDER_EXTERNAL_URL, api: process.env.MP_API || void 0, avisa: (st, p, r) => {
   const a = p.a;
   console.log("VENDA EM REAIS", st, a.id, p.ref || "");
   const on = (ct, m) => {
@@ -21680,12 +21688,20 @@ wss.on("connection", (ws, q) => {
           rlTodos();
           return send(u, { t: "conta", r, ok: 1 });
         }
+        if (j.op === "rauto") {
+          if (ad) return no("dono");
+          S.real = { ...S.real || {}, auto: j.on ? 1 : 0 };
+          anot(j.on ? "ligou o autom\xE1tico das vendas em reais" : "desligou o autom\xE1tico das vendas em reais", "vender pede " + TRC.VENDA + " partidas");
+          persist();
+          rlTodos();
+          return send(u, { t: "conta", r, ok: 1 });
+        }
         if (j.op === "real") {
           if (ad) return no("dono");
           const pc = Math.round(+j.pc);
           if (!(pc >= 0 && pc <= 30)) return no("op");
           if (j.on && RM.falta().length) return no("falta");
-          S.real = { on: j.on ? 1 : 0, pc };
+          S.real = { on: j.on ? 1 : 0, pc, auto: S.real?.auto === 1 ? 1 : 0 };
           anot(j.on ? "ligou vendas em reais" : "guardou vendas em reais", "comiss\xE3o " + pc + "%");
           persist();
           rlTodos();
