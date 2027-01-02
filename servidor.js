@@ -18641,6 +18641,11 @@ var precoNovos = () => {
 var comTemp = (u, h) => !!u.ct && (S.tmp?.[u.ct]?.[h] || 0) > Date.now();
 var comprou = (u, h) => !!u.ct && !!S.comp?.[u.ct]?.includes(h) || comTemp(u, h);
 var perVenda = () => (precoNovos(), Object.entries(S.vd?.ch || {}).filter(([h, p]) => p > 0 && (LAN[h] === "e" || LAN[h] === "v")).map(([h, p]) => ({ h, p })));
+var NOVOS_IP = /* @__PURE__ */ new Map();
+setInterval(() => {
+  const ag = Date.now();
+  for (const [k, l] of NOVOS_IP) if (!l.some((t) => t > ag - 36e5)) NOVOS_IP.delete(k);
+}, 6e5);
 var vipK = (u) => {
   if (!u.ct) return u.fc || "";
   const k = "c:" + u.ct, V2 = S.vip;
@@ -19997,7 +20002,10 @@ function over(r) {
       r.mem.push(x);
     }
   }
-  if (r.rap) r.t0 = now() + 10;
+  if (r.rap) {
+    r.t0 = now() + 40;
+    r.c0 = now();
+  }
   lob(r);
 }
 var SAUDE = { lag: 0, lagMax: 0, cpu: 0 };
@@ -21350,6 +21358,12 @@ wss.on("connection", (ws, q) => {
       const r = +m.r || 0, log = m.op === "novo" || m.op === "entrar" || m.op === "emailnome", k = ip + (log ? "L" : "S"), c = (tries.get(k) || 0) + 1;
       tries.set(k, c);
       if (c > (log ? 12 : 600)) return send(u, { t: "conta", r, erro: "muitas" });
+      if (m.op === "novo") {
+        const ag = Date.now(), L2 = (NOVOS_IP.get(ip) || []).filter((t2) => t2 > ag - 36e5);
+        if (L2.length >= 4) return send(u, { t: "conta", r, erro: "muitas" });
+        L2.push(ag);
+        NOVOS_IP.set(ip, L2);
+      }
       CT.then((x) => x.fazer(m, m.op === "bot" ? vipU(u) : null)).then((x) => {
         send(u, { t: "conta", r, ...x });
         if (x.us) {
