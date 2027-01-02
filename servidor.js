@@ -9255,8 +9255,8 @@ function mercado({ CT: CT2, cfg, loja, idade = null, temIdade = () => typeof ida
   }
   const pub = (a, n2) => ({ id: a.id, k: a.k, n: a.nk, da: a.da, f: a.f, v: a.v, t: a.t, ...n2 && (a.ct === n2 || a.n === n2) ? { eu: 1, cn: a.k === "ct" ? a.n : void 0 } : {} });
   async function ver(n2) {
-    const l = lig() && !!n2 && await adulto(n2), A = n2 || l ? await todos() : [], c = rlCfg(cfg());
-    return { on: l ? 1 : 0, pc: c.pc, liga: n2 && K && await loja.lk("rt:" + n2) ? 1 : 0, l: l ? A.sort((a, b) => b.t - a.t).slice(0, 60).map((a) => pub(a, n2)) : [], m: n2 ? A.filter((a) => a.ct === n2 || a.n === n2).map((a) => pub(a, n2)) : [] };
+    const l = lig() && !!n2 && await adulto(n2), A2 = n2 || l ? await todos() : [], c = rlCfg(cfg());
+    return { on: l ? 1 : 0, pc: c.pc, liga: n2 && K && await loja.lk("rt:" + n2) ? 1 : 0, l: l ? A2.sort((a, b) => b.t - a.t).slice(0, 60).map((a) => pub(a, n2)) : [], m: n2 ? A2.filter((a) => a.ct === n2 || a.n === n2).map((a) => pub(a, n2)) : [] };
   }
   const preco = (v) => Number.isInteger(v) && v >= RL.MIN && v <= RL.MAX;
   async function anuncia({ ct, nk, k, da, n: n2, v }) {
@@ -9509,13 +9509,13 @@ function vaquinha({ vendeu = () => {
     if (!Number.isFinite(v) || v < PIX_MIN || v > PIX_MAX) return { erro: `Escolha um valor de R$ ${PIX_MIN} a R$ ${PIX_MAX}.` };
     for (const [k2, l] of lim2) if (!l.some((t) => ag - t < 36e5)) lim2.delete(k2);
     gl = gl.filter((t) => ag - t < 36e5);
-    const A = (lim2.get(quem) || []).filter((t) => ag - t < 36e5), B = (lim2.get("i" + quemIp) || []).filter((t) => ag - t < 36e5);
-    if (A.length && ag - A[A.length - 1] < 5e3) return { erro: "Espere alguns segundos e tente de novo." };
-    if (A.length >= 10 || B.length >= 20 || gl.length >= 200) return { erro: "Muitos Pix gerados. Tente de novo daqui a pouco." };
-    A.push(ag);
+    const A2 = (lim2.get(quem) || []).filter((t) => ag - t < 36e5), B = (lim2.get("i" + quemIp) || []).filter((t) => ag - t < 36e5);
+    if (A2.length && ag - A2[A2.length - 1] < 5e3) return { erro: "Espere alguns segundos e tente de novo." };
+    if (A2.length >= 10 || B.length >= 20 || gl.length >= 200) return { erro: "Muitos Pix gerados. Tente de novo daqui a pouco." };
+    A2.push(ag);
     B.push(ag);
     gl.push(ag);
-    lim2.set(quem, A);
+    lim2.set(quem, A2);
     lim2.set("i" + quemIp, B);
     const ref = "flocorios-" + (0, import_crypto2.randomUUID)();
     const desc = it ? it.k === "per" ? `Flocorios: personagem ${it.nome}` : it.k === "pro" ? "Flocorios: Pro Pass da temporada" : it.k === "af" ? "Flocorios: entrada de afiliado" : it.k === "rl" ? "Flocorios: compra entre jogadores" : `Flocorios: ${it.q} ${VDK[it.k]}` : "Doa\xE7\xE3o para o Flocorios";
@@ -9656,6 +9656,43 @@ var import_sender = __toESM(require_sender(), 1);
 var import_subprotocol = __toESM(require_subprotocol(), 1);
 var import_websocket = __toESM(require_websocket(), 1);
 var import_websocket_server = __toESM(require_websocket_server(), 1);
+
+// src/acess.js
+var AC_VAL = { tr: [200, 500, 750], sem: [300, 700, 1e3], esm: [15, 35, 50] };
+var AC_USOS = 3;
+var AC_ESPERA = 6;
+var A = (n2, t, fx, f) => [n2, t, fx, f];
+var ACESS = {
+  saci: [A("Gorro Vermelho", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("Redemoinho Curto", "Puxa quem est\xE1 perto, machuca e deixa lento.", { raio: 2.4, puxa: 1, dano: 250, lento: 1 }, 2)],
+  iara: [A("Concha", "Cura 20% da vida dela.", { cura: 0.2 }, 1), A("Canto Doce", "Atordoa quem est\xE1 perto por 0,8 segundo.", { raio: 2.4, atordoa: 0.8 }, 3)],
+  mula: [A("Ferradura Quente", "Corre mais por 2 segundos.", { pressa: 2 }, 1), A("Relincho de Fogo", "Explos\xE3o de fogo em volta.", { raio: 2.4, dano: 400, queima: 300 }, 2)],
+  curupira: [A("Rastro Falso", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("Flecha Afiada", "Por 3 segundos bate 30% mais forte.", { forte: 3 }, 2)],
+  boitata: [A("Escama de Brasa", "Endurece por 1,5 segundo.", { casco: 1.5 }, 1), A("Anel de Fogo", "Queima todos em volta.", { raio: 2.6, dano: 300, queima: 450 }, 2)],
+  mapinguari: [A("Rugido", "Empurra quem est\xE1 perto para longe.", { raio: 2.6, empurra: 9, dano: 150 }, 1), A("Barriga Faminta", "Cura 30% da vida.", { cura: 0.3 }, 3)],
+  caipora: [A("Fumo de Corda", "Deixa lento quem est\xE1 perto.", { raio: 3, lento: 2 }, 1), A("Cip\xF3 La\xE7o", "Puxa os rivais e envenena.", { raio: 3, puxa: 1, queima: 300 }, 2)],
+  boto: [A("Cantil", "Enche a \xE1gua na hora.", { municao: 3 }, 1), A("Onda", "Empurra e machuca quem est\xE1 perto.", { raio: 2.6, empurra: 8, dano: 300 }, 2)],
+  lobis: [A("Uivo Curto", "Corre mais por 2 segundos.", { pressa: 2 }, 1), A("Sede de Ca\xE7a", "Cura 15% e bate 30% mais forte por 3 segundos.", { cura: 0.15, forte: 3 }, 3)],
+  avesso: [A("Caco de Espelho", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("L\xE2mina Fria", "Por 3 segundos bate 30% mais forte.", { forte: 3 }, 2)],
+  adapta: [A("Casca de Barro", "Endurece por 2 segundos.", { casco: 2 }, 1), A("Pis\xE3o", "Atordoa quem est\xE1 perto.", { raio: 2.2, atordoa: 0.8, dano: 200 }, 3)],
+  rei: [A("Manto Real", "Endurece por 2 segundos.", { casco: 2 }, 1), A("Ordem do Rei", "Cura ele e os aliados perto.", { cura: 0.15, aliados: 0.15 }, 2)],
+  noel: [A("Biscoito Quente", "Cura os aliados perto.", { cura: 0.08, aliados: 0.18 }, 1), A("Bola de Neve", "Deixa muito lento quem est\xE1 perto.", { raio: 3, lento: 2.5, dano: 200 }, 2)],
+  domador: [A("Elo Partido", "Ganha 25% do especial.", { carga: 0.25 }, 2), A("Pux\xE3o de Corrente", "Puxa os rivais e atordoa um instante.", { raio: 3.2, puxa: 1, atordoa: 0.5 }, 3)],
+  mago: [A("Lanterna de Ossos", "Cura 18% da vida.", { cura: 0.18 }, 1), A("M\xE3os do T\xFAmulo", "Segura os rivais perto.", { raio: 2.6, atordoa: 0.9, dano: 200 }, 3)],
+  lila: [A("Sab\xE3o Extra", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Espuma Macia", "Cura os aliados perto e empurra os rivais.", { aliados: 0.15, raio: 2.4, empurra: 7 }, 2)],
+  goleador: [A("Chuteira Nova", "Corre mais por 2 segundos.", { pressa: 2 }, 1), A("Carrinho", "Derruba quem est\xE1 perto.", { raio: 2, atordoa: 0.7, dano: 350 }, 3)],
+  magma: [A("Crosta", "Endurece por 1,5 segundo.", { casco: 1.5 }, 1), A("Erup\xE7\xE3o", "Explos\xE3o de lava em volta.", { raio: 2.4, dano: 450, queima: 350 }, 3)],
+  falcao: [A("Asa Veloz", "Corre mais por 2 segundos.", { pressa: 2 }, 1), A("Pena Certeira", "Por 3 segundos bate 30% mais forte.", { forte: 3 }, 2)],
+  fragmenta: [A("Poeira de Estrela", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Pulso Estelar", "Empurra para longe quem chegou perto.", { raio: 2.4, empurra: 9, lento: 1.2 }, 2)],
+  tony: [A("Kit de Reparo", "Cura 18% da vida.", { cura: 0.18 }, 1), A("Bateria Reserva", "Ganha 25% do especial.", { carga: 0.25 }, 3)],
+  cuca: [A("Caldeir\xE3o", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Fuma\xE7a Roxa", "Envenena e deixa lento em volta.", { raio: 2.8, queima: 350, lento: 1.5 }, 2)],
+  eclipse: [A("V\xE9u da Noite", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("Luz da Lua", "Cura 15% e ganha 15% do especial.", { cura: 0.15, carga: 0.15 }, 3)]
+};
+var okAc = (v) => v === 0 || v === 1 ? v : -1;
+var acCusto = (k, i) => {
+  const f = (ACESS[k]?.[i]?.[3] || 1) - 1;
+  return [AC_VAL.tr[f], AC_VAL.sem[f], AC_VAL.esm[f]];
+};
+var acTem = (d, k, i) => !!ACESS[k]?.[i] && ((d?.ac?.[k] | 0) >> i & 1 || (d?.tr?.[k] || 0) >= acCusto(k, i)[0]);
 
 // src/data.js
 var HEROES = {
@@ -10353,8 +10390,9 @@ function setVal(o) {
   if (Number.isInteger(+o.perdaMax) && +o.perdaMax >= 0 && +o.perdaMax <= 50) TROFT.perdaMax = +o.perdaMax;
   if (x = ar(o.prem, CPREM.length, 0, 99999)) x.forEach((q, i) => CPREM[i][2] = q);
   if (Number.isFinite(+o.viph) && +o.viph >= 0.1 && +o.viph <= 168) VIPC.h = +o.viph;
+  for (const [k, c, mx] of [["act", "tr", 99999], ["aco", "sem", 999999], ["acg", "esm", 99999]]) if (x = ar(o[k], 3, 0, mx)) AC_VAL[c] = x;
 }
-var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h, prem: CPREM.map((x) => x[2]) });
+var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h, prem: CPREM.map((x) => x[2]), act: AC_VAL.tr, aco: AC_VAL.sem, acg: AC_VAL.esm });
 var CPREM = [[250, "sem", 300], [500, "ped", 30], [750, "s", 1], [1e3, "esm", 30], [2e3, "esm", 60], [3e3, "esm", 100]];
 var tGanho = (t) => {
   let i = 0;
@@ -11444,8 +11482,11 @@ var de = (f) => f.type === "f" && !f.boss ? KIT[f.key] : null;
 var hyp5 = Math.hypot;
 function kitDash(G, f) {
   const d = de(f)?.d[2];
-  if (!d) return;
+  if (d) efeito(G, f, d);
+}
+function efeito(G, f, d) {
   const m = G.mul(f);
+  if (d.forte) f.forte = Math.max(f.forte || 0, d.forte);
   if (d.cura) G.heal(f, f.maxHp * d.cura, f);
   if (d.aliados) {
     for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp5(g.x - f.x, g.y - f.y) < 3.5) G.heal(g, g.maxHp * d.aliados, f);
@@ -11463,7 +11504,16 @@ function kitDash(G, f) {
         t.slow = 0.3;
         t.slowT = Math.max(t.slowT || 0, d.lento);
       }
-      if (d.dano) G.hurt(t, d.dano * m, f, { sup: true, knock: d.empurra || 0, ka: Math.atan2(t.y - f.y, t.x - f.x), burn: d.queima ? d.queima * m : 0 });
+      if (d.atordoa && t.type === "f" && !t.boss && !(t.inv > 0) && !(t.key === "adapta" && t.tot > 0)) t.stun = Math.max(t.stun || 0, d.atordoa);
+      if (d.puxa && t.type === "f" && !t.boss) {
+        const an = Math.atan2(f.y - t.y, f.x - t.x), p = Math.max(0, hyp5(t.x - f.x, t.y - f.y) - 1), x = t.x + Math.cos(an) * p, y = t.y + Math.sin(an) * p;
+        if (!G.solid(x, y) && !(t.inv > 0)) {
+          t.x = t.px = x;
+          t.y = t.py = y;
+          t.tp = ((t.tp || 0) + 1) % 1e6;
+        }
+      }
+      if (d.dano || d.queima || d.empurra) G.hurt(t, (d.dano || 1) * m, f, { sup: true, knock: d.empurra || 0, ka: Math.atan2(t.y - f.y, t.x - f.x), burn: d.queima ? d.queima * m : 0 });
     }
   }
 }
@@ -11475,6 +11525,7 @@ function kitDano(a, t) {
   let k = 1;
   if (q.fogo && FOGO.has(ka)) k *= 1 - q.fogo;
   if (q.agua && AGUA.has(ka)) k *= 1 + q.agua;
+  if (a.forte > 0) k += 0.3;
   if (p.longe && hyp5(t.x - a.x, t.y - a.y) > 6) k += p.longe;
   if (p.fim && t.hp < t.maxHp * 0.35) k += p.fim;
   if (p.preso && (t.slowT > 0 || t.stun > 0)) k += p.preso;
@@ -12601,6 +12652,10 @@ var Game = class {
       pat: p.pat || null,
       arm: p.arm || null,
       ex: exA(p.hero, p.ex),
+      ac: p.dummy || p.boss ? -1 : p.ac === 0 || p.ac === 1 ? p.ac : p.human || (p.level || 1) < 4 ? -1 : i % 2,
+      acn: AC_USOS,
+      acd: 0,
+      forte: 0,
       clone: null,
       dim: null,
       faca: 0,
@@ -14255,6 +14310,16 @@ var Game = class {
       }
     }
   }
+  acess(f) {
+    const a = ACESS[f.key]?.[f.ac];
+    if (!a || !(f.acn > 0) || f.acd > 0 || !f.alive || this.over || this.count > 0 || f.boss || f.stun > 0 || f.leap || f.air || f.eng || f.charm) return false;
+    f.acn--;
+    f.acd = AC_ESPERA;
+    this.ev.push({ e: "acess", id: f.id, x: f.x, y: f.y, n: a[0] });
+    if (!a[2].raio) this.ev.push({ e: "launch", x: f.x, y: f.y, r: 1.1, id: f.id });
+    efeito(this, f, a[2]);
+    return true;
+  }
   dodge(f, ang) {
     if (f.merg || f.arr) return false;
     if (f.dodge > 0 || f.stun > 0 || f.preso > 0 || f.eng || f.charm || f.air || f.dash || f.leap || f.whirl > 0 || !f.alive) return false;
@@ -14606,6 +14671,8 @@ var Game = class {
     if (f.reveal > 0) f.reveal -= dt;
     if (f.inv > 0) f.inv -= dt;
     if (f.dodge > 0) f.dodge -= dt;
+    if (f.acd > 0) f.acd -= dt;
+    if (f.forte > 0) f.forte -= dt;
     if (f.dodgeT > 0) f.dodgeT -= dt;
     if (f.shootT > 0) f.shootT -= dt;
     if (f.face > 0) f.face -= dt;
@@ -14744,6 +14811,10 @@ var Game = class {
       if (c.su3 && this.some(f, c.su3) && f.ctl) c.su3 = null;
       if (c.ada && this.adaptar(f) && f.ctl) c.ada = null;
       if (c.tru && this.truque(f, c.tru.ang, c.tru.dist) && f.ctl) c.tru = null;
+      if (c.acs) {
+        this.acess(f);
+        if (f.ctl) c.acs = null;
+      }
       if (c.dodge != null && this.dodge(f, c.dodge) && f.ctl) c.dodge = null;
       if (c.sup && this.super(f, c.sup.ang, c.sup.dist) && f.ctl) c.sup = null;
       if (c.fire && this.attack(f, c.fire.ang, c.fire.dist) && f.ctl) c.fire = null;
@@ -16303,6 +16374,7 @@ var Game = class {
         }
       }
     }
+    if (f.ac >= 0 && f.acn > 0 && !(f.acd > 0) && this.r() < dt * 0.7 && (f.hp < f.maxHp * 0.55 || this.fs.some((t) => t.alive && t.team !== f.team && hyp7(t.x - f.x, t.y - f.y) < 2.5))) out.acs = true;
     if (f.key === "rei") reiIA(this, f, out, dt);
     return out;
   }
@@ -16439,7 +16511,7 @@ var trLimpa = (c) => c.t === "sk" ? { t: "sk", h: c.h, i: c.i } : { t: c.t, q: c
 var trIgual = (a, b) => a.t === b.t && a.h === b.h && a.i === b.i;
 var trArr = (x) => Array.isArray(x) ? x : x ? [x] : [];
 var trLista = (L2, vazia) => Array.isArray(L2) && L2.length <= TRC.ITENS && (vazia || L2.length > 0) && L2.every(trOk) && L2.every((a, i) => !L2.some((b, j) => j < i && trIgual(a, b)));
-var trCruza = (A, B) => A.some((a) => B.some((b) => trIgual(a, b)));
+var trCruza = (A2, B) => A2.some((a) => B.some((b) => trIgual(a, b)));
 var BN = { m: "Melhoria", a: "Engrenagens", s: "Visual" };
 var trNome = (c) => c.t === "bau" ? (c.q > 1 ? c.q + " ba\xFAs de " : "Ba\xFA de ") + BN[c.k] : c.t === "tkv" ? c.q > 1 ? c.q + " tokens de visual" : "Token de visual" : c.t === "brl" ? "R$ " + (c.q / 100).toFixed(2).replace(".", ",") : c.t === "sk" ? c.i < 5 ? HEROES[c.h].name + " " + SKN[c.i] : skN(c.h, c.i) + " (" + HEROES[c.h].name + ")" : c.q.toLocaleString("pt-BR") + (c.t === "sem" ? " de ouro" : c.t === "esm" ? c.q === 1 ? " gema" : " gemas" : c.q === 1 ? " alma" : " almas");
 var trNomes = (L2) => trArr(L2).map(trNome).join(" + ") || "nada";
@@ -16448,12 +16520,12 @@ var nu = (v) => Math.max(0, Math.floor(+v) || 0);
 var trTem = (d, c) => c.t === "sk" ? !!ob(ob(d.sk)[c.h])[c.i] : nu(d[c.t]) >= c.q;
 var trTemL = (d, L2) => trArr(L2).every((c) => trTem(d, c));
 var trJa = (d, L2) => trArr(L2).some((c) => c.t === "sk" && trTem(d, c));
-var trCabe = (d, A, B) => DIN.every((t) => {
+var trCabe = (d, A2, B) => DIN.every((t) => {
   const q = (L2) => trArr(L2).reduce((a, c) => a + (c.t === t ? c.q : 0), 0);
-  return nu(d[t]) - q(A) + q(B) <= 999e3;
+  return nu(d[t]) - q(A2) + q(B) <= 999e3;
 });
-function trAplica(d, A, B) {
-  for (const c of trArr(A)) if (c.t === "sk") {
+function trAplica(d, A2, B) {
+  for (const c of trArr(A2)) if (c.t === "sk") {
     if (d.sk?.[c.h]) delete d.sk[c.h][c.i];
     if (ob(d.skin)[c.h] === c.i) d.skin[c.h] = 0;
   } else d[c.t] = Math.max(0, nu(d[c.t]) - c.q);
@@ -16561,6 +16633,10 @@ function setSlot(G, V2, i, p, full) {
   }
   if (p.pat !== void 0) f.pat = p.pat;
   if (p.ex !== void 0) f.ex = exA(p.hero, p.ex);
+  if (p.ac !== void 0) {
+    if (f.ac !== p.ac) f.acn = 3;
+    f.ac = okAc(p.ac);
+  }
   if (p.hero !== void 0 && p.hero !== "avesso" && f.clone) {
     f.clone.alive = false;
     f.clone = null;
@@ -16604,6 +16680,7 @@ function pack(G, meta, log, LIM2 = 3900) {
     t: R(G.left * 10),
     c: R(Math.max(0, G.count) * 10),
     s: G.score.map(R),
+    ac: G.fs.map((f) => f.ac >= 0 ? f.acn * 100 + Math.min(99, Math.ceil(Math.max(0, f.acd) * 10)) : -1),
     o: G.over ? [G.over.w] : 0,
     mo: G.moon ? 1 + (G.ecl || 0) : 0,
     f: G.fs.map((f) => [X2(f.x), X2(f.y), R(f.ang * 50), R(f.hp), R(f.maxHp), R(f.sc * 100), R(f.ammo * 10), (f.alive ? 1 : 0) | (f.inv > 0 ? 2 : 0) | (f.stun > 0 ? 4 : 0) | (f.whirl > 0 ? 8 : 0) | (f.dash ? 16 : 0) | (f.merg ? 32 : 0) | (f.reveal > 0 ? 64 : 0) | (f.burn ? 128 : 0) | (f.haste > 0 ? 256 : 0) | (f.dance > 0 ? 512 : 0) | (f.face > 0 ? 1024 : 0) | (f.wind ? 2048 : 0) | (f.jet ? 4096 : 0) | (f.charm ? 8192 : 0) | (f.conf > 0 ? 16384 : 0) | (f.armor > 0 ? 32768 : 0) | (f.ven ? 65536 : 0) | (f.sumi > 0 ? 131072 : 0) | (f.gig > 0 ? 262144 : 0) | (f.preso > 0 ? 524288 : 0) | (f.kazo ? 1048576 : 0) | (f.raiva > 0 ? 2097152 : 0) | (f.eng ? 4194304 : 0) | (f.boca ? 8388608 : 0) | (f.cego > 0 ? 16777216 : 0) | (f.fur > 0 ? 33554432 : 0) | (f.gelo > 0 ? 67108864 : 0) | (f.corte ? 134217728 : 0) | (f.faca > 0 ? 268435456 : 0) | (f.lama ? 536870912 : 0) | (f.tot > 0 ? 1073741824 : 0) | (f.fan ? -2147483648 : 0), f.carry, f.power, R(Math.max(0, f.resp) * 10), f.st.k, f.st.d, f.place, f.leap ? R(f.leap.t / f.leap.T * 100) + 1 : 0, R(Math.max(0, f.dodge) * 10), f.air ? R(f.air.t / f.air.T * 100) + 1 : 0, f.spin ? X2(f.spin.R || 1.3) : 0, f.ux || 0, R(Math.min(99, f.form || 0)), f.ml || 0, (f.dz || 0) + (f.rp ? 64 : 0) + (f.dim ? 4 * (1 + G.fs.findIndex((g) => g.mundo === f.dim)) : 0), ...f.ctl ? [f.tu, R(Math.max(0, f.tc) * 10), R((f.fu || 0) * 100), ...f.h.h3 ? [R(Math.max(0, f.s3) * 10), R(Math.max(0, f.trc) * 10), f.nu] : []] : [], ...f.h.atk.kind === "mira" ? [R((f.mz || 0) * 100)] : [], f.tp || 0]),
@@ -16852,6 +16929,12 @@ function readInput(f, pr, dt, G) {
     c.dodge = num(q[9], -1e4, 1e4) / 100;
     f.td = 0.2;
   }
+  if ((q[23] || 0) !== (f.sqc || 0)) {
+    f.sqc = q[23] || 0;
+    c.acs = true;
+    f.tcs = 0.3;
+  }
+  if (f.tcs > 0 && (f.tcs -= dt) <= 0) c.acs = null;
   if ((f.tf -= dt) <= 0) c.fire = null;
   if ((f.ts -= dt) <= 0) c.sup = null;
   if ((f.td -= dt) <= 0) c.dodge = null;
@@ -17049,19 +17132,19 @@ function confere(v, d, tt = 0) {
   const novo2 = !v;
   v = v || { sem: 0, esm: 0, ped: 0, best: 0, tmx: 0, games: 0, bau: {} };
   d.tkv = nn(v.tkv);
-  const seg = novo2 ? 0 : Math.max(0, Math.min(604800, (Date.now() - (v.ct || v.t || Date.now())) / 1e3)), jg = Math.max(0, d.games - nn(v.games)), j = novo2 ? Math.min(jg, 3e3) : Math.min(jg, seg / 25 + 4), A = valor(v), B = valor(d), sus = [];
-  if (B.o > A.o + 9e3 + 2600 * j) {
+  const seg = novo2 ? 0 : Math.max(0, Math.min(604800, (Date.now() - (v.ct || v.t || Date.now())) / 1e3)), jg = Math.max(0, d.games - nn(v.games)), j = novo2 ? Math.min(jg, 3e3) : Math.min(jg, seg / 25 + 4), A2 = valor(v), B = valor(d), sus = [];
+  if (B.o > A2.o + 9e3 + 2600 * j) {
     sus.push("ouro");
     d.sem = Math.min(d.sem, nn(v.sem) + 3e3 + 900 * j);
     for (const k of ["lv", "ex", "eng"]) d[k] = v[k] || {};
     d.bau = { ...ob4(d.bau), m: nn(ob4(v.bau).m, 999), a: nn(ob4(v.bau).a, 999) };
   }
-  if (B.a > A.a + 260 + 90 * j) {
+  if (B.a > A2.a + 260 + 90 * j) {
     sus.push("almas");
     d.ped = Math.min(d.ped, nn(v.ped) + 60 + 20 * j);
     d.lv = v.lv || {};
   }
-  if (B.g > A.g + 420 + 60 * j + 160 * Math.max(0, B.sk - A.sk) || B.sk > A.sk + 6 + j * 0.2) {
+  if (B.g > A2.g + 420 + 60 * j + 160 * Math.max(0, B.sk - A2.sk) || B.sk > A2.sk + 6 + j * 0.2) {
     sus.push("gemas");
     d.esm = Math.min(d.esm, nn(v.esm) + 60 + 12 * j);
     d.sk = v.sk || {};
@@ -17167,34 +17250,34 @@ async function contas(arq) {
     nomes = async () => (await P.query(`select nome from flocorios_contas where nome<>'#dono' limit 20000`)).rows.map((r) => r.nome);
     tipo = "banco de dados";
   } else {
-    let A = /* @__PURE__ */ Object.create(null), t = null;
+    let A2 = /* @__PURE__ */ Object.create(null), t = null;
     try {
-      Object.assign(A, JSON.parse(import_fs.default.readFileSync(arq, "utf8")));
+      Object.assign(A2, JSON.parse(import_fs.default.readFileSync(arq, "utf8")));
     } catch {
     }
-    get = async (n2) => A[n2] ? JSON.parse(JSON.stringify(A[n2])) : null;
+    get = async (n2) => A2[n2] ? JSON.parse(JSON.stringify(A2[n2])) : null;
     const grava2 = () => {
       t = null;
       try {
-        import_fs.default.writeFileSync(arq + ".tmp", JSON.stringify(A));
+        import_fs.default.writeFileSync(arq + ".tmp", JSON.stringify(A2));
         import_fs.default.renameSync(arq + ".tmp", arq);
       } catch (e) {
         console.error("Contas:", e.message);
       }
     };
     put = async (n2, c, novo2) => {
-      if (novo2 && A[n2]) return false;
-      if (!novo2 && A[n2] !== c) await snap(n2);
-      A[n2] = c;
+      if (novo2 && A2[n2]) return false;
+      if (!novo2 && A2[n2] !== c) await snap(n2);
+      A2[n2] = c;
       t ??= setTimeout(grava2, 400);
       return true;
     };
     tx = async (ns, f) => {
       const R2 = {};
-      for (const n2 of ns) R2[n2] = A[n2] ? JSON.parse(JSON.stringify(A[n2])) : null;
+      for (const n2 of ns) R2[n2] = A2[n2] ? JSON.parse(JSON.stringify(A2[n2])) : null;
       const x = f(R2);
       if (x.ok) {
-        for (const n2 of ns) A[n2] = R2[n2];
+        for (const n2 of ns) A2[n2] = R2[n2];
         t ??= setTimeout(grava2, 400);
       }
       return x;
@@ -17202,21 +17285,21 @@ async function contas(arq) {
     const H = /* @__PURE__ */ Object.create(null);
     let hid = 0;
     snap = async (n2, motivo, ja) => {
-      if (!A[n2]) return;
+      if (!A2[n2]) return;
       const l = H[n2] ||= [];
       if (!ja && l[0] && Date.now() - l[0].t < 6e5) return;
-      l.unshift({ id: ++hid, t: Date.now(), motivo: motivo || "jogo", c: JSON.parse(JSON.stringify(A[n2])) });
+      l.unshift({ id: ++hid, t: Date.now(), motivo: motivo || "jogo", c: JSON.parse(JSON.stringify(A2[n2])) });
       l.length = Math.min(l.length, 70);
     };
     hist = async (n2) => H[n2] || [];
     velha = async (n2, id) => H[n2]?.find((x) => x.id === id)?.c || null;
-    top = async () => Object.entries(A).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt, tj: c.d?.tj, nk: c.d?.nick }));
+    top = async () => Object.entries(A2).filter(([, c]) => c.tt > 0).sort((a, b) => b[1].tt - a[1].tt).slice(0, 200).map(([nome, c]) => ({ nome, tr: c.tr, tt: c.tt, tj: c.d?.tj, nk: c.d?.nick }));
     busca = async (q, p) => {
-      const l = Object.entries(A).filter(([n2]) => n2 !== "#dono" && n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
+      const l = Object.entries(A2).filter(([n2]) => n2 !== "#dono" && n2.includes(q)).sort((a, b) => (b[1].d?.t || 0) - (a[1].d?.t || 0));
       return { l: l.slice(p * 30, p * 30 + 30).map(([nome, c]) => ({ nome, c })), t: l.length };
     };
-    emAchar = async (e) => Object.keys(A).find((k) => A[k].emv && A[k].em === e) || null;
-    nomes = async () => Object.keys(A).filter((n2) => n2 !== "#dono");
+    emAchar = async (e) => Object.keys(A2).find((k) => A2[k].emv && A2[k].em === e) || null;
+    nomes = async () => Object.keys(A2).filter((n2) => n2 !== "#dono");
     process.on("exit", () => t && grava2());
     for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
   }
@@ -17340,7 +17423,7 @@ async function contas(arq) {
     },
     // só o dono, com pedido assinado. A senha nunca aparece: só dá para trocar por outra
     // troca entre duas contas, tudo ou nada: a dá A e recebe B; b dá B e recebe A. O número id só vale uma vez por conta
-    troca(a, b, A, B, id) {
+    troca(a, b, A2, B, id) {
       if (a === b) return Promise.resolve({ erro: "mesma" });
       return trava([a, b], () => tx([a, b], (R2) => {
         const p = R2[a], q = R2[b];
@@ -17348,12 +17431,12 @@ async function contas(arq) {
         if (p.av || q.av) return { erro: "venda" };
         if ((p.tid || []).includes(id) || (q.tid || []).includes(id)) return { erro: "feita" };
         if (a !== DN2 && (p.d.games | 0) < TRC.JOGOS || b !== DN2 && (q.d.games | 0) < TRC.JOGOS) return { erro: "nova" };
-        if (!trTemL(p.d, A)) return { erro: "dono" };
+        if (!trTemL(p.d, A2)) return { erro: "dono" };
         if (!trTemL(q.d, B)) return { erro: "falta" };
-        if (trJa(p.d, B) || trJa(q.d, A)) return { erro: "ja" };
-        if (a !== DN2 && !trCabe(p.d, A, B) || b !== DN2 && !trCabe(q.d, B, A)) return { erro: "cheia" };
-        trAplica(p.d, A, B);
-        trAplica(q.d, B, A);
+        if (trJa(p.d, B) || trJa(q.d, A2)) return { erro: "ja" };
+        if (a !== DN2 && !trCabe(p.d, A2, B) || b !== DN2 && !trCabe(q.d, B, A2)) return { erro: "cheia" };
+        trAplica(p.d, A2, B);
+        trAplica(q.d, B, A2);
         for (const c of [p, q]) marca2(c, id);
         return { ok: 1, tv: [p.d.tv, q.d.tv] };
       }));
@@ -17773,7 +17856,7 @@ async function contas(arq) {
     async pos(n2) {
       const c = await get(String(n2 || "").toLowerCase());
       const d = c?.d;
-      return d ? { hx: d.hx, tmx: d.tmx, best: d.best, sk: d.sk, ex: d.ex, lv: d.lv } : null;
+      return d ? { hx: d.hx, tmx: d.tmx, best: d.best, sk: d.sk, ex: d.ex, lv: d.lv, ac: d.ac, tr: d.tr } : null;
     },
     async fazer(m, vip) {
       if (m.op === "rank") return { ok: 1, l: await lista() };
@@ -17997,9 +18080,9 @@ function juntaAf(a, b) {
   return r;
 }
 function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
-  const A = () => S2.af || (S2.af = { on: 0, desc: 15, com: 10, taxa: 10, graca: 2, meta: 0, bonus: 0, m: {}, p: {}, v: [], s: [] });
-  const DIA = 864e5, MES = 30 * DIA, vale = (x) => !!x && (x.ate || 0) + (A().graca ?? 2) * DIA >= agora(), norm = () => {
-    const a = A();
+  const A2 = () => S2.af || (S2.af = { on: 0, desc: 15, com: 10, taxa: 10, graca: 2, meta: 0, bonus: 0, m: {}, p: {}, v: [], s: [] });
+  const DIA = 864e5, MES = 30 * DIA, vale = (x) => !!x && (x.ate || 0) + (A2().graca ?? 2) * DIA >= agora(), norm = () => {
+    const a = A2();
     let m = 0;
     for (const k in a.m) if (!a.m[k].ate) {
       a.m[k].ate = agora() + MES;
@@ -18016,10 +18099,10 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
   };
   const dono = (cod) => {
     const k = String(cod || "").toUpperCase().trim();
-    return k && Object.keys(A().m).find((n2) => A().m[n2].cod === k) || "";
+    return k && Object.keys(A2().m).find((n2) => A2().m[n2].cod === k) || "";
   };
   const saldo = (ct) => {
-    const l = A().v.filter((x) => x.af === ct && !x.est && !x.sq), t = agora();
+    const l = A2().v.filter((x) => x.af === ct && !x.est && !x.sq), t = agora();
     const ja = (x) => x.g < 0 || t - x.t >= AF_ESPERA;
     return { livre: c2(l.filter(ja).reduce((s, x) => s + x.g, 0)), preso: c2(l.filter((x) => !ja(x)).reduce((s, x) => s + x.g, 0)) };
   };
@@ -18035,14 +18118,14 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     return s;
   };
   function descDe(af, p, chave = "") {
-    const x = A().m[af], d = x?.dc;
+    const x = A2().m[af], d = x?.dc;
     if (!d?.v || !vale(x) || p < (d.min || 0)) return 0;
-    const quer = d.t === "p" ? p * d.v / 100 : d.v, tem3 = p * A().com / 100 + Math.max(0, saldo(af).livre - presoEm(af, chave));
+    const quer = d.t === "p" ? p * d.v / 100 : d.v, tem3 = p * A2().com / 100 + Math.max(0, saldo(af).livre - presoEm(af, chave));
     return Math.max(0, Math.floor(Math.min(quer, tem3, p - 1) * 100 + 1e-6) / 100);
   }
-  const precoDe = (x, c, p) => c2(p - descDe(Object.keys(A().m).find((n2) => A().m[n2] === x), p));
+  const precoDe = (x, c, p) => c2(p - descDe(Object.keys(A2().m).find((n2) => A2().m[n2] === x), p));
   function desconto(ct, m) {
-    const x = A().m[ct];
+    const x = A2().m[ct];
     if (!x) return "Entre no programa primeiro.";
     const t = m.t === "p" ? "p" : "r", num2 = (q) => c2(+String(q ?? "").replace(",", ".") || 0), v = num2(m.v), min = num2(m.min);
     if (!(v >= 0 && v <= (t === "p" ? 50 : 100))) return t === "p" ? "O desconto vai de 0 a 50%." : "O desconto vai de R$ 0 a R$ 100.";
@@ -18052,7 +18135,7 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     return "";
   }
   function aplica(cod, comprador, p, c = "", lk = 0) {
-    const a = A(), socio = a.on && !!a.m[comprador];
+    const a = A2(), socio = a.on && !!a.m[comprador];
     if (!String(cod || "").trim() || socio && dono(cod) === comprador) return { v: p };
     if (!a.on) return { erro: "Os c\xF3digos de afiliado est\xE3o desligados agora." };
     norm();
@@ -18066,7 +18149,7 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
   }
   function precos(ct, pr, itens) {
     return "";
-    const x = A().m[ct];
+    const x = A2().m[ct];
     if (!x) return "Entre no programa primeiro.";
     const novo2 = {};
     for (const i of itens) {
@@ -18080,7 +18163,7 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     return "";
   }
   function venda(id, af, comprador, v, item, base = v) {
-    const a = A();
+    const a = A2();
     if (!a.m[af] || a.v.some((x) => x.id === id)) return;
     const t = agora();
     a.v.push({ id, af, de: comprador, v, g: c2(base * a.com / 100 + (v - base)), item, t });
@@ -18091,10 +18174,10 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
   }
   function entrar(ct, m) {
     const k = String(m.pix || "").trim().slice(0, 80);
-    if (!A().on) return "O programa de afiliados est\xE1 desligado agora.";
+    if (!A2().on) return "O programa de afiliados est\xE1 desligado agora.";
     if (m.ok !== 1) return "\xC9 preciso ter 18 anos, ou um respons\xE1vel autorizar.";
     if (k.length < 5 || /[<>\n]/.test(k)) return "Escreva uma chave Pix v\xE1lida.";
-    const a = A(), x = a.m[ct];
+    const a = A2(), x = a.m[ct];
     if (x && m.renova === 1 && a.taxa > 0) {
       x.pix = k;
       a.p[ct] = k;
@@ -18111,7 +18194,7 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     return "";
   }
   function paga(ct, v) {
-    const a = A(), x = a.m[ct];
+    const a = A2(), x = a.m[ct];
     if (x) {
       x.ate = Math.max(x.ate || 0, agora()) + MES;
       x.taxa = v;
@@ -18125,32 +18208,32 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     return true;
   }
   const taxaDe = (ct) => {
-    const a = A();
+    const a = A2();
     return a.on && a.taxa > 0 && a.p[ct] ? a.taxa : 0;
   };
   function sacar(ct) {
-    const x = A().m[ct];
+    const x = A2().m[ct];
     if (!x) return { erro: "Entre no programa primeiro." };
-    const t = agora(), l = A().v.filter((y) => y.af === ct && !y.est && !y.sq), v = c2(l.reduce((s2, y) => s2 + y.g, 0));
+    const t = agora(), l = A2().v.filter((y) => y.af === ct && !y.est && !y.sq), v = c2(l.reduce((s2, y) => s2 + y.g, 0));
     if (v < 1) return { erro: "O saque \xE9 a partir de R$ 1,00." };
     const s = { id: (0, import_crypto4.randomBytes)(6).toString("hex"), af: ct, t, ja: naHora(t) ? 1 : 0 };
     for (const y of l) y.sq = s.id;
-    A().s.push(s);
+    A2().s.push(s);
     persist2();
     return { v, ja: s.ja };
   }
-  const valor2 = (s) => c2(A().v.filter((y) => y.sq === s.id && !y.est).reduce((n2, y) => n2 + y.g, 0));
+  const valor2 = (s) => c2(A2().v.filter((y) => y.sq === s.id && !y.est).reduce((n2, y) => n2 + y.g, 0));
   function meu(ct) {
     norm();
-    const a = A(), x = a.m[ct];
+    const a = A2(), x = a.m[ct];
     return { on: a.on, desc: a.desc, com: a.com, taxa: a.taxa, graca: a.graca ?? 2, mensal: 1, meta: a.meta, bonus: a.bonus, pend: a.p[ct] || "", eu: x ? { cod: x.cod, pix: x.pix, ate: x.ate, ativo: vale(x) ? 1 : 0, renovar: (x.ate || 0) - agora() < 7 * DIA ? 1 : 0, pr: x.pr || {}, dc: x.dc || null, ...saldo(ct), vendas: a.v.filter((y) => y.af === ct).slice(-30).reverse().map((y) => ({ v: y.v, g: y.g, t: y.t, item: y.item, est: y.est ? 1 : 0 })), saques: a.s.filter((s) => s.af === ct).slice(-10).reverse().map((s) => ({ v: valor2(s), t: s.t, pago: s.pago || 0 })) } : null };
   }
   function painel() {
-    const a = A();
+    const a = A2();
     return { n: Object.keys(a.m).length, abertos: a.s.filter((s) => !s.pago && valor2(s) > 0).map((s) => ({ id: s.id, nome: s.af, pix: a.m[s.af]?.pix || "", v: valor2(s), cedo: c2(a.v.filter((y) => y.sq === s.id && !y.est && agora() - y.t < AF_ESPERA).reduce((n2, y) => n2 + y.g, 0)), t: s.t, ja: s.ja })), vendas: a.v.slice(-30).reverse().map((y) => ({ id: y.id, nome: y.af, de: y.de, item: y.item, v: y.v, g: y.g, t: y.t, est: y.est ? 1 : 0, pg: a.s.find((s) => s.id === y.sq)?.pago ? 1 : 0 })) };
   }
   function cfg(m) {
-    const a = A(), d = Math.round(+m.desc), c = Math.round(+m.com);
+    const a = A2(), d = Math.round(+m.desc), c = Math.round(+m.com);
     if (!(d >= 0 && d <= 50 && c >= 0 && c <= 50)) return "Desconto e comiss\xE3o v\xE3o de 0 a 50%.";
     const tx = m.taxa === void 0 ? a.taxa : Math.round(+m.taxa);
     if (!(tx >= 0 && tx <= 100)) return "A taxa vai de R$ 0 a R$ 100.";
@@ -18170,20 +18253,20 @@ function afiliados({ S: S2, persist: persist2, agora = () => Date.now() }) {
     return "";
   }
   function pago(id) {
-    const s = A().s.find((x) => x.id === id && !x.pago);
+    const s = A2().s.find((x) => x.id === id && !x.pago);
     if (!s) return false;
     s.pago = agora();
     persist2();
     return true;
   }
   function estorna(id) {
-    const y = A().v.find((x) => x.id === id);
-    if (!y || y.est || A().s.find((s) => s.id === y.sq)?.pago) return false;
+    const y = A2().v.find((x) => x.id === id);
+    if (!y || y.est || A2().s.find((s) => s.id === y.sq)?.pago) return false;
     y.est = 1;
     persist2();
     return true;
   }
-  return { aplica, desconto, precos, precoDe, venda, paga, taxaDe, entrar, sacar, meu, painel, cfg, pago, estorna, dono, ligado: () => A().on, dados: A };
+  return { aplica, desconto, precos, precoDe, venda, paga, taxaDe, entrar, sacar, meu, painel, cfg, pago, estorna, dono, ligado: () => A2().on, dados: A2 };
 }
 
 // src/afiliados.html
@@ -19111,11 +19194,11 @@ var trCorreio = (to, tx) => {
   for (const y of users.values()) if (y.ws && tct(y) === to) mailMan(y);
 };
 var TRE = { mesma: "Precisam ser contas diferentes.", dono: "A pessoa n\xE3o tem mais isso. A oferta saiu da lista.", falta: "Voc\xEA n\xE3o tem tudo o que foi pedido.", ja: "Um de voc\xEAs j\xE1 tem um desses visuais.", nova: "Os dois precisam ter jogado " + TRC.JOGOS + " partidas.", poucas: "Para vender, a conta precisa ter jogado " + TRC.VENDA + " partidas.", mp: "Essa conta tem an\xFAncio em dinheiro ou Mercado Pago ligado. Desligue antes.", venda: "Uma das contas est\xE1 \xE0 venda. Retire o an\xFAncio antes.", feita: "Essa troca j\xE1 acabou.", cheia: "N\xE3o cabe tanto na carteira de um de voc\xEAs.", nao: "Essa conta n\xE3o pode trocar agora.", mudou: "A conta mudou depois do an\xFAncio. Ela saiu da lista.", senha: "A senha nova precisa de 4 letras ou mais." };
-var trPronta = (a, b, A, B, tv, na, nb, k) => {
+var trPronta = (a, b, A2, B, tv, na, nb, k) => {
   trSoma(a, b);
   persist();
-  console.log("TROCA", k, a, "x", b, trNomes(A), "por", trNomes(B));
-  for (const [ct, tira, poe2, v, com] of [[a, A, B, tv[0], nb], [b, B, A, tv[1], na]]) {
+  console.log("TROCA", k, a, "x", b, trNomes(A2), "por", trNomes(B));
+  for (const [ct, tira, poe2, v, com] of [[a, A2, B, tv[0], nb], [b, B, A2, tv[1], na]]) {
     let on = 0;
     for (const y of users.values()) if (y.ws && tct(y) === ct) {
       on = 1;
@@ -19397,7 +19480,7 @@ var vivFim = (u, pq) => {
 };
 var vivFaz = (v) => {
   v.tm = null;
-  const { a, b, ca, cb, A, B } = v;
+  const { a, b, ca, cb, A: A2, B } = v;
   if (!VIV.has(v) || !a.ws || !b.ws || tct(a) !== ca || tct(b) !== cb || !v.okA || !v.okB) return;
   v.st = "indo";
   vivManda(v);
@@ -19408,7 +19491,7 @@ var vivFaz = (v) => {
       send(y, { t: "viv", s: null, tx });
     }
   };
-  CT.then((c) => c.troca(ca, cb, A, B, v.id)).then((r) => {
+  CT.then((c) => c.troca(ca, cb, A2, B, v.id)).then((r) => {
     if (!r.ok) {
       v.st = "on";
       v.okA = v.okB = 0;
@@ -19419,7 +19502,7 @@ var vivFaz = (v) => {
       return vivManda(v);
     }
     fim("");
-    trPronta(ca, cb, A, B, r.tv, okName(a.p?.n), okName(b.p?.n), "ao vivo");
+    trPronta(ca, cb, A2, B, r.tv, okName(a.p?.n), okName(b.p?.n), "ao vivo");
   }).catch((e) => {
     console.error("Ao vivo:", e.message);
     fim("O servidor n\xE3o respondeu. Olhe a sua conta antes de tentar de novo.");
@@ -19683,6 +19766,7 @@ var temS = (u, h, k) => {
   return 0;
 };
 var temX = (u, h, x) => ehAdm(u) || !u.pos ? x : x & (u.pos.ex?.[h] | 0);
+var temA = (u, h, i) => (i = okAc(i)) < 0 ? -1 : ehAdm(u) || !u.pos || acTem(u.pos, h, i) ? i : -1;
 async function setAdm(u, g) {
   if (!Array.isArray(g) || !u.hd || (u.ga = (u.ga || 0) + 1) > 20) return;
   const [t, x] = g, d = Date.now();
@@ -20140,7 +20224,7 @@ function seats(r) {
     f.sq = null;
     f.rin = { mx: 0, my: 0 };
     const H0 = rh(r, u);
-    setSlot(G, V, f.i, { level: r.rk ? 1 : nivel(u, H0), hero: H0, pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: temX(u, H0, okEx(u.rp.ex)), skin: temS(u, H0, okSkin(u.rp.k)), name: okName(u.rp.n) }, true);
+    setSlot(G, V, f.i, { level: r.rk ? 1 : nivel(u, H0), hero: H0, pat: okPat(u.rp.pt), arm: okArm(u.rp.ar), ex: temX(u, H0, okEx(u.rp.ex)), ac: temA(u, H0, u.rp.ac), skin: temS(u, H0, okSkin(u.rp.k)), name: okName(u.rp.n) }, true);
   }
   if (r.rk || r.rap) for (const u of r.mem) {
     const n2 = r.rk ? u.cta : u.ct, f = G.fs.find((f2) => f2.ctl === u.id);
@@ -20153,7 +20237,7 @@ function seats(r) {
     if (!n2 || G.over || r.rkf.has(u.id) || [...r.rkp.values()].some((x2) => x2.n === n2)) continue;
     r.rkp.set(u.id, { n: n2, h: f.h.form || f.key, t0: G.time });
   }
-  r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0, f.ex || 0, f.level || 1]);
+  r.meta.pl = G.fs.map((f) => [f.key, f.skin, f.name, f.team, f.boss ? 1 : 0, f.ctl || 0, f.arm || 0, f.ex || 0, f.level || 1, f.ac ?? -1]);
 }
 function leave(u, why) {
   vozSai(u);
@@ -21770,6 +21854,13 @@ wss.on("connection", (ws, q) => {
           persist();
           mandaAcs(u);
         }
+        if (x.ok && m.d && u.ct) {
+          const ct = u.ct;
+          CT.then((c3) => c3.pos(ct)).then((p) => {
+            if (p && u.ct === ct) u.pos = p;
+          }).catch(() => {
+          });
+        }
         if (x.ok && m.op !== "rank" && m.op !== "emailnome") {
           const n3 = String(m.n).toLowerCase();
           if (m.op === "sair" || u.ct !== n3) vivFim(u, "trocou de conta");
@@ -22006,7 +22097,7 @@ wss.on("connection", (ws, q) => {
         }
         if (j.op === "valores") {
           if (ad) return no("dono");
-          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph, prem: j.prem };
+          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph, prem: j.prem, act: j.act, aco: j.aco, acg: j.acg };
           const a0 = JSON.stringify(valAtual());
           setVal(o);
           if (JSON.stringify(valAtual()) === a0 && JSON.stringify(o) !== JSON.stringify(valAtual())) return no("op");
