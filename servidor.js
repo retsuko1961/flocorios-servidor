@@ -10319,28 +10319,26 @@ var trofs = (t, r) => {
       d = r.p === 1 ? w : q < 0.25 ? Math.round(w * 0.6) : q < 0.5 ? Math.round(w * 0.3) : q < 0.7 ? 0 : Math.ceil(rankPts(t, false, false, 0) * (q > 0.9 ? 1 : 0.5));
     }
   } else d = rankPts(t, r.win, r.draw, r.k);
-  if (r.bot) d = d > 0 ? Math.max(1, Math.round(d * 0.4)) : Math.ceil(d * 0.5);
-  if (r.sq > 0 && vitS(r) > 0) d += sqB(r.sq, r.bot);
+  if (r.bot && t >= 2e3) d = d > 0 ? Math.max(1, Math.round(d * 0.4)) : Math.ceil(d * 0.5);
+  if (r.sq > 0 && vitS(r) > 0) d += sqB(r.sq, t);
+  if (d < 0) d = Math.max(d, Math.floor(t / 1e3) * 1e3 - t);
   return d || 0;
 };
 var vitS = (r) => r.p ? r.p === 1 ? 1 : (r.p - 1) / Math.max(1, r.n - 1) >= 0.5 ? -1 : 0 : r.win ? 1 : r.draw ? 0 : -1;
-var sqB = (sq, bot) => {
-  const b = Math.min(2, sq | 0);
-  return bot ? Math.ceil(b / 2) : b;
-};
+var sqB = (sq, t = 0) => t >= 2e3 ? 0 : Math.max(0, Math.min(10, sq | 0));
 var sqN = (sq, r) => {
   const v = vitS(r);
   return v > 0 ? Math.min(99, (sq | 0) + 1) : v < 0 ? 0 : sq | 0;
 };
 var TROFT = {
-  ganho: [8, 8, 7, 6, 5],
+  ganho: [10, 10, 8, 8, 8],
   faixa: [0, 1e3, 2e3, 3e3, 4e3],
   perdaIni: 50,
   perdaPasso: 100,
   perdaMax: 12,
   solo: [10, 8, 6, 4, 2, 0, -2, -4, -6, -8],
   dupla: [10, 7, 3, -3, -7],
-  trio: [8, 1, -6],
+  trio: [10, 1, -6],
   corte: { solo: 8, dupla: 4, trio: 3 }
 };
 var VIPC = { h: 4 };
@@ -10353,26 +10351,29 @@ function setVal(o) {
   if (x = ar(o.dupla, 5, -50, 50)) TROFT.dupla = x;
   if (x = ar(o.trio, 3, -50, 50)) TROFT.trio = x;
   if (Number.isInteger(+o.perdaMax) && +o.perdaMax >= 0 && +o.perdaMax <= 50) TROFT.perdaMax = +o.perdaMax;
+  if (x = ar(o.prem, CPREM.length, 0, 99999)) x.forEach((q, i) => CPREM[i][2] = q);
   if (Number.isFinite(+o.viph) && +o.viph >= 0.1 && +o.viph <= 168) VIPC.h = +o.viph;
 }
-var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h });
+var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h, prem: CPREM.map((x) => x[2]) });
+var CPREM = [[250, "sem", 300], [500, "ped", 30], [750, "s", 1], [1e3, "esm", 30], [2e3, "esm", 60], [3e3, "esm", 100]];
 var tGanho = (t) => {
   let i = 0;
   while (i + 1 < TROFT.faixa.length && t >= TROFT.faixa[i + 1]) i++;
   return TROFT.ganho[i];
 };
-var tPerda = (t) => t < TROFT.perdaIni ? 0 : Math.min(TROFT.perdaMax, 1 + Math.floor((t - TROFT.perdaIni) / TROFT.perdaPasso));
+var PERDA = [[1800, 10], [1700, 9], [1500, 8], [1300, 7], [1100, 6], [1e3, 5], [800, 4], [600, 3], [300, 2], [50, 1], [0, 0]];
+var tPerda = (t) => Math.min(TROFT.perdaMax, t >= 3e3 ? 12 : PERDA.find((x) => t >= x[0])?.[1] || 0);
 var tColoc = (t, p, n2) => {
   const T = n2 >= TROFT.corte.solo ? TROFT.solo : n2 >= TROFT.corte.dupla ? TROFT.dupla : n2 >= TROFT.corte.trio ? TROFT.trio : null;
   if (!T) return null;
-  const v = T[Math.round((p - 1) / Math.max(1, n2 - 1) * (T.length - 1))], b = Math.min(10, Math.floor(t / 100));
-  if (v > 0) return Math.max(1, Math.round(v * Math.max(0.6, 1 - 0.04 * b)));
+  const v = T[Math.round((p - 1) / Math.max(1, n2 - 1) * (T.length - 1))];
+  if (v > 0) return Math.max(1, Math.round(v * (t >= 3e3 ? 0.6 : t >= 2e3 ? 0.8 : 1)));
   if (v === 0) return 0;
-  return -Math.min(t, Math.min(TROFT.perdaMax + 4, Math.round(-v * (t < TROFT.perdaIni ? 0 : 1 + 0.12 * b))));
+  return -Math.min(t, Math.min(TROFT.perdaMax + 4, Math.round(-v * tPerda(t) / 8)));
 };
 var rankPts = (t, win, draw, k) => {
   if (draw) return 1;
-  return win ? tGanho(t) + Math.min(2, k / 5 | 0) : -Math.min(t, tPerda(t));
+  return win ? tGanho(t) : -Math.min(t, tPerda(t));
 };
 MAPS.duelo = [MAPS.rabo[0], MAPS.fogueira[0]];
 MAPS.chefe = [MAPS.fogueira[0], MAPS.fogueira[1]];
@@ -18350,6 +18351,20 @@ if (false) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
 }).catch((e) => console.error("tiraouro", e.message));
 setTimeout(() => {
   try {
+    if (S.m223) return;
+    S.m223 = 1;
+    if (S.val) {
+      S.val = { viph: S.val.viph };
+      setVal(S.val);
+      S.val = valAtual();
+    }
+    persist();
+  } catch (e) {
+    console.error("m223", e.message);
+  }
+}, 9e4);
+setTimeout(() => {
+  try {
     if (S.m220 || !S.m219) return;
     S.m220 = 1;
     const p = lunPool().map(([h, i]) => [h, i]);
@@ -19712,7 +19727,7 @@ function ponto(r, u, saiu) {
   const bot = !r.rk && !G.fs.some((g) => g.ctl && g.team !== f.team) && !x.gente;
   CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, proU(u) || proN(x.n))).then((m) => {
     if (!m) return;
-    send(u, { t: "rk", ...m });
+    send(u, { t: "rk", ...m, bot });
     pasMostra(u);
     if (m.us) persist();
     mandaAcs(u);
@@ -21588,7 +21603,7 @@ wss.on("connection", (ws, q) => {
         for (const rm of rooms.values()) if (rm.rk && rm.mem.some((x) => x.cta === n3)) return send(u, { t: "no", c: "dupla" });
         const FAIXA = +process.env.FILA_TR || 400, nivel2 = (r2) => Number.isFinite(r2.tr0) ? r2.tr0 : tr, tn = u.tm && now() - (u.tm.rkT || 0) < 30 ? u.tm.m.length : 1;
         let r = u.tm && [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length < 6 && r2.mem.some((x) => x.tm === u.tm));
-        r ||= [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length + tn <= 6 && (r2.t0 - now() > 1.5 || r2.esp) && (r2.esp || Math.abs(nivel2(r2) - tr) <= FAIXA) && (tn < 2 || !!lados({ mem: [...r2.mem, ...u.tm?.m || [u]] }, 3)));
+        r ||= [...rooms.values()].find((r2) => r2.rk && r2.st === "lobby" && r2.mem.length + tn <= 6 && (!r2.velho || r2.t0 - now() > 1.5 || r2.esp) && (r2.esp || now() - r2.c0 >= 10 || Math.abs(nivel2(r2) - tr) <= FAIXA) && (tn < 2 || !!lados({ mem: [...r2.mem, ...u.tm?.m || [u]] }, 3)));
         if (!r) {
           if (rooms.size >= 100) return send(u, { t: "no", c: "full" });
           let c;
@@ -21923,7 +21938,7 @@ wss.on("connection", (ws, q) => {
         }
         if (j.op === "valores") {
           if (ad) return no("dono");
-          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph };
+          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph, prem: j.prem };
           const a0 = JSON.stringify(valAtual());
           setVal(o);
           if (JSON.stringify(valAtual()) === a0 && JSON.stringify(o) !== JSON.stringify(valAtual())) return no("op");
