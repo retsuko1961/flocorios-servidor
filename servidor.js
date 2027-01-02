@@ -9685,7 +9685,18 @@ var ACESS = {
   fragmenta: [A("Poeira de Estrela", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Pulso Estelar", "Empurra para longe quem chegou perto.", { raio: 2.4, empurra: 9, lento: 1.2 }, 2)],
   tony: [A("Kit de Reparo", "Cura 18% da vida.", { cura: 0.18 }, 1), A("Bateria Reserva", "Ganha 25% do especial.", { carga: 0.25 }, 3)],
   cuca: [A("Caldeir\xE3o", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Fuma\xE7a Roxa", "Envenena e deixa lento em volta.", { raio: 2.8, queima: 350, lento: 1.5 }, 2)],
-  eclipse: [A("V\xE9u da Noite", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("Luz da Lua", "Cura 15% e ganha 15% do especial.", { cura: 0.15, carga: 0.15 }, 3)]
+  eclipse: [A("V\xE9u da Noite", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("Luz da Lua", "Cura 15% e ganha 15% do especial.", { cura: 0.15, carga: 0.15 }, 3)],
+  pintada: [A("Rosnado", "Deixa lento quem est\xE1 perto.", { raio: 2.8, lento: 1.8 }, 1), A("Bote Duplo", "Corre mais e bate 30% mais forte por 2 segundos.", { pressa: 2, forte: 2 }, 3)],
+  rubi: [A("Cartucheira", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Mira de Xerife", "Por 3 segundos bate 30% mais forte.", { forte: 3 }, 2)],
+  sombra: [A("Bomba de Fuma\xE7a", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("N\xF3 de Seda", "Puxa quem est\xE1 perto e atordoa um instante.", { raio: 2.8, puxa: 1, atordoa: 0.5 }, 3)],
+  forja: [A("Solda R\xE1pida", "Cura 20% da vida.", { cura: 0.2 }, 2), A("Escape de Vapor", "Empurra para longe quem chegou perto.", { raio: 2.5, empurra: 9, dano: 250 }, 2)],
+  toxica: [A("Lata Reserva", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Nuvem Azeda", "Envenena e deixa lento em volta.", { raio: 2.8, queima: 350, lento: 1.5 }, 2)],
+  estela: [A("P\xF3 de Brilho", "Fica invis\xEDvel por 1,5 segundo.", { some: 1.5 }, 1), A("Pedido", "Ganha 25% do especial.", { carga: 0.25 }, 3)],
+  bob: [A("Gosma Curativa", "Cura ele e os aliados perto.", { cura: 0.12, aliados: 0.15 }, 2), A("Quicada", "Empurra para longe quem est\xE1 perto.", { raio: 2.4, empurra: 8, dano: 150 }, 1)],
+  neo: [A("\xD3culos Novos", "Por 3 segundos bate 30% mais forte.", { forte: 3 }, 2), A("Campo El\xE9trico", "Atordoa quem est\xE1 perto.", { raio: 2.4, atordoa: 0.8, dano: 200 }, 3)],
+  roxao: [A("Pele Grossa", "Endurece por 2 segundos.", { casco: 2 }, 2), A("Correntada", "Puxa os rivais de perto.", { raio: 3.2, puxa: 1, dano: 200 }, 3)],
+  caveira: [A("Garrafa Velha", "Cura 18% da vida.", { cura: 0.18 }, 1), A("Maldi\xE7\xE3o do Mar", "Deixa muito lento quem est\xE1 perto.", { raio: 3, lento: 2.5, dano: 200 }, 2)],
+  volta: [A("Pilha Nova", "Enche a muni\xE7\xE3o.", { municao: 3 }, 1), A("Tela Azul", "Atordoa quem est\xE1 perto.", { raio: 2.6, atordoa: 0.9 }, 3)]
 };
 var okAc = (v) => v === 0 || v === 1 ? v : -1;
 var acCusto = (k, i) => {
@@ -9693,6 +9704,107 @@ var acCusto = (k, i) => {
   return [AC_VAL.tr[f], AC_VAL.sem[f], AC_VAL.esm[f]];
 };
 var acTem = (d, k, i) => !!ACESS[k]?.[i] && ((d?.ac?.[k] | 0) >> i & 1 || (d?.tr?.[k] || 0) >= acCusto(k, i)[0]);
+
+// src/kit.js
+var KIT = {
+  saci: { d: ["P\xE9 de Vento", "Ganha 1 de muni\xE7\xE3o e corre mais por 1 segundo.", { pressa: 1 }], p: ["Uma Perna S\xF3", "Com menos de 40% de vida, corre 15% mais.", { fugir: 0.15 }] },
+  iara: { d: ["Mar\xE9", "Cura 6% da vida dela e dos aliados perto.", { cura: 0.06, aliados: 0.06 }], p: ["\xC1guas Calmas", "Come\xE7a a se regenerar mais cedo fora da briga.", { calma: 2 }] },
+  mula: { d: ["Coice de Fogo", "Deixa uma explos\xE3o de fogo de onde saiu.", { dano: 180, raio: 1.7, queima: 160 }], p: ["Couro Quente", "Fogo n\xE3o queima a Mula.", { semFogo: 1 }] },
+  curupira: { d: ["P\xE9s Virados", "Fica invis\xEDvel por 1 segundo.", { some: 1 }], p: ["Mira da Mata", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
+  boitata: { d: ["Bote", "Queima quem estiver perto da sa\xEDda.", { dano: 120, raio: 1.6, queima: 220 }], p: ["Fome de Brasa", "Derrubar um rival cura 12% da vida.", { abate: 0.12 }] },
+  mapinguari: { d: ["Investida", "Empurra e machuca quem estiver em volta.", { dano: 220, raio: 1.8, empurra: 6 }], p: ["Casca Grossa", "Quanto menos vida, menos dano leva (at\xE9 25%).", {}] },
+  cuca: { d: ["Fuma\xE7a de Po\xE7\xE3o", "Deixa lento quem estiver perto da sa\xEDda.", { lento: 1.6, raio: 2.2 }], p: ["Receita Secreta", "O especial carrega 15% mais r\xE1pido.", { carga: 0.15 }] },
+  caipora: { d: ["Assobio", "Deixa lento quem estiver perto.", { lento: 1, raio: 2 }], p: ["Dona da Ca\xE7a", "Bate 8% mais forte em quem est\xE1 lento ou atordoado.", { preso: 0.08 }] },
+  boto: { d: ["Salto do Rio", "Recupera a \xE1gua e corre mais por 1,5 segundo.", { municao: 3, pressa: 1.5 }], p: ["Pele de Rio", "Come\xE7a a se regenerar mais cedo e o especial carrega 20% mais r\xE1pido.", { calma: 2, carga: 0.2 }] },
+  lobis: { d: ["Faro", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Fome de Lobo", "Derrubar um rival cura 8% da vida.", { abate: 0.08 }] },
+  avesso: { d: ["Passo do Avesso", "Fica invis\xEDvel por 0,7 segundo.", { some: 0.7 }], p: ["Golpe Frio", "Bate 10% mais forte em quem tem menos de 35% de vida.", { fim: 0.1 }] },
+  adapta: { d: ["Barro Duro", "Endurece por 0,8 segundo.", { casco: 0.8 }], p: ["Adapta\xE7\xE3o", "A roda gira sozinha a cada 20 golpes levados.", {}] },
+  rei: { d: ["Marcha Real", "Endurece por 1 segundo.", { casco: 1 }], p: ["D\xEDzimo", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
+  noel: { d: ["Tren\xF3 Ligeiro", "Cura 8% da vida dos aliados perto.", { aliados: 0.08 }], p: ["Esp\xEDrito de Natal", "De tempos em tempos cura os aliados perto.", { roda: 0.025 }] },
+  domador: { d: ["Arrasto de Correntes", "Ganha um pouco de especial.", { carga: 0.08 }], p: ["Colheita", "O especial carrega 25% mais r\xE1pido.", { carga: 0.25 }] },
+  falcao: { d: ["Passo de Ca\xE7a", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Olho de \xC1guia", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
+  fragmenta: { d: ["Passo Estelar", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Luz Antiga", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
+  magma: { d: ["Passo de Magma", "Vira magma e sai escorrendo. Quem est\xE1 perto da sa\xEDda leva dano e queima.", { dano: 260, raio: 1.6, queima: 160 }], p: ["Pele de Lava", "N\xE3o queima. Golpe de personagem de fogo d\xF3i 25% menos, mas o de \xE1gua d\xF3i 75% mais.", { semFogo: 1, fogo: 0.25, agua: 0.75 }] },
+  mago: { d: ["Ossos ao Vento", "Os ossos que ficam para tr\xE1s machucam quem estiver perto.", { dano: 260, raio: 1.6 }], p: ["Morto-Vivo", "Veneno e fogo n\xE3o afetam um esqueleto.", { semFogo: 1, semVeneno: 1 }] },
+  eclipse: { d: ["Sombra da Lua", "Fica invis\xEDvel por 0,8 segundo.", { some: 0.8 }], p: ["Lua Cheia", "O especial carrega 8% mais r\xE1pido.", { carga: 0.08 }] }
+};
+var de = (f) => f.type === "f" && !f.boss ? KIT[f.key] : null;
+var hyp = Math.hypot;
+function kitDash(G, f) {
+  const d = de(f)?.d[2];
+  if (d) efeito(G, f, d);
+}
+function efeito(G, f, d) {
+  const m = G.mul(f);
+  if (d.forte) f.forte = Math.max(f.forte || 0, d.forte);
+  if (d.cura) G.heal(f, f.maxHp * d.cura, f);
+  if (d.aliados) {
+    for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < 3.5) G.heal(g, g.maxHp * d.aliados, f);
+  }
+  if (d.pressa) f.haste = Math.max(f.haste || 0, d.pressa);
+  if (d.some) f.sumi = Math.max(f.sumi || 0, d.some);
+  if (d.casco) f.armor = Math.max(f.armor || 0, d.casco);
+  if (d.carga) f.sc = Math.min(1, f.sc + d.carga);
+  if (d.municao) f.ammo = Math.min(3, f.ammo + d.municao);
+  if (d.raio) {
+    G.ev.push({ e: "launch", x: f.x, y: f.y, r: d.raio, id: f.id });
+    for (const t of [...G.foes(f.team, 1)]) {
+      if (hyp(t.x - f.x, t.y - f.y) >= d.raio + t.r) continue;
+      if (d.lento && t.type === "f" && !t.boss && !(t.inv > 0)) {
+        t.slow = 0.3;
+        t.slowT = Math.max(t.slowT || 0, d.lento);
+      }
+      if (d.atordoa && t.type === "f" && !t.boss && !(t.inv > 0) && !(t.key === "adapta" && t.tot > 0)) t.stun = Math.max(t.stun || 0, d.atordoa);
+      if (d.puxa && t.type === "f" && !t.boss) {
+        const an = Math.atan2(f.y - t.y, f.x - t.x), p = Math.max(0, hyp(t.x - f.x, t.y - f.y) - 1), x = t.x + Math.cos(an) * p, y = t.y + Math.sin(an) * p;
+        if (!G.solid(x, y) && !(t.inv > 0)) {
+          t.x = t.px = x;
+          t.y = t.py = y;
+          t.tp = ((t.tp || 0) + 1) % 1e6;
+        }
+      }
+      if (d.dano || d.queima || d.empurra) G.hurt(t, (d.dano || 1) * m, f, { sup: true, knock: d.empurra || 0, ka: Math.atan2(t.y - f.y, t.x - f.x), burn: d.queima ? d.queima * m : 0 });
+    }
+  }
+}
+var FOGO = /* @__PURE__ */ new Set(["mula", "boitata", "magma"]);
+var AGUA = /* @__PURE__ */ new Set(["iara", "boto", "lila"]);
+function kitDano(a, t) {
+  if (!a || t.type !== "f") return 1;
+  const p = de(a)?.p[2] || {}, q = de(t)?.p[2] || {}, ka = a.h?.form || a.key;
+  let k = 1;
+  if (q.fogo && FOGO.has(ka)) k *= 1 - q.fogo;
+  if (q.agua && AGUA.has(ka)) k *= 1 + q.agua;
+  if (a.forte > 0) k += 0.3;
+  if (p.longe && hyp(t.x - a.x, t.y - a.y) > 6) k += p.longe;
+  if (p.fim && t.hp < t.maxHp * 0.35) k += p.fim;
+  if (p.preso && (t.slowT > 0 || t.stun > 0)) k += p.preso;
+  return k;
+}
+var kitCarga = (a) => 1 + (de(a)?.p[2].carga || 0);
+var kitVel = (f) => {
+  const p = de(f)?.p[2];
+  return p?.fugir && f.hp < f.maxHp * 0.4 ? 1 + p.fugir : 1;
+};
+var kitImune = (t, o) => {
+  const p = de(t)?.p[2];
+  if (!p) return;
+  if (p.semFogo) o.burn = 0;
+  if (p.semVeneno) o.ven = 0;
+};
+var kitCalma = (f) => de(f)?.p[2].calma || 0;
+function kitAbate(G, t, by) {
+  const p = by && by !== t && by.alive && t.type === "f" && by.team !== t.team && de(by)?.p[2];
+  if (p?.abate) G.heal(by, by.maxHp * p.abate, by);
+}
+function kitPasso(G, f, dt) {
+  const p = de(f)?.p[2];
+  if (!p?.roda) return;
+  f.kt = (f.kt || 0) + dt;
+  if (f.kt < 3) return;
+  f.kt = 0;
+  for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp(g.x - f.x, g.y - f.y) < 4) G.heal(g, g.maxHp * p.roda, f);
+}
 
 // src/data.js
 var HEROES = {
@@ -10380,6 +10492,7 @@ var TROFT = {
 };
 var VIPC = { h: 4 };
 function setVal(o) {
+  if (Array.isArray(o?.trn) && o.trn.length === NOVOS_MULTI.length && o.trn.every((v) => Number.isInteger(+v) && +v >= 0 && +v <= 1e6)) NOVOS_MULTI.forEach((k, i) => TROF[k] = +o.trn[i]);
   if (!o || typeof o !== "object") return;
   const ar = (l, n2, mn, mx) => Array.isArray(l) && l.length === n2 && l.every((x2) => Number.isFinite(+x2) && +x2 >= mn && +x2 <= mx) ? l.map((x2) => Math.round(+x2)) : null;
   let x;
@@ -10392,7 +10505,7 @@ function setVal(o) {
   if (Number.isFinite(+o.viph) && +o.viph >= 0.1 && +o.viph <= 168) VIPC.h = +o.viph;
   for (const [k, c, mx] of [["act", "tr", 99999], ["aco", "sem", 999999], ["acg", "esm", 99999]]) if (x = ar(o[k], 3, 0, mx)) AC_VAL[c] = x;
 }
-var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h, prem: CPREM.map((x) => x[2]), act: AC_VAL.tr, aco: AC_VAL.sem, acg: AC_VAL.esm });
+var valAtual = () => ({ ganho: TROFT.ganho, solo: TROFT.solo, dupla: TROFT.dupla, trio: TROFT.trio, perdaMax: TROFT.perdaMax, viph: VIPC.h, prem: CPREM.map((x) => x[2]), act: AC_VAL.tr, aco: AC_VAL.sem, acg: AC_VAL.esm, trn: NOVOS_MULTI.map((k) => TROF[k]) });
 var CPREM = [[250, "sem", 300], [500, "ped", 30], [750, "s", 1], [1e3, "esm", 30], [2e3, "esm", 60], [3e3, "esm", 100]];
 var tGanho = (t) => {
   let i = 0;
@@ -10888,9 +11001,310 @@ VEM.tony = ["M\xE3os R\xE1pidas", "Os socos saem mais r\xE1pido.", "Sucata Forte
 EPI.tony = ["N\xFAcleo de Sucata", {}, "A armadura dele aguenta o dobro."];
 EVP.tony = ["Oficina Aberta", "O especial do Tony enche pela metade."];
 LUA2.tony = { d: 1.1, s: 1.05 };
+{
+  const h = (k, o, trof, cat, kit, epi) => {
+    const pal = { body: o.cor[0], dark: o.cor[1], light: o.cor[2], accent: o.cor[3], eye: "#2a1608" };
+    delete o.cor;
+    HEROES[k] = { ...o, pal, alt: { ...pal } };
+    ORDER.push(k);
+    UNLOCK[k] = 1e9;
+    TROF[k] = trof;
+    SKB[k] = 1;
+    CAT[k] = cat;
+    KIT[k] = kit;
+    EPI[k] = epi;
+  };
+  h(
+    "pintada",
+    {
+      name: "Pintada",
+      title: "A fera do quintal",
+      role: "Lutador",
+      hp: 4600,
+      speed: 4.05,
+      reload: 1.35,
+      cad: 0.42,
+      w: 2,
+      mec: ["Taco e Garra", "Bate de perto e pula em cima com o especial."],
+      pro: "F\xE1cil de jogar e aguenta bem.",
+      con: "N\xE3o alcan\xE7a quem fica longe.",
+      superCost: 5500,
+      ideal: 1.8,
+      desc: "Uma crian\xE7a com roupa de on\xE7a e um taco de madeira.",
+      cor: ["#eaa12c", "#7a4a1e", "#f8dfae", "#4a2608"],
+      atk: { name: "Tacada", kind: "melee", range: 2.1, arc: 1.9, wind: 0.12, dmg: 1150, kb: 2, art: "claw", txt: "Uma tacada em quem est\xE1 na frente." },
+      sup: { name: "Bote da On\xE7a", kind: "salto", range: 7, r: 2.2, T: 0.8, dmg: 1100, stun: 0.8, zone: { kind: "ember", r: 1.6, t: 1, dmg: 0 }, txt: "Pula longe e atordoa onde cair." }
+    },
+    300,
+    ["comum", 3],
+    { d: ["Salto de Filhote", "Corre mais por 1 segundo.", { pressa: 1 }], p: ["Valentia", "Com menos de 40% de vida, corre 12% mais.", { fugir: 0.12 }] },
+    ["Taco de Ip\xEA", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "rubi",
+    {
+      name: "Rubi",
+      title: "Dois tiros antes do aviso",
+      role: "Atirador",
+      hp: 3e3,
+      speed: 3.9,
+      reload: 1.55,
+      cad: 0.45,
+      w: 1,
+      mec: ["Dois rev\xF3lveres", "Quatro tiros em sequ\xEAncia. O especial abre um leque de balas."],
+      pro: "Dano alto em linha reta.",
+      con: "Pouca vida.",
+      superCost: 6200,
+      ideal: 6.5,
+      desc: "Vaqueira ruiva de chap\xE9u, len\xE7o vermelho e mira r\xE1pida.",
+      cor: ["#f4e4c8", "#4a2a16", "#ffd98a", "#c8202e"],
+      atk: { name: "Saraivada", kind: "seq", n: 4, gap: 0.075, speed: 16, range: 7.8, dmg: 360, r: 0.18, art: "laser2", txt: "Quatro tiros r\xE1pidos em linha." },
+      sup: { name: "Leque de Chumbo", kind: "spread", n: 9, arc: 1.3, speed: 15, range: 6.5, dmg: 420, r: 0.22, art: "laser2", txt: "Nove tiros abertos em leque." }
+    },
+    700,
+    ["raro", 3],
+    { d: ["P\xE9 Ligeiro", "Ganha 1 de muni\xE7\xE3o.", { municao: 1 }], p: ["Olho Vivo", "Bate 10% mais forte em quem est\xE1 longe.", { longe: 0.1 }] },
+    ["Tambor de Prata", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "sombra",
+    {
+      name: "Sombra",
+      title: "O cachecol \xE9 a \xFAltima coisa que se v\xEA",
+      role: "Assassino",
+      hp: 2900,
+      speed: 4.3,
+      reload: 1.3,
+      cad: 0.4,
+      w: 1,
+      mec: ["L\xE2minas g\xEAmeas", "Arremessa l\xE2minas e salta em cima do alvo."],
+      pro: "Muito r\xE1pido.",
+      con: "Cai com poucos golpes fortes.",
+      superCost: 5600,
+      ideal: 4,
+      desc: "Ninja roxo de cachecol rosa.",
+      cor: ["#3a2470", "#16102a", "#ff9ace", "#ff5aa8"],
+      atk: { name: "L\xE2minas", kind: "seq", n: 3, gap: 0.08, speed: 15, range: 6, dmg: 520, r: 0.22, art: "claw", txt: "Tr\xEAs l\xE2minas arremessadas em linha." },
+      sup: { name: "Passo Sombrio", kind: "salto", range: 8, r: 1.9, T: 0.45, dmg: 1500, stun: 0.4, zone: { kind: "ember", r: 1.4, t: 1, dmg: 0 }, txt: "Salta num instante at\xE9 o alvo e corta em volta." }
+    },
+    1200,
+    ["raro", 4],
+    { d: ["Sumi\xE7o", "Fica invis\xEDvel por 0,8 segundo.", { some: 0.8 }], p: ["Golpe Certo", "Bate 12% mais forte em quem tem pouca vida.", { fim: 0.12 }] },
+    ["Fio Negro", { s: 1.06 }, "Anda 6% mais r\xE1pido."]
+  );
+  h(
+    "forja",
+    {
+      name: "Forja",
+      title: "Cora\xE7\xE3o de caldeira",
+      role: "Tanque",
+      hp: 6e3,
+      speed: 3.5,
+      reload: 1.6,
+      cad: 0.5,
+      w: 2,
+      mec: ["Canh\xE3o de bra\xE7o", "Tiro pesado que empurra. O especial \xE9 um salto que racha o ch\xE3o."],
+      pro: "Muita vida.",
+      con: "Lento.",
+      superCost: 6400,
+      ideal: 4.5,
+      desc: "Um rob\xF4 branco e verde de len\xE7o vermelho, com um canh\xE3o no bra\xE7o.",
+      cor: ["#e8ecef", "#2a2f36", "#7dffb0", "#2f9e5a"],
+      atk: { name: "Canh\xE3o", kind: "shot", speed: 12, range: 6.4, dmg: 1150, r: 0.36, knock: 2.5, art: "missil", txt: "Um proj\xE9til pesado que empurra." },
+      sup: { name: "Queda de Bigorna", kind: "salto", range: 7, r: 2.6, T: 0.9, dmg: 1300, stun: 1.2, zone: { kind: "ember", r: 2, t: 2, dmg: 90 }, txt: "Salta e cai pesado, atordoando." }
+    },
+    1800,
+    ["epico", 3],
+    { d: ["Vapor", "Endurece por 0,8 segundo.", { casco: 0.8 }], p: ["Blindagem", "Veneno e fogo n\xE3o afetam um rob\xF4.", { semFogo: 1, semVeneno: 1 }] },
+    ["Caldeira Dupla", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "toxica",
+    {
+      name: "T\xF3xica",
+      title: "N\xE3o respire perto",
+      role: "Controle",
+      hp: 3300,
+      speed: 3.8,
+      reload: 1.5,
+      cad: 0.45,
+      w: 2,
+      mec: ["Nuvem verde", "Spray em leque e uma po\xE7a venenosa no especial."],
+      pro: "Segura uma \xE1rea inteira.",
+      con: "Fraca no corpo a corpo.",
+      superCost: 5400,
+      ideal: 5,
+      desc: "Cabelo roxo e uma lata de spray que ningu\xE9m quer cheirar.",
+      cor: ["#43334f", "#231a2c", "#b8ff8a", "#7dff4a"],
+      atk: { name: "Spray Verde", kind: "spread", n: 4, arc: 0.6, speed: 11, range: 5.8, dmg: 330, r: 0.34, art: "gust", txt: "Quatro jatos abertos de perto e m\xE9dia dist\xE2ncia." },
+      sup: { name: "Bomba T\xF3xica", kind: "lobzone", range: 8, T: 0.7, art: "jar", zone: { kind: "stench", r: 2.6, t: 5, dmg: 260 }, txt: "Joga uma bomba que deixa uma po\xE7a venenosa." }
+    },
+    2400,
+    ["epico", 4],
+    { d: ["Rastro Azedo", "Deixa lento quem estiver perto.", { lento: 1.2, raio: 2 }], p: ["Nariz Treinado", "Veneno n\xE3o afeta ela.", { semVeneno: 1 }] },
+    ["F\xF3rmula Forte", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "estela",
+    {
+      name: "Estela",
+      title: "Fa\xE7a um pedido",
+      role: "Atirador",
+      hp: 2800,
+      speed: 3.85,
+      reload: 1.6,
+      cad: 0.48,
+      w: 1,
+      mec: ["Poeira de estrela", "Tr\xEAs tiros em leque e um tiro gigante que atravessa."],
+      pro: "Especial atravessa o time inteiro.",
+      con: "Pouca vida.",
+      superCost: 6e3,
+      ideal: 6.5,
+      desc: "Cabelo rosa, bon\xE9 de estrela e uma pistola que brilha.",
+      cor: ["#5a4ac8", "#2a2270", "#ffffff", "#ff6fb5"],
+      atk: { name: "Tiros Estelares", kind: "spread", n: 3, arc: 0.28, speed: 14, range: 8, dmg: 470, r: 0.24, art: "fragb", txt: "Tr\xEAs brilhos em leque." },
+      sup: { name: "Estrela Cadente", kind: "bala", range: 14, speed: 22, dmg: 2600, r: 0.65, art: "fragu", txt: "Uma estrela gigante que atravessa todos no caminho." }
+    },
+    3200,
+    ["mitico", 3],
+    { d: ["Brilho", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Boa Estrela", "O especial carrega 10% mais r\xE1pido.", { carga: 0.1 }] },
+    ["Lente Estelar", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "bob",
+    {
+      name: "Bob",
+      title: "Mole, mas faixa preta",
+      role: "Suporte",
+      hp: 4500,
+      speed: 3.65,
+      reload: 1.5,
+      cad: 0.42,
+      w: 2,
+      mec: ["Gosma amiga", "As bolas de gosma machucam rivais e curam aliados. O especial protege o time."],
+      pro: "Cura e protege.",
+      con: "Dano baixo.",
+      superCost: 5e3,
+      ideal: 5.4,
+      desc: "Uma gosma azul com coroa e faixa preta.",
+      cor: ["#46b6f5", "#1c6fc4", "#9bdcff", "#ffd23a"],
+      atk: { name: "Bolas de Gosma", kind: "spread", n: 3, arc: 0.4, speed: 11.5, range: 7, dmg: 400, r: 0.32, heal: 240, art: "sabao", txt: "Tr\xEAs bolas em leque: machucam rivais e curam aliados." },
+      sup: { name: "Abra\xE7o de Gosma", kind: "bolha", range: 0, r: 1.7, T: 3, txt: "Ele e cada amigo ganham uma bolha por 3 segundos: os tiros estouram nela." }
+    },
+    4e3,
+    ["mitico", 4],
+    { d: ["Quique", "Cura 5% da vida dele e dos aliados perto.", { cura: 0.05, aliados: 0.05 }], p: ["El\xE1stico", "Come\xE7a a se regenerar mais cedo.", { calma: 2 }] },
+    ["Coroa Melada", { s: 1.06 }, "Anda 6% mais r\xE1pido."]
+  );
+  h(
+    "neo",
+    {
+      name: "Neo",
+      title: "O primeiro a atravessar o portal",
+      role: "Lutador",
+      hp: 4200,
+      speed: 4.2,
+      reload: 1.3,
+      cad: 0.4,
+      w: 1,
+      mec: ["L\xE2mina el\xE9trica", "Corta de perto e investe de prancha com o especial."],
+      pro: "Chega r\xE1pido em quem foge.",
+      con: "Precisa chegar perto.",
+      superCost: 5800,
+      ideal: 1.9,
+      desc: "Cabelo azul, \xF3culos, espada el\xE9trica e uma prancha voadora.",
+      cor: ["#253a66", "#121828", "#bff4ff", "#35d5ff"],
+      atk: { name: "Corte El\xE9trico", kind: "melee", range: 2.4, arc: 1.8, wind: 0.1, dmg: 1200, kb: 1.5, art: "claw", txt: "Um corte largo de perto." },
+      sup: { name: "Investida de Prancha", kind: "dash", len: 6, speed: 18, dmg: 1500, knock: 7, stun: 0.6, breaks: true, txt: "Avan\xE7a de prancha, atropelando quem estiver na frente." }
+    },
+    5e3,
+    ["lendario", 3],
+    { d: ["Impulso", "Corre mais por 1 segundo.", { pressa: 1 }], p: ["Carga Est\xE1tica", "O especial carrega 12% mais r\xE1pido.", { carga: 0.12 }] },
+    ["N\xFAcleo Azul", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "roxao",
+    {
+      name: "Rox\xE3o",
+      title: "Um olho, nenhuma paci\xEAncia",
+      role: "Tanque",
+      hp: 6200,
+      speed: 3.6,
+      reload: 1.45,
+      cad: 0.5,
+      w: 2,
+      mec: ["Punhos de corrente", "Soco forte de perto e um estrondo em volta."],
+      pro: "O mais resistente dos novos.",
+      con: "S\xF3 alcan\xE7a de perto.",
+      superCost: 6200,
+      ideal: 1.8,
+      desc: "Um monstro roxo de um olho, chifres e correntes.",
+      cor: ["#7c3fc4", "#3a1c64", "#e9e2cc", "#ffb02a"],
+      atk: { name: "Punhos Pesados", kind: "melee", range: 2.2, arc: 2, wind: 0.18, dmg: 1450, kb: 3, art: "claw", txt: "Um soco largo que empurra." },
+      sup: { name: "Estrondo", kind: "nova", range: 0, r: 3.2, dmg: 1500, txt: "Bate no ch\xE3o: dano e empurr\xE3o em volta." }
+    },
+    6e3,
+    ["lendario", 4],
+    { d: ["Trombada", "Empurra quem estiver em volta.", { dano: 150, raio: 1.7, empurra: 6 }], p: ["Couro Roxo", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
+    ["Elos Pesados", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "caveira",
+    {
+      name: "Capit\xE3o Caveira",
+      title: "Nem o mar quis ficar com ele",
+      role: "Assassino",
+      hp: 3400,
+      speed: 4.1,
+      reload: 1.35,
+      cad: 0.42,
+      w: 1,
+      mec: ["Sabre", "Corta de perto e vira um redemoinho de l\xE2mina."],
+      pro: "Devasta quem est\xE1 junto.",
+      con: "Sofre contra atiradores.",
+      superCost: 6e3,
+      ideal: 1.9,
+      desc: "Um esqueleto pirata de casaco roxo e dourado.",
+      cor: ["#3a2058", "#15101a", "#e9e2cc", "#e8b93a"],
+      atk: { name: "Sabre", kind: "melee", range: 2.5, arc: 1.8, wind: 0.1, dmg: 1180, kb: 1, art: "claw", txt: "Um corte de sabre na frente." },
+      sup: { name: "Redemoinho de A\xE7o", kind: "whirl", T: 2.4, dmg: 320, r: 2, steal: 0.2, range: 0, txt: "Gira o sabre: puxa os rivais de perto e recupera parte do dano." }
+    },
+    7e3,
+    ["lendario", 4],
+    { d: ["N\xE9voa do Porto", "Fica invis\xEDvel por 0,7 segundo.", { some: 0.7 }], p: ["Saque", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
+    ["Sabre do Capit\xE3o", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+  h(
+    "volta",
+    {
+      name: "Volta",
+      title: "Fora do ar",
+      role: "Controle",
+      hp: 3200,
+      speed: 3.75,
+      reload: 1.55,
+      cad: 0.45,
+      w: 2,
+      mec: ["Sinal est\xE1tico", "Dispara raios roxos. O especial solta uma descarga em volta."],
+      pro: "Bom de longe e se defende de perto.",
+      con: "Pouca vida.",
+      superCost: 5600,
+      ideal: 6,
+      desc: "Um rob\xF4 com cabe\xE7a de TV antiga e um raio na m\xE3o.",
+      cor: ["#4a4262", "#241f34", "#e7c4ff", "#b04cff"],
+      atk: { name: "Raio Roxo", kind: "shot", speed: 17, range: 8, dmg: 980, r: 0.28, pierce: true, art: "bolaroxa", txt: "Um raio que atravessa os rivais." },
+      sup: { name: "Interfer\xEAncia", kind: "nova", range: 0, r: 3.6, dmg: 1300, txt: "Descarga em volta: dano e empurr\xE3o." }
+    },
+    8e3,
+    ["lendario", 5],
+    { d: ["Troca de Canal", "Fica invis\xEDvel por 0,8 segundo.", { some: 0.8 }], p: ["Antena", "O especial carrega 10% mais r\xE1pido.", { carga: 0.1 }] },
+    ["Tubo Novo", { d: 1.08 }, "Bate 8% mais forte."]
+  );
+}
+var NOVOS_MULTI = ["pintada", "rubi", "sombra", "forja", "toxica", "estela", "bob", "neo", "roxao", "caveira", "volta"];
 
 // src/tony.js
-var hyp = (x, y) => Math.sqrt(x * x + y * y);
+var hyp2 = (x, y) => Math.sqrt(x * x + y * y);
 var MAC1 = { hp: 3600 };
 function tonyVeste(G, f) {
   G.forma(f, "mac1");
@@ -10960,13 +11374,13 @@ function tonyBoom(G, p) {
   const src = p.src;
   if (!e) return;
   const D2 = e.dmg * G.mul(src);
-  for (const t of [...G.foes(p.team)]) if (hyp(t.x - p.x, t.y - p.y) < e.r + t.r) G.hurt(t, D2, src, { sup: true, knock: 7, stun: 0.5, ka: Math.atan2(t.y - p.y, t.x - p.x) });
+  for (const t of [...G.foes(p.team)]) if (hyp2(t.x - p.x, t.y - p.y) < e.r + t.r) G.hurt(t, D2, src, { sup: true, knock: 7, stun: 0.5, ka: Math.atan2(t.y - p.y, t.x - p.x) });
   G.brk(p.x, p.y, e.r * 0.6);
   G.ev.push({ e: "boom", x: p.x, y: p.y, r: e.r, c: "missil" });
 }
 
 // src/novos.js
-var hyp2 = (x, y) => Math.sqrt(x * x + y * y);
+var hyp3 = (x, y) => Math.sqrt(x * x + y * y);
 function bolhaUlt(G, f, fz) {
   const s = f.h.sup, T = s.T * (fz ? 1.4 : 1) * (f.h.tb?.su || 1), L2 = G.bolhas ||= [];
   for (const g of G.fs) {
@@ -11024,18 +11438,18 @@ function novosPasso(G, dt) {
     }
     q.x = dono.x;
     q.y = dono.y;
-    for (const p of G.ps) if (p.team !== q.team && !p.dead && hyp2(p.x - q.x, p.y - q.y) < q.r + p.r) {
+    for (const p of G.ps) if (p.team !== q.team && !p.dead && hyp3(p.x - q.x, p.y - q.y) < q.r + p.r) {
       p.dead = true;
       G.ev.push({ e: "puff", x: p.x, y: p.y, art: "bubble" });
     }
-    for (const l of G.lobs) if (l.team !== q.team && !l.dead && l.T - l.t <= dt * 2 && hyp2(l.x1 - q.x, l.y1 - q.y) < q.r) {
+    for (const l of G.lobs) if (l.team !== q.team && !l.dead && l.T - l.t <= dt * 2 && hyp3(l.x1 - q.x, l.y1 - q.y) < q.r) {
       l.dead = true;
       l.t = -1e9;
       G.ev.push({ e: "puff", x: l.x1, y: l.y1, art: "bubble" });
     }
     for (const g of G.fs) {
       if (!g.alive || g.leap) continue;
-      const dx = g.x - q.x, dy = g.y - q.y, d = hyp2(dx, dy);
+      const dx = g.x - q.x, dy = g.y - q.y, d = hyp3(dx, dy);
       if (g.team === q.team) {
         if (g === dono) g.armor = Math.max(g.armor || 0, 0.15);
       } else if (d < q.r + g.r) {
@@ -11052,7 +11466,7 @@ function novosPasso(G, dt) {
 }
 function estouroRapido(G, f) {
   let n2 = 0;
-  for (const p of G.ps) if (p.src === f && !p.dead && hyp2(p.x - f.x, p.y - f.y) < 3.5) {
+  for (const p of G.ps) if (p.src === f && !p.dead && hyp3(p.x - f.x, p.y - f.y) < 3.5) {
     p.dead = true;
     n2++;
     G.ev.push({ e: "puff", x: p.x, y: p.y, art: p.art });
@@ -11065,7 +11479,7 @@ function estouroRapido(G, f) {
 }
 
 // src/rei.js
-var hyp3 = (x, y) => Math.sqrt(x * x + y * y);
+var hyp4 = (x, y) => Math.sqrt(x * x + y * y);
 var dm = (o) => {
   const q = o?.owner || o;
   return q?.dim ? q.dim.id : 0;
@@ -11103,7 +11517,7 @@ function reiQueda(G, t, by) {
     t.rV = null;
     if (R2) {
       if (R2.rLig === t) R2.rLig = null;
-      const p = R2.alive && R2 !== t && hyp3(R2.x - t.x, R2.y - t.y) <= REI.PERTO;
+      const p = R2.alive && R2 !== t && hyp4(R2.x - t.x, R2.y - t.y) <= REI.PERTO;
       if (p && R2.rB !== REI.B1) {
         R2.rB = REI.B1;
         ev(G, { e: "reiP", id: R2.id, x: R2.x, y: R2.y });
@@ -11191,7 +11605,7 @@ function reiPasso(G, f, dt) {
     f.rEt = (f.rEt || 0) - dt;
     if (f.rEt <= 0) {
       f.rEt = 0.25;
-      for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp3(g.x - f.x, g.y - f.y) < REI.ER) g.estd = 0.4;
+      for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp4(g.x - f.x, g.y - f.y) < REI.ER) g.estd = 0.4;
     }
   }
 }
@@ -11231,7 +11645,7 @@ function liga(R2, t, fz) {
   R2.rLig = t;
 }
 function reiEspada(G, p, dt) {
-  const f = p.src, L2 = hyp3(p.vx, p.vy) * dt;
+  const f = p.src, L2 = hyp4(p.vx, p.vy) * dt;
   p.go += L2;
   p.left -= L2;
   const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
@@ -11245,7 +11659,7 @@ function reiEspada(G, p, dt) {
   p.y = ny;
   for (const g of G.fs) {
     if (g === f || !g.alive || g.team !== p.team || g.leap || g.dummy || dm(g) !== dm(f)) continue;
-    if (hyp3(g.x - p.x, g.y - p.y) > g.r + p.r + 0.05) continue;
+    if (hyp4(g.x - p.x, g.y - p.y) > g.r + p.r + 0.05) continue;
     p.dead = true;
     ev(G, { e: "puff", x: p.x, y: p.y, art: "espada" });
     if (!f.alive || f.key !== "rei") return;
@@ -11261,7 +11675,7 @@ function reiEspada(G, p, dt) {
 function reiSino(G, f) {
   const ep = f.pat === "epico" || f.arm === "epico";
   for (const t of G.foes(f.team, 1)) {
-    if (t.type !== "f" || t.inv > 0 || hyp3(t.x - f.x, t.y - f.y) > REI.SR + t.r) continue;
+    if (t.type !== "f" || t.inv > 0 || hyp4(t.x - f.x, t.y - f.y) > REI.SR + t.r) continue;
     const k = t.boss ? 0.5 : 1;
     t.slow = Math.max(t.slowT > 0 ? t.slow : 0, REI.SS * k);
     t.slowT = Math.max(t.slowT, REI.ST * k);
@@ -11286,13 +11700,13 @@ function reiIA(G, f, out, dt) {
   if (f.sc < 1 || f.rR > 0 || G.ball?.dono === f) return;
   const s = f.h.sup, lim2 = 0.4, df = f.df ?? 0.4;
   const rival = (g, r) => {
-    for (const t of G.fs) if (t.alive && t.team !== g.team && hyp3(t.x - g.x, t.y - g.y) < r) return true;
+    for (const t of G.fs) if (t.alive && t.team !== g.team && hyp4(t.x - g.x, t.y - g.y) < r) return true;
     return false;
   };
   let b = null, bv = -9;
   for (const g of G.fs) {
     if (g === f || !g.alive || g.team !== f.team || g.dummy || g.rM || g.rR > 0) continue;
-    const d = hyp3(g.x - f.x, g.y - f.y), q = g.hp / g.maxHp;
+    const d = hyp4(g.x - f.x, g.y - f.y), q = g.hp / g.maxHp;
     if (d > s.range - 0.6 || q > lim2 || !G.los(f.x, f.y, g.x, g.y) || !rival(g, 5.5)) continue;
     const v = 1 - q - d * 0.03;
     if (v > bv) {
@@ -11301,7 +11715,7 @@ function reiIA(G, f, out, dt) {
     }
   }
   if (b) {
-    if (G.r() < dt * (2 + df * 4)) out.sup = { ang: Math.atan2(b.y - f.y, b.x - f.x), dist: Math.max(1.2, hyp3(b.x - f.x, b.y - f.y)) };
+    if (G.r() < dt * (2 + df * 4)) out.sup = { ang: Math.atan2(b.y - f.y, b.x - f.x), dist: Math.max(1.2, hyp4(b.x - f.x, b.y - f.y)) };
     return;
   }
   if (!f.rM && f.hp < f.maxHp * 0.35 && rival(f, 6) && G.r() < dt * (1 + df * 3)) out.sup = { ang: f.ang, dist: 0 };
@@ -11346,7 +11760,7 @@ function nevConfere(ant, novo2, j) {
 }
 
 // src/noel.js
-var hyp4 = (x, y) => Math.sqrt(x * x + y * y);
+var hyp5 = (x, y) => Math.sqrt(x * x + y * y);
 var dm2 = (o) => {
   const q = o?.owner || o;
   return q?.dim ? q.dim.id : 0;
@@ -11409,7 +11823,7 @@ function noelCai(G, l) {
   const z = l.nl, f = l.src;
   ev2(G, { e: "nlcai", x: l.x1, y: l.y1, r: l.r });
   for (const t of [...G.foes(l.team)]) {
-    if (dm2(t) !== dm2(f) || hyp4(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
+    if (dm2(t) !== dm2(f) || hyp5(t.x - l.x1, t.y - l.y1) >= l.r + t.r * 0.6) continue;
     const n2 = z.hit.get(t) || 0;
     if (n2 > 1) continue;
     z.hit.set(t, n2 + 1);
@@ -11419,7 +11833,7 @@ function noelCai(G, l) {
       t.slowT = Math.max(t.slowT, NOEL.NT);
     }
   }
-  for (const g of G.fs) if (g.alive && g.team === l.team && !z.cu.has(g) && g.hp < g.maxHp && hyp4(g.x - l.x1, g.y - l.y1) < l.r + g.r) {
+  for (const g of G.fs) if (g.alive && g.team === l.team && !z.cu.has(g) && g.hp < g.maxHp && hyp5(g.x - l.x1, g.y - l.y1) < l.r + g.r) {
     z.cu.add(g);
     G.heal(g, g.maxHp * NOEL.UC, f);
     ev2(G, { e: "nlcura", id: g.id, x: g.x, y: g.y });
@@ -11453,107 +11867,6 @@ function noelStep(G, dt) {
 function noelFeliz(G, f) {
   for (const g of G.fs) if (g.alive && g.team === f.team && g !== f) noelLarga(G, f, g.x + 0.8, g.y);
   f.sc = Math.min(1, f.sc + 0.4);
-}
-
-// src/kit.js
-var KIT = {
-  saci: { d: ["P\xE9 de Vento", "Ganha 1 de muni\xE7\xE3o e corre mais por 1 segundo.", { pressa: 1 }], p: ["Uma Perna S\xF3", "Com menos de 40% de vida, corre 15% mais.", { fugir: 0.15 }] },
-  iara: { d: ["Mar\xE9", "Cura 6% da vida dela e dos aliados perto.", { cura: 0.06, aliados: 0.06 }], p: ["\xC1guas Calmas", "Come\xE7a a se regenerar mais cedo fora da briga.", { calma: 2 }] },
-  mula: { d: ["Coice de Fogo", "Deixa uma explos\xE3o de fogo de onde saiu.", { dano: 180, raio: 1.7, queima: 160 }], p: ["Couro Quente", "Fogo n\xE3o queima a Mula.", { semFogo: 1 }] },
-  curupira: { d: ["P\xE9s Virados", "Fica invis\xEDvel por 1 segundo.", { some: 1 }], p: ["Mira da Mata", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
-  boitata: { d: ["Bote", "Queima quem estiver perto da sa\xEDda.", { dano: 120, raio: 1.6, queima: 220 }], p: ["Fome de Brasa", "Derrubar um rival cura 12% da vida.", { abate: 0.12 }] },
-  mapinguari: { d: ["Investida", "Empurra e machuca quem estiver em volta.", { dano: 220, raio: 1.8, empurra: 6 }], p: ["Casca Grossa", "Quanto menos vida, menos dano leva (at\xE9 25%).", {}] },
-  cuca: { d: ["Fuma\xE7a de Po\xE7\xE3o", "Deixa lento quem estiver perto da sa\xEDda.", { lento: 1.6, raio: 2.2 }], p: ["Receita Secreta", "O especial carrega 15% mais r\xE1pido.", { carga: 0.15 }] },
-  caipora: { d: ["Assobio", "Deixa lento quem estiver perto.", { lento: 1, raio: 2 }], p: ["Dona da Ca\xE7a", "Bate 8% mais forte em quem est\xE1 lento ou atordoado.", { preso: 0.08 }] },
-  boto: { d: ["Salto do Rio", "Recupera a \xE1gua e corre mais por 1,5 segundo.", { municao: 3, pressa: 1.5 }], p: ["Pele de Rio", "Come\xE7a a se regenerar mais cedo e o especial carrega 20% mais r\xE1pido.", { calma: 2, carga: 0.2 }] },
-  lobis: { d: ["Faro", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Fome de Lobo", "Derrubar um rival cura 8% da vida.", { abate: 0.08 }] },
-  avesso: { d: ["Passo do Avesso", "Fica invis\xEDvel por 0,7 segundo.", { some: 0.7 }], p: ["Golpe Frio", "Bate 10% mais forte em quem tem menos de 35% de vida.", { fim: 0.1 }] },
-  adapta: { d: ["Barro Duro", "Endurece por 0,8 segundo.", { casco: 0.8 }], p: ["Adapta\xE7\xE3o", "A roda gira sozinha a cada 20 golpes levados.", {}] },
-  rei: { d: ["Marcha Real", "Endurece por 1 segundo.", { casco: 1 }], p: ["D\xEDzimo", "Derrubar um rival cura 10% da vida.", { abate: 0.1 }] },
-  noel: { d: ["Tren\xF3 Ligeiro", "Cura 8% da vida dos aliados perto.", { aliados: 0.08 }], p: ["Esp\xEDrito de Natal", "De tempos em tempos cura os aliados perto.", { roda: 0.025 }] },
-  domador: { d: ["Arrasto de Correntes", "Ganha um pouco de especial.", { carga: 0.08 }], p: ["Colheita", "O especial carrega 25% mais r\xE1pido.", { carga: 0.25 }] },
-  falcao: { d: ["Passo de Ca\xE7a", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Olho de \xC1guia", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
-  fragmenta: { d: ["Passo Estelar", "Corre mais por 0,8 segundo.", { pressa: 0.8 }], p: ["Luz Antiga", "Bate 15% mais forte em quem est\xE1 longe.", { longe: 0.15 }] },
-  magma: { d: ["Passo de Magma", "Vira magma e sai escorrendo. Quem est\xE1 perto da sa\xEDda leva dano e queima.", { dano: 260, raio: 1.6, queima: 160 }], p: ["Pele de Lava", "N\xE3o queima. Golpe de personagem de fogo d\xF3i 25% menos, mas o de \xE1gua d\xF3i 75% mais.", { semFogo: 1, fogo: 0.25, agua: 0.75 }] },
-  mago: { d: ["Ossos ao Vento", "Os ossos que ficam para tr\xE1s machucam quem estiver perto.", { dano: 260, raio: 1.6 }], p: ["Morto-Vivo", "Veneno e fogo n\xE3o afetam um esqueleto.", { semFogo: 1, semVeneno: 1 }] },
-  eclipse: { d: ["Sombra da Lua", "Fica invis\xEDvel por 0,8 segundo.", { some: 0.8 }], p: ["Lua Cheia", "O especial carrega 8% mais r\xE1pido.", { carga: 0.08 }] }
-};
-var de = (f) => f.type === "f" && !f.boss ? KIT[f.key] : null;
-var hyp5 = Math.hypot;
-function kitDash(G, f) {
-  const d = de(f)?.d[2];
-  if (d) efeito(G, f, d);
-}
-function efeito(G, f, d) {
-  const m = G.mul(f);
-  if (d.forte) f.forte = Math.max(f.forte || 0, d.forte);
-  if (d.cura) G.heal(f, f.maxHp * d.cura, f);
-  if (d.aliados) {
-    for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp5(g.x - f.x, g.y - f.y) < 3.5) G.heal(g, g.maxHp * d.aliados, f);
-  }
-  if (d.pressa) f.haste = Math.max(f.haste || 0, d.pressa);
-  if (d.some) f.sumi = Math.max(f.sumi || 0, d.some);
-  if (d.casco) f.armor = Math.max(f.armor || 0, d.casco);
-  if (d.carga) f.sc = Math.min(1, f.sc + d.carga);
-  if (d.municao) f.ammo = Math.min(3, f.ammo + d.municao);
-  if (d.raio) {
-    G.ev.push({ e: "launch", x: f.x, y: f.y, r: d.raio, id: f.id });
-    for (const t of [...G.foes(f.team, 1)]) {
-      if (hyp5(t.x - f.x, t.y - f.y) >= d.raio + t.r) continue;
-      if (d.lento && t.type === "f" && !t.boss && !(t.inv > 0)) {
-        t.slow = 0.3;
-        t.slowT = Math.max(t.slowT || 0, d.lento);
-      }
-      if (d.atordoa && t.type === "f" && !t.boss && !(t.inv > 0) && !(t.key === "adapta" && t.tot > 0)) t.stun = Math.max(t.stun || 0, d.atordoa);
-      if (d.puxa && t.type === "f" && !t.boss) {
-        const an = Math.atan2(f.y - t.y, f.x - t.x), p = Math.max(0, hyp5(t.x - f.x, t.y - f.y) - 1), x = t.x + Math.cos(an) * p, y = t.y + Math.sin(an) * p;
-        if (!G.solid(x, y) && !(t.inv > 0)) {
-          t.x = t.px = x;
-          t.y = t.py = y;
-          t.tp = ((t.tp || 0) + 1) % 1e6;
-        }
-      }
-      if (d.dano || d.queima || d.empurra) G.hurt(t, (d.dano || 1) * m, f, { sup: true, knock: d.empurra || 0, ka: Math.atan2(t.y - f.y, t.x - f.x), burn: d.queima ? d.queima * m : 0 });
-    }
-  }
-}
-var FOGO = /* @__PURE__ */ new Set(["mula", "boitata", "magma"]);
-var AGUA = /* @__PURE__ */ new Set(["iara", "boto", "lila"]);
-function kitDano(a, t) {
-  if (!a || t.type !== "f") return 1;
-  const p = de(a)?.p[2] || {}, q = de(t)?.p[2] || {}, ka = a.h?.form || a.key;
-  let k = 1;
-  if (q.fogo && FOGO.has(ka)) k *= 1 - q.fogo;
-  if (q.agua && AGUA.has(ka)) k *= 1 + q.agua;
-  if (a.forte > 0) k += 0.3;
-  if (p.longe && hyp5(t.x - a.x, t.y - a.y) > 6) k += p.longe;
-  if (p.fim && t.hp < t.maxHp * 0.35) k += p.fim;
-  if (p.preso && (t.slowT > 0 || t.stun > 0)) k += p.preso;
-  return k;
-}
-var kitCarga = (a) => 1 + (de(a)?.p[2].carga || 0);
-var kitVel = (f) => {
-  const p = de(f)?.p[2];
-  return p?.fugir && f.hp < f.maxHp * 0.4 ? 1 + p.fugir : 1;
-};
-var kitImune = (t, o) => {
-  const p = de(t)?.p[2];
-  if (!p) return;
-  if (p.semFogo) o.burn = 0;
-  if (p.semVeneno) o.ven = 0;
-};
-var kitCalma = (f) => de(f)?.p[2].calma || 0;
-function kitAbate(G, t, by) {
-  const p = by && by !== t && by.alive && t.type === "f" && by.team !== t.team && de(by)?.p[2];
-  if (p?.abate) G.heal(by, by.maxHp * p.abate, by);
-}
-function kitPasso(G, f, dt) {
-  const p = de(f)?.p[2];
-  if (!p?.roda) return;
-  f.kt = (f.kt || 0) + dt;
-  if (f.kt < 3) return;
-  f.kt = 0;
-  for (const g of G.fs) if (g !== f && g.alive && g.team === f.team && hyp5(g.x - f.x, g.y - f.y) < 4) G.heal(g, g.maxHp * p.roda, f);
 }
 
 // src/domador.js
@@ -22097,7 +22410,7 @@ wss.on("connection", (ws, q) => {
         }
         if (j.op === "valores") {
           if (ad) return no("dono");
-          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph, prem: j.prem, act: j.act, aco: j.aco, acg: j.acg };
+          const o = { ganho: j.ganho, solo: j.solo, dupla: j.dupla, trio: j.trio, perdaMax: j.perdaMax, viph: j.viph, prem: j.prem, act: j.act, aco: j.aco, acg: j.acg, trn: j.trn };
           const a0 = JSON.stringify(valAtual());
           setVal(o);
           if (JSON.stringify(valAtual()) === a0 && JSON.stringify(o) !== JSON.stringify(valAtual())) return no("op");
