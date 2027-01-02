@@ -18234,13 +18234,28 @@ CT.then(() => setTimeout(() => {
   }
   console.log("AUDITORIA PASSE: preco", S.pas?.v || 0, "| registros VIP", t, "| com Pro Pass ativo (pp)", pp, "| com marca antiga (pg)", pg2, "|", nomes.slice(0, 60).join(","));
 }, 3e3));
+if (!S.m212) CT.then(() => {
+  if (S.m212) return;
+  S.m212 = 1;
+  let n2 = 0;
+  for (const q of S.mail || []) if (q.x && !q.x.m && !q.x.mais && (q.x.sem || q.x.esm) && /skins Ouro/.test(q.tx || "")) {
+    q.x = { m: { sem: q.x.sem | 0, esm: q.x.esm | 0 }, mais: 1 };
+    n2++;
+  }
+  persist();
+  for (const y of users.values()) if (y.ws) {
+    y.mk = "";
+    mailMan(y);
+  }
+  console.log("CARTAS OURO consertadas", n2);
+});
 if (!S.m211) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
   if (!r?.ok || S.m211) return;
   S.m211 = 1;
   for (const [n2, L2] of r.r) {
     const nm = L2.slice(0, 12).map((h) => HEROES[h]?.name || h);
     const tx = "Suas skins Ouro foram retiradas da conta (" + L2.length + "): " + nm.join(", ") + (L2.length > 12 ? " e mais " + (L2.length - 12) : "") + ". Como compensa\xE7\xE3o, voc\xEA ganha " + 5e3 * L2.length + " de ouro e " + 15 * L2.length + " gemas (" + L2.length + " x 5.000 de ouro e 15 gemas). Pegue abaixo.";
-    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: n2, tx: tx.slice(0, 400), x: { sem: 5e3 * L2.length, esm: 15 * L2.length }, t: Date.now(), pg: [] });
+    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: n2, tx: tx.slice(0, 400), x: { m: { sem: 5e3 * L2.length, esm: 15 * L2.length }, mais: 1 }, t: Date.now(), pg: [] });
   }
   persist();
   for (const y of users.values()) if (y.ws) mailMan(y);
