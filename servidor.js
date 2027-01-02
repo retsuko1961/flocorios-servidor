@@ -20549,7 +20549,7 @@ var RAW = VER && arqv("index.html");
 var RGZ = RAW && (0, import_zlib.gzipSync)(RAW);
 var APK = arqv("flocorios.apk");
 var IOS = arqv("flocorios.mobileconfig");
-var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
+var CAB = { "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; manifest-src 'self'; connect-src 'self' ws: wss: data: blob:; worker-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "permissions-policy": "camera=(), microphone=(), geolocation=()" };
 var SP = new Proxy({}, { get: (_, k) => S[k], set: (_, k, v) => {
   S[k] = v;
   return true;
@@ -21125,6 +21125,16 @@ var srv = import_http.default.createServer((q, s) => {
   if (u === "/flocorios.apk" && APK) {
     s.writeHead(200, { "content-type": "application/vnd.android.package-archive", "content-length": APK.length, "content-disposition": 'attachment; filename="flocorios.apk"', "cache-control": "no-cache", "x-content-type-options": "nosniff" });
     return s.end(APK);
+  }
+  {
+    const ar = { "/manifest.webmanifest": ["application/manifest+json", "manifest.webmanifest"], "/icone-192.png": ["image/png", "icone-192.png"], "/icone-512.png": ["image/png", "icone-512.png"], "/icone-180.png": ["image/png", "icone-180.png"] }[u];
+    if (ar) {
+      const b = arqv(ar[1]);
+      if (b) {
+        s.writeHead(200, { "content-type": ar[0], "content-length": b.length, "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" });
+        return s.end(b);
+      }
+    }
   }
   if (u === "/flocorios.mobileconfig" && IOS) {
     s.writeHead(200, { "content-type": "application/x-apple-aspen-config", "content-length": IOS.length, "content-disposition": 'attachment; filename="flocorios.mobileconfig"', "cache-control": "no-cache", "x-content-type-options": "nosniff" });
