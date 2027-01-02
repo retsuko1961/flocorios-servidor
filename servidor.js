@@ -18192,6 +18192,20 @@ if (!S.m205) CT.then(() => {
   persist();
   console.log("PASSE: Pro Pass tirado de todos, pre\xE7o R$ 15");
 });
+CT.then(() => setTimeout(() => {
+  const V2 = S.vip || {}, ss = vipS();
+  let t = 0, pp = 0, pg2 = 0;
+  const nomes = [];
+  for (const k in V2) {
+    t++;
+    if (V2[k].pp === ss) {
+      pp++;
+      nomes.push(k);
+    }
+    if (V2[k].pg === ss) pg2++;
+  }
+  console.log("AUDITORIA PASSE: preco", S.pas?.v || 0, "| registros VIP", t, "| com Pro Pass ativo (pp)", pp, "| com marca antiga (pg)", pg2, "|", nomes.slice(0, 60).join(","));
+}, 3e3));
 if (!S.f204) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
   console.log("FALCAO tirado", JSON.stringify(r));
   if (r?.ok) {
