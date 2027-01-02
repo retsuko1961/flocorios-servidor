@@ -10760,7 +10760,7 @@ LAN.magma = LAN0.magma = "a";
     ideal: 8,
     desc: "Atirador de jaqueta escura e \xF3culos verdes. Calmo, de longe, e quase nunca erra.",
     atk: { name: "Rajada Verde", kind: "spread", n: 3, arc: 0.07, speed: 20, range: 9.2, dmg: 520, r: 0.2, art: "falcaob", txt: "Tr\xEAs tiros quase juntos, de longo alcance. Todos no mesmo alvo d\xE3o dano cheio." },
-    sup: { name: "Olho do Falc\xE3o", kind: "marca", range: 16, speed: 40, dmg: 1750, art: "falcaou", txt: "Marca o rival mais pr\xF3ximo e acerta 2 tiros certeiros, um de cada vez. Os tiros atravessam paredes e tudo que estiver no caminho." },
+    sup: { name: "Olho do Falc\xE3o", kind: "marca", range: 16, speed: 40, dmg: 2500, art: "falcaou", txt: "Marca o rival mais pr\xF3ximo e acerta 2 tiros certeiros, um de cada vez. Os tiros atravessam paredes e tudo que estiver no caminho." },
     pal: pv,
     alt: { ...pv }
   };
@@ -17593,7 +17593,7 @@ async function contas(arq) {
       for (const x of L2) {
         const r = await uma(x, () => tx([x], (R2) => {
           const k = R2[x];
-          if (!k?.d) return 0;
+          if (!k?.d) return { ok: 0 };
           let t = 0;
           for (const [h, i] of l) {
             if (k.d.sk?.[h]?.[i]) {
@@ -17609,9 +17609,9 @@ async function contas(arq) {
             k.d.sv = (k.d.sv | 0) + 1;
             k.d.t = Math.max(Date.now(), (+k.d.t || 0) + 1);
           }
-          return t;
+          return { ok: t };
         }));
-        q += r ? 1 : 0;
+        q += r?.ok ? 1 : 0;
       }
       return q;
     },
@@ -17621,11 +17621,11 @@ async function contas(arq) {
       for (const x of L2) {
         const r = await uma(x, () => tx([x], (R2) => {
           const k = R2[x];
-          if (!k) return 0;
+          if (!k) return { ok: 0 };
           k.pas = { s: psOk(null).s, xp: 0, g: [], p: [] };
-          return 1;
+          return { ok: 1 };
         }));
-        q += r ? 1 : 0;
+        q += r?.ok ? 1 : 0;
       }
       return q;
     },
@@ -18299,7 +18299,7 @@ var persist = () => {
   if (!sv) sv = setTimeout(salvaArq, 4e3);
   grava();
 };
-if (!S.m205) CT.then(() => {
+if (false) CT.then(() => {
   if (S.m205) return;
   S.m205 = 1;
   for (const k in S.vip || {}) delete S.vip[k].pg;
@@ -18321,7 +18321,7 @@ CT.then(() => setTimeout(() => {
   }
   console.log("AUDITORIA PASSE: preco", S.pas?.v || 0, "| registros VIP", t, "| com Pro Pass ativo (pp)", pp, "| com marca antiga (pg)", pg2, "|", nomes.slice(0, 60).join(","));
 }, 3e3));
-if (!S.m212) CT.then(() => {
+if (false) CT.then(() => {
   if (S.m212) return;
   S.m212 = 1;
   let n2 = 0;
@@ -18336,7 +18336,7 @@ if (!S.m212) CT.then(() => {
   }
   console.log("CARTAS OURO consertadas", n2);
 });
-if (!S.m211) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
+if (false) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
   if (!r?.ok || S.m211) return;
   S.m211 = 1;
   for (const [n2, L2] of r.r) {
@@ -18396,7 +18396,7 @@ setTimeout(() => {
     console.error("m218", e.message);
   }
 }, 9e4);
-if (!S.f204) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
+if (false) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
   console.log("FALCAO tirado", JSON.stringify(r));
   if (r?.ok) {
     S.f204 = 1;
@@ -18855,6 +18855,10 @@ var vipK = (u) => {
   return k;
 };
 var vipR = (u) => S.vip?.[vipK(u)];
+var proN = (n2) => {
+  const o = S.vip?.["c:" + n2];
+  return o && o.pp === vipS() ? vipOk(o) : null;
+};
 var proU = (u) => {
   const o = vipR(u);
   return o && o.pp === vipS() ? vipOk(o) : null;
@@ -19706,7 +19710,7 @@ function ponto(r, u, saiu) {
   const win = !saiu && w === f.team, draw = empateAoSair || !saiu && w < 0, p = sob ? f.place || (saiu ? G.vivos() : 1) : 0;
   if (x.t0 > 25 && (sob ? p > 5 : !win && !draw)) return;
   const bot = !r.rk && !G.fs.some((g) => g.ctl && g.team !== f.team) && !x.gente;
-  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, proU(u))).then((m) => {
+  CT.then((c) => c.ponto(x.n, x.h, { win, draw, k: f.st.k, p, n: sob ? new Set(G.fs.map((g) => g.team)).size : 0, bot }, proU(u) || proN(x.n))).then((m) => {
     if (!m) return;
     send(u, { t: "rk", ...m });
     pasMostra(u);
