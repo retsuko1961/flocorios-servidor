@@ -17583,6 +17583,34 @@ async function contas(arq) {
         const r = await busca(String(m.q || "").toLowerCase().slice(0, 14), nu3(m.p, 1e4));
         return { ok: 1, tot: r.t, l: r.l.map((x) => res(x.nome, x.c)) };
       }
+      if (m.op === "tiraouro") {
+        let q = 0, sk = 0;
+        const R2 = [];
+        for (const n3 of await nomes()) await uma(n3, async () => {
+          const c = await get(n3);
+          const d = c?.d;
+          if (!d) return;
+          const L2 = [];
+          for (const h of ORDER) {
+            const o = ob4(d.sk)[h];
+            if (o && typeof o === "object" && o[4]) L2.push(h);
+          }
+          if (!L2.length) return;
+          await snap(n3, "antes de tirar skins douradas", true);
+          for (const h of L2) {
+            delete d.sk[h][4];
+            if (ob4(d.skin)[h] === 4) d.skin[h] = 0;
+          }
+          d.t = Math.max(Date.now(), (d.t || 0) + 1);
+          d.tv = (d.tv | 0) + 1;
+          if (!dadosOk(d)) return;
+          await put(n3, c);
+          q++;
+          sk += L2.length;
+          R2.push([n3, L2]);
+        });
+        return { ok: 1, q, sk, r: R2 };
+      }
       if (m.op === "tirahero") {
         const h = String(m.h || "");
         if (!ORDER.includes(h)) return { erro: "heroi" };
@@ -18206,6 +18234,18 @@ CT.then(() => setTimeout(() => {
   }
   console.log("AUDITORIA PASSE: preco", S.pas?.v || 0, "| registros VIP", t, "| com Pro Pass ativo (pp)", pp, "| com marca antiga (pg)", pg2, "|", nomes.slice(0, 60).join(","));
 }, 3e3));
+if (!S.m211) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
+  if (!r?.ok || S.m211) return;
+  S.m211 = 1;
+  for (const [n2, L2] of r.r) {
+    const nm = L2.slice(0, 12).map((h) => HEROES[h]?.name || h);
+    const tx = "Suas skins Ouro foram retiradas da conta (" + L2.length + "): " + nm.join(", ") + (L2.length > 12 ? " e mais " + (L2.length - 12) : "") + ". Como compensa\xE7\xE3o, voc\xEA ganha " + 5e3 * L2.length + " de ouro e " + 15 * L2.length + " gemas (" + L2.length + " x 5.000 de ouro e 15 gemas). Pegue abaixo.";
+    (S.mail ||= []).push({ id: (0, import_crypto5.randomBytes)(6).toString("hex"), to: n2, tx: tx.slice(0, 400), x: { sem: 5e3 * L2.length, esm: 15 * L2.length }, t: Date.now(), pg: [] });
+  }
+  persist();
+  for (const y of users.values()) if (y.ws) mailMan(y);
+  console.log("OURO tirado", r.q, "contas,", r.sk, "skins");
+}).catch((e) => console.error("tiraouro", e.message));
 if (!S.f204) CT.then((c) => c.dono_({ op: "tirahero", h: "falcao" })).then((r) => {
   console.log("FALCAO tirado", JSON.stringify(r));
   if (r?.ok) {
