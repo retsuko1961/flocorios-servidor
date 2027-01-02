@@ -16415,7 +16415,10 @@ var vipOk = (o) => {
 };
 function vipPonto(tr, h, sq, r, vip) {
   let d = trofs(tr, { ...r, sq });
-  if (vip && d > 0) d *= VIPT;
+  if (vip && d > 0) {
+    const b = trofs(tr, { ...r, sq: 0 });
+    if (b > 0) d += b * (VIPT - 1);
+  }
   let q = sqN(sq, r), us = 0;
   if (vip && vip.e > 0 && sq > 0 && q < sq) {
     if (vip.e >= VIPE) vip.et = Date.now();
