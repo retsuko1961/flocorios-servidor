@@ -10401,7 +10401,7 @@ var SKE = {};
 var SKEP = { 5: 300, 6: 400 };
 var skeOk = (k, e, p) => {
   const [h, i] = String(k).split(":");
-  return Object.hasOwn(HEROES, h) && !HEROES[h].form && /^[1-9]$/.test(i) && skL(h).includes(+i) && ["l", "n", "x"].includes(e) && Number.isInteger(p) && p >= 1 && p <= 99999;
+  return Object.hasOwn(HEROES, h) && !HEROES[h].form && /^([1-9]|1\d)$/.test(i) && skL(h).includes(+i) && ["l", "n", "x"].includes(e) && Number.isInteger(p) && p >= 1 && p <= 99999;
 };
 var skE = (h, i) => SKE[h + ":" + i]?.[0] || "n";
 var skeT = (h, i) => !!SKE[h + ":" + i]?.[2];
@@ -10424,7 +10424,7 @@ function setCsk(m) {
   }
 }
 var skN = (h, i) => i >= 10 ? CSK[h]?.[i - 10]?.n || "Visual" : XSK[h]?.[i] ? XSK[h][i][0] : i === 6 ? FAR[h] || "Fara\xF3" : i === 5 ? ESK[h]?.[0] || "Original" : SKN[i] || SKN[0];
-var skP = (h, i) => i >= 10 ? 0 : SKE[h + ":" + i] ? SKE[h + ":" + i][1] : XSK[h]?.[i] ? XSK[h][i][1] : i === 6 ? SKEP[6] : i === 5 ? ESK[h]?.[1] || SKEP[5] : SKP[i];
+var skP = (h, i) => i >= 10 ? SKE[h + ":" + i] ? SKE[h + ":" + i][1] : 0 : SKE[h + ":" + i] ? SKE[h + ":" + i][1] : XSK[h]?.[i] ? XSK[h][i][1] : i === 6 ? SKEP[6] : i === 5 ? ESK[h]?.[1] || SKEP[5] : SKP[i];
 var skL = (h) => SKB[h] ? [0, ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)] : [...ESK[h] ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4], ...FAR[h] ? [6] : [], ...Object.keys(XSK[h] || {}).map(Number), ...(CSK[h] || []).map((_, j) => 10 + j)];
 var CAT = { saci: ["comum", 1], mapinguari: ["comum", 2], boto: ["raro", 2], iara: ["raro", 3], curupira: ["epico", 4], avesso: ["epico", 5], adapta: ["mitico", 3], caipora: ["epico", 4], mula: ["mitico", 3], boitata: ["mitico", 3], lobis: ["lendario", 5], eclipse: ["adm", 5] };
 var RITMO = { adapta: [1.95, 0.6], avesso: [1.7, 0.4], saci: [1.22, 0.2], caipora: [1.2, 0.27], iara: [1.45, 0.42], boto: [2.2, 0.45], boitata: [1.65, 0.5], mula: [2, 0.58], curupira: [1.6, 0.48], mapinguari: [2.15, 0.74], lobis: [1.4, 0.36], lobo: [1.05, 0.28], lobocheia: [1.2, 0.36], eclipse: [1.5, 0.4] };
@@ -17587,6 +17587,34 @@ async function contas(arq) {
         return { ok: 1, tv: [V2.d.tv, B.d.tv], tok, d: C.d, tr: C.tr || {} };
       }));
     },
+    async tiraSkins(l) {
+      const L2 = await nomes();
+      let q = 0;
+      for (const x of L2) {
+        const r = await uma(x, () => tx([x], (R2) => {
+          const k = R2[x];
+          if (!k?.d) return 0;
+          let t = 0;
+          for (const [h, i] of l) {
+            if (k.d.sk?.[h]?.[i]) {
+              delete k.d.sk[h][i];
+              t = 1;
+            }
+            if (k.d.skin?.[h] === i) {
+              k.d.skin[h] = 0;
+              t = 1;
+            }
+          }
+          if (t) {
+            k.d.sv = (k.d.sv | 0) + 1;
+            k.d.t = Math.max(Date.now(), (+k.d.t || 0) + 1);
+          }
+          return t;
+        }));
+        q += r ? 1 : 0;
+      }
+      return q;
+    },
     async zeraPasse(n2) {
       const L2 = n2 ? [String(n2)] : await nomes();
       let q = 0;
@@ -18320,6 +18348,22 @@ if (!S.m211) CT.then((c) => c.dono_({ op: "tiraouro" })).then((r) => {
   for (const y of users.values()) if (y.ws) mailMan(y);
   console.log("OURO tirado", r.q, "contas,", r.sk, "skins");
 }).catch((e) => console.error("tiraouro", e.message));
+setTimeout(() => {
+  try {
+    if (S.m220 || !S.m219) return;
+    S.m220 = 1;
+    const p = lunPool().map(([h, i]) => [h, i]);
+    const E2 = S.ske ||= { ...SKE };
+    for (const [h, i] of p) E2[h + ":" + i] = ["l", 750, 0];
+    setSke(E2);
+    persist();
+    const x = JSON.stringify({ t: "ske", m: SKE });
+    for (const y of users.values()) if (y.ws) send(y, x);
+    CT.then((c) => c.tiraSkins(p)).then((q) => console.log("EVENTO LUNAR: skins tiradas de", q, "contas")).catch((e) => console.error("m220", e.message));
+  } catch (e) {
+    console.error("m220", e.message);
+  }
+}, 12e4);
 setTimeout(() => {
   try {
     if (S.m219) return;
